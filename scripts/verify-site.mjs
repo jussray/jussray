@@ -206,6 +206,17 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(errors.length===0,`${vp.n}: no JS exceptions on new routed pages${errors.length?' — '+errors.join(' | '):''}`);
   await ctx.close();
 }
+
+// At tablet widths, the carousel follows the scene; it must never mask the founder window.
+{
+  const ctx=await browser.newContext({viewport:{width:768,height:1024}});
+  const page=await ctx.newPage();await page.goto(url,{waitUntil:'load'});
+  await page.waitForFunction(()=>!!document.documentElement.dataset.renderedTod);
+  const layout=await page.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return {sceneEnd:q('#living-world-scene').bottom,bandStart:q('.eco-band').top,quoteEnd:q('.quote-window').bottom,overflow:document.documentElement.scrollWidth-innerWidth};});
+  say(layout.bandStart>=layout.sceneEnd-1&&layout.bandStart>=layout.quoteEnd&&layout.overflow<=1,'tablet: complete scene and window precede the carousel without overflow');
+  await ctx.close();
+}
+
 // Public site showcase: the long-form universe retains its original domain proof.
 
 {

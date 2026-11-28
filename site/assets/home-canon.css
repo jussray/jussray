@@ -104,3 +104,12 @@ html[data-rendered-tod=sunset] .home-world .quote-window,html[data-rendered-tod=
   .home-world.studio-world .menu-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .home-world.studio-world .header-tools .soon{display:inline-grid}
 }
+
+/* Tablet: leave the full landscape visible before the carousel. The platform
+   must not cover the headline, quote window, or central orb on a short scene. */
+@media(min-width:761px) and (max-width:1180px){
+  .home-world.studio-world .world-stage.cinematic{min-height:0;aspect-ratio:1648/928}
+  .home-world.studio-world .eco-band{position:relative;left:auto;bottom:auto;transform:none;width:auto;margin:0 3% 16px}
+  .home-world.studio-world .quote-window p{font-size:clamp(9px,1.05vw,14px)}
+  .home-world.studio-world .quote-window figcaption{font-size:clamp(12px,1.5vw,18px)}
+}
