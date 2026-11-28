@@ -124,6 +124,31 @@ export function createTimeState(resolve = timePhase) {
     return next;
   }};
 }
+export function bindPageLifecycle(onResume, onPause, doc = document, page = window) {
+  let pageActive = true, running = false, disposed = false;
+  function sync() {
+    if (disposed) return;
+    const next = pageActive && !doc.hidden;
+    if (next === running) return;
+    running = next;
+    if (running) onResume(); else onPause();
+  }
+  function hide() { pageActive = false; sync(); }
+  function show() { pageActive = true; sync(); }
+  doc.addEventListener('visibilitychange', sync);
+  page.addEventListener('pagehide', hide);
+  page.addEventListener('pageshow', show);
+  sync();
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    doc.removeEventListener('visibilitychange', sync);
+    page.removeEventListener('pagehide', hide);
+    page.removeEventListener('pageshow', show);
+    if (running) { running = false; onPause(); }
+  };
+}
+
 // Device locale is a preference, not proof of a country. Coordinates are optional,
 // retained in memory only, and never transmitted or persisted by this module.
 function startLocalTime() {
@@ -268,11 +293,18 @@ function startLocalTime() {
     const preload=()=>phases.forEach(load);
     if(typeof requestIdleCallback==='function')requestIdleCallback(preload,{timeout:3000});else setTimeout(preload,1000);
   }
+  // Calendar and local time are independent of motion. Pause hidden-page polling
+  // and resume immediately on visibility or BFCache restoration.
   sync();
-  setInterval(sync, 1000);
-  document.addEventListener('visibilitychange', sync);
-  addEventListener('pageshow', sync);
-  addEventListener('focus', sync);
+  let timer = null;
+  bindPageLifecycle(() => {
+    sync();
+    timer = setInterval(sync, 1000);
+  }, () => {
+    clearInterval(timer);
+    timer = null;
+  });
+  addEventListener('focus', () => { if (!document.hidden) sync(); });
 }
 
 export function startAtmosphere() {
@@ -291,7 +323,9 @@ export function startAtmosphere() {
   const currentVisual = () => resolveAtmosphere(visitorPrefs, new Date(), '', {season: root.dataset.season, holiday: root.dataset.holiday || ''});
   let state = currentVisual();
   function visualOpacity() { canvas.style.opacity = visitorPrefs.intensity === 0 ? '0' : String(.2 + visitorPrefs.intensity * .0055); }
+
   let width = 0, height = 0, particles = [], lights = [], frame = 0, last = 0;
+  let pageVisible = false;
   function resize() {
     width = scene.clientWidth;
     height = homeStage ? homeStage.clientHeight : innerHeight;
@@ -350,13 +384,12 @@ export function startAtmosphere() {
       }
     });
   }
-  function environment() { /* Local clock owns the environment state independently of animation. */ }
   function tick(time) {
     frame = 0;
-    if (document.hidden || still()) return;
+    if (!pageVisible || document.hidden || still()) return;
     frame = requestAnimationFrame(tick);
     if (time - last < 40) return;
-    last = time; environment(); context.clearRect(0,0,width,height);
+    last = time; context.clearRect(0,0,width,height);
     const season = root.dataset.season, holiday = root.dataset.holiday;
     const rgb = MOOD_GLOW[visitorPrefs.mood];
     const tint = context.createRadialGradient(width/2,height*.45,Math.min(width,height)*.25,width/2,height*.45,Math.max(width,height)*.75);
@@ -376,10 +409,10 @@ export function startAtmosphere() {
     drawLights(time);
   }
   function sync() {
-    cancelAnimationFrame(frame); frame = 0; context.clearRect(0,0,width,height);
-    environment();
+    cancelAnimationFrame(frame); frame = 0; last = 0;
+    context.clearRect(0,0,width,height);
     visualOpacity();
-    if (!document.hidden && !still()) frame = requestAnimationFrame(tick);
+    if (pageVisible && !still()) frame = requestAnimationFrame(tick);
   }
   function update(next) {
     visitorPrefs = cleanPrefs({...visitorPrefs,...next}); prefs = visitorPrefs; savePrefs(visitorPrefs);
@@ -440,20 +473,34 @@ export function startAtmosphere() {
   });
   function open(from) { opener = from || document.activeElement; render(); panel.hidden = false; $('[data-k=adaptive]').focus(); }
   function close() { panel.hidden = true; if (opener && opener.focus) opener.focus(); }
-  document.addEventListener('click', (e) => { const t = e.target.closest('[data-atmo-settings]'); if (t) { e.preventDefault(); open(t); } });
+  const openSettings = (e) => { const t = e.target.closest('[data-atmo-settings]'); if (t) { e.preventDefault(); open(t); } };
+  document.addEventListener('click', openSettings);
   const card = document.querySelector('#atmo, #atmo-cycle, [data-atmo-card], .local-environment');
+  let createdButton = null;
   if (card && !document.querySelector('[data-atmo-settings]')) {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'atmo-settings-btn'; btn.dataset.atmoSettings = '';
     btn.setAttribute('aria-label', 'Adaptive Atmosphere settings'); btn.setAttribute('aria-haspopup', 'dialog');
     btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6z"/></svg><span>Adaptive</span>';
-    card.insertAdjacentElement('afterend', btn);
+    card.insertAdjacentElement('afterend', btn); createdButton = btn;
   }
 
-  resize(); environment(); sync();
+  resize();
+  const disposeLifecycle = bindPageLifecycle(() => {
+    pageVisible = true; resize(); sync();
+  }, () => {
+    pageVisible = false; sync();
+  });
   addEventListener('resize', resize, {passive:true});
-  document.addEventListener('visibilitychange', sync);
   if (reduced.addEventListener) reduced.addEventListener('change',sync); else reduced.addListener(sync);
+  return () => {
+    disposeLifecycle();
+    removeEventListener('resize', resize);
+    if (reduced.removeEventListener) reduced.removeEventListener('change',sync); else reduced.removeListener(sync);
+    document.removeEventListener('click', openSettings);
+    panel.remove(); createdButton?.remove();
+    canvas.remove();
+  };
 }
 if (typeof document !== 'undefined') {
   const start = () => { startLocalTime(); startAtmosphere(); import('./ambience.mjs').then((m) => m.mountAmbienceControl()).catch(() => {}); };
