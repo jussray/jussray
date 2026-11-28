@@ -113,3 +113,12 @@ test('website and Game Hub ship identical atmosphere modules and a real home tar
   const html = readFileSync(new URL('../site/games/index.html', import.meta.url), 'utf8');
   assert.equal((html.match(/\bid="home"/g) || []).length, 1);
 });
+
+// The homepage consumes the shared localized clock without forking the Game Hub engine.
+test('homepage date formats the same instant for the visitor timezone', async () => {
+  const {formatHomeDate} = await import('../site/assets/home-canon.mjs');
+  const iso='2026-11-28T23:30:00Z';
+  assert.equal(formatHomeDate(iso,'en-US','America/New_York'),'Nov 28, 2026');
+  assert.equal(formatHomeDate(iso,'en-US','Asia/Tokyo'),'Nov 29, 2026');
+  assert.equal(formatHomeDate('invalid','en-US'),'');
+});

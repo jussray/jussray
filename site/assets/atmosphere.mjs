@@ -173,8 +173,6 @@ function startLocalTime() {
     if (event) root.dataset.holiday = event; else delete root.dataset.holiday;
     clock.dateTime = date.toISOString();
     clock.textContent = formatLocalDateTime(date, locale);
-    const homeDate = document.querySelector("#home-date");
-    if (homeDate) { homeDate.dateTime = date.toISOString(); homeDate.lang = locale; homeDate.textContent = new Intl.DateTimeFormat(locale, {month:"short", day:"numeric", year:"numeric"}).format(date); }
     const m=date.getMonth(), sm=m===11||m<2?11:m-(m+1)%3;
     const from=new Date(date.getFullYear()-(m<2?1:0),sm,1), to=new Date(from.getFullYear(),from.getMonth()+3,0);
     const fmt = new Intl.DateTimeFormat(locale,{month:'short',day:'numeric'});
