@@ -4,6 +4,6 @@
 - Home: one centered brand, live date pill top-left, sound in top navigation, single right architectural quote display, no bottom-left cards or redundant hero destinations.
 - Interior-page brand remains unchanged.
 - Desktop carousel retains canonical ordering, status labels, search and links.
-- Mobile: full landscape width retained; touch carousel; quote can be opened in a native dialog for readability.
+- Mobile: full landscape width retained; touch carousel; original quote remains on the architectural glass and can be opened in a native dialog for readability; tablet menus collapse before they crowd the header.
 - The existing wide plates are not the accepted portrait image and do not have identical architecture across all phases. A dedicated text-free portrait set and exact visual comparison remain release gates.
 - No merge or deployment; browser CI and source asset geometry must be independently checked.
