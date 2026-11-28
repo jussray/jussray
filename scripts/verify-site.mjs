@@ -17,7 +17,27 @@ const browser = await chromium.launch(); let failed = 0;
 // fixture; the leaderboard checks override it per page (page routes win).
 const SYNC_BOARD_URL = 'https://sync.jussco.company/api/leaderboard';
 const rawNewContext = browser.newContext.bind(browser);
-browser.newContext = async (...args) => { const c = await rawNewContext(...args); await c.route(SYNC_BOARD_URL, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ version: 'sync-leaderboard-v2', brackets: ['2', '3', '4+'], size: 25, boards: { '2': [], '3': [], '4+': [] }, entries: [] }) })); return c; }; const say = (ok, m) => { console.log(`${ok ? 'ok ' : 'FAIL'} ${m}`); if (!ok) failed++; };
+browser.newContext = async (...args) => {
+  const c = await rawNewContext(...args);
+  // The evidence API is a separate Cloudflare Worker, not part of the local static server.
+  // Explicitly fulfill it so source-only Playwright cannot hit production or report 404.
+  await c.route('**/api/public-evidence', (r) => r.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({
+      schema: 'jussco/public-evidence@v1', observedAt: '2026-11-26T00:00:00Z',
+      limitation: 'Offline synthetic public_source_commit_only test fixture; not a release.',
+      sources: [{ name: "Se'kret Bip", repo: 'jussray/Sekret-Bip',
+        sha: 'a'.repeat(40), committedAt: '2026-11-26T00:00:00Z',
+        kind: 'public_source_commit_only' }]
+    })
+  }));
+  await c.route(SYNC_BOARD_URL, (r) => r.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({version:'sync-leaderboard-v2', brackets:['2','3','4+'], size:25,
+      boards:{'2':[],'3':[],'4+':[]}, entries:[]})
+  }));
+  return c;
+}; const say = (ok, m) => { console.log(`${ok ? 'ok ' : 'FAIL'} ${m}`); if (!ok) failed++; };
 
 const projectSlugs = portfolio.projects.map((project) => project.slug);
 const featuredSlugs = portfolio.projects.filter((project) => project.featured).map((project) => project.slug).sort();
@@ -223,7 +243,7 @@ say(worlds.worlds.every((world) => {
   return slug && portfolio.featuredWorlds.includes(slug) &&
     (projectBySlug.get(slug) || overlayBySlug.get(slug))?.publicLabel === world.label;
 }), 'portfolio: featured public labels agree with worlds.json');
-say(projectBySlug.get('storyengine')?.link==='https://storyengine.jussco.company/' && !projectBySlug.get('sekret-bip')?.link, 'portfolio: StoryEngine is linked while unopened products remain held');
+say(projectBySlug.get('storyengine')?.link === 'https://storyengine.jussco.company/' && projectBySlug.get('sekret-bip')?.link === 'https://sekretbip.net' && projectBySlug.get('sync-party')?.link === 'https://sync.jussco.company/', 'portfolio: public front doors match founder declarations, StoryEngine remains limited-access');
 say(forbiddenProjectionTokens.every((token) => !projectionText.includes(token)), 'portfolio: internal/private/legacy carriers stay out of public projection');
 say(expectedOS.every((name) => publicStandaloneSystems.includes(name)), 'systems: public standalone technical identities remain represented');
 say(projectBySlug.get('proof-core')?.technicalForm === 'standalone_os_prototype', 'portfolio: Proof Core stays a prototype rather than being promoted to a company');
@@ -752,7 +772,12 @@ for (const [mode, vp] of [['loaded', { width: 1440, height: 900 }], ['loaded', {
   say((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${tag}: no horizontal overflow`);
   say(errors.length === 0, `${tag}: no JS errors`);
   if (mode === 'loaded') { await page.goto(url + 'games/index.html', { waitUntil: 'load' }); say(!(await page.locator('#leaderboards').isVisible()), `${tag}: home stage stays as drawn, board hidden until opened`); await page.goto(url + 'games/index.html#leaderboards', { waitUntil: 'load' }); await page.waitForFunction(() => !/Loading/.test(document.getElementById('sync-lb-status').textContent), null, { timeout: 5000 }); }
-  if (mode === 'loaded') await page.locator('#leaderboards').screenshot({ path: `proof/site/games-leaderboards-${vp.width}.png` });
+  if (mode === 'loaded') {
+    await page.locator('#leaderboards').screenshot({ path: `proof/site/games-leaderboards-${vp.width}.png` });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => location.hash === '#home' && document.documentElement.dataset.hubView === 'home' && scrollY < 2);
+    say(await page.locator('#home').count() === 1 && !(await page.locator('#leaderboards').isVisible()), `${tag}: Escape resolves to the real home target`);
+  }
   await ctx.close();
 }
 
