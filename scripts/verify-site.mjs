@@ -150,10 +150,18 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   if(vp.n==='desktop') {
     const quote=await page.locator('.founder-quote').boundingBox();
     const headline=await page.locator('.stage-center').boundingBox();
-    const controls=await page.locator('.stage-controls').boundingBox();
+    const controls=await page.locator('.site-header #sound').boundingBox();
     say(quote&&headline&&quote.x>=headline.x+headline.width,`desktop: founder quote is on the right of the centered headline`);
-    say(bandBox&&controls&&controls.x+controls.width<=bandBox.x+1,`desktop: ambience is left of the ecosystem platform`);
+    say(controls&&controls.y<100,`desktop: ambient sound is in the top navigation`);
     say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,`desktop: ecosystem platform centered`);
+  }
+  say((await page.locator('.site-header #home-date').count())===1 && (await page.locator('.site-header #sound').count())===1 && (await page.locator('.stage-controls,.site-header .brand-v3').count())===0,`${vp.n}: date and sound moved to header; duplicate controls absent`);
+  say((await page.locator('#living-world-scene .quote-window').count())===1 && (await page.locator('.quote-window').evaluate(el=>getComputedStyle(el).borderTopWidth==='0px')),`${vp.n}: one architectural quote window, no card border`);
+  if (vp.n==='mobile') {
+    say(await page.locator('#living-world-scene .studio-sky-layer').first().evaluate(el=>getComputedStyle(el).backgroundSize==='100% 100%'), 'mobile: full landscape plate preserved without side cropping');
+    await page.locator('.quote-read').click();
+    say(await page.locator('#quote-dialog').isVisible() && (await page.locator('#quote-dialog blockquote').innerText()).includes('Building intelligent products'), 'mobile: complete original quote readable on demand');
+    await page.locator('#quote-dialog button').click();
   }
   await page.click('#sound');
   say((await page.getAttribute('#sound','aria-checked'))==='true',`${vp.n}: ambient sound toggles on a user gesture`);
@@ -175,7 +183,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(/coming soon/i.test(await page.textContent('#home-toast')),`${vp.n}: unbuilt header features say coming soon`);
   say(!!(await page.locator('html').getAttribute('data-tod')),`${vp.n}: automatic atmosphere is set`);
   const atmoBefore=await page.textContent('#atmoName');await page.click('#atmo');
-  say((await page.textContent('#atmoName'))!==atmoBefore,`${vp.n}: atmosphere card is visible and cycles (founder, 2026-11-13: keep the card)`);
+  say((await page.textContent('#atmoName'))!==atmoBefore,`${vp.n}: header date pill retains the atmosphere preview function`);
   say((await page.locator('.site-header a[href="/ideas.html"]').count())===1,`${vp.n}: Ideas is in the main navigation`);
   if(vp.n==='mobile') {
     const button=page.locator('.menu-toggle');const menu=page.locator('#site-navigation');
