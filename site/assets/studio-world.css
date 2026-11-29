@@ -318,3 +318,15 @@ html[data-rendered-tod=night] .studio-sky::before {filter:brightness(.58) satura
 html[data-rendered-tod=dawn] .studio-sky::before, html[data-rendered-tod=sunset] .studio-sky::before {filter:brightness(.84);}
 html[data-motion=reduced] .studio-sky::before, html[data-motion=reduced] .studio-sky::after {transition:none;}
 @media(prefers-reduced-motion:reduce) {html .studio-sky::before, html[data-holiday] .studio-sky::after {transition:none;}}
+
+/* Portrait compositions keep edge scenery in view instead of cropping the landscape center. */
+@media(max-aspect-ratio: 3/4) {
+  html .studio-sky::before, html[data-holiday] .studio-sky::after {background-size:100% 100%;}
+  html[data-season=spring] .studio-sky::before {background-image:url('/assets/scene-art-spring-portrait.svg');}
+  html[data-season=summer] .studio-sky::before {background-image:url('/assets/scene-art-summer-portrait.svg');}
+  html[data-season=autumn] .studio-sky::before {background-image:url('/assets/scene-art-autumn-portrait.svg');}
+  html[data-season=winter] .studio-sky::before {background-image:url('/assets/scene-art-winter-portrait.svg');}
+  html[data-holiday=halloween] .studio-sky::after {background-image:url('/assets/scene-art-halloween-portrait.svg');}
+  html[data-holiday=winter-lights] .studio-sky::after {background-image:url('/assets/scene-art-winter-lights-portrait.svg');}
+  html[data-holiday=new-year] .studio-sky::after {background-image:url('/assets/scene-art-new-year-portrait.svg');}
+}

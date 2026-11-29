@@ -181,3 +181,17 @@ test('seven original seasonal/holiday scene layers are mapped and mirrored witho
   }
   assert.equal(new Set(contents).size,7);
 });
+
+
+test('portrait artwork preserves narrow viewport edge scenery and mirrors both deployments',()=>{
+  const css=readFileSync(new URL('../site/assets/studio-world.css',import.meta.url),'utf8');
+  assert.match(css,/@media\(max-aspect-ratio: 3\/4\)/);
+  for(const name of ["spring","summer","autumn","winter","halloween","winter-lights","new-year"]){
+    const file='scene-art-'+name+'-portrait.svg';
+    const svg=readFileSync(new URL('../site/assets/'+file,import.meta.url),'utf8');
+    assert.equal(svg,readFileSync(new URL('../site/games/assets/'+file,import.meta.url),'utf8'));
+    assert.match(svg,/viewBox="0 0 450 900" preserveAspectRatio="xMidYMid meet"/);
+    assert.doesNotMatch(svg,/<script|<foreignObject|(?:href|src)=/i);
+    assert.ok(css.includes('/assets/'+file));
+  }
+});
