@@ -1,0 +1,46 @@
+/* Shared Juss & Co editorial identity. Existing company assets, no external tracking. */
+.edit-brand {display:inline-flex;align-items:center;gap:11px;color:#fff2e0;text-decoration:none;min-width:0}
+.edit-crown {width:38px;height:28px;flex:none;filter:drop-shadow(0 0 10px rgba(245,193,75,.3))}
+.edit-wordmark {display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.edit-wordmark strong {font:700 clamp(23px,2.5vw,30px)/1.12 "Playfair Display",Georgia,serif;letter-spacing:-.035em}
+.edit-wordmark small {font:600 9px/1.2 Sora,system-ui,sans-serif;letter-spacing:.3em;color:#fbe3ae}
+.edit-imprint {font:600 11px/1.2 Sora,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;border-left:1px solid rgba(255,226,172,.5);padding-left:12px;white-space:nowrap}
+.edit-glass {border:1px solid rgba(255,214,138,.35);border-radius:22px;background:linear-gradient(145deg,rgba(36,22,65,.89),rgba(20,12,34,.94));box-shadow:0 18px 60px rgba(8,4,24,.26);backdrop-filter:blur(14px)}
+.edit-feature {display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.42fr);gap:clamp(24px,4vw,60px);align-items:end;margin-bottom:38px}
+.edit-feature .edit-intro {min-width:0}
+.edit-index {padding:24px;align-self:end}
+.edit-index h2 {font:600 25px/1.2 "Playfair Display",Georgia,serif;margin:10px 0 16px}
+.edit-index a {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid rgba(255,214,138,.26);text-decoration:none;font-size:13px}
+.edit-index a span {color:#f5c14b;flex:none}
+.edit-index a:hover {color:#f5c14b}
+.edit-index p {color:#e5d6dd;font-size:12px;line-height:1.6;margin-bottom:0}
+.edit-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.edit-grid .editorial {min-width:0;border:1px solid rgba(255,214,138,.34);border-radius:22px;padding:clamp(19px,2.8vw,32px);background:linear-gradient(145deg,rgba(38,23,62,.90),rgba(20,12,34,.94));box-shadow:0 16px 45px rgba(8,4,24,.24);display:flex;flex-direction:column}
+.edit-grid .editorial h2 {font-size:clamp(28px,3.1vw,44px);overflow-wrap:anywhere}
+.edit-grid .editorial .deck {font-size:21px}
+.edit-grid .editorial .text-link {margin-top:auto;align-self:flex-start;font-size:19px}
+.edit-grid .editorial p {margin-bottom:20px}
+.edit-section-label {margin:0 0 18px;color:#fbe3ae;letter-spacing:.22em;font-size:12px;text-transform:uppercase}
+.edit-signup-card {padding:clamp(24px,4vw,48px);border:1px solid rgba(255,214,138,.42)!important;border-radius:22px;background:linear-gradient(140deg,#fff2e0,#ead9c2);color:#241832;box-shadow:0 20px 70px rgba(8,4,24,.3)}
+.edit-signup-card .eyebrow {color:#674b20}
+.edit-signup-card .quiet-note {color:#42344b;border-color:#9c7630}
+.edit-signup-card input[type=email] {background:#fffaf3;color:#241832;border-color:#8c7764}
+.edit-signup-card button {background:#241832;color:#fff2e0;border-radius:10px}
+.edit-signup-card button:disabled {opacity:.65;cursor:not-allowed}
+.edit-signup-card [role=status] {font-size:13px;font-weight:600}
+.edit-signup-card label {display:block;line-height:1.6}
+.edit-signup-card input[type=checkbox] {width:19px;height:19px;accent-color:#5f3b89;vertical-align:middle}
+.edit-transaction {min-height:100svh;display:flex;flex-direction:column;background:linear-gradient(100deg,rgba(7,5,16,.82),rgba(15,9,25,.70)),url('/assets/home-scene.webp') center/cover fixed;color:#fff2e0;font:1rem/1.65 Sora,system-ui,sans-serif}
+.edit-transaction header,.edit-transaction footer {padding:20px clamp(18px,5vw,75px);border-color:rgba(255,226,172,.34);background:rgba(16,9,28,.46)}
+.edit-transaction main {width:min(760px,calc(100% - 36px));padding:clamp(25px,5vw,56px);margin:auto;min-height:0}
+.edit-transaction h1 {font:600 clamp(2.5rem,6vw,4.6rem)/1.06 "Playfair Display",Georgia,serif;letter-spacing:-.045em}
+.edit-transaction button {border-radius:10px;background:linear-gradient(180deg,#ffe2a3,#f5c14b)}
+.edit-transaction button[hidden] {display:none}
+.edit-transaction button:disabled {opacity:.65}
+.edit-transaction [role=status] {border-top:1px solid rgba(255,214,138,.32);padding-top:16px;color:#fbe3ae}
+.edit-transaction .edit-kicker {font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#fbe3ae}
+.edit-transaction footer {margin-top:30px;font-size:12px}
+@media(max-width:960px) {.edit-feature {grid-template-columns:1fr}.edit-index {max-width:620px}.edit-grid {grid-template-columns:1fr}.edit-grid .editorial h2 {font-size:clamp(30px,5vw,48px)}}
+@media(max-width:480px) {.edit-brand {gap:8px}.edit-crown {width:29px;height:22px}.edit-imprint {font-size:9px;padding-left:8px}.edit-index {padding:18px}.edit-grid .editorial {padding:21px}}
+@media(prefers-reduced-motion:reduce) {.edit-glass,.edit-grid .editorial {scroll-behavior:auto;transition:none}}
+@media print {.edit-index,.edit-signup-card,.edit-section-label {display:none!important}.edit-feature,.edit-grid {display:block;margin:0}.edit-grid .editorial {display:block;background:none;color:#17131c;border:0;border-top:1pt solid #c5b9a1;border-radius:0;box-shadow:none;backdrop-filter:none;padding:10pt 0;break-inside:avoid}.edit-grid .editorial h2 {font-size:20pt}.edit-grid .editorial .deck {font-size:12pt;color:#413346}.edit-brand,.edit-wordmark strong,.edit-imprint {color:#17131c}.edit-wordmark small {color:#594518}.edit-crown {filter:none}}
