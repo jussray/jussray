@@ -145,3 +145,19 @@ test('manual visual preferences preserve the regional clock result and do not in
   assert.equal(regionalEvent(new Date(2026,9,31),'US'),'halloween');
   assert.equal(regionalEvent(new Date(2026,9,31),'JP'),'');
 });
+
+import { atmospherePanelLabels } from '../site/assets/atmosphere.mjs';
+test('adaptive panel labels follow all supported visitor languages and reject unsupported locale keys',()=>{
+  const titles={"en":"Adaptive Atmosphere","es":"Atmósfera adaptativa","fr":"Atmosphère adaptative","de":"Adaptive Atmosphäre","pt":"Atmosfera adaptativa","ja":"適応型の雰囲気","ar":"أجواء متكيّفة"};
+  const keys=Object.keys(atmospherePanelLabels('en'));
+  for(const [language,title] of Object.entries(titles)){
+    const labels=atmospherePanelLabels(language);
+    assert.equal(labels.title,title);
+    assert.deepEqual(Object.keys(labels),keys);
+    for(const key of keys)assert.ok(typeof labels[key]==='string'&&labels[key].length>0,language+': '+key);
+  }
+  assert.equal(atmospherePanelLabels('ja-JP').winter,'冬');
+  assert.equal(atmospherePanelLabels('ar').close,'إغلاق');
+  assert.deepEqual(atmospherePanelLabels('constructor'),atmospherePanelLabels('en'));
+  assert.deepEqual(atmospherePanelLabels('xx'),atmospherePanelLabels('en'));
+});
