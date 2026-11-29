@@ -449,6 +449,11 @@ for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'tablet', w: 834, h: 1
   say(/Work with Juss Rayy/i.test(serviceText) && !/Sajay|Juss Digital/i.test(serviceText), `${vp.n}: current Juss identity only`);
   say(['$49','$149','$399'].every((x) => serviceText.includes(x)), `${vp.n}: three fixed-price service offers`);
   say((await servicePage.locator('a[href^="mailto:founder@jussco.company"]').count()) === 4, `${vp.n}: company email inquiry paths`);
+  const repairStages = await servicePage.locator('#repair-flow [data-repair-stage]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-repair-stage')));
+  say(JSON.stringify(repairStages) === JSON.stringify(['scope','reproduce','local-proof','live-fix','live-proof','receipt']), `${vp.n}: local proof precedes authorized live fix and live readback`);
+  say((await servicePage.locator('#health-check').innerText()).includes('Proposed introductory option · $25'), `${vp.n}: health check is a separate proposed offer`);
+  say((await servicePage.locator('#repair-flow a[href="#start"]').count()) === 1, `${vp.n}: repair request uses existing inquiry route`);
+  say(/does not automatically edit an external website/i.test(serviceText), `${vp.n}: repair authority boundary remains visible`);
   say((await servicePage.locator('a[href*="linkedin.com/in/juss-rayy"]').count()) === 1, `${vp.n}: founder LinkedIn inquiry path`);
   say((await servicePage.locator('a[href*="PORTFOLIO_CASE_STUDIES.md"]').count()) === 1, `${vp.n}: case-study proof path`);
   say((await servicePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) === 0, `${vp.n}: services no horizontal overflow`);
