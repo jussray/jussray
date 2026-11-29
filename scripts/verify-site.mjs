@@ -744,6 +744,10 @@ for(const locale of ['ja-JP','ar','es-ES']){
     say(await page.evaluate(()=>!document.documentElement.dataset.holiday),tag+': holiday opt-out');
     await page.locator('.atmo-panel [data-k=holidays]').check();
     await page.keyboard.press('Escape');
+    await page.setViewportSize({width:800,height:1000});
+    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter-portrait.svg')),tag+': portrait tablet retains edge scenery');
+    await page.setViewportSize({width:1024,height:1024});
+    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter-portrait.svg')),tag+': square viewport retains edge scenery');
     await page.setViewportSize({width:1440,height:900});
     say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter.svg')),tag+': landscape restores wide artwork');
     await page.setViewportSize({width:390,height:844});
