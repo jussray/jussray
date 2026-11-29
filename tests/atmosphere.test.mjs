@@ -161,3 +161,23 @@ test('adaptive panel labels follow all supported visitor languages and reject un
   assert.deepEqual(atmospherePanelLabels('constructor'),atmospherePanelLabels('en'));
   assert.deepEqual(atmospherePanelLabels('xx'),atmospherePanelLabels('en'));
 });
+
+
+test('seven original seasonal/holiday scene layers are mapped and mirrored without external resources',()=>{
+  const css=readFileSync(new URL('../site/assets/studio-world.css',import.meta.url),'utf8');
+  assert.equal(css,readFileSync(new URL('../site/games/assets/studio-world.css',import.meta.url),'utf8'));
+  const names=["spring","summer","autumn","winter","halloween","winter-lights","new-year"];
+  const contents=[];
+  for(const name of names){
+    const filename='scene-art-'+name+'.svg';
+    const asset=readFileSync(new URL('../site/assets/'+filename,import.meta.url),'utf8');
+    assert.equal(asset,readFileSync(new URL('../site/games/assets/'+filename,import.meta.url),'utf8'));
+    assert.match(asset,/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 1600 900"/);
+    assert.doesNotMatch(asset,/<script|<foreignObject|(?:href|src)=/i);
+    const type=['spring','summer','autumn','winter'].includes(name)?'season':'holiday';
+    assert.ok(css.includes('html[data-'+type+'='+name+'] .studio-sky::'+(type==='season'?'before':'after')));
+    assert.ok(css.includes('/assets/'+filename));
+    contents.push(asset);
+  }
+  assert.equal(new Set(contents).size,7);
+});
