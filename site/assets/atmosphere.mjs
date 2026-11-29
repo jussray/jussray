@@ -1,5 +1,19 @@
-/* Shared visual atmosphere; public visitors cannot choose a season. */
+/* Shared atmosphere: local time owns the environment; visitor preferences override visual styling only. */
 const southernZones = /^(Australia\/|Pacific\/(Auckland|Chatham)|America\/(Argentina\/|Buenos_Aires|Santiago|Montevideo)|Africa\/(Johannesburg|Maseru|Mbabane))/;
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+export const MOODS = ['violet', 'rose', 'amber', 'emerald', 'sky'];
+export const DEFAULT_PREFS = Object.freeze({ adaptive: true, season: 'auto', mood: 'violet', intensity: 70, holidays: true, reduceMotion: false });
+const KEY = 'jc-atmosphere-v1';
+const LABEL = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter', halloween: 'Halloween', 'winter-lights': 'Christmas', 'new-year': "New Year's" };
+
+const PANEL_KEYS = ["title","close","lede","adaptive","adaptiveHelp","season","auto","mood","intensity","holidays","holidayHelp","reduce","reduceHelp","preview","note","now","automatic","chosen","button","spring","summer","autumn","winter","halloween","winter-lights","new-year","violet","rose","amber","emerald","sky","visualPreview","independence-day","canada-day","national-day","unity-day","foundation-day","thanksgiving"];
+const PANEL_ROWS = {"en":["Adaptive Atmosphere","Close","A living experience that adapts to the season, holidays and your own style.","Adaptive Theme","Automatically show regional holiday themes","Preferred Season","Auto (Recommended)","Colour Mood","Visual Intensity","Holiday Themes","Regional holidays and seasonal events","Reduce Motion","Stills the falling petals, leaves and snow","Theme Preview","Daylight follows the local clock or optional daylight mode. Seasons change particles and glow. Your choices stay in this browser only.","Now showing","automatic","your choice","Adaptive","Spring","Summer","Autumn","Winter","Halloween","Christmas","New Year's","Violet","Rose","Amber","Emerald","Sky","Visual preview","Independence Day","Canada Day","National Day","Unity Day","Foundation Day","Thanksgiving"],"es":["Atmósfera adaptativa","Cerrar","Una experiencia viva que se adapta a la estación, las fiestas y tu estilo.","Tema adaptativo","Mostrar automáticamente las fiestas regionales","Estación preferida","Auto (recomendado)","Tono de color","Intensidad visual","Temas festivos","Fiestas regionales y eventos estacionales","Reducir movimiento","Detiene la caída de pétalos, hojas y nieve","Vista previa del tema","La luz sigue el reloj local o el modo solar opcional. Las estaciones cambian las partículas y el brillo. Tus preferencias se guardan solo en este navegador.","Ahora se muestra","automático","tu elección","Adaptativo","Primavera","Verano","Otoño","Invierno","Halloween","Navidad","Año Nuevo","Violeta","Rosa","Ámbar","Esmeralda","Celeste","Vista previa visual","Día de la Independencia","Día de Canadá","Fiesta nacional","Día de la Unidad","Día de la Fundación","Acción de Gracias"],"fr":["Atmosphère adaptative","Fermer","Une expérience vivante qui s’adapte à la saison, aux fêtes et à votre style.","Thème adaptatif","Afficher automatiquement les fêtes régionales","Saison préférée","Auto (recommandé)","Ambiance colorée","Intensité visuelle","Thèmes festifs","Fêtes régionales et événements saisonniers","Réduire les animations","Arrête la chute des pétales, feuilles et flocons","Aperçu du thème","La lumière suit l’heure locale ou le mode solaire facultatif. Les saisons modifient les particules et la lueur. Vos choix restent dans ce navigateur.","Affichage actuel","automatique","votre choix","Adaptatif","Printemps","Été","Automne","Hiver","Halloween","Noël","Nouvel An","Violet","Rose","Ambre","Émeraude","Bleu ciel","Aperçu visuel","Fête de l’indépendance","Fête du Canada","Fête nationale","Jour de l’unité","Jour de la fondation","Action de grâce"],"de":["Adaptive Atmosphäre","Schließen","Ein lebendiges Erlebnis, das sich an Jahreszeit, Feiertage und deinen Stil anpasst.","Adaptives Design","Regionale Feiertage automatisch anzeigen","Bevorzugte Jahreszeit","Auto (empfohlen)","Farbstimmung","Visuelle Intensität","Feiertagsdesigns","Regionale Feiertage und saisonale Ereignisse","Bewegung reduzieren","Stoppt fallende Blüten, Blätter und Schnee","Designvorschau","Das Licht folgt der Ortszeit oder dem optionalen Sonnenmodus. Jahreszeiten ändern Partikel und Leuchten. Deine Einstellungen bleiben in diesem Browser.","Aktuelle Ansicht","automatisch","deine Wahl","Adaptiv","Frühling","Sommer","Herbst","Winter","Halloween","Weihnachten","Neujahr","Violett","Rosa","Bernstein","Smaragd","Himmelblau","Visuelle Vorschau","Unabhängigkeitstag","Kanadatag","Nationalfeiertag","Tag der Einheit","Gründungstag","Erntedankfest"],"pt":["Atmosfera adaptativa","Fechar","Uma experiência viva que se adapta à estação, aos feriados e ao teu estilo.","Tema adaptativo","Mostrar automaticamente feriados regionais","Estação preferida","Auto (recomendado)","Tonalidade","Intensidade visual","Temas festivos","Feriados regionais e eventos sazonais","Reduzir movimento","Para a queda de pétalas, folhas e neve","Prévia do tema","A luz segue o relógio local ou o modo solar opcional. As estações alteram partículas e brilho. As escolhas ficam apenas neste navegador.","Agora a mostrar","automático","a tua escolha","Adaptativo","Primavera","Verão","Outono","Inverno","Halloween","Natal","Ano Novo","Violeta","Rosa","Âmbar","Esmeralda","Azul-céu","Prévia visual","Dia da Independência","Dia do Canadá","Dia Nacional","Dia da Unidade","Dia da Fundação","Ação de Graças"],"ja":["適応型の雰囲気","閉じる","季節、祝日、自分の好みに合わせて変化する体験。","自動テーマ","地域の祝日テーマを自動で表示","好みの季節","自動（推奨）","色の雰囲気","演出の強さ","祝日テーマ","地域の祝日と季節の行事","動きを減らす","花びら、葉、雪が落ちる動きを止めます","テーマのプレビュー","明るさは現地時刻または任意の日照モードに従います。季節によって粒子と光の演出が変わります。設定はこのブラウザー内にのみ保存されます。","現在の表示","自動","選択した設定","雰囲気設定","春","夏","秋","冬","ハロウィーン","クリスマス","新年","紫","ピンク","琥珀","エメラルド","空色","表示プレビュー","独立記念日","カナダの日","建国・国民の日","統一記念日","建国記念日","感謝祭"],"ar":["أجواء متكيّفة","إغلاق","تجربة حيّة تتكيّف مع الفصل والأعياد وأسلوبك.","المظهر المتكيّف","عرض مظاهر الأعياد الإقليمية تلقائيًا","الفصل المفضّل","تلقائي (موصى به)","طابع اللون","كثافة المؤثرات","مظاهر الأعياد","الأعياد الإقليمية والمناسبات الموسمية","تقليل الحركة","يوقف تساقط البتلات والأوراق والثلج","معاينة المظهر","يتبع ضوء النهار التوقيت المحلي أو الوضع الشمسي الاختياري. تغيّر الفصول الجسيمات والتوهج. تبقى اختياراتك في هذا المتصفح فقط.","المعروض الآن","تلقائي","اختيارك","الأجواء","الربيع","الصيف","الخريف","الشتاء","الهالوين","عيد الميلاد","رأس السنة","بنفسجي","وردي","كهرماني","زمردي","أزرق سماوي","معاينة بصرية","عيد الاستقلال","يوم كندا","اليوم الوطني","يوم الوحدة","يوم التأسيس","عيد الشكر"]};
+export function atmospherePanelLabels(locale = 'en') {
+  const {language} = resolveVisitorLocale([locale]);
+  const row = PANEL_ROWS[language];
+  return Object.fromEntries(PANEL_KEYS.map((key,index) => [key,row[index]]));
+}
+
 export function seasonFor(date = new Date(), zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '') {
   const month = zone ? Number(new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'numeric',calendar:'gregory'}).format(date))-1 : date.getMonth();
   let index = month === 11 || month < 2 ? 0 : month < 5 ? 1 : month < 8 ? 2 : 3;
@@ -8,11 +22,43 @@ export function seasonFor(date = new Date(), zone = Intl.DateTimeFormat().resolv
 }
 export function holidayFor(date = new Date()) {
   const m = date.getMonth() + 1, d = date.getDate();
+  if (m === 10 && d === 31) return 'halloween';
   if (m === 12 && d >= 20 && d <= 26) return 'winter-lights';
   if (m === 12 && d >= 31 || m === 1 && d === 1) return 'new-year';
   return '';
 }
 
+/* Turns stored preferences into what the page shows. Bad or tampered values fall back to defaults. */
+export function cleanPrefs(raw) {
+  const p = { ...DEFAULT_PREFS };
+  if (raw && typeof raw === 'object') {
+    if (typeof raw.adaptive === 'boolean') p.adaptive = raw.adaptive;
+    if (raw.season === 'auto' || SEASONS.includes(raw.season)) p.season = raw.season;
+    if (MOODS.includes(raw.mood)) p.mood = raw.mood;
+    if (Number.isFinite(raw.intensity)) p.intensity = Math.min(100, Math.max(0, Math.round(raw.intensity)));
+    if (typeof raw.holidays === 'boolean') p.holidays = raw.holidays;
+    if (typeof raw.reduceMotion === 'boolean') p.reduceMotion = raw.reduceMotion;
+  }
+  return p;
+}
+export function resolveAtmosphere(prefs = DEFAULT_PREFS, date = new Date(), zone = '', automatic = {}) {
+  const p = cleanPrefs(prefs);
+  const season = p.season === 'auto' ? (automatic.season ?? seasonFor(date, zone)) : p.season;
+  const holiday = p.adaptive && p.holidays ? (automatic.holiday ?? holidayFor(date)) : '';
+  return { season, holiday, mood: p.mood, intensity: p.intensity / 100, reduceMotion: p.reduceMotion, label: LABEL[holiday || season] || holiday || season };
+}
+function loadPrefs() { try { return cleanPrefs(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch { return { ...DEFAULT_PREFS }; } }
+function savePrefs(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private window: keep the choice for this visit only */ } }
+
+const COLORS = {
+  spring: 'rgba(255,204,224,A)', summer: 'rgba(255,222,141,A)', autumn: 'rgba(255,170,80,A)', winter: 'rgba(239,247,255,A)',
+  halloween: ['rgba(255,140,40,A)', 'rgba(170,110,255,A)'], 'winter-lights': ['rgba(255,226,157,A)', 'rgba(255,90,90,A)', 'rgba(120,220,140,A)'],
+  'new-year': ['rgba(255,226,157,A)', 'rgba(255,120,220,A)', 'rgba(120,200,255,A)']
+};
+const MOOD_GLOW = { violet: '150,95,255', rose: '255,95,150', amber: '255,170,60', emerald: '60,200,140', sky: '80,160,255' };
+
+
+let visitorPrefs = loadPrefs();
 export function timePhase(date = new Date(), zone) {
   const h = zone ? Number(new Intl.DateTimeFormat('en-GB', {timeZone:zone,hour:'numeric',hourCycle:'h23'}).format(date)) : date.getHours();
   return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night';
@@ -34,6 +80,7 @@ export function solarPhase(date, coords) {
 export function regionalEvent(date, region) {
   const m=date.getMonth()+1,d=date.getDate();
   if(m===1&&d===1||m===12&&d===31)return 'new-year';
+  if (m===10&&d===31&&['US','CA','GB','IE','AU','NZ'].includes(region)) return 'halloween';
   if (region==='US'&&m===7&&d===4) return 'independence-day';
   if (region==='CA'&&m===7&&d===1) return 'canada-day';
   if (region==='FR'&&m===7&&d===14) return 'national-day';
@@ -116,6 +163,7 @@ function startLocalTime() {
   const root = document.documentElement;
   const {locale,language,region:localeRegion} = resolveVisitorLocale(navigator.languages?.length?navigator.languages:[navigator.language||'en']);
   let skyState=null;
+  const panelText = atmospherePanelLabels(language);
   const labels = localeLabels[language], phases = ['dawn','day','sunset','night'];
   let coords = null, pending = false, request = 0, unavailable = false, lastMinute = '';
   // Remember consent to daylight mode, never the location itself.
@@ -168,15 +216,18 @@ function startLocalTime() {
     lastMinute = signature;
     let season = seasonFor(date, zone);
     if (coords) { const m = date.getMonth(), idx = m===11||m<2?0:m<5?1:m<8?2:3; season = ['winter','spring','summer','autumn'][(idx+(coords.latitude<0?2:0))%4]; }
-    root.dataset.season = season;
-    const event = regionalEvent(date, region);
-    if (event) root.dataset.holiday = event; else delete root.dataset.holiday;
+    const visual = resolveAtmosphere(visitorPrefs, date, zone, {season, holiday: regionalEvent(date, region)});
+    root.dataset.season = visual.season;
+    if (visual.holiday) root.dataset.holiday = visual.holiday; else delete root.dataset.holiday;
+    root.dataset.mood = visual.mood;
+    root.style.setProperty('--atmo-intensity', String(visual.intensity));
+    if (visual.reduceMotion) root.dataset.motion = 'reduced'; else delete root.dataset.motion;
     clock.dateTime = date.toISOString();
     clock.textContent = formatLocalDateTime(date, locale);
     const m=date.getMonth(), sm=m===11||m<2?11:m-(m+1)%3;
     const from=new Date(date.getFullYear()-(m<2?1:0),sm,1), to=new Date(from.getFullYear(),from.getMonth()+3,0);
     const fmt = new Intl.DateTimeFormat(locale,{month:'short',day:'numeric'});
-    for (const el of document.querySelectorAll('#seasonWindow,#season-window')) { el.textContent=fmt.format(from)+' – '+fmt.format(to); el.lang=locale; }
+    for (const el of document.querySelectorAll('#seasonWindow,#season-window')) { el.textContent=visitorPrefs.season==='auto'?fmt.format(from)+' – '+fmt.format(to):panelText.visualPreview+': '+panelText[visitorPrefs.season]; el.lang=visitorPrefs.season==='auto'?locale:language; el.dir='auto'; }
   }
   function apply(phase) {
     if (root.dataset.tod !== phase) root.dataset.tod = phase;
@@ -190,6 +241,7 @@ function startLocalTime() {
     toggle.title = unavailable ? labels[7] : labels[4];
   }
   const sync = () => { const date = new Date(); updateEnvironment(date); apply(state.read(date)); };
+  document.addEventListener('atmosphere:preferences', () => { lastMinute=''; sync(); });
   for (const button of document.querySelectorAll('#atmo, #atmo-cycle')) {
     button.title = labels[8];
     for (const el of button.querySelectorAll('small')) if (el.textContent.trim().toLowerCase()==='current atmosphere') localize(el, labels[9]);
@@ -275,6 +327,12 @@ export function startAtmosphere() {
   const scene = homeStage || document.body;
   scene.append(canvas);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => reduced.matches || visitorPrefs.reduceMotion;
+  let prefs = visitorPrefs;
+  const currentVisual = () => resolveAtmosphere(visitorPrefs, new Date(), '', {season: root.dataset.season, holiday: root.dataset.holiday || ''});
+  let state = currentVisual();
+  function visualOpacity() { canvas.style.opacity = visitorPrefs.intensity === 0 ? '0' : String(.2 + visitorPrefs.intensity * .0055); }
+
   let width = 0, height = 0, particles = [], lights = [], frame = 0, last = 0;
   let pageVisible = false;
   function resize() {
@@ -284,8 +342,9 @@ export function startAtmosphere() {
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const count = Math.min(width < 700 ? 12 : 22, Math.max(8, Math.floor(width / 65)));
-    particles = Array.from({length: count}, () => ({x: Math.random()*width,y:Math.random()*height,r:1.5+Math.random()*3,s:.25+Math.random()*.55, phase:Math.random()*6.28}));
+    const baseCount = Math.min(width < 700 ? 12 : 22, Math.max(8, Math.floor(width / 65)));
+    const count = Math.round(baseCount * (.35 + visitorPrefs.intensity / 100));
+    particles = Array.from({length: count}, (_,i) => ({x: Math.random()*width,y:Math.random()*height,r:1.5+Math.random()*3,s:.25+Math.random()*.55, phase:Math.random()*6.28,tone:i}));
     // Time-of-day layer, kept small: stars and fireflies, sunset embers, water glints, dawn mist.
     lights = Array.from({length: width < 700 ? 14 : 26}, () => ({x: Math.random()*width, y: Math.random()*height, u: Math.random(), v: Math.random(), phase: Math.random()*6.28}));
   }
@@ -336,16 +395,21 @@ export function startAtmosphere() {
   }
   function tick(time) {
     frame = 0;
-    if (!pageVisible || document.hidden || reduced.matches) return;
+    if (!pageVisible || document.hidden || still()) return;
     frame = requestAnimationFrame(tick);
     if (time - last < 40) return;
     last = time; context.clearRect(0,0,width,height);
     const season = root.dataset.season, holiday = root.dataset.holiday;
+    const rgb = MOOD_GLOW[visitorPrefs.mood];
+    const tint = context.createRadialGradient(width/2,height*.45,Math.min(width,height)*.25,width/2,height*.45,Math.max(width,height)*.75);
+    tint.addColorStop(0,`rgba(${rgb},0)`); tint.addColorStop(1,`rgba(${rgb},${visitorPrefs.intensity/1000})`);
+    context.fillStyle=tint; context.fillRect(0,0,width,height);
     for (const p of particles) {
       p.y += p.s; p.x += Math.sin(time/1800+p.phase)*.27;
       if (p.y > height+10) {p.y=-10; p.x=Math.random()*width;}
       if (p.x < -10) p.x=width+10; else if (p.x>width+10) p.x=-10;
-      context.fillStyle = holiday && p.r < 3 ? 'rgba(255,226,157,.65)' : season === 'winter' ? 'rgba(239,247,255,.6)' : season === 'spring' ? 'rgba(255,204,224,.5)' : season === 'summer' ? 'rgba(255,222,141,.32)' : 'rgba(255,178,91,.5)';
+      const colors = COLORS[holiday] || COLORS[season] || COLORS.autumn;
+      context.fillStyle = (Array.isArray(colors)?colors[p.tone%colors.length]:colors).replace('A',holiday?.length?'.65':season==='summer'?'.32':'.55');
       context.beginPath();
       if (season === 'autumn' || season === 'spring') context.ellipse(p.x,p.y,p.r,p.r*.48,time/2500+p.phase,0,Math.PI*2);
       else context.arc(p.x,p.y,p.r*(season === 'summer' ? .45 : .7),0,Math.PI*2);
@@ -356,8 +420,83 @@ export function startAtmosphere() {
   function sync() {
     cancelAnimationFrame(frame); frame = 0; last = 0;
     context.clearRect(0,0,width,height);
-    if (pageVisible && !reduced.matches) frame = requestAnimationFrame(tick);
+    visualOpacity();
+    if (pageVisible && !still()) frame = requestAnimationFrame(tick);
   }
+  function update(next) {
+    visitorPrefs = cleanPrefs({...visitorPrefs,...next}); prefs = visitorPrefs; savePrefs(visitorPrefs);
+    document.dispatchEvent(new CustomEvent('atmosphere:preferences'));
+    resize(); sync(); render();
+  }
+  /* Settings panel: opened by any [data-atmo-settings] control, or the button added beside the atmosphere card. */
+  if (!document.querySelector('link[href$="/assets/atmosphere.css"]')) {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/atmosphere.css'; document.head.append(css);
+  }
+  const panel = document.createElement('div');
+  panel.className = 'atmo-panel'; panel.hidden = true;
+  const panelLanguage = root.dataset.interfaceLocale || 'en';
+  const t = atmospherePanelLabels(panelLanguage);
+  panel.lang = panelLanguage; panel.dir = panelLanguage === 'ar' ? 'rtl' : 'ltr';
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-labelledby', 'atmoPanelTitle');
+  panel.innerHTML = `<div class="atmo-sheet">
+  <div class="atmo-head"><h2 id="atmoPanelTitle">${t.title}</h2><button type="button" class="atmo-x" data-close aria-label="${t.close}">×</button></div>
+  <p class="atmo-lede">${t.lede}</p>
+  <p class="atmo-now" aria-live="polite"></p>
+  <label class="atmo-row"><span><b>${t.adaptive}</b><small>${t.adaptiveHelp}</small></span><input type="checkbox" role="switch" data-k="adaptive"></label>
+  <label class="atmo-field"><b>${t.season}</b><select data-k="season"><option value="auto">${t.auto}</option>${SEASONS.map(s => `<option value="${s}">${t[s]}</option>`).join('')}</select></label>
+  <fieldset class="atmo-field"><legend><b>${t.mood}</b></legend><div class="atmo-moods">${MOODS.map(m => `<button type="button" class="atmo-mood" data-mood="${m}" aria-label="${t[m]}" aria-pressed="false"></button>`).join('')}</div></fieldset>
+  <label class="atmo-field"><b>${t.intensity}</b><input type="range" min="0" max="100" step="5" data-k="intensity"></label>
+  <label class="atmo-row"><span><b>${t.holidays}</b><small>${t.holidayHelp}</small></span><input type="checkbox" role="switch" data-k="holidays"></label>
+  <label class="atmo-row"><span><b>${t.reduce}</b><small>${t.reduceHelp}</small></span><input type="checkbox" role="switch" data-k="reduceMotion"></label>
+  <fieldset class="atmo-field"><legend><b>${t.preview}</b></legend><div class="atmo-previews">${SEASONS.map(s => `<button type="button" class="atmo-preview" data-season="${s}" aria-pressed="false">${t[s]}</button>`).join('')}</div></fieldset>
+  <p class="atmo-note">${t.note}</p>
+</div>`;
+  document.body.append(panel);
+  const $ = (s) => panel.querySelector(s);
+  let opener = null;
+  function render() {
+    prefs = visitorPrefs; state = currentVisual();
+    $('[data-k=adaptive]').checked = prefs.adaptive;
+    $('[data-k=season]').value = prefs.season;
+    $('[data-k=intensity]').value = String(prefs.intensity);
+    $('[data-k=holidays]').checked = prefs.holidays;
+    $('[data-k=holidays]').disabled = !prefs.adaptive;
+    $('[data-k=reduceMotion]').checked = prefs.reduceMotion;
+    panel.querySelectorAll('.atmo-mood').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mood === prefs.mood)));
+    panel.querySelectorAll('.atmo-preview').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.season === state.season)));
+    $('.atmo-now').textContent = `${t.now}: ${t[state.holiday || state.season] || state.label} (${prefs.season === 'auto' ? t.automatic : t.chosen})`;
+  }
+  panel.addEventListener('change', (e) => {
+    const k = e.target.dataset.k; if (!k) return;
+    update({ [k]: e.target.type === 'checkbox' ? e.target.checked : k === 'intensity' ? Number(e.target.value) : e.target.value });
+  });
+  panel.addEventListener('click', (e) => {
+    if (e.target === panel || e.target.closest('[data-close]')) return close();
+    const mood = e.target.closest('.atmo-mood'); if (mood) return update({ mood: mood.dataset.mood });
+    const prev = e.target.closest('.atmo-preview'); if (prev) return update({ season: prev.dataset.season });
+  });
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const items = [...panel.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')];
+    const first=items[0], last=items.at(-1);
+    if (e.shiftKey && document.activeElement===first) { e.preventDefault(); last?.focus(); }
+    else if (!e.shiftKey && document.activeElement===last) { e.preventDefault(); first?.focus(); }
+  });
+  function open(from) { opener = from || document.activeElement; render(); panel.hidden = false; $('[data-k=adaptive]').focus(); }
+  function close() { panel.hidden = true; if (opener && opener.focus) opener.focus(); }
+  const openSettings = (e) => { const t = e.target.closest('[data-atmo-settings]'); if (t) { e.preventDefault(); open(t); } };
+  document.addEventListener('click', openSettings);
+  const card = document.querySelector('#atmo, #atmo-cycle, [data-atmo-card], .local-environment');
+  let createdButton = null;
+  if (card && !document.querySelector('[data-atmo-settings]')) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'atmo-settings-btn'; btn.dataset.atmoSettings = '';
+    btn.lang = panelLanguage; btn.dir = panel.dir; btn.setAttribute('aria-label', t.title); btn.setAttribute('aria-haspopup', 'dialog');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6z"/></svg><span></span>'; btn.querySelector('span').textContent = t.button;
+    card.insertAdjacentElement('afterend', btn); createdButton = btn;
+  }
+
   resize();
   const disposeLifecycle = bindPageLifecycle(() => {
     pageVisible = true; resize(); sync();
@@ -370,6 +509,8 @@ export function startAtmosphere() {
     disposeLifecycle();
     removeEventListener('resize', resize);
     if (reduced.removeEventListener) reduced.removeEventListener('change',sync); else reduced.removeListener(sync);
+    document.removeEventListener('click', openSettings);
+    panel.remove(); createdButton?.remove();
     canvas.remove();
   };
 }

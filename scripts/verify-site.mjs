@@ -707,6 +707,12 @@ for(const locale of ['ja-JP','ar','es-ES']){
   await page.waitForFunction(()=>!!document.documentElement.dataset.interfaceLocale);
   say(await page.locator('#landing-title .br').count()===1 && (await page.locator('#landing-title').getAttribute('lang'))===locale.split('-')[0],`${locale}: localized title retains styled span`);
   say(await page.locator('.studio-sky-layer').count()===4,`${locale}: shared landscape has four plates`);
+  const panelTitle = {'ja-JP':'適応型の雰囲気','ar':'أجواء متكيّفة','es-ES':'Atmósfera adaptativa'}[locale];
+  await page.locator('[data-atmo-settings]').first().click();
+  say(await page.locator('#atmoPanelTitle').textContent()===panelTitle, `${locale}: adaptive settings title localized`);
+  say(await page.locator('.atmo-panel').getAttribute('dir')===(locale==='ar'?'rtl':'ltr'), `${locale}: adaptive settings direction`);
+  await page.keyboard.press('Escape');
+  say(await page.locator('.atmo-panel').isHidden(), `${locale}: adaptive settings close on Escape`);
   await page.goto(url+'contact.html',{waitUntil:'load'});
   await page.waitForFunction(()=>!!document.documentElement.dataset.interfaceLocale);
   say(await page.locator('h1').getAttribute('lang')===locale.split('-')[0],`${locale}: contact page heading localized`);

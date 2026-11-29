@@ -113,3 +113,51 @@ test('website and Game Hub ship identical atmosphere modules and a real home tar
   const html = readFileSync(new URL('../site/games/index.html', import.meta.url), 'utf8');
   assert.equal((html.match(/\bid="home"/g) || []).length, 1);
 });
+
+import { resolveAtmosphere, cleanPrefs, DEFAULT_PREFS } from '../site/assets/atmosphere.mjs';
+test('Halloween runs on Oct 31 only', () => {
+  assert.equal(holidayFor(day(10,31)), 'halloween');
+  assert.equal(holidayFor(day(10,30)), '');
+  assert.equal(holidayFor(day(11,1)), '');
+});
+test('visitor preferences resolve the atmosphere (founder, 2026-11-18)', () => {
+  const oct31 = day(10,31);
+  assert.deepEqual(['season','holiday'].map(k => resolveAtmosphere(DEFAULT_PREFS, oct31, 'America/New_York')[k]), ['autumn','halloween']);
+  assert.equal(resolveAtmosphere({ ...DEFAULT_PREFS, season: 'winter' }, oct31, 'America/New_York').season, 'winter');
+  assert.equal(resolveAtmosphere({ ...DEFAULT_PREFS, holidays: false }, oct31, 'America/New_York').holiday, '');
+  assert.equal(resolveAtmosphere({ ...DEFAULT_PREFS, adaptive: false }, oct31, 'America/New_York').holiday, '');
+  assert.equal(resolveAtmosphere({ ...DEFAULT_PREFS, intensity: 40 }, oct31).intensity, 0.4);
+});
+test('tampered stored preferences fall back to safe defaults', () => {
+  assert.deepEqual(cleanPrefs({ season: '<script>', mood: 'x', intensity: 999, adaptive: 'yes' }), { ...DEFAULT_PREFS, intensity: 100 });
+  assert.deepEqual(cleanPrefs(null), { ...DEFAULT_PREFS });
+});
+
+
+test('manual visual preferences preserve the regional clock result and do not invent holidays',()=>{
+  const date=new Date('2026-11-26T18:00:00Z');
+  const auto={season:'autumn',holiday:'thanksgiving'};
+  assert.equal(resolveAtmosphere(DEFAULT_PREFS,date,'America/New_York',auto).holiday,'thanksgiving');
+  assert.equal(resolveAtmosphere({...DEFAULT_PREFS,season:'winter'},date,'America/New_York',auto).season,'winter');
+  assert.equal(resolveAtmosphere({...DEFAULT_PREFS,holidays:false},date,'America/New_York',auto).holiday,'');
+  assert.equal(resolveAtmosphere(DEFAULT_PREFS,date,'Asia/Tokyo',{season:'autumn',holiday:''}).holiday,'');
+  assert.equal(resolveAtmosphere({...DEFAULT_PREFS,reduceMotion:true,intensity:0},date,'America/New_York',auto).reduceMotion,true);
+  assert.equal(regionalEvent(new Date(2026,9,31),'US'),'halloween');
+  assert.equal(regionalEvent(new Date(2026,9,31),'JP'),'');
+});
+
+import { atmospherePanelLabels } from '../site/assets/atmosphere.mjs';
+test('adaptive panel labels follow all supported visitor languages and reject unsupported locale keys',()=>{
+  const titles={"en":"Adaptive Atmosphere","es":"Atmósfera adaptativa","fr":"Atmosphère adaptative","de":"Adaptive Atmosphäre","pt":"Atmosfera adaptativa","ja":"適応型の雰囲気","ar":"أجواء متكيّفة"};
+  const keys=Object.keys(atmospherePanelLabels('en'));
+  for(const [language,title] of Object.entries(titles)){
+    const labels=atmospherePanelLabels(language);
+    assert.equal(labels.title,title);
+    assert.deepEqual(Object.keys(labels),keys);
+    for(const key of keys)assert.ok(typeof labels[key]==='string'&&labels[key].length>0,language+': '+key);
+  }
+  assert.equal(atmospherePanelLabels('ja-JP').winter,'冬');
+  assert.equal(atmospherePanelLabels('ar').close,'إغلاق');
+  assert.deepEqual(atmospherePanelLabels('constructor'),atmospherePanelLabels('en'));
+  assert.deepEqual(atmospherePanelLabels('xx'),atmospherePanelLabels('en'));
+});
