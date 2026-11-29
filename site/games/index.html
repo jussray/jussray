@@ -854,15 +854,17 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
   async function stop(){
     try{source?.stop();}catch{}
     source=null;const prior=ctx;ctx=null;
-    if(prior)await prior.close().catch(()=>{});
     sound.setAttribute('aria-pressed','false');sound.firstChild.textContent='Off';gainNode=null;
+    if(prior)await prior.close().catch(()=>{});
   }
   sound.addEventListener('click',async()=>{
     if(ctx){await stop();return;}
+    if(document.hidden)return;
     const AudioContext=window.AudioContext||window.webkitAudioContext;
     if(!AudioContext){sound.firstChild.textContent='Unavailable';return;}
-    const next=new AudioContext();
+    let next;
     try{
+      next=new AudioContext();ctx=next;
       const buffer=next.createBuffer(1,next.sampleRate*2,next.sampleRate);
       const samples=buffer.getChannelData(0);
       for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
@@ -870,11 +872,20 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
       const low=next.createBiquadFilter();low.type='lowpass';low.frequency.value=220;
       const volume=next.createGain();volume.gain.value=level();gainNode=volume;
       src.connect(low);low.connect(volume);volume.connect(next.destination);
-      await next.resume();src.start();ctx=next;source=src;
+      await next.resume();
+      if(ctx!==next)return;
+      if(document.hidden){await stop();return;}
+      src.start();source=src;
       sound.setAttribute('aria-pressed','true');sound.firstChild.textContent='On';
-    }catch{await next.close().catch(()=>{});sound.firstChild.textContent='Unavailable';}
+    }catch{
+      if(next&&ctx!==next)return;
+      const closing=stop();
+      sound.firstChild.textContent='Unavailable';
+      await closing;
+    }
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ctx)stop();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return stop();});
+  addEventListener('pagehide',stop);
 })();
 </script>
 <script>
