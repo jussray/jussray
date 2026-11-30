@@ -42,3 +42,16 @@ test('editorial has a dedicated printable layout with readable ink and no intera
   assert.match(print, /\.editorial\s*\{[^}]*break-inside:\s*avoid/s);
   assert.match(html, /Print or save as PDF using your browser/);
 });
+
+test('all editorial pages share the company crown, wordmark, and visual stylesheet', () => {
+  for(const name of ['the-edit.html','confirm-editorial.html','unsubscribe-editorial.html']) {
+    const source=readFileSync(resolve(root,'site',name),'utf8');
+    assert.match(source,/class="edit-crown"/);
+    assert.match(source,/class="edit-imprint">The Edit</);
+    assert.match(source,/href="\/assets\/editorial-brand\.css"/);
+    assert.match(source,/noindex,nofollow/);
+  }
+  assert.match(html,/class="editorials edit-grid"/);
+  assert.match(html,/<form hidden>/);
+  assert.match(html,/Newsletter signups are not open yet/);
+});
