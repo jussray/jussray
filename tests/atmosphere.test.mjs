@@ -161,3 +161,37 @@ test('adaptive panel labels follow all supported visitor languages and reject un
   assert.deepEqual(atmospherePanelLabels('constructor'),atmospherePanelLabels('en'));
   assert.deepEqual(atmospherePanelLabels('xx'),atmospherePanelLabels('en'));
 });
+
+
+test('seven original seasonal/holiday scene layers are mapped and mirrored without external resources',()=>{
+  const css=readFileSync(new URL('../site/assets/studio-world.css',import.meta.url),'utf8');
+  assert.equal(css,readFileSync(new URL('../site/games/assets/studio-world.css',import.meta.url),'utf8'));
+  const names=["spring","summer","autumn","winter","halloween","winter-lights","new-year"];
+  const contents=[];
+  for(const name of names){
+    const filename='scene-art-'+name+'.svg';
+    const asset=readFileSync(new URL('../site/assets/'+filename,import.meta.url),'utf8');
+    assert.equal(asset,readFileSync(new URL('../site/games/assets/'+filename,import.meta.url),'utf8'));
+    assert.match(asset,/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 1600 900"/);
+    assert.doesNotMatch(asset,/<script|<foreignObject|(?:href|src)=/i);
+    const type=['spring','summer','autumn','winter'].includes(name)?'season':'holiday';
+    assert.ok(css.includes('html[data-'+type+'='+name+'] .studio-sky::'+(type==='season'?'before':'after')));
+    assert.ok(css.includes('/assets/'+filename));
+    contents.push(asset);
+  }
+  assert.equal(new Set(contents).size,7);
+});
+
+
+test('portrait artwork preserves narrow viewport edge scenery and mirrors both deployments',()=>{
+  const css=readFileSync(new URL('../site/assets/studio-world.css',import.meta.url),'utf8');
+  assert.match(css,/@media\(max-aspect-ratio: 5\/4\)/);
+  for(const name of ["spring","summer","autumn","winter","halloween","winter-lights","new-year"]){
+    const file='scene-art-'+name+'-portrait.svg';
+    const svg=readFileSync(new URL('../site/assets/'+file,import.meta.url),'utf8');
+    assert.equal(svg,readFileSync(new URL('../site/games/assets/'+file,import.meta.url),'utf8'));
+    assert.match(svg,/viewBox="0 0 450 900" preserveAspectRatio="xMidYMid meet"/);
+    assert.doesNotMatch(svg,/<script|<foreignObject|(?:href|src)=/i);
+    assert.ok(css.includes('/assets/'+file));
+  }
+});

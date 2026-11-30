@@ -725,6 +725,51 @@ for(const locale of ['ja-JP','ar','es-ES']){
   say(await page.locator('h1').getAttribute('lang')===locale.split('-')[0],`${locale}: contact page heading localized`);
   await ctx.close();
 }
+// Seasonal scenery must remain separate from the decoded daylight plates.
+{
+  const ctx=await browser.newContext({locale:'en-US',timezoneId:'America/New_York',reducedMotion:'reduce',viewport:{width:390,height:844}});
+  const page=await ctx.newPage();
+  await page.clock.install({time:new Date('2026-10-31T16:00:00Z')});
+  for(const route of ['', 'games/index.html']){
+    await page.goto(url+route,{waitUntil:'load'});
+    await page.waitForFunction(()=>!!document.documentElement.dataset.renderedTod);
+    const tag='seasonal scenery '+(route||'home');
+    await page.locator('[data-atmo-settings]').first().click();
+    for(const season of ['spring','summer','autumn','winter']){
+      await page.locator('.atmo-panel [data-k=season]').selectOption(season);
+      const rendered=await page.evaluate(()=>({season:document.documentElement.dataset.season,art:getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage,phase:document.documentElement.dataset.renderedTod}));
+      say(rendered.season===season&&rendered.art.includes('scene-art-'+season+'-portrait.svg')&&rendered.phase==='day',tag+': '+season+' preserves daylight');
+    }
+    await page.locator('.atmo-panel [data-k=season]').selectOption('auto');
+    await page.locator('.atmo-panel [data-k=holidays]').check();
+    for(const [date,holiday] of [['2026-10-31','halloween'],['2026-12-24','winter-lights'],['2027-01-01','new-year']]){
+      await page.clock.setSystemTime(new Date(date+'T16:00:00Z'));
+      await page.clock.fastForward(2000);
+      say(await page.evaluate(h=>document.documentElement.dataset.holiday===h&&getComputedStyle(document.querySelector('.studio-sky'),'::after').backgroundImage.includes('scene-art-'+h+'-portrait.svg'),holiday),tag+': '+holiday+' uses regional art');
+    }
+    await page.locator('.atmo-panel [data-k=holidays]').uncheck();
+    say(await page.evaluate(()=>!document.documentElement.dataset.holiday),tag+': holiday opt-out');
+    await page.locator('.atmo-panel [data-k=holidays]').check();
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({width:800,height:1000});
+    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter-portrait.svg')),tag+': portrait tablet retains edge scenery');
+    await page.setViewportSize({width:1024,height:1024});
+    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter-portrait.svg')),tag+': square viewport retains edge scenery');
+    await page.setViewportSize({width:1440,height:900});
+    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter.svg')),tag+': landscape restores wide artwork');
+    await page.setViewportSize({width:390,height:844});
+    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter-portrait.svg')),tag+': portrait restores narrow artwork');
+    await page.clock.setSystemTime(new Date('2026-10-31T16:00:00Z'));
+    await page.clock.fastForward(2000);
+  }
+  for(const name of ["spring","summer","autumn","winter","halloween","winter-lights","new-year"]){
+    const response=await ctx.request.get(url+'assets/scene-art-'+name+'.svg');
+    say(response.ok(), 'seasonal artwork asset resolves: '+name);
+    const portrait=await ctx.request.get(url+'assets/scene-art-'+name+'-portrait.svg');
+    say(portrait.ok(), 'portrait artwork asset resolves: '+name);
+  }
+  await ctx.close();
+}
 // Delayed night image must not replace a successfully loaded day painting prematurely.
 {
   const ctx=await browser.newContext({timezoneId:'America/New_York',reducedMotion:'reduce'});
