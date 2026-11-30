@@ -30,11 +30,11 @@ try {
     page.on('pageerror',error=>errors.push(String(error)));
     const response=await page.goto('http://127.0.0.1:'+address.port+'/',{waitUntil:'load'});
     assert.equal(response?.status(),200);
-    assert.equal(await page.locator('#featured .featured-tile').count(),10,'six game worlds plus Se’kret Bip, StoryEngine, Founder Control Room and PromptOS (founder: actual games and apps)');
+    assert.equal(await page.locator('#featured .featured-tile').count(),9,'five game worlds plus Se’kret Bip, StoryEngine, Founder Control Room and PromptOS (founder: actual games and apps)');
     assert.deepEqual(await page.locator('#featured .featured-tile').evaluateAll(els=>els.slice(0,3).map(el=>el.querySelector('strong')?.textContent?.trim())),['SYNC','LUMORA','ChatQuest'],'first three cards match the founder Game Hub mockups');
-    assert.equal(await page.locator('#featured .featured-icon svg').count(),10,'every featured world has its glowing art (founder v3 mockups)');
-    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','In development','In development','In development','In development','Private prototype','Opening soon','Building','Building','Building'],'featured statuses match the founder mockups');
-    assert.equal(await page.locator('#games article.card').count(),6,'existing game detail cards preserved');
+    assert.equal(await page.locator('#featured .featured-icon svg').count(),9,'every featured world has its glowing art (founder v3 mockups)');
+    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','In development','In development','In development','Private prototype','Opening soon','Building','Building','Building'],'featured statuses match the founder mockups');
+    assert.equal(await page.locator('#games article.card').count(),5,'five approved game detail cards preserved');
     assert.equal(await page.locator('#games article.card:has(.tag.wait) a').count(),0,'unreleased game cards have no public play links');
     assert.equal(await page.locator('.header-tools .utility').evaluateAll(nodes=>nodes.filter(el=>getComputedStyle(el).display!=='none').every(el=>{const box=el.getBoundingClientRect();return box.width>=44&&box.height>=44;})),true,'header tools meet 44px touch targets');
     assert.equal(await page.locator('#game-hub-center').count(),1,'Game Hub Center visible in hub, not a game runtime');
