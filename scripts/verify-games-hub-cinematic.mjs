@@ -45,7 +45,7 @@ try {
     assert.deepEqual(await page.locator('#game-hub-center a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['#games','#sync-world'],'Game Hub Center links only to real destinations');
     assert.equal(await page.locator('#game-hub-center button.soon').count(),4,'Tournaments, Events, Creator Zone and Rewards are shown as coming soon, not as live features');
     assert.equal(await page.locator('#featured .tile-storyengine a, a.tile-storyengine').count(),0,'StoryEngine has no public product link until its front door is live');
-    assert.deepEqual(await page.locator('a.tile-fcr, a.tile-promptos').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['https://foundercontrolroom.org','https://github.com/jussray/promptos'],'FCR and PromptOS use their founder-declared links from worlds.json');
+    assert.deepEqual(await page.locator('a.tile-fcr, a.tile-promptos').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['https://foundercontrolroom.org','https://www.promptos.jussco.company'],'FCR and PromptOS use their founder-declared links from worlds.json');
     await page.waitForFunction(()=>document.documentElement.dataset.renderedTod==='day');
     assert.equal(await page.locator('#current-season').textContent(),'Daylight','standalone hub opens on visitor-local daylight');
     await page.locator('#library-btn').click();
@@ -70,7 +70,7 @@ try {
     assert.match(await page.locator('#search-status').innerText(),/1 game found/,'search announces the match count accessibly');
     assert.equal(await page.locator('#search-view').isVisible(),true,'search provides a jump to visible matches');
     await page.locator('#game-search').fill('promptos');
-    assert.equal(await page.locator('#search-apps a[href="https://github.com/jussray/promptos"]').count(),1,'search also finds Juss & Co apps on the featured row');
+    assert.equal(await page.locator('#search-apps a[href="https://www.promptos.jussco.company"]').count(),1,'search also finds Juss & Co apps on the featured row');
     await page.locator('#game-search').fill('storyengine');
     assert.equal(await page.locator('#search-apps a').count(),0,'StoryEngine shows in search without a link');
     assert.equal(await page.locator('#search-apps span').count(),1,'StoryEngine is listed as text only');
