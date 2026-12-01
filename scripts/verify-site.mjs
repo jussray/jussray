@@ -161,7 +161,9 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   await page.click('#home-search-toggle');await page.fill('#home-search-input','PromptOS');
   await page.waitForFunction(()=>document.querySelectorAll('#home-search-results a').length>0,null,{timeout:5000});
   say((await page.locator('#ecoTrack .eco-tile:not([hidden])').count())===1&&/1 in Our Ecosystem/.test(await page.textContent('#home-search-status')),`${vp.n}: header search filters Our Ecosystem`);
-  say((await page.locator('#home-search-results a',{hasText:'PromptOS'}).getAttribute('href'))==='https://github.com/jussray/promptos',`${vp.n}: search result uses the worlds.json link`);
+  const promptOSLink = worldsData.find(w => w.name === 'PromptOS')?.link?.url;
+  say(promptOSLink === 'https://www.promptos.jussco.company', `${vp.n}: world registry keeps the verified public PromptOS destination`);
+  say((await page.locator('#home-search-results a',{hasText:'PromptOS'}).getAttribute('href'))===promptOSLink,`${vp.n}: PromptOS search result uses the worlds.json link`);
   const hrefFor=async(q,name)=>{await page.fill('#home-search-input',q);await page.waitForFunction(n=>[...document.querySelectorAll('#home-search-results a strong')].some(s=>s.textContent===n),name,{timeout:5000});return page.locator('#home-search-results a',{has:page.locator('strong',{hasText:new RegExp('^'+name+'$')})}).first().getAttribute('href');};
   say((await hrefFor('truth compass','Truth Compass'))==='/portfolio.html',`${vp.n}: portfolio-only projects open the portfolio, never a guessed link`);
   say((await hrefFor('lumora','LUMORA'))==='https://games.jussco.company/#lumora-world',`${vp.n}: search reaches Game Hub worlds`);
