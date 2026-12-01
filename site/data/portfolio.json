@@ -49,7 +49,7 @@
       "publicLabel": "Building",
       "featured": true,
       "description": "A governed founder operating environment for intent, authority, execution, evidence, continuity and next gates.",
-      "link": "https://github.com/jussray/founder-control-room"
+      "link": "https://foundercontrolroom.org"
     },
     {
       "slug": "chief-ai-machine",
@@ -71,7 +71,7 @@
       "publicLabel": "Building",
       "featured": true,
       "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence.",
-      "link": "https://github.com/jussray/promptos"
+      "link": "https://www.promptos.jussco.company"
     },
     {
       "slug": "truth-compass",
@@ -83,7 +83,7 @@
       "publicLabel": "Published build",
       "featured": false,
       "description": "Keeps claims, evidence, observed versions, continuity markers and failure receipts separate from authority while remaining independently runnable.",
-      "link": "https://id-preview--0fa1fd0f-9ec2-4bf3-9415-79bbfd4b3917.lovable.app"
+      "link": "https://compass.jussco.company"
     },
     {
       "slug": "truth-weaver",
@@ -98,7 +98,7 @@
       "publicLabel": "Published build",
       "featured": false,
       "description": "Evidence-first legal knowledge and bounded decision support that remains educational and non-authorizing while preserving an independent product surface.",
-      "link": "https://id-preview--8ef43cd3-8d93-4494-a685-59ce0f795614.lovable.app"
+      "link": "https://truthweaver.jussco.company"
     },
     {
       "slug": "exact-match-engine",
@@ -110,7 +110,7 @@
       "publicLabel": "Published build",
       "featured": false,
       "description": "Compares claimed state with observed evidence and records mismatches, gaps and receipts through an independently runnable reconciliation surface.",
-      "link": "https://id-preview--e1436754-7a41-40bb-927c-c9a0e081e70b.lovable.app"
+      "link": "https://exactmatch.jussco.company"
     },
     {
       "slug": "living-truth",
@@ -154,7 +154,7 @@
       "publicLabel": "Building",
       "featured": true,
       "description": "Continuity, evidence history and resilience infrastructure.",
-      "link": "https://github.com/jussray/solcontinuity"
+      "link": "https://sol.jussco.company"
     },
     {
       "slug": "sleepwealth-agent",
