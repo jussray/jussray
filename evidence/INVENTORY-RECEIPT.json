@@ -1,0 +1,11 @@
+{
+  "application": "jussray",
+  "repository": "jussray/jussray",
+  "commitSHA": "17e7c00cd1a7edd75b82d299d29fea6c2ea35d9f",
+  "criterion": "Ecosystem onboarding inventory: repository inventoried at an exact head with root structure and component presence read from the portfolio audit matrix; staged export set generated from the house skill sources.",
+  "observedAt": "2026-12-02T14:04:48Z",
+  "evidenceHash": "eb49a03326f67a516498a24534d4a6790b315c4f257f083e0b55e79b88b03d49",
+  "evidenceSource": "Portfolio audit lane matrix (matrix.json) \u2014 GitHub connector readbacks at the named head; exact payload preserved in matrix.json",
+  "status": "VERIFIED",
+  "authorizationGranted": false
+}
