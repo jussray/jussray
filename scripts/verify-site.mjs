@@ -166,7 +166,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('#home-search-results a',{hasText:'PromptOS'}).getAttribute('href'))===promptOSLink,`${vp.n}: PromptOS search result uses the worlds.json link`);
   const hrefFor=async(q,name)=>{await page.fill('#home-search-input',q);await page.waitForFunction(n=>[...document.querySelectorAll('#home-search-results a strong')].some(s=>s.textContent===n),name,{timeout:5000});return page.locator('#home-search-results a',{has:page.locator('strong',{hasText:new RegExp('^'+name+'$')})}).first().getAttribute('href');};
   say((await hrefFor('truth compass','Truth Compass'))==='/portfolio.html',`${vp.n}: portfolio-only projects open the portfolio, never a guessed link`);
-  say((await hrefFor('lumora','LUMORA'))==='https://games.jussco.company/#lumora-world',`${vp.n}: search reaches Game Hub worlds`);
+  say((await hrefFor('lumora','LUMORA'))==='https://games.jussco.company/lumora/',`${vp.n}: search opens LUMORA preview`);
+  say((await hrefFor('chatquest','ChatQuest'))==='https://games.jussco.company/chatquest/',`${vp.n}: search opens ChatQuest prototype`);
   say((await hrefFor('storyengine','StoryEngine'))==='https://storyengine.jussco.company/',`${vp.n}: StoryEngine search opens its declared limited-access front door`);
   say((await hrefFor('contact','Contact'))==='/contact.html',`${vp.n}: search reaches site pages`);
   await page.fill('#home-search-input','zzqx-nothing');await page.waitForFunction(()=>/Nothing matches/.test(document.querySelector('#home-search-status').textContent),null,{timeout:5000});
@@ -536,7 +537,7 @@ for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'mobile
   const links = await page.locator('.edition a.action').evaluateAll(nodes => nodes.map(x => x.getAttribute('href')));
   say(links.length === 3 && links.includes('https://sync.jussco.company/') && links.includes('https://sync.jussco.company/chat/') && links.includes('https://sync-playtest.lovable.app/'), `games hub: ${vp.name} canonical destinations`);
   say((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `games hub: ${vp.name} no horizontal overflow`);
-  say(await page.locator('.card:has(h3:text("LUMORA")) a').count() === 0 && await page.locator('.card:has(h3:text("ChatQuest")) a').count() === 0, `games hub: ${vp.name} unreleased child games have no entry links`);
+  say(await page.locator('.card:has(h3:text("LUMORA")) a[href="/lumora/"]').count() === 1 && await page.locator('.card:has(h3:text("ChatQuest")) a[href="https://games.jussco.company/chatquest/"]').count() === 1, `games hub: ${vp.name} both approved preview entries are present`);
   say(errors.length === 0, `games hub: ${vp.name} no JS errors`);
   await page.screenshot({ path: `proof/site/games-${vp.name}.png`, fullPage: true });
   await ctx.close();
