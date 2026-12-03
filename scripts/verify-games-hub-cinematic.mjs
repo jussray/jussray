@@ -11,7 +11,9 @@ const mime = { '.html':'text/html', '.webp':'image/webp', '.jpg':'image/jpeg', '
 const server = createServer(async (req,res) => {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
-    const path = await realpath(resolve(root,url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/,'')));
+    const requested=resolve(root,url.pathname.replace(/^\\/+/,''));
+    const candidate=url.pathname==='/'?resolve(root,'index.html'):url.pathname.endsWith('/')?resolve(requested,'index.html'):requested;
+    const path = await realpath(candidate);
     if (!(path.startsWith(root+sep) || path===root) || !(await stat(path)).isFile()) throw Error('not_found');
     res.setHeader('Content-Type',mime[extname(path)] || 'application/octet-stream');
     createReadStream(path).pipe(res);
@@ -33,7 +35,7 @@ try {
     assert.equal(await page.locator('#featured .featured-tile').count(),10,'six game worlds plus Se’kret Bip, StoryEngine, Founder Control Room and PromptOS (founder: actual games and apps)');
     assert.deepEqual(await page.locator('#featured .featured-tile').evaluateAll(els=>els.slice(0,3).map(el=>el.querySelector('strong')?.textContent?.trim())),['SYNC','LUMORA','ChatQuest'],'first three cards match the founder Game Hub mockups');
     assert.equal(await page.locator('#featured .featured-icon svg').count(),10,'every featured world has its glowing art (founder v3 mockups)');
-    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','In development','In development','In development','In development','Private prototype','Opening soon','Building','Building','Building'],'featured statuses match the founder mockups');
+    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','Playable preview · 2D','In development','In development','In development','Private prototype','Opening soon','Building','Building','Building'],'featured statuses match the founder mockups');
     assert.equal(await page.locator('#games article.card').count(),6,'existing game detail cards preserved');
     assert.equal(await page.locator('#games article.card:has(.tag.wait) a').count(),0,'unreleased game cards have no public play links');
     assert.equal(await page.locator('.header-tools .utility').evaluateAll(nodes=>nodes.filter(el=>getComputedStyle(el).display!=='none').every(el=>{const box=el.getBoundingClientRect();return box.width>=44&&box.height>=44;})),true,'header tools meet 44px touch targets');
@@ -128,13 +130,8 @@ try {
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='home');
       assert.equal(await page.locator('html').getAttribute('data-hub-view'),'home','back opens the no-scroll landing');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'landing still fits after return');
-      await page.locator('#featured .featured-tile').nth(1).click();
-      await page.waitForFunction(()=>document.documentElement.dataset.hubView==='details');
-      assert.equal(await page.evaluate(()=>location.hash),'#lumora-world','featured world shortcut enters an existing upcoming game');
-      assert.equal(await page.locator('#lumora-world').isVisible(),true,'upcoming game details are shown');
-      assert.equal(await page.locator('#lumora-world a').count(),0,'unreleased world never gets a public play link');
-      await page.locator('#details-back').click();
-      await page.waitForFunction(()=>document.documentElement.dataset.hubView==='home');
+      assert.equal(await page.locator('#featured .featured-tile').nth(1).getAttribute('href'),'/lumora/','featured LUMORA tile opens the playable game route');
+      assert.equal(await page.locator('#lumora-world a[href="/lumora/"]').count(),1,'LUMORA detail card exposes one explicit preview entry');
       await page.locator('#featured .featured-tile').nth(0).click();
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='details');
       assert.equal(await page.locator('#sync-world .edition a').count(),3,'SYNC detail view retains all three actual destinations');
@@ -142,6 +139,34 @@ try {
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='home');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'featured and SYNC navigation preserve no-scroll landing');
     }
+    // Verify one real LUMORA play loop, including local save/restore.
+    const gamePage=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',locale:'en-US'});
+    const gameErrors=[];
+    gamePage.on('pageerror',error=>gameErrors.push(String(error)));
+    const gameResponse=await gamePage.goto('http://127.0.0.1:'+address.port+'/lumora/',{waitUntil:'load'});
+    assert.equal(gameResponse?.status(),200,'LUMORA directory route serves its index');
+    assert.equal(await gamePage.locator('#world').isVisible(),true,'forest canvas is visible');
+    assert.equal(await gamePage.locator('#multiplayer').isDisabled(),true,'multiplayer remains locked');
+    assert.equal(await gamePage.locator('#game-hub-back').getAttribute('href'),'/','game links back to Games Hub');
+    await gamePage.keyboard.down('ArrowRight'); await gamePage.keyboard.down('ArrowDown');
+    await gamePage.waitForTimeout(450);
+    await gamePage.keyboard.up('ArrowRight'); await gamePage.keyboard.up('ArrowDown');
+    await gamePage.waitForFunction(()=>document.querySelector('#challenge').classList.contains('open'),null,{timeout:4000});
+    const traceCanvas=gamePage.locator('#trace'); await traceCanvas.scrollIntoViewIfNeeded();
+    const traceBox=await traceCanvas.boundingBox(); assert.ok(traceBox,'tracing canvas has a visible hit area');
+    const guide=[[45,210],[130,35],[215,210],[173,122],[87,122]];
+    await gamePage.mouse.move(traceBox.x+guide[0][0],traceBox.y+guide[0][1]); await gamePage.mouse.down();
+    for(let segment=1;segment<guide.length;segment++){const from=guide[segment-1],to=guide[segment];for(let step=1;step<=10;step++){const f=step/10;await gamePage.mouse.move(traceBox.x+from[0]+(to[0]-from[0])*f,traceBox.y+from[1]+(to[1]-from[1])*f);}}
+    await gamePage.mouse.up();
+    await gamePage.waitForFunction(()=>document.querySelector('#progress').textContent==='1 / 6 symbols traced',null,{timeout:4000});
+    assert.equal(await gamePage.locator('#stars').textContent(),'10','tracing awards ten stars');
+    assert.equal(await gamePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'LUMORA has no horizontal overflow at '+label);
+    await gamePage.screenshot({path:'proof/site/lumora-'+label+'.png',fullPage:false});
+    await gamePage.reload({waitUntil:'load'});
+    assert.equal(await gamePage.locator('#progress').textContent(),'1 / 6 symbols traced','progress persists locally after reload');
+    assert.equal(await gamePage.locator('#stars').textContent(),'10','saved stars restore after reload');
+    assert.deepEqual(gameErrors,[],'LUMORA has no page script errors');
+    await gamePage.close();
     await page.screenshot({path:'proof/site/game-hub-'+label+'.png',fullPage:false});
     await page.close();
     console.log('PASS Juss & Co Games hub '+label+': site world, game isolation, assets and interactions');
