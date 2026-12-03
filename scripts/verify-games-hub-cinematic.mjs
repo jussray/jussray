@@ -11,7 +11,7 @@ const mime = { '.html':'text/html', '.webp':'image/webp', '.jpg':'image/jpeg', '
 const server = createServer(async (req,res) => {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
-    const requested=resolve(root,url.pathname.replace(/^\\/+/,''));
+    const requested=resolve(root,url.pathname.slice(1));
     const candidate=url.pathname==='/'?resolve(root,'index.html'):url.pathname.endsWith('/')?resolve(requested,'index.html'):requested;
     const path = await realpath(candidate);
     if (!(path.startsWith(root+sep) || path===root) || !(await stat(path)).isFile()) throw Error('not_found');
