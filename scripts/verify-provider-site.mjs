@@ -189,6 +189,14 @@ export function makePartialReadbackWitness(expectedHead) {
   };
 }
 
+// Provider authentication is distinct from an HTTP status on the public target.
+class ProviderAuthError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export async function cfRequest({accountId, token, endpoint, body, fetchImpl=fetch, pace=async()=>{}, sleep=ms=>new Promise(done=>setTimeout(done,ms))}) {
   for (let attempt=1; attempt<=3; attempt++) {
     await pace();
@@ -211,7 +219,11 @@ export async function cfRequest({accountId, token, endpoint, body, fetchImpl=fet
       if(!response.ok){
         let codes=[];
         try{codes=((await response.json())?.errors||[]).map(e=>e?.code).filter(Number.isSafeInteger).slice(0,5);}catch{}
-        throw new Error(`Browser Rendering ${endpoint}: HTTP ${response.status}${codes.length?` (Cloudflare error code ${codes.join(', ')})`:''}`);
+        const message = `Browser Rendering ${endpoint}: HTTP ${response.status}${codes.length?` (Cloudflare error code ${codes.join(', ')})`:''}`;
+        if (response.status === 401 || response.status === 403) {
+          throw new ProviderAuthError(message, response.status);
+        }
+        throw new Error(message);
       }
       const payload=await response.json();
       if(payload?.success!==true)throw new Error(`Browser Rendering ${endpoint}: provider unsuccessful`);
@@ -247,7 +259,30 @@ export async function runProof({env=process.env, fetchImpl=fetch, root=ROOT}={})
   // A source SHA and public file matches do not attest the deployed Worker version.
   const witness = makePartialReadbackWitness(expectedHead);
   const pace = createQuickActionPacer();
-  const request = (endpoint, body) => cfRequest({accountId, token, endpoint, body, fetchImpl, pace});
+  const request = async (endpoint, body) => {
+    try {
+      return await cfRequest({accountId, token, endpoint, body, fetchImpl, pace});
+    } catch (error) {
+      if (error instanceof ProviderAuthError) {
+        const folder = resolve(root,'proof/site');
+        mkdirSync(folder,{recursive:true});
+        // Separate artifact, never overwrite a successful public readback receipt.
+        const blocked = {
+          schema: 'jussco/provider-readback-blocked@v1',
+          status: 'BLOCKED',
+          reason: 'CLOUDFLARE_BROWSER_RENDERING_AUTH_REJECTED',
+          providerHttpStatus: error.status,
+          repo: REPO,
+          sourceSha: expectedHead,
+          check: 'provider-site-proof',
+          environment: 'public-production',
+          deploymentShaAttested: false,
+        };
+        writeFileSync(resolve(folder,`provider-blocked-${expectedHead}.json`),JSON.stringify(blocked,null,2)+'\n');
+      }
+      throw error;
+    }
+  };
   for (const host of HOSTS) {
     for (const registry of REGISTRIES) {
       const source = readFileSync(resolve(root,`site/data/${registry}.json`));

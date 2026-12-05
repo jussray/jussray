@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gitBlobSha, extractScrapedRegistry, verifyWorldRegistry, verifySiteMarkdown, verifyDestinationMarkdown, verifyGamesHubMarkdown, verifyBipContent, assertSha, assertReleaseContext, verifyReceiverHealthHtml, runProof, createQuickActionPacer, cfRequest, assertFinalDestination, verifyHtmlSourceMatch, makePartialReadbackWitness } from './verify-provider-site.mjs';
 
 const site = `---\ntitle: "Juss & Co"\n---\nTurn thoughts into living works.\nExplore our products\nEnter the portfolio\nScan to explore www.jussco.company`;
@@ -174,4 +177,37 @@ test('auth failures surface only numeric Cloudflare error codes, never message t
     e=>/HTTP 401 \(Cloudflare error code 10000\)$/.test(e.message) && !/secret|Authentication/.test(e.message));
   const noBody=async()=>({ok:false,status:401,json:async()=>{throw new Error('not json')}});
   await assert.rejects(()=>cfRequest({accountId:'a',token:'t',endpoint:'scrape',body:{url:'https://www.jussco.company/'},fetchImpl:noBody}),/HTTP 401$/);
+});
+
+test('provider auth rejection stays red and writes only a separate exact-head blocked receipt', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'jussco-proof-'));
+  try {
+    const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+    git('init', '-q');
+    git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture', '--allow-empty');
+    const sha = git('rev-parse', 'HEAD').trim();
+    mkdirSync(join(root, 'site/data'), { recursive: true });
+    writeFileSync(join(root, 'site/data/worlds.json'), '[]');
+    const env = { GITHUB_SHA: sha, GITHUB_REF: 'refs/heads/main', GITHUB_EVENT_NAME: 'workflow_dispatch',
+      CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_BROWSER_RENDERING_TOKEN: 'not-a-real-token' };
+    for (const status of [401,403]) {
+      let count = 0;
+      const fetchImpl = async () => ++count === 1
+        ? { ok: true, json: async () => ({ object: { sha } }) }
+        : { ok: false, status, json: async () => ({ errors: [{ code: 10000, message: 'PRIVATE_MARKER' }] }) };
+      await assert.rejects(() => runProof({env,fetchImpl,root}), new RegExp(`HTTP ${status}`));
+      const raw = readFileSync(join(root, 'proof/site', `provider-blocked-${sha}.json`), 'utf8');
+      assert.deepEqual(JSON.parse(raw), {
+        schema:'jussco/provider-readback-blocked@v1',status:'BLOCKED',
+        reason:'CLOUDFLARE_BROWSER_RENDERING_AUTH_REJECTED',providerHttpStatus:status,
+        repo:'jussray/jussray',sourceSha:sha,check:'provider-site-proof',
+        environment:'public-production',deploymentShaAttested:false,
+      });
+      assert.doesNotMatch(raw, /PRIVATE_MARKER|not-a-real-token/);
+      assert.equal(count, 2);
+      assert.equal(existsSync(join(root, 'proof/site', `provider-${sha}.json`)), false);
+    }
+  } finally {
+    rmSync(root, { recursive:true,force:true });
+  }
 });
