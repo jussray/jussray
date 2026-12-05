@@ -103,3 +103,17 @@ test('offline Chromium proof supplies deterministic public-evidence endpoint wit
   assert.match(proof,/jussco\/public-evidence@v1/);
   assert.match(proof,/public_source_commit_only/);
 });
+
+test('FCR identity projection keeps SYNC editions nested and does not promote release status',()=>{
+  const data=JSON.parse(read('site/data/portfolio.json'));
+  assert.equal(data.source.mergeSha,'4a249af8e96da5838e2066bd8cedfa39377f7dd0');
+  assert.match(data.authority,/non-authorizing/);
+  assert.equal(data.projects.length,20);
+  assert.equal(data.projects.find(p=>p.slug==='sync-party').link,'https://sync.jussco.company/');
+  assert.equal(data.projects.some(p=>['chat-sync','sync-playtest','lovable-sync'].includes(p.slug)),false);
+  const truth=data.projects.find(p=>p.slug==='truth-weaver');
+  assert.equal(truth.portfolioStatus,'active');
+  assert.equal(truth.publicLabel,'Published build');
+  const html=read('site/portfolio.html');
+  assert.match(html,/data-slug="truth-weaver"[^]*?Published build[^]*?<span class="tag">active<\/span>/);
+});
