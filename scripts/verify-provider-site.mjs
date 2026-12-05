@@ -189,6 +189,36 @@ export function makePartialReadbackWitness(expectedHead) {
   };
 }
 
+class ProviderHttpError extends Error {
+  constructor(endpoint, status, codes) {
+    super(`Browser Rendering ${endpoint}: HTTP ${status}${codes.length ? ` (Cloudflare error code ${codes.join(', ')})` : ''}`);
+    this.name = 'ProviderHttpError';
+    this.httpStatus = status;
+    this.providerCodes = codes;
+  }
+}
+
+function failedReadbackWitness(witness, error) {
+  const providerError = error instanceof ProviderHttpError;
+  const authBlocked = providerError && [401, 403].includes(error.httpStatus);
+  return {
+    ...witness,
+    status: authBlocked ? 'BLOCKED_PROVIDER_AUTH' : 'FAILED_PUBLIC_READBACK',
+    readbackComplete: false,
+    deploymentShaAttested: false,
+    failure: providerError
+      ? { kind: 'provider_http', httpStatus: error.httpStatus, providerCodes: error.providerCodes }
+      : { kind: 'verification' },
+  };
+}
+
+function writeReadbackWitness(root, witness) {
+  const folder = resolve(root, 'proof/site');
+  mkdirSync(folder, { recursive: true });
+  const path = resolve(folder, `provider-${assertSha(witness.sourceSha)}.json`);
+  writeFileSync(path, JSON.stringify(witness, null, 2) + '\n');
+}
+
 export async function cfRequest({accountId, token, endpoint, body, fetchImpl=fetch, pace=async()=>{}, sleep=ms=>new Promise(done=>setTimeout(done,ms))}) {
   for (let attempt=1; attempt<=3; attempt++) {
     await pace();
@@ -211,7 +241,7 @@ export async function cfRequest({accountId, token, endpoint, body, fetchImpl=fet
       if(!response.ok){
         let codes=[];
         try{codes=((await response.json())?.errors||[]).map(e=>e?.code).filter(Number.isSafeInteger).slice(0,5);}catch{}
-        throw new Error(`Browser Rendering ${endpoint}: HTTP ${response.status}${codes.length?` (Cloudflare error code ${codes.join(', ')})`:''}`);
+        throw new ProviderHttpError(endpoint, response.status, codes);
       }
       const payload=await response.json();
       if(payload?.success!==true)throw new Error(`Browser Rendering ${endpoint}: provider unsuccessful`);
@@ -248,56 +278,59 @@ export async function runProof({env=process.env, fetchImpl=fetch, root=ROOT}={})
   const witness = makePartialReadbackWitness(expectedHead);
   const pace = createQuickActionPacer();
   const request = (endpoint, body) => cfRequest({accountId, token, endpoint, body, fetchImpl, pace});
-  for (const host of HOSTS) {
-    for (const registry of REGISTRIES) {
-      const source = readFileSync(resolve(root,`site/data/${registry}.json`));
-      const sourceHash = gitBlobSha(source);
-      const live = extractScrapedRegistry(await request('scrape', {
-        url:`https://${host}/data/${registry}.json`, actionTimeout:18_000, elements:[{selector:'pre'}],
-      }));
-      const liveHash = gitBlobSha(live);
-      if (sourceHash !== liveHash) throw new Error(`${host}/${registry}: live Git blob differs from exact checkout`);
-      if (registry === 'worlds') verifyWorldRegistry(live);
-      witness.registries.push({host,file:`data/${registry}.json`,gitBlobSha:liveHash,match:true});
-      console.log(`VERIFIED ${host}/data/${registry}.json Git blob ${liveHash.slice(0,12)}`);
+  try {
+    for (const host of HOSTS) {
+      for (const registry of REGISTRIES) {
+        const source = readFileSync(resolve(root,`site/data/${registry}.json`));
+        const sourceHash = gitBlobSha(source);
+        const live = extractScrapedRegistry(await request('scrape', {
+          url:`https://${host}/data/${registry}.json`, actionTimeout:18_000, elements:[{selector:'pre'}],
+        }));
+        const liveHash = gitBlobSha(live);
+        if (sourceHash !== liveHash) throw new Error(`${host}/${registry}: live Git blob differs from exact checkout`);
+        if (registry === 'worlds') verifyWorldRegistry(live);
+        witness.registries.push({host,file:`data/${registry}.json`,gitBlobSha:liveHash,match:true});
+        console.log(`VERIFIED ${host}/data/${registry}.json Git blob ${liveHash.slice(0,12)}`);
+      }
+      const rawHtml = await request('content',{url:`https://${host}/`,actionTimeout:20_000,
+        waitForTimeout:2_500,addScriptTag:[{content:HTML_HASH_SCRIPT}]});
+      const htmlGitBlobSha = verifyHtmlSourceMatch(rawHtml,gitBlobSha(readFileSync(resolve(root,'site/index.html'))),host);
+      witness.pageProof.push({host,asset:'site/index.html',gitBlobSha:htmlGitBlobSha,match:true});
+      console.log(`VERIFIED ${host}/index.html Git blob ${htmlGitBlobSha.slice(0,12)}`);
+      for (const viewport of [{width:1440,height:900},{width:390,height:844,isMobile:true,hasTouch:true}]) {
+        const markdown = await request('markdown', {
+          url:`https://${host}/`, viewport, actionTimeout:18_000,
+          waitForTimeout:1_100,
+        });
+        verifySiteMarkdown(markdown);
+        witness.pageProof.push({host,viewport:viewport.width,canonical:CANONICAL,companyQr:true,rendered:true});
+        console.log(`VERIFIED ${host} ${viewport.width}px, company page and canonical scan link`);
+      }
     }
-    const rawHtml = await request('content',{url:`https://${host}/`,actionTimeout:20_000,
-      waitForTimeout:2_500,addScriptTag:[{content:HTML_HASH_SCRIPT}]});
-    const htmlGitBlobSha = verifyHtmlSourceMatch(rawHtml,gitBlobSha(readFileSync(resolve(root,'site/index.html'))),host);
-    witness.pageProof.push({host,asset:'site/index.html',gitBlobSha:htmlGitBlobSha,match:true});
-    console.log(`VERIFIED ${host}/index.html Git blob ${htmlGitBlobSha.slice(0,12)}`);
-    for (const viewport of [{width:1440,height:900},{width:390,height:844,isMobile:true,hasTouch:true}]) {
-      const markdown = await request('markdown', {
-        url:`https://${host}/`, viewport, actionTimeout:18_000,
-        waitForTimeout:1_100,
-      });
-      verifySiteMarkdown(markdown);
-      witness.pageProof.push({host,viewport:viewport.width,canonical:CANONICAL,companyQr:true,rendered:true});
-      console.log(`VERIFIED ${host} ${viewport.width}px, company page and canonical scan link`);
-    }
+    // Read-only, no synthetic conversion: the receiver checks D1 table presence but never INSERTs.
+    const healthPage = await request('content', {
+      url: CANONICAL, actionTimeout:18_000,
+      addScriptTag:[{content:HEALTH_PROBE_SCRIPT}],
+      waitForSelector:{selector:'html[data-receiver-health]',timeout:15_000},
+    });
+    verifyReceiverHealthHtml(healthPage);
+    witness.pageProof.push({host:'www.jussco.company',firstPartyReceiverReadOnlyHealth:true,healthStatus:204});
+    console.log('VERIFIED first-party receiver D1 health: HTTP 204 (no conversion rows written)');
+    // The independent Se'kret Bip runtime and age-assurance proof belongs to
+    // Se'kret Bip's release gate. Do not couple parent-site attestations to
+    // unrelated or unfinished product flows.
+    const gamesUrl = 'https://games.jussco.company/';
+    const gamesMarkdown = await request('markdown',{url:gamesUrl,actionTimeout:18_000});
+    verifyGamesHubMarkdown(gamesMarkdown);
+    witness.pageProof.push({host:'games.jussco.company',publicDestination:true,rendered:true});
+    console.log('VERIFIED public Games hub and live SYNC discovery link');
+    if (await fetchHead(env.GITHUB_TOKEN, fetchImpl) !== expectedHead) throw new Error('main moved during proof; evidence superseded');
+  } catch (error) {
+    writeReadbackWitness(root, failedReadbackWitness(witness, error));
+    throw error;
   }
-  // Read-only, no synthetic conversion: the receiver checks D1 table presence but never INSERTs.
-  const healthPage = await request('content', {
-    url: CANONICAL, actionTimeout:18_000,
-    addScriptTag:[{content:HEALTH_PROBE_SCRIPT}],
-    waitForSelector:{selector:'html[data-receiver-health]',timeout:15_000},
-  });
-  verifyReceiverHealthHtml(healthPage);
-  witness.pageProof.push({host:'www.jussco.company',firstPartyReceiverReadOnlyHealth:true,healthStatus:204});
-  console.log('VERIFIED first-party receiver D1 health: HTTP 204 (no conversion rows written)');
-  // The independent Se'kret Bip runtime and age-assurance proof belongs to
-  // Se'kret Bip's release gate. Do not couple parent-site attestations to
-  // unrelated or unfinished product flows.
-  const gamesUrl = 'https://games.jussco.company/';
-  const gamesMarkdown = await request('markdown',{url:gamesUrl,actionTimeout:18_000});
-  verifyGamesHubMarkdown(gamesMarkdown);
-  witness.pageProof.push({host:'games.jussco.company',publicDestination:true,rendered:true});
-  console.log('VERIFIED public Games hub and live SYNC discovery link');
-  if (await fetchHead(env.GITHUB_TOKEN, fetchImpl) !== expectedHead) throw new Error('main moved during proof; evidence superseded');
-  const folder = resolve(root,'proof/site');
-  mkdirSync(folder,{recursive:true});
-  const path = resolve(folder,`provider-${expectedHead}.json`);
-  writeFileSync(path,JSON.stringify(witness,null,2)+'\n');
+  witness.readbackComplete = true;
+  writeReadbackWitness(root, witness);
   console.log(`PUBLIC READBACK MATCHED at source ${expectedHead.slice(0,12)}; deployed SHA UNATTESTED; ${witness.registries.length} registry hashes + ${witness.pageProof.length} page checks`);
   return witness;
 }
