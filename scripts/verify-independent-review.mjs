@@ -10,6 +10,21 @@ import { pathToFileURL } from 'node:url';
 //   - enabling auto-merge after the head was pushed (disabling it later withdraws that).
 // Actions made through an app (Claude, Codex, bots) carry performed_via_github_app and never count.
 export const FOUNDER='jussray';
+export const GITHUB_ACTIONS_APP_ID = 15368;
+export const REQUIRED_CONTEXTS = Object.freeze([
+  'Independent Review Evidence',
+  'Review Gate Unit Tests',
+  'Juss & Co Site Browser Proof',
+  'Repo Reality / exact-head',
+]);
+
+function missingStrictCheckContexts(rules) {
+  const strict = rules
+    .filter(r => r.type === 'required_status_checks' && r.parameters?.strict_required_status_checks_policy === true)
+    .flatMap(r => r.parameters.required_status_checks || []);
+  return REQUIRED_CONTEXTS.filter(context =>
+    !strict.some(check => check?.context === context && check.integration_id === GITHUB_ACTIONS_APP_ID));
+}
 const APPROVE=/^\s*\/approve\s+([0-9a-f]{7,40})\b/i;
 export function founderDecision({signals, expectedHead, headPushedAt, owner=FOUNDER}) {
   const pushed=Date.parse(headPushedAt||'');
@@ -100,9 +115,8 @@ export function rulesetDecision(rulesets, {fcrAppId=FCR_BYPASS_APP_ID}={}) {
     const status=configured.filter(r=>r.type==='required_status_checks');
     if (!status.some(r=>r.parameters?.strict_required_status_checks_policy===true))
       errors.push('FAIL: Missing configured strict status check policy');
-    const contexts=new Set(status.flatMap(r=>r.parameters?.required_status_checks||[]).map(c=>c.context));
-    for (const required of ['Independent Review Evidence','Review Gate Unit Tests','Juss & Co Site Browser Proof','Repo Reality / exact-head'])
-      if (!contexts.has(required)) errors.push('FAIL: Missing required systematic review check: '+required);
+    for (const required of missingStrictCheckContexts(configured))
+      errors.push('FAIL: Missing required systematic review check: '+required+' (strict GitHub Actions publisher)');
     if (!configured.some(r=>r.type==='non_fast_forward')) errors.push('FAIL: Missing configured force-push protection');
     if (!configured.some(r=>r.type==='deletion')) errors.push('FAIL: Missing configured deletion protection');
     if (active.some(r=>Array.isArray(r.bypass_actors)&&r.bypass_actors.length>0&&!authorityLayerValid(r,fcrAppId)))
@@ -119,9 +133,7 @@ export function rulesetDecision(rulesets, {fcrAppId=FCR_BYPASS_APP_ID}={}) {
     const pr=allRules.filter(r=>r.type==='pull_request');
     if (!pr.some(r=>r.parameters?.required_approving_review_count===0 && r.parameters?.require_code_owner_review===false && r.parameters?.require_last_push_approval===false && r.parameters?.dismiss_stale_reviews_on_push===true && r.parameters?.required_review_thread_resolution===true) || pr.some(r=>r.parameters?.required_approving_review_count!==0 || r.parameters?.require_code_owner_review!==false || r.parameters?.require_last_push_approval!==false))
       errors.push('Delegated authority needs an independent non-bypassable founder PR rule');
-    const strict=allRules.filter(r=>r.type==='required_status_checks' && r.parameters?.strict_required_status_checks_policy===true).flatMap(r=>r.parameters.required_status_checks||[]);
-    for(const context of ['Independent Review Evidence','Review Gate Unit Tests','Juss & Co Site Browser Proof','Repo Reality / exact-head'])
-      if(!strict.some(c=>c.context===context && c.integration_id===15368)) errors.push('Non-bypassable strict GitHub Actions check missing: '+context);
+
   }
   const prRules=allRules.filter(r=>r.type==='pull_request');
   if (!prRules.length || !prRules.some(r=>r.parameters?.required_review_thread_resolution===true))
@@ -133,10 +145,9 @@ export function rulesetDecision(rulesets, {fcrAppId=FCR_BYPASS_APP_ID}={}) {
   const checkRules=allRules.filter(r=>r.type==='required_status_checks');
   if (!checkRules.some(r=>r.parameters?.strict_required_status_checks_policy===true))
     errors.push('Required checks are not strict against current base');
-  const checks=checkRules.flatMap(r=>r.parameters?.required_status_checks||[]);
-  const contexts=new Set(checks.map(x=>x.context));
-  for (const required of ['Independent Review Evidence','Review Gate Unit Tests','Juss & Co Site Browser Proof','Repo Reality / exact-head'])
-    if (!contexts.has(required)) errors.push('Missing required systematic review check: '+required);
+  for (const required of missingStrictCheckContexts(allRules))
+    errors.push(delegated.length ? 'Non-bypassable strict GitHub Actions check missing: '+required
+      : 'Missing required systematic review check: '+required+' (strict GitHub Actions publisher)');
   if (!allRules.some(r=>r.type==='non_fast_forward') || !allRules.some(r=>r.type==='deletion'))
     errors.push('Main ruleset does not prevent force pushes and deletion');
   return {ok:errors.length===0,errors};

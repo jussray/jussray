@@ -3,15 +3,11 @@
 // snapshot digest. Never executes from a pull_request workflow.
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { GITHUB_ACTIONS_APP_ID, REQUIRED_CONTEXTS } from './verify-independent-review.mjs';
 
 const REPO = 'jussray/jussray';
 const API = 'https://api.github.com/repos/'+REPO+'/rulesets/';
-export const REQUIRED_CONTEXTS = Object.freeze([
-  'Independent Review Evidence',
-  'Review Gate Unit Tests',
-  'Juss & Co Site Browser Proof',
-  'Repo Reality / exact-head',
-]);
+export { REQUIRED_CONTEXTS };
 
 const stableRules = rules => rules.map(({type,parameters}) => parameters===undefined
   ? {type} : {type,parameters});
@@ -48,30 +44,29 @@ export function planNativeRepair(live) {
   const pull=live.rules.find(x=>x.type==='pull_request').parameters;
   if(pull?.required_review_thread_resolution!==true || ![0,1].includes(pull.required_approving_review_count))
     throw new Error('Review gate cannot be altered or relaxed implicitly');
-  // Founder review (Juss, 2026-11-09): the PR author cannot approve her own PR, so native approvals
-  // go to 0 and the required Independent Review Evidence check enforces the founder review.
+  // The application-level founder signal does not waive native review settings.
   const checks=live.rules.find(x=>x.type==='required_status_checks').parameters;
   if(!checks || checks.strict_required_status_checks_policy!==true ||
      !Array.isArray(checks.required_status_checks))throw new Error('Strict checks must pre-exist');
   const seen=new Set(checks.required_status_checks.map(x=>x.context));
   if(seen.size!==checks.required_status_checks.length || seen.has(undefined))
     throw new Error('Duplicate or unidentified existing status check');
-  const extra=REQUIRED_CONTEXTS.filter(x=>!seen.has(x)).map(context=>({context}));
+  const existing=checks.required_status_checks.map(check=>REQUIRED_CONTEXTS.includes(check.context)
+    ? {...check,integration_id:GITHUB_ACTIONS_APP_ID}
+    : check);
+  const extra=REQUIRED_CONTEXTS.filter(x=>!seen.has(x)).map(context=>({context,integration_id:GITHUB_ACTIONS_APP_ID}));
   const payload={
     name:live.name, target:live.target, enforcement:live.enforcement,
     conditions:{...structuredClone(live.conditions),ref_name:{...structuredClone(scope),include:protectedRefs}},
     bypass_actors:[],
     rules:[
       ...stableRules(live.rules).map(rule=>rule.type==='required_status_checks'
-        ? {type:rule.type,parameters:{...rule.parameters,required_status_checks:[...rule.parameters.required_status_checks,...extra]}}
-        : rule.type==='pull_request' ? {type:rule.type,parameters:{...rule.parameters,required_approving_review_count:0}}
+        ? {type:rule.type,parameters:{...rule.parameters,required_status_checks:[...existing,...extra]}}
         : rule),
       ...(!types.includes('non_fast_forward') ? [{type:'non_fast_forward'}] : []),
     ],
   };
   const warnings=[];
-  if(pull.required_approving_review_count!==0)
-    warnings.push('Native approvals set to 0; the required Independent Review Evidence check enforces the founder review');
   if(!types.includes('non_fast_forward'))
     warnings.push('Missing non-fast-forward protection will be enabled');
   if(scope.include.includes('~ALL'))

@@ -75,7 +75,7 @@ test('GitHub API errors and missing token are not treated as empty approvals',as
 const enforcedRule={id:123,target:'branch',enforcement:'active',conditions:{ref_name:{include:['~DEFAULT_BRANCH'],exclude:[]}},
   bypass_actors:[],rules:[
     {type:'pull_request',parameters:{required_approving_review_count:1,dismiss_stale_reviews_on_push:true,require_last_push_approval:true,required_review_thread_resolution:true}},
-    {type:'required_status_checks',parameters:{strict_required_status_checks_policy:true,required_status_checks:[{context:'Independent Review Evidence'},{context:'Juss & Co Site Browser Proof'},{context:'Repo Reality / exact-head'},{context:'Review Gate Unit Tests'}]}},
+    {type:'required_status_checks',parameters:{strict_required_status_checks_policy:true,required_status_checks:[{context:'Independent Review Evidence',integration_id:15368},{context:'Juss & Co Site Browser Proof',integration_id:15368},{context:'Repo Reality / exact-head',integration_id:15368},{context:'Review Gate Unit Tests',integration_id:15368}]}},
     {type:'deletion'},{type:'non_fast_forward'}
   ]};
 
@@ -356,4 +356,20 @@ test('known broad bypass remains a blocking governance violation',()=>{
   const result=rulesetDecision([rule]);
   assert.equal(result.ok,false);
   assert.match(result.errors.join('; '),/overbroad bypass actors/);
+});
+
+test('strict required checks must come from GitHub Actions, not another app',()=>{
+  const rule=delegatedSecurity();
+  rule.rules[3].parameters.required_status_checks[0].integration_id=1;
+  assert.equal(rulesetDecision([rule]).ok,false);
+});
+
+test('an unrelated strict rule does not make a lax systematic rule strict',()=>{
+  const rule=delegatedSecurity();
+  rule.rules[3].parameters.strict_required_status_checks_policy=false;
+  const unrelated=delegatedSecurity();
+  unrelated.id=124;
+  unrelated.rules=unrelated.rules.slice(3);
+  unrelated.rules[0].parameters.required_status_checks=[{context:'unrelated',integration_id:15368}];
+  assert.equal(rulesetDecision([rule,unrelated]).ok,false);
 });
