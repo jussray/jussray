@@ -66,9 +66,38 @@ test('Bip entrance requires real rendered welcome controls and advances to age s
 });
 
 
-test('production witness fails closed when provider credentials are missing',async()=>{
-  const env={GITHUB_SHA:'a'.repeat(40),GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'workflow_dispatch'};
-  await assert.rejects(()=>runProof({env}),/Missing scoped Cloudflare/);
+test('production witness retains exact-head configuration blockers without invoking Cloudflare', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'jussco-config-proof-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] });
+  git('init','-q');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-qm','fixture');
+  const sha = git('rev-parse','HEAD').trim();
+  const env = { GITHUB_SHA:sha, GITHUB_REF:'refs/heads/main', GITHUB_EVENT_NAME:'workflow_dispatch', CLOUDFLARE_ACCOUNT_ID:'invalid-fixture-value', CLOUDFLARE_BROWSER_RENDERING_TOKEN:' ' };
+  let calls=0;
+  const fetchImpl=async(url)=>{ calls++; assert.match(url,/^https:\/\/api\.github\.com\//); return {ok:true,json:async()=>({object:{sha}})}; };
+  await assert.rejects(()=>runProof({env,root,fetchImpl}),/Missing scoped Cloudflare/);
+  const raw=readFileSync(join(root,'proof','site','provider-'+sha+'.json'),'utf8');
+  const receipt=JSON.parse(raw);
+  assert.equal(receipt.sourceSha,sha);
+  assert.equal(receipt.status,'BLOCKED_PROVIDER_CONFIGURATION');
+  assert.equal(receipt.readbackComplete,false);
+  assert.equal(receipt.deploymentShaAttested,false);
+  assert.deepEqual(receipt.failure,{kind:'provider_configuration',missing:['CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_BROWSER_RENDERING_TOKEN']});
+  assert.deepEqual(receipt.registries,[]);
+  assert.equal(calls,1);
+  assert.doesNotMatch(raw,/invalid-fixture-value/);
+});
+
+test('missing credentials cannot produce an exact-head receipt for stale main', async () => {
+  const root=mkdtempSync(join(tmpdir(),'jussco-stale-config-'));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  git('init','-q');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-qm','fixture');
+  const sha=git('rev-parse','HEAD').trim();
+  const other=sha==='a'.repeat(40)?'b'.repeat(40):'a'.repeat(40);
+  const env={GITHUB_SHA:sha,GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'push'};
+  await assert.rejects(()=>runProof({env,root,fetchImpl:async()=>({ok:true,json:async()=>({object:{sha:other}})})}),/main moved before proof/);
+  assert.throws(()=>readFileSync(join(root,'proof','site','provider-'+sha+'.json')), {code:'ENOENT'});
 });
 
 test('production witness accepts main push and manual main dispatch only',()=>{

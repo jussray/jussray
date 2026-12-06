@@ -198,7 +198,19 @@ class ProviderHttpError extends Error {
   }
 }
 
+class ProviderConfigurationError extends Error {
+  constructor(missing) {
+    super('Missing scoped Cloudflare Browser Rendering token or account ID; production proof BLOCKED');
+    this.name = 'ProviderConfigurationError';
+    this.missing = missing;
+  }
+}
+
 function failedReadbackWitness(witness, error) {
+  if (error instanceof ProviderConfigurationError) {
+    return { ...witness, status: 'BLOCKED_PROVIDER_CONFIGURATION', readbackComplete: false,
+      deploymentShaAttested: false, failure: { kind: 'provider_configuration', missing: error.missing } };
+  }
   const providerError = error instanceof ProviderHttpError;
   const authBlocked = providerError && [401, 403].includes(error.httpStatus);
   return {
@@ -265,9 +277,6 @@ async function fetchHead(token, fetchImpl=fetch) {
 export async function runProof({env=process.env, fetchImpl=fetch, root=ROOT}={}) {
   const accountId = env.CLOUDFLARE_ACCOUNT_ID;
   const token = env.CLOUDFLARE_BROWSER_RENDERING_TOKEN;
-  if (!/^[a-f0-9]{32}$/.test(accountId || '') || !token) {
-    throw new Error('Missing scoped Cloudflare Browser Rendering token or account ID; production proof BLOCKED');
-  }
   const expectedHead = assertSha(env.GITHUB_SHA);
   assertReleaseContext(env);
   const checkoutHead = execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim();
@@ -279,6 +288,10 @@ export async function runProof({env=process.env, fetchImpl=fetch, root=ROOT}={})
   const pace = createQuickActionPacer();
   const request = (endpoint, body) => cfRequest({accountId, token, endpoint, body, fetchImpl, pace});
   try {
+    const missing = [];
+    if (!/^[a-f0-9]{32}$/.test(accountId || '')) missing.push('CLOUDFLARE_ACCOUNT_ID');
+    if (typeof token !== 'string' || !token.trim()) missing.push('CLOUDFLARE_BROWSER_RENDERING_TOKEN');
+    if (missing.length) throw new ProviderConfigurationError(missing);
     for (const host of HOSTS) {
       for (const registry of REGISTRIES) {
         const source = readFileSync(resolve(root,`site/data/${registry}.json`));
