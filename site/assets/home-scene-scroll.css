@@ -2,7 +2,10 @@
 /* Home only: the living scenery is a viewport plate, never a scrolling card.
    Keep the fallback, decoded sky, motion samples and creation core registered. */
 body.home-world.studio-world {
-  --home-scene-width: max(100vw, 178lvh);
+  --home-scene-width: min(100vw, 177.5862069vh);
+  --home-scene-width: min(100vw, 177.5862069dvh);
+  --home-scene-height: calc(var(--home-scene-width) * 928 / 1648);
+  --home-scene-top: max(0px, calc((100dvh - var(--home-scene-height)) / 2));
   --home-scene-focus: 50%;
   background: #151023;
 }
@@ -10,24 +13,28 @@ body.home-world.studio-world::before {
   content: "";
   position: fixed;
   inset: 0 0 auto;
-  height: 100lvh;
+  height: 100vh;
+  height: 100dvh;
   z-index: -2;
   pointer-events: none;
-  background: var(--studio-scene) var(--home-scene-focus) top / var(--home-scene-width) auto no-repeat;
+  background: var(--studio-scene) var(--home-scene-focus) var(--home-scene-top) / var(--home-scene-width) auto no-repeat;
 }
 html.studio-sky-ready body.home-world.studio-world::before { visibility: hidden; }
 .home-world.studio-world > .studio-sky {
   position: fixed;
   inset: 0 0 auto;
-  height: 100lvh;
+  height: 100vh;
+  height: 100dvh;
   pointer-events: none;
 }
 html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
   background-size: var(--home-scene-width) auto;
-  background-position: var(--home-scene-focus) top;
+  background-position: var(--home-scene-focus) var(--home-scene-top);
+  background-repeat: no-repeat;
 }
 .home-world.studio-world .studio-sky-layer .scene-motion-plate {
   left: var(--home-scene-focus);
+  top: var(--home-scene-top);
   width: var(--home-scene-width);
   transform: translateX(calc(-1 * var(--home-scene-focus)));
 }
@@ -35,10 +42,12 @@ html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
   left: var(--home-scene-focus);
 }
 .home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-sunset)::after {
-  top: calc(var(--home-scene-width) * .252);
+  top: calc(var(--home-scene-top) + var(--home-scene-width) * .252);
+  width: calc(var(--home-scene-width) * .095);
 }
 .home-world.studio-world .studio-sky-layer:is(.sky-day,.sky-night)::after {
-  top: calc(var(--home-scene-width) * .262);
+  top: calc(var(--home-scene-top) + var(--home-scene-width) * .262);
+  width: calc(var(--home-scene-width) * .08);
 }
 .home-world.studio-world main {
   height: auto;
@@ -72,4 +81,15 @@ html:not(.studio-sky-ready)[data-tod=night] .home-world.studio-world .founder-qu
   .home-world.studio-world .stage-controls { margin-top: auto; }
   .home-world.studio-world .founder-quote { display: none; }
   .home-world.studio-world .eco-band { flex: none; }
+}
+
+/* Keep decorative overlays within the same fitted landscape, including portrait. */
+.home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-sunset)::before {
+  inset: auto; left: 50%; top: calc(var(--home-scene-top) + var(--home-scene-height) * .6);
+  width: calc(var(--home-scene-width) * .64); height: calc(var(--home-scene-height) * .4);
+  transform: translateX(-50%);
+}
+html .home-world.studio-world > .studio-sky::before,
+html[data-holiday] .home-world.studio-world > .studio-sky::after {
+  background-size: contain;
 }
