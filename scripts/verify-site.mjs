@@ -110,6 +110,26 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(await page.evaluate(()=>document.documentElement.scrollHeight<innerHeight*3.8),`${vp.n}: homepage scroll is bounded`);
   await page.waitForFunction(()=>!!document.documentElement.dataset.renderedTod);
   say(await page.evaluate(()=>{const phase=document.documentElement.dataset.renderedTod;const layer=document.querySelector('.studio-sky-layer.sky-'+phase);return !!layer&&getComputedStyle(layer).backgroundImage.includes('.webp')&&getComputedStyle(layer).visibility!=='hidden';}),`${vp.n}: cinematic background retained with the decoded local phase`);
+  // The viewport painting must stay fixed while the real glass content scrolls.
+  const scrollGeometry = () => page.evaluate(() => {
+    const sky = document.querySelector('.studio-sky');
+    const glass = document.querySelector('.eco-band');
+    return { skyTop: sky.getBoundingClientRect().top, skyHeight: sky.getBoundingClientRect().height,
+      glassTop: glass.getBoundingClientRect().top, scroll: window.scrollY,
+      position: getComputedStyle(sky).position, pointerEvents: getComputedStyle(sky).pointerEvents };
+  });
+  const beforeScroll = await scrollGeometry();
+  await page.evaluate(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'}));
+  const afterScroll = await scrollGeometry();
+  say(beforeScroll.position === 'fixed' && beforeScroll.pointerEvents === 'none' &&
+    beforeScroll.skyHeight >= vp.h - 1 && afterScroll.scroll > beforeScroll.scroll &&
+    Math.abs(afterScroll.skyTop - beforeScroll.skyTop) <= 1 &&
+    Math.abs((beforeScroll.glassTop - afterScroll.glassTop) - (afterScroll.scroll - beforeScroll.scroll)) <= 1,
+    `${vp.n}: full-viewport scenery stays stationary while glass follows page scrolling`);
+  await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+  if (vp.n === 'mobile') {
+    say(await page.locator('.founder-quote').isVisible(), 'mobile: right-side founder glass remains accessible');
+  }
   // Homepage glass polish: verify computed styles in both motion modes.
   await page.emulateMedia({reducedMotion:'no-preference'});
   say(await page.locator('.eco-band').evaluate(el => {
