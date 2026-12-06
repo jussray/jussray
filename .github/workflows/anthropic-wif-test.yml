@@ -27,9 +27,12 @@ jobs:
       - name: Exchange for an Anthropic access token
         run: |
           set -euo pipefail
-          curl -sS -o resp.json -w '%{http_code}' https://api.anthropic.com/v1/oauth/token \
+          umask 077
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          status=$(curl -sS --connect-timeout 10 --max-time 30 -o "$response" -w '%{http_code}' https://api.anthropic.com/v1/oauth/token \
             -H "content-type: application/json" \
-            --data @- > status.txt <<JSON
+            --data @- <<JSON
           {
             "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
             "assertion": "$JWT",
@@ -39,12 +42,17 @@ jobs:
             "workspace_id": "wrkspc_01VEE3W3YbS82K9KLV1B1F3b"
           }
           JSON
-          echo "HTTP $(cat status.txt)"
-          jq 'with_entries(if (.key | test("token$")) then .value = "<redacted>" else . end)' resp.json
-          TOKEN=$(jq -er '.access_token' resp.json)
+          )
+          echo "HTTP $status"
+          request_id=$(jq -r '(.request_id // "") | if type == "string" and test("^req_[A-Za-z0-9]+$") then . else "unknown" end' "$response" 2>/dev/null) || request_id=unknown
+          echo "Anthropic request ID: $request_id"
+          if [ "$status" != 200 ]; then
+            echo "::error::Anthropic WIF exchange rejected (HTTP $status). Check authentication history for $request_id."
+            exit 1
+          fi
+          TOKEN=$(jq -er '.access_token | select(type == "string" and length > 0 and test("^[A-Za-z0-9_-]+$"))' "$response")
           echo "::add-mask::$TOKEN"
           echo "ANTHROPIC_TOKEN=$TOKEN" >> "$GITHUB_ENV"
-          rm -f resp.json
       - name: Use the token (list models, no inference cost)
         run: |
           set -euo pipefail
