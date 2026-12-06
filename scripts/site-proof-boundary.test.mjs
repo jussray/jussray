@@ -72,3 +72,13 @@ test('mobile games decoration does not extend beyond viewport', () => {
   assert.match(games, /right:0;top:6%;opacity:\.20/,
     'mobile decorative element stays within the screen');
 });
+
+test('portfolio recovery branch gets source-only CI while production remains main-only', () => {
+  const push = sourceWorkflow.slice(sourceWorkflow.indexOf('  push:'),sourceWorkflow.indexOf('  pull_request:'));
+  assert.match(push, /'fix\/portfolio-fcr-identity-reconciliation-20261205'/);
+  assert.doesNotMatch(sourceWorkflow, /\$\{\{\s*secrets\.|^\s+environment:|(?:npx|pnpm exec)\s+wrangler(?:@\S+)?\s+deploy/m);
+  const promotion = readFileSync('.github/workflows/public-evidence-release.yml','utf8');
+  assert.match(promotion, /workflow_run\.head_branch == 'main'/);
+  assert.match(promotion, /workflow_run\.head_repository\.full_name == github\.repository/);
+  assert.match(promotion, /workflow_run\.event == 'push'/);
+});

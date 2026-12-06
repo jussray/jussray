@@ -227,7 +227,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
 
 
 say(portfolio.schemaVersion === 1, 'portfolio: schema v1');
-say(portfolio.source?.mergeSha === 'b037ecce18863eb0be35098508b3b1fcf95c049d', 'portfolio: bound to merged FCR identity map');
+say(portfolio.source?.mergeSha === '4a249af8e96da5838e2066bd8cedfa39377f7dd0', 'portfolio: bound to merged FCR identity map');
 say(portfolio.source?.technicalInventory === 'site/data/systems.json', 'portfolio: technical independence reconciles through systems inventory');
 say(/non-authorizing/i.test(portfolio.authority || ''), 'portfolio: remains non-authorizing');
 say(portfolio.projects.length === 20, 'portfolio: 20 public-safe canonical project identities');
