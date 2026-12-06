@@ -246,3 +246,36 @@ test('non-auth provider failures retain failure truth and never become success',
   await assert.rejects(() => cfRequest({ accountId: 'a'.repeat(32), token: 'fixture', endpoint: 'scrape', body: {url:'https://jussco.company/'}, fetchImpl: fake }),
     e => e.httpStatus === 503 && e.providerCodes[0] === 123);
 });
+
+
+test('target HTTP failures remain distinct from provider authentication failures and sanitize malformed status',async()=>{
+  for (const [status, expected] of [[403,403],['synthetic-private-diagnostic',null]]) {
+    const fake=async()=>({ok:true,status:200,json:async()=>({success:true,meta:{status},result:'fixture'})});
+    await assert.rejects(()=>cfRequest({accountId:'a'.repeat(32),token:'fixture',endpoint:'content',body:{url:'https://jussco.company/'},fetchImpl:fake}), e=>
+      e.name==='PublicTargetHttpError' && e.httpStatus===expected && e.message==='Public target content: HTTP '+(expected??'unknown'));
+  }
+});
+
+test('target HTTP 403 writes failure receipt without claiming provider auth or deployment proof',async()=>{
+  const root=mkdtempSync(join(tmpdir(),'jussco-target-proof-'));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  git('init','-q');
+  mkdirSync(join(root,'site','data'),{recursive:true});
+  writeFileSync(join(root,'site','data','worlds.json'),'{}');
+  git('add','.');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture');
+  const sha=git('rev-parse','HEAD').trim();
+  const env={GITHUB_SHA:sha,GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'push',CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_BROWSER_RENDERING_TOKEN:'synthetic-fixture-token'};
+  const fetchImpl=async url=>url.includes('api.github.com')
+    ? {ok:true,json:async()=>({object:{sha}})}
+    : {ok:true,status:200,json:async()=>({success:true,meta:{status:403},result:'synthetic-private-diagnostic'})};
+  await assert.rejects(()=>runProof({env,root,fetchImpl}),/Public target scrape: HTTP 403/);
+  const raw=readFileSync(join(root,'proof','site','provider-'+sha+'.json'),'utf8');
+  const receipt=JSON.parse(raw);
+  assert.equal(receipt.sourceSha,sha);
+  assert.equal(receipt.status,'FAILED_PUBLIC_READBACK');
+  assert.equal(receipt.readbackComplete,false);
+  assert.equal(receipt.deploymentShaAttested,false);
+  assert.deepEqual(receipt.failure,{kind:'public_target_http',httpStatus:403});
+  assert.doesNotMatch(raw,/synthetic-fixture-token|synthetic-private-diagnostic/);
+});

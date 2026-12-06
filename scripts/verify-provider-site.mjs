@@ -198,6 +198,15 @@ class ProviderHttpError extends Error {
   }
 }
 
+class PublicTargetHttpError extends Error {
+  constructor(endpoint, status) {
+    const code = Number.isInteger(status) && status >= 100 && status <= 599 ? status : null;
+    super(`Public target ${endpoint}: HTTP ${code ?? 'unknown'}`);
+    this.name = 'PublicTargetHttpError';
+    this.httpStatus = code;
+  }
+}
+
 class ProviderConfigurationError extends Error {
   constructor(missing) {
     super('Missing scoped Cloudflare Browser Rendering token or account ID; production proof BLOCKED');
@@ -210,6 +219,10 @@ function failedReadbackWitness(witness, error) {
   if (error instanceof ProviderConfigurationError) {
     return { ...witness, status: 'BLOCKED_PROVIDER_CONFIGURATION', readbackComplete: false,
       deploymentShaAttested: false, failure: { kind: 'provider_configuration', missing: error.missing } };
+  }
+  if (error instanceof PublicTargetHttpError) {
+    return { ...witness, status: 'FAILED_PUBLIC_READBACK', readbackComplete: false,
+      deploymentShaAttested: false, failure: { kind: 'public_target_http', httpStatus: error.httpStatus } };
   }
   const providerError = error instanceof ProviderHttpError;
   const authBlocked = providerError && [401, 403].includes(error.httpStatus);
@@ -258,7 +271,7 @@ export async function cfRequest({accountId, token, endpoint, body, fetchImpl=fet
       const payload=await response.json();
       if(payload?.success!==true)throw new Error(`Browser Rendering ${endpoint}: provider unsuccessful`);
       // API HTTP 200 is not proof the TARGET page returned HTTP 200.
-      if(payload.meta?.status!==200)throw new Error(`Public target ${endpoint}: HTTP ${payload.meta?.status??'unknown'}`);
+      if(payload.meta?.status!==200)throw new PublicTargetHttpError(endpoint,payload.meta?.status);
       assertFinalDestination(body.url,payload.meta?.finalUrl);
       return payload.result;
     } finally {clearTimeout(timer);}
