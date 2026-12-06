@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { gitBlobSha, extractScrapedRegistry, verifyWorldRegistry, verifySiteMarkdown, verifyDestinationMarkdown, verifyGamesHubMarkdown, verifyBipContent, assertSha, assertReleaseContext, verifyReceiverHealthHtml, runProof, createQuickActionPacer, cfRequest, assertFinalDestination, verifyHtmlSourceMatch, makePartialReadbackWitness } from './verify-provider-site.mjs';
 
 const site = `---\ntitle: "Juss & Co"\n---\nTurn thoughts into living works.\nExplore our products\nEnter the portfolio\nScan to explore www.jussco.company`;
@@ -63,9 +66,38 @@ test('Bip entrance requires real rendered welcome controls and advances to age s
 });
 
 
-test('production witness fails closed when provider credentials are missing',async()=>{
-  const env={GITHUB_SHA:'a'.repeat(40),GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'workflow_dispatch'};
-  await assert.rejects(()=>runProof({env}),/Missing scoped Cloudflare/);
+test('production witness retains exact-head configuration blockers without invoking Cloudflare', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'jussco-config-proof-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] });
+  git('init','-q');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-qm','fixture');
+  const sha = git('rev-parse','HEAD').trim();
+  const env = { GITHUB_SHA:sha, GITHUB_REF:'refs/heads/main', GITHUB_EVENT_NAME:'workflow_dispatch', CLOUDFLARE_ACCOUNT_ID:'invalid-fixture-value', CLOUDFLARE_BROWSER_RENDERING_TOKEN:' ' };
+  let calls=0;
+  const fetchImpl=async(url)=>{ calls++; assert.match(url,/^https:\/\/api\.github\.com\//); return {ok:true,json:async()=>({object:{sha}})}; };
+  await assert.rejects(()=>runProof({env,root,fetchImpl}),/Missing scoped Cloudflare/);
+  const raw=readFileSync(join(root,'proof','site','provider-'+sha+'.json'),'utf8');
+  const receipt=JSON.parse(raw);
+  assert.equal(receipt.sourceSha,sha);
+  assert.equal(receipt.status,'BLOCKED_PROVIDER_CONFIGURATION');
+  assert.equal(receipt.readbackComplete,false);
+  assert.equal(receipt.deploymentShaAttested,false);
+  assert.deepEqual(receipt.failure,{kind:'provider_configuration',missing:['CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_BROWSER_RENDERING_TOKEN']});
+  assert.deepEqual(receipt.registries,[]);
+  assert.equal(calls,1);
+  assert.doesNotMatch(raw,/invalid-fixture-value/);
+});
+
+test('missing credentials cannot produce an exact-head receipt for stale main', async () => {
+  const root=mkdtempSync(join(tmpdir(),'jussco-stale-config-'));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  git('init','-q');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-qm','fixture');
+  const sha=git('rev-parse','HEAD').trim();
+  const other=sha==='a'.repeat(40)?'b'.repeat(40):'a'.repeat(40);
+  const env={GITHUB_SHA:sha,GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'push'};
+  await assert.rejects(()=>runProof({env,root,fetchImpl:async()=>({ok:true,json:async()=>({object:{sha:other}})})}),/main moved before proof/);
+  assert.throws(()=>readFileSync(join(root,'proof','site','provider-'+sha+'.json')), {code:'ENOENT'});
 });
 
 test('production witness accepts main push and manual main dispatch only',()=>{
@@ -174,4 +206,43 @@ test('auth failures surface only numeric Cloudflare error codes, never message t
     e=>/HTTP 401 \(Cloudflare error code 10000\)$/.test(e.message) && !/secret|Authentication/.test(e.message));
   const noBody=async()=>({ok:false,status:401,json:async()=>{throw new Error('not json')}});
   await assert.rejects(()=>cfRequest({accountId:'a',token:'t',endpoint:'scrape',body:{url:'https://www.jussco.company/'},fetchImpl:noBody}),/HTTP 401$/);
+});
+
+
+test('401 writes an exact-head blocked receipt and still rejects production proof', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'jussco-provider-proof-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  git('init', '-q');
+  mkdirSync(join(root, 'site', 'data'), { recursive: true });
+  writeFileSync(join(root, 'site', 'data', 'worlds.json'), '{}');
+  git('add', '.');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture');
+  const sha = git('rev-parse', 'HEAD').trim();
+  const env = {
+    GITHUB_SHA: sha, GITHUB_REF: 'refs/heads/main', GITHUB_EVENT_NAME: 'push',
+    CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_BROWSER_RENDERING_TOKEN: 'synthetic-fixture-token',
+  };
+  let calls = 0;
+  const fetchImpl = async (url) => {
+    calls++;
+    if (url.includes('api.github.com')) return { ok: true, json: async () => ({ object: { sha } }) };
+    return { ok: false, status: 401, json: async () => ({ errors: [{ code: 10000, message: 'synthetic-fixture-token' }] }) };
+  };
+  await assert.rejects(() => runProof({ env, fetchImpl, root }), /HTTP 401/);
+  const raw = readFileSync(join(root, 'proof', 'site', 'provider-' + sha + '.json'), 'utf8');
+  const receipt = JSON.parse(raw);
+  assert.equal(receipt.sourceSha, sha);
+  assert.equal(receipt.status, 'BLOCKED_PROVIDER_AUTH');
+  assert.equal(receipt.readbackComplete, false);
+  assert.equal(receipt.deploymentShaAttested, false);
+  assert.deepEqual(receipt.failure, { kind: 'provider_http', httpStatus: 401, providerCodes: [10000] });
+  assert.deepEqual(receipt.registries, []);
+  assert.equal(calls, 2);
+  assert.doesNotMatch(raw, /synthetic-fixture-token/);
+});
+
+test('non-auth provider failures retain failure truth and never become success', async () => {
+  const fake = async () => ({ ok: false, status: 503, json: async () => ({ errors: [{ code: 123 }] }) });
+  await assert.rejects(() => cfRequest({ accountId: 'a'.repeat(32), token: 'fixture', endpoint: 'scrape', body: {url:'https://jussco.company/'}, fetchImpl: fake }),
+    e => e.httpStatus === 503 && e.providerCodes[0] === 123);
 });
