@@ -198,8 +198,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(await page.locator('header .site-logo, #site-navigation a[href="/portfolio.html"], #site-navigation a[href="/founder.html"]').count()===0,
     `${vp.n}: homepage header omits the repeated brand, Portfolio and Founder`);
   const names=await page.locator('#ecoTrack .eco-tile').evaluateAll(tiles=>tiles.map(e=>e.dataset.name));
-  const referenceOrder=['Founder Control Room','Chief AI','PromptOS',"Se'kret Bip",'SolContinuity','Think Tank','Truth Weaver Counsel','SleepWealth Agent','Juss Beautiful Hair'];
-  say(JSON.stringify(names.slice(0,9))===JSON.stringify(referenceOrder),`${vp.n}: first nine projects follow the reference composition`);
+  const referenceOrder=['JussPay','Sync Party','Truth Weaver Counsel','Truth Compass','Exact Match Engine'];
+  say(JSON.stringify(names.slice(0,5))===JSON.stringify(referenceOrder),`${vp.n}: JussPay leads, then the live and published projects`);
   say(names.length===expectedWorlds.length&&new Set(names).size===names.length&&expectedWorlds.every(w=>names.includes(w.name)),`${vp.n}: every approved public identity and featured world appears exactly once`);
   const labels=await page.locator('#ecoTrack .eco-tile small').allTextContents();
   say(names.every((n,i)=>labels[i]===expectedWorlds.find(w=>w.name===n)?.label),`${vp.n}: band statuses equal founder-declared labels`);

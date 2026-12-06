@@ -1,7 +1,7 @@
 /** Build the homepage from the approved public product catalogs, never raw repository listings. */
 const PRIORITY = [
   'Founder Control Room', 'Chief AI', 'PromptOS', "Se'kret Bip", 'SolContinuity',
-  'Think Tank', 'Truth Weaver Counsel', 'SleepWealth Agent', 'Juss Beautiful Hair', 'JussPay',
+  'Think Tank', 'Truth Weaver Counsel', 'SleepWealth Agent', 'Juss Beautiful Hair',
 ];
 const identity = name => name.toLowerCase().replace(/[’']/g, '').trim().replace(/\s+/g, ' ');
 const aliases = new Map([['chief ai machine', 'chief ai']]);
@@ -30,7 +30,15 @@ export function ecosystemEntries(worlds = [], projects = []) {
       link:{url:'/portfolio.html#map-title', text:'View portfolio listing'}});
   }
   const rank = name => { const i = PRIORITY.indexOf(name); return i < 0 ? PRIORITY.length : i; };
-  return [...entries.values()].sort((a, b) => rank(a.name) - rank(b.name));
+  // A homepage position is editorial, not a launch or billing attestation.
+  const tier = world => {
+    if (homeIdentity(world.name) === 'jusspay') return 0;
+    if (world.st === 'live' && world.label === 'Live' &&
+        ecosystemDestination(world).text === 'Visit public site') return 1;
+    if (world.label === 'Published build') return 2;
+    return 3;
+  };
+  return [...entries.values()].sort((a, b) => tier(a) - tier(b) || rank(a.name) - rank(b.name));
 }
 
 // Exact public front doors with independently observed Cloudflare-served product
