@@ -14,8 +14,11 @@ for base in 0 1; do
     ' _ "$base" "$detail") || actual=$?
     expected=$base
     if [ "$detail" != 0 ]; then expected=$detail; fi
-    test "$actual" = "$expected"
-    test "$output" = "$(printf 'BASE\\nENRICH')"
+    if [[ "$actual" != "$expected" || "$output" != "$(printf '%s\n' BASE ENRICH)" ]]; then
+      printf 'history pipeline base=%s detail=%s: expected status %s, got %s; output=%q\n' \
+        "$base" "$detail" "$expected" "$actual" "$output" >&2
+      exit 1
+    fi
   done
 done
-printf 'Four history pipeline exit-status cases passed.\\n'
+printf 'Four history pipeline exit-status cases passed.\n'
