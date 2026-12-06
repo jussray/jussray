@@ -8,7 +8,7 @@
 
 **Payments and access:** JussPay coordinates approved app billing; eligible new paid app subscriptions require a $1 first month and the product's disclosed approved monthly renewal. Retail, separate merchant lanes and separately agreed services are distinct. Pricing descriptions, donations and public links do not prove checkout availability, verified settlement or fulfillment. No subscription conveys founder or administrator privileges.
 
-**Presentation:** The homepage full-scene candidate fits the original artwork within the viewport and keeps the corresponding motion layers registered; deployment and browser proof are distinct.
+**Presentation:** The homepage uses the full-scene layout from [PR #120](https://github.com/jussray/jussray/pull/120), fitting the original artwork without cropping or stretching. This follow-up keeps that layout unchanged; code, browser verification and deployment remain separate evidence.
 
 
 ## Founder of Juss & Co · AI Systems Architect · Full-Stack Product Engineer

@@ -85,6 +85,17 @@ test('public product guidance distinguishes identity from product subscription a
   assert.match(section,/JussPay/i);
   assert.match(section,/does not replace a Juss &amp; Co product subscription/i);
   assert.match(section,/not yet verified across every product/i);
+  assert.match(section,/first invoice amount/i);
+  assert.match(section,/recurring price and renewal interval/i);
+  assert.match(section,/does not grant founder or administrator permissions/i);
   assert.match(section,/href="https:\/\/jusspay\.jussco\.company\/"[^>]*rel="noopener noreferrer"/);
   assert.doesNotMatch(section,/href="[^"]*\/checkout|data-payment-token|<form/i);
+});
+
+test('home landscape uses an uncropped viewport plate with registered effects',()=>{
+ const css=read('site/assets/home-scene-scroll.css').toString('utf8');
+ assert.match(css,/background:\s*var\(--studio-scene\) center top \/ contain no-repeat/);
+ assert.match(css,/width:\s*min\(100%,\s*calc\(100svh \* var\(--home-scene-ratio\)\)\)/);
+ assert.match(css,/\.scene-motion-plate\s*\{[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*height:\s*100%/s);
+ assert.doesNotMatch(css,/--home-scene-width:\s*max\(/);
 });
