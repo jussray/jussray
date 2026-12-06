@@ -1,7 +1,7 @@
 /** Build the homepage from the approved public product catalogs, never raw repository listings. */
 const PRIORITY = [
   'Founder Control Room', 'Chief AI', 'PromptOS', "Se'kret Bip", 'SolContinuity',
-  'Think Tank', 'Truth Weaver Counsel', 'SleepWealth Agent', 'Juss Beautiful Hair',
+  'Think Tank', 'Truth Weaver Counsel', 'SleepWealth Agent', 'Juss Beautiful Hair', 'JussPay',
 ];
 const identity = name => name.toLowerCase().replace(/[’']/g, '').trim().replace(/\s+/g, ' ');
 const aliases = new Map([['chief ai machine', 'chief ai']]);
@@ -40,6 +40,7 @@ const CLOUDFLARE_FRONT_DOORS = new Map([
   ["Se'kret Bip", 'https://sekretbip.net/'],
   ['Founder Control Room', 'https://foundercontrolroom.org/'],
   ['Juss Beautiful Hair', 'https://jussbeautifulhair.com/'],
+  ['JussPay', 'https://jusspay.jussco.company/'],
   ['StoryEngine', 'https://storyengine.jussco.company/'],
   ['Sync Party', 'https://sync.jussco.company/'],
   ['PromptOS', 'https://www.promptos.jussco.company/'],

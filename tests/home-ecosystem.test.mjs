@@ -49,3 +49,14 @@ test('only an exact observed product front door becomes an external carousel lin
     ["Se'kret Bip",'http://sekretbip.net/'],
   ]) assert.equal(ecosystemDestination(world(name,url)).url,'/portfolio.html#map-title');
 });
+
+test('the JussPay project has one public preview tile, not a live checkout claim', async () => {
+  const { ecosystemDestination } = await import('../site/assets/home-ecosystem.mjs');
+  const {worlds}=read('worlds'), {projects,featuredWorldOverlays}=read('portfolio');
+  const found=ecosystemEntries(worlds,projects).filter(item=>item.name==='JussPay');
+  assert.equal(found.length,1);
+  assert.equal(found[0].label,'Design preview · payments unverified');
+  assert.equal(ecosystemDestination(found[0]).url,'https://jusspay.jussco.company/');
+  assert.equal(ecosystemDestination({...found[0],link:{url:'https://checkout.jussco.company/'}}).url,'/portfolio.html#map-title');
+  assert.ok(featuredWorldOverlays.some(item=>item.slug==='jusspay'&&item.canonicalIdentity===false));
+});

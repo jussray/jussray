@@ -10,6 +10,7 @@
   "authority": "public-safe identity projection only; non-authorizing",
   "intent": "Show the complete Juss & Co portfolio without treating every repository, builder app, module, or carrier as a separate company. Technical standalone identity and commercial packaging remain separate questions.",
   "featuredWorlds": [
+    "jusspay",
     "sekret-bip",
     "founder-control-room",
     "chief-ai-machine",
@@ -28,6 +29,16 @@
     "solwealth"
   ],
   "featuredWorldOverlays": [
+    {
+      "slug": "jusspay",
+      "name": "JussPay",
+      "publicLabel": "Design preview · payments unverified",
+      "role": "Shared checkout and billing platform",
+      "description": "The public design preview for the shared checkout platform. This listing does not establish checkout or payout availability.",
+      "repository": "jussray/JussPay",
+      "source": "site/data/worlds.json",
+      "canonicalIdentity": false
+    },
     {
       "slug": "solwealth",
       "name": "Solwealth",

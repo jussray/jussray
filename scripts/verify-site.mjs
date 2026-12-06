@@ -51,6 +51,7 @@ const worldSlugByName = new Map([
   ['Founder Control Room', 'founder-control-room'],
   ['Chief AI', 'chief-ai-machine'],
   ['Juss Beautiful Hair', 'juss-beautiful-hair'],
+  ['JussPay', 'jusspay'],
   ['StoryEngine', 'storyengine'],
   ['Sync Party', 'sync-party'],
   ['Bip Jr', 'bip-jr'],
@@ -315,7 +316,7 @@ say(worldOverlays.every((overlay) =>
   !projectBySlug.has(overlay.slug) &&
   worlds.worlds.some((world) => worldSlugByName.get(world.name) === overlay.slug &&
     world.name === overlay.name && world.repo === overlay.repository && world.label === overlay.publicLabel)
-), 'portfolio: experimental world overlays preserve canonical company boundary and match world registry');
+), 'portfolio: featured world overlays preserve canonical company boundary and match world registry');
 say(portfolio.featuredWorlds.length === worlds.worlds.length, 'portfolio: featured count matches worlds.json');
 say(worlds.worlds.every((world) => {
   const slug = worldSlugByName.get(world.name);
