@@ -85,6 +85,9 @@ test('public product guidance distinguishes identity from product subscription a
   assert.match(section,/JussPay/i);
   assert.match(section,/does not replace a Juss &amp; Co product subscription/i);
   assert.match(section,/not yet verified across every product/i);
+  assert.match(section,/first invoice amount/i);
+  assert.match(section,/recurring price and renewal interval/i);
+  assert.match(section,/does not grant founder or administrator permissions/i);
   assert.match(section,/href="https:\/\/jusspay\.jussco\.company\/"[^>]*rel="noopener noreferrer"/);
   assert.doesNotMatch(section,/href="[^"]*\/checkout|data-payment-token|<form/i);
 });
