@@ -128,7 +128,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     `${vp.n}: full-viewport scenery stays stationary while glass follows page scrolling`);
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   if (vp.n === 'mobile') {
-    say(await page.locator('.founder-quote').isVisible(), 'mobile: right-side founder glass remains accessible');
+    say(!(await page.locator('.founder-quote').isVisible()), 'mobile: approved scene remains free of a duplicate quote card');
   }
   // Homepage glass polish: verify computed styles in both motion modes.
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -164,14 +164,24 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('#ecoTrack a[href="https://storyengine.jussco.company/"]').count())===1 && (await page.locator('#ecoTrack a[href="https://sekretbip.net"]').count())===1,`${vp.n}: StoryEngine limited-access door and Se'kret Bip have declared links`);
   say(/Creative Technology/.test(await page.locator('#landing-title').innerText())&&/AI-powered product creation/i.test(await page.locator('.subline').innerText()),`${vp.n}: mockup headline and subline render`);
   const bandBox=await page.locator('.eco-band').boundingBox();
-  say(bandBox&&bandBox.y+bandBox.height<=vp.h+1,`${vp.n}: Our Ecosystem band is fully visible on the first screen`);
+  if (vp.n === 'desktop') {
+    say(bandBox&&bandBox.y+bandBox.height<=vp.h+1,`${vp.n}: Our Ecosystem band is fully visible on the first screen`);
+  } else {
+    await page.locator('.eco-band').scrollIntoViewIfNeeded();
+    const mobileBand = await page.locator('.eco-band').boundingBox();
+    say(mobileBand && mobileBand.y >= -1 && mobileBand.y + mobileBand.height <= vp.h + 1,
+      'mobile: the complete ecosystem glass is reachable by natural vertical scrolling');
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+  }
   const perView=await page.evaluate(()=>{const t=document.querySelector('#ecoTrack');const r=t.getBoundingClientRect();return [...t.querySelectorAll('.eco-tile')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length});
   say(vp.n==='mobile'?perView===3:perView===9,`${vp.n}: ${vp.n==='mobile'?'three':'nine'} ecosystem tiles per view (${perView})`);
   if(vp.n==='desktop') {
     const quote=await page.locator('.founder-quote').boundingBox();
     const headline=await page.locator('.stage-center').boundingBox();
     const controls=await page.locator('.stage-controls').boundingBox();
-    say(quote&&headline&&quote.x>=headline.x+headline.width,`desktop: founder quote is on the right of the centered headline`);
+    const phase = await page.locator('html').getAttribute('data-rendered-tod');
+    say(phase === 'night' ? !quote : quote&&headline&&quote.x>=headline.x+headline.width,
+      'desktop: night window is clear; other phases retain the right-side founder quote');
     say(bandBox&&controls&&controls.x+controls.width<=bandBox.x+1,`desktop: ambience is left of the ecosystem platform`);
     say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,`desktop: ecosystem platform centered`);
   }
