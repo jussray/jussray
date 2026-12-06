@@ -2,9 +2,9 @@
 /* Home only: the living scenery is a viewport plate, never a scrolling card.
    Keep the fallback, decoded sky, motion samples and creation core registered. */
 body.home-world.studio-world {
-  --home-scene-width: min(100vw, calc(100lvh * 1648 / 928));
+  --home-scene-width: min(100vw, calc(100dvh * 1648 / 928));
   --home-scene-height: calc(var(--home-scene-width) * 928 / 1648);
-  --home-scene-top: calc((100lvh - var(--home-scene-height)) / 2);
+  --home-scene-top: calc((100dvh - var(--home-scene-height)) / 2);
   --home-scene-focus: 50%;
   background: #151023;
 }
@@ -12,7 +12,7 @@ body.home-world.studio-world::before {
   content: "";
   position: fixed;
   inset: 0 0 auto;
-  height: 100lvh;
+  height: 100dvh;
   z-index: -2;
   pointer-events: none;
   background: var(--studio-scene) var(--home-scene-focus) center / var(--home-scene-width) auto no-repeat;
@@ -21,7 +21,7 @@ html.studio-sky-ready body.home-world.studio-world::before { visibility: hidden;
 .home-world.studio-world > .studio-sky {
   position: fixed;
   inset: 0 0 auto;
-  height: 100lvh;
+  height: 100dvh;
   pointer-events: none;
 }
 html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
