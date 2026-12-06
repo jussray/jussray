@@ -211,6 +211,14 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   }),`${vp.n}: each card uses its public app route or a public listing, never a raw GitHub carrier`);
   say((await page.locator('#ecoTrack a[href="https://storyengine.jussco.company/"]').count())===1 && (await page.locator('#ecoTrack a[href="https://sekretbip.net/"]').count())===1,`${vp.n}: StoryEngine limited-access door and Se'kret Bip have declared links`);
   say(/Creative Technology/.test(await page.locator('#landing-title').innerText())&&/AI-powered product creation/i.test(await page.locator('.subline').innerText()),`${vp.n}: mockup headline and subline render`);
+  await page.locator('.studio-sky').first().waitFor({state:'attached'});
+  say(await page.locator('.eco-band').evaluate(el => {
+    const panel = getComputedStyle(el);
+    const scenery = document.querySelector('.studio-sky');
+    return /blur\(3px\)/.test(panel.backdropFilter) && scenery &&
+      getComputedStyle(scenery).position === 'fixed' &&
+      getComputedStyle(scenery).pointerEvents === 'none';
+  }), `${vp.n}: carousel glass remains clear over fixed, non-interactive scenery`);
   const bandBox=await page.locator('.eco-band').boundingBox();
   if (vp.n === 'desktop') {
     say(bandBox&&bandBox.y+bandBox.height<=vp.h+1,`${vp.n}: Our Ecosystem band is fully visible on the first screen`);

@@ -153,3 +153,27 @@ html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
 @media (max-width: 1180px) {
   .home-world.studio-world .site-header:not(:has(> .site-logo)) { justify-content: space-between; }
 }
+
+/* Optically clear homepage glass: the frame moves with the document while the
+   adaptive scenery stays fixed underneath. Keep text on a legible local tint. */
+.home-world.studio-world .eco-band {
+  background: linear-gradient(180deg, #251936bd 0%, #30214167 28%, #26152e52 78%, #9e602942 100%);
+  -webkit-backdrop-filter: blur(3px) saturate(1.12);
+  backdrop-filter: blur(3px) saturate(1.12);
+  box-shadow: 0 0 22px #ffb95a7a, inset 0 0 0 1px #ffdfad59,
+    inset 0 3px 12px #ffdb9f50, 0 5px 0 #9a5c39, 0 10px 0 #ffd48b, 0 16px 28px #1510238a;
+}
+.home-world.studio-world .eco-band::before {
+  opacity: .24;
+}
+.home-world.studio-world .eco-tile > a {
+  background: linear-gradient(165deg, #38234d98, #171328e0 76%);
+}
+.home-world.studio-world .founder-quote {
+  background: linear-gradient(155deg, #3c293ab2, #21182dde 62%, #644125ad);
+  -webkit-backdrop-filter: blur(3px) saturate(1.1);
+  backdrop-filter: blur(3px) saturate(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-world.studio-world .eco-band.glass::before { animation: none; }
+}
