@@ -1,5 +1,16 @@
 # Juss Rayy
 
+## Public attribution, licensing and billing
+
+**Public founder attribution:** Juss Rayy · Juss & Co. See the [company website](https://jussco.company) for public business information and licensing inquiries. Do not publish private founder or customer information, credentials, account verification documents, payment details or internal access material.
+
+**Licensing:** First-party profile and site materials are governed by the proprietary [LICENSE](LICENSE). Each portfolio repository retains its own license and applicable third-party terms; in particular, do not describe Apache-licensed SolContinuity source as proprietary. Public profile attribution is not a claim of ownership of every contribution.
+
+**Payments and access:** JussPay coordinates approved app billing; eligible new paid app subscriptions require a $1 first month and the product's disclosed approved monthly renewal. Retail, separate merchant lanes and separately agreed services are distinct. Pricing descriptions, donations and public links do not prove checkout availability, verified settlement or fulfillment. No subscription conveys founder or administrator privileges.
+
+**Presentation:** The homepage uses the full-scene layout from [PR #120](https://github.com/jussray/jussray/pull/120), fitting the original artwork without cropping or stretching. This follow-up keeps that layout unchanged; code, browser verification and deployment remain separate evidence.
+
+
 ## Founder of Juss & Co · AI Systems Architect · Full-Stack Product Engineer
 
 **Build. Govern. Verify. Scale.**
@@ -102,7 +113,7 @@ NEXT     → the next exact gate
 I take on **paid, focused engagements** where the outcome can be verified rather than hand-waved.
 
 **Current paid paths**
-- **[Chief AI Founder Intelligence](https://github.com/jussray/chief-ai-machine#founding-pilot--300)** — **$300 one time** today; approved lower-entry **$160/month** continuity pricing is pending verified Stripe recurring checkout, tax, and live-account activation.
+- **[Chief AI Founder Intelligence](https://github.com/jussray/chief-ai-machine#founding-pilot--300)** — **$300 one-time listed pilot offer** (current availability unverified); approved lower-entry **$160/month** continuity pricing is pending verified Stripe recurring checkout, tax, and live-account activation.
 - **AI product repair + verification** — trace a real blocker across repo, CI, deployment, runtime, and browser behavior; make the smallest reversible fix; return proof and rollback.
 - **Founder operating-system setup** — structure approvals, evidence, release gates, and cross-tool execution using the patterns proven across Founder Control Room and the wider portfolio.
 
