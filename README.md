@@ -63,6 +63,11 @@ The feed is checked by `scripts/verify-approved-stories.mjs` in `.github/workflo
 
 These descriptions identify product focus, not independently verified runtime capabilities.
 
+### Se’kret Bip family ecosystem
+
+Se’kret Bip is one family product umbrella with separately maintained application repositories. Its intended scope includes Teen Bip, Parent Side, Bip Jr, family connection and companion experiences, and Bip Gov for child welfare, foster care and schools. The independent institutional product contract is a development milestone, not evidence of a deployed school or agency service. Member access, institutional authorization, privacy and production readiness require independent verification. The public portfolio continues to count the family as one commercial identity; technical independence does not imply a separate company.
+
+
 ## What I build
 
 - **Products:** concept → UX → implementation → deployment → real-path verification.
