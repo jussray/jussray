@@ -4,15 +4,14 @@ import {readFileSync} from 'node:fs';
 import {ecosystemEntries} from '../site/assets/home-ecosystem.mjs';
 const read = name => JSON.parse(readFileSync(new URL('../site/data/'+name+'.json', import.meta.url),'utf8'));
 
-test('all approved public project identities appear exactly once with the same featured order', () => {
+test('all approved public projects appear once, with JussPay then the strongest public states', () => {
   const {worlds}=read('worlds');
   const {projects,featuredWorldOverlays}=read('portfolio');
   const out=ecosystemEntries(worlds,projects);
   assert.equal(out.length,projects.length+featuredWorldOverlays.length);
   assert.equal(new Set(out.map(x=>x.name)).size,out.length);
-  assert.deepEqual(out.slice(0,9).map(x=>x.name),
-    ['Founder Control Room','Chief AI','PromptOS',"Se'kret Bip",'SolContinuity','Think Tank',
-      'Truth Weaver Counsel','SleepWealth Agent','Juss Beautiful Hair']);
+  assert.deepEqual(out.slice(0,5).map(x=>x.name),
+    ['JussPay','Sync Party','Truth Weaver Counsel','Truth Compass','Exact Match Engine']);
   for(const name of ['Truth Compass','Exact Match Engine','Living Truth','Proof Core']) {
     const entry = out.find(x=>x.name===name);
     assert.equal(entry?.link?.url, '/portfolio.html#map-title', name);
@@ -48,4 +47,26 @@ test('only an exact observed product front door becomes an external carousel lin
     ["Se'kret Bip",'https://sekretbip.net/?override=1'],
     ["Se'kret Bip",'http://sekretbip.net/'],
   ]) assert.equal(ecosystemDestination(world(name,url)).url,'/portfolio.html#map-title');
+});
+
+test('the JussPay project has one public preview tile, not a live checkout claim', async () => {
+  const { ecosystemDestination } = await import('../site/assets/home-ecosystem.mjs');
+  const {worlds}=read('worlds'), {projects,featuredWorldOverlays}=read('portfolio');
+  const found=ecosystemEntries(worlds,projects).filter(item=>item.name==='JussPay');
+  assert.equal(found.length,1);
+  assert.equal(found[0].label,'Design preview · payments unverified');
+  assert.equal(ecosystemDestination(found[0]).url,'https://jusspay.jussco.company/');
+  assert.equal(ecosystemDestination({...found[0],link:{url:'https://checkout.jussco.company/'}}).url,'/portfolio.html#map-title');
+  assert.ok(featuredWorldOverlays.some(item=>item.slug==='jusspay'&&item.canonicalIdentity===false));
+});
+
+test('an unverified link or a live-looking preview cannot jump the published projects', () => {
+ const worlds=[
+  {name:'Sync Party',st:'live',label:'Live',link:{url:'https://wrong.example/'}},
+  {name:'Other Preview',st:'live',label:'Live preview',link:{url:'https://other.example/'}},
+  {name:'JussPay',st:'progress',label:'Design preview · payments unverified'},
+ ];
+ const projects=[{slug:'published',name:'Published project',publicLabel:'Published build'}];
+ assert.deepEqual(ecosystemEntries(worlds,projects).map(x=>x.name),
+   ['JussPay','Published project','Sync Party','Other Preview']);
 });

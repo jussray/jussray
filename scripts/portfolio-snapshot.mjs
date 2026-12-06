@@ -34,8 +34,8 @@ export function renderProjects(projects) {
 
 export function renderOverlays(overlays) {
   if (!overlays.length) return '';
-  return '<div style="margin:32px 0 18px"><div class="kicker">Featured experiments outside the canonical company map</div><p class="map-copy">These independent homepage worlds are visible without inventing additional canonical company identities.</p></div><div class="projects">'
-    + overlays.map((p, i) => `<article class="project" data-slug="${esc(p.slug)}" data-featured="true" data-noncanonical="true" style="--accent:${palette[(i + 3) % palette.length]};--state:${stateColor(p.publicLabel)}"><div class="p-top"><span class="cat">Noncanonical featured world</span><span class="state">${esc(p.publicLabel)}</span></div><h3>${esc(p.name)}</h3><div class="role">${esc(p.role)}</div><p class="desc">${esc(p.description)}</p><div class="p-foot"><span class="featuredmark">◆ Featured experiment</span>${repoOk(p.repository) ? `<a class="open" href="https://github.com/${esc(encodeURI(p.repository))}" rel="noopener">Source ↗</a>` : ''}</div></article>`).join('')
+  return '<div style="margin:32px 0 18px"><div class="kicker">Featured worlds outside the canonical company map</div><p class="map-copy">These homepage listings are kept separate from the canonical portfolio count.</p></div><div class="projects">'
+    + overlays.map((p, i) => `<article class="project" data-slug="${esc(p.slug)}" data-featured="true" data-noncanonical="true" style="--accent:${palette[(i + 3) % palette.length]};--state:${stateColor(p.publicLabel)}"><div class="p-top"><span class="cat">Noncanonical featured world</span><span class="state">${esc(p.publicLabel)}</span></div><h3>${esc(p.name)}</h3><div class="role">${esc(p.role)}</div><p class="desc">${esc(p.description)}</p><div class="p-foot"><span class="featuredmark">◆ Featured world</span>${repoOk(p.repository) ? `<a class="open" href="https://github.com/${esc(encodeURI(p.repository))}" rel="noopener">Source ↗</a>` : ''}</div></article>`).join('')
     + '</div>';
 }
 
