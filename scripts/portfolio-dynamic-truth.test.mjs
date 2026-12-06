@@ -73,7 +73,10 @@ test('public source observations do not overwrite founder status or runtime clai
 
 test('automatic release holds on stale or red exact-head checks and verifies the public API',()=>{
   const workflow=read('.github/workflows/public-evidence-release.yml');
-  assert.ok(workflow.includes('workflow_run.head_sha'));
+  const jobAdmission = workflow.split('\n').find(line => line.startsWith('    if:'));
+  assert.match(jobAdmission, /github\.event\.workflow_run\.head_sha == github\.sha/);
+  assert.match(workflow, /test "\$main" = "\$TARGET_SHA" \|\|/);
+  assert.match(workflow, /test "\$\(gh api [^\n]+\)" = "\$TARGET_SHA"/);
   assert.ok(workflow.includes('jussco-production'));
   assert.ok(workflow.includes('check-runs?per_page=100'));
   assert.ok(workflow.includes("status')!='completed'"));
