@@ -94,7 +94,7 @@ jobs:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          node --test ci-history/observe.test.mjs scripts/observe-workflow-attempts.node-test.mjs scripts/enrich-workflow-history.node-test.mjs
+          node --test ci-history/github-read.test.mjs ci-history/observe.test.mjs scripts/observe-workflow-attempts.node-test.mjs scripts/enrich-workflow-history.node-test.mjs
           bash scripts/test-history-pipeline.sh
       - name: Observe historical attempts and job details
         env:
