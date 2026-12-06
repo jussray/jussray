@@ -1,0 +1,219 @@
+
+/* Home only: the living scenery is a viewport plate, never a scrolling card.
+   Keep the fallback, decoded sky, motion samples and creation core registered. */
+body.home-world.studio-world {
+  background: #151023;
+}
+body.home-world.studio-world::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100svh;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--studio-scene) center top / contain no-repeat;
+}
+html.studio-sky-ready body.home-world.studio-world::before { visibility: hidden; }
+.home-world.studio-world > .studio-sky {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100svh;
+  pointer-events: none;
+}
+/* Use the exact shared source dimensions; mobile derivatives round to 836:470.
+   The fixed sky fills the viewport, but the painting fills only the largest
+   rectangle that fits without cropping. Decorations use that same rectangle. */
+html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
+  --home-scene-ratio: calc(1672 / 941);
+  inset: 0 auto auto 50%;
+  width: min(100%, calc(100svh * var(--home-scene-ratio)));
+  height: auto;
+  aspect-ratio: var(--home-scene-ratio);
+  transform: translateX(-50%);
+  background-size: contain;
+  background-position: center top;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  html.studio-sky-ready .home-world.studio-world .studio-sky-layer:not(.sky-sunset) {
+    --home-scene-ratio: calc(836 / 470);
+  }
+}
+.home-world.studio-world .studio-sky-layer .scene-motion-plate {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+}
+.home-world.studio-world .studio-sky-layer::after {
+  left: 50%;
+}
+.home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-sunset)::after {
+  top: calc(100% * .252 * var(--home-scene-ratio, 1.777));
+  width: min(10%, 190px);
+}
+.home-world.studio-world .studio-sky-layer:is(.sky-day,.sky-night)::after {
+  top: calc(100% * .262 * var(--home-scene-ratio, 1.777));
+  width: min(8.5%, 150px);
+}
+.home-world.studio-world main {
+  height: auto;
+  min-height: max(700px, 100svh);
+  overflow: visible;
+}
+.home-world.studio-world .world-stage.cinematic { background: transparent; }
+.home-world.studio-world .world-stage.cinematic::before { background: none; }
+.home-world.studio-world .tod-art { visibility: hidden; }
+.home-world.studio-world .eco-track {
+  overscroll-behavior-inline: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+/* A single architectural window. Keep the same footprint while the copy changes. */
+.home-world.studio-world .founder-quote {
+  display: block;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #442c32e8, #21182def 62%, #644125dd);
+  border-color: #ffdfaec9;
+  box-shadow: inset 0 0 14px #ffdfae40, 0 0 14px #ffcb8166, 0 4px 16px #17091b66;
+  padding: 12px 14px 5px;
+  z-index: 2;
+}
+.quote-window-stage { display: grid; }
+.quote-window-stage figure { grid-area: 1 / 1; margin: 0; }
+.quote-window-stage figure[aria-hidden="true"] { visibility: hidden; }
+.quote-window-controls:not([hidden]) {
+  display: flex; justify-content: space-between; gap: 6px;
+  border-top: 1px solid #ffdfae55; margin-top: 5px;
+}
+.quote-window-controls button {
+  border: 0; background: transparent; color: #ffedd1;
+  padding: 0 5px; min-height: 44px; font: 600 14px/1.25 system-ui;
+  cursor: pointer;
+}
+.quote-window-controls button:is(:hover,:focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.quote-window-controls button:focus-visible { outline: 2px solid #ffe3a4; outline-offset: -2px; }
+@media (min-width: 1181px) {
+  .home-world.studio-world .founder-quote {
+    left: auto;
+    right: max(2.8%, calc((100% - min(100%, 177.68svh)) / 2 + 1.8%));
+    top: 21%;
+    width: clamp(178px, 13.5vw, 222px);
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .home-world.studio-world .world-stage.cinematic {
+    position: relative; inset: auto; display: grid; min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 235px);
+    gap: 18px; padding: 36px 5% 14px;
+  }
+  .home-world.studio-world .stage-center {
+    grid-column: 1 / -1; position: static; transform: none; width: 100%;
+  }
+  .home-world.studio-world .founder-quote {
+    grid-row: 2; grid-column: 2; position: relative; inset: auto; width: 100%;
+  }
+  .home-world.studio-world .stage-controls {
+    grid-row: 2; grid-column: 1; position: static; display: grid;
+    align-self: end; width: min(180px, 100%);
+  }
+  .home-world.studio-world .eco-band {
+    position: relative; inset: auto; transform: none; width: 90%; margin: 10px auto 24px;
+  }
+}
+@media (max-width: 760px) {
+  .home-world.studio-world main { min-height: calc(100svh - 62px); }
+  .home-world.studio-world .world-stage.cinematic {
+    min-height: clamp(330px, 52svh, 480px);
+    justify-content: space-between;
+  }
+  .home-world.studio-world .stage-controls { margin-top: auto; }
+  .home-world.studio-world .founder-quote {
+    position: relative; inset: auto; width: min(340px, 100%);
+    margin: 16px auto 6px; z-index: 1;
+  }
+  .home-world.studio-world .eco-band { flex: none; }
+}
+
+/* The homepage hero already names the company. Center the remaining primary
+   navigation without adding a second brand block; other routes keep theirs. */
+@media (min-width: 1181px) {
+  .home-world.studio-world .site-header:has(> .site-nav):not(:has(> .site-logo)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .home-world.studio-world .site-header > .site-nav { grid-column: 2; }
+  .home-world.studio-world .site-header > .header-tools { grid-column: 3; justify-self: end; }
+}
+@media (max-width: 1180px) {
+  .home-world.studio-world .site-header:not(:has(> .site-logo)) { justify-content: space-between; }
+}
+
+/* Optically clear homepage glass: the frame moves with the document while the
+   adaptive scenery stays fixed underneath. Keep text on a legible local tint. */
+.home-world.studio-world .eco-band {
+  background: linear-gradient(180deg, #251936bd 0%, #30214167 28%, #26152e52 78%, #9e602942 100%);
+  -webkit-backdrop-filter: blur(3px) saturate(1.12);
+  backdrop-filter: blur(3px) saturate(1.12);
+  box-shadow: 0 0 22px #ffb95a7a, inset 0 0 0 1px #ffdfad59,
+    inset 0 3px 12px #ffdb9f50, 0 5px 0 #9a5c39, 0 10px 0 #ffd48b, 0 16px 28px #1510238a;
+}
+.home-world.studio-world .eco-band::before {
+  opacity: .24;
+}
+.home-world.studio-world .eco-tile > a {
+  background: linear-gradient(165deg, #38234d98, #171328e0 76%);
+}
+.home-world.studio-world .founder-quote {
+  background: linear-gradient(155deg, #3c293ab2, #21182dde 62%, #644125ad);
+  -webkit-backdrop-filter: blur(3px) saturate(1.1);
+  backdrop-filter: blur(3px) saturate(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-world.studio-world .eco-band.glass::before { animation: none; }
+}
+
+/* Register the effect to the decoded artwork. Inactive skies and reduced
+   motion leave the artwork untouched, and neither layer can intercept input. */
+.home-world.studio-world .scene-motion-plate { --fountain-waterline: 55.4%; }
+.home-world.studio-world :is(.sky-dawn, .sky-sunset) .scene-motion-plate { --fountain-waterline: 57.8%; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-rendered-tod=day] .home-world .sky-day .scene-motion-plate,
+  html[data-rendered-tod=dawn] .home-world .sky-dawn .scene-motion-plate,
+  html[data-rendered-tod=sunset] .home-world .sky-sunset .scene-motion-plate,
+  html[data-rendered-tod=night] .home-world .sky-night .scene-motion-plate {
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: var(--fountain-waterline);
+      pointer-events: none;
+    }
+    &::before {
+      width: 19%;
+      height: 11%;
+      transform: translate(-50%, -73%);
+      background: radial-gradient(ellipse, #ffe5a16b 0, #ffcb6d25 34%, transparent 69%);
+      animation: home-fountain-glow 5.4s ease-in-out infinite;
+    }
+    &::after {
+      width: 21%;
+      height: 4%;
+      border-radius: 50%;
+      border: 1px solid #ffd980ba;
+      box-shadow: 0 0 10px #ffc2678f, inset 0 0 8px #ffe6ae60;
+      animation: home-fountain-ripple 3.4s ease-out infinite;
+    }
+  }
+}
+@keyframes home-fountain-glow { 0%, 100% { opacity: .32; } 50% { opacity: .74; } }
+@keyframes home-fountain-ripple {
+  0% { transform: translate(-50%, -50%) scale(.68); opacity: .15; }
+  28% { opacity: .65; }
+  100% { transform: translate(-50%, -50%) scale(1.14); opacity: 0; }
+}

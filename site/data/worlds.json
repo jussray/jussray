@@ -95,14 +95,15 @@
       "name": "Juss Beautiful Hair",
       "repo": "jussray/jussbeautifulhair-site",
       "st": "progress",
-      "label": "Store open · awaiting first order",
+      "label": "Storefront listed · orders unverified",
       "link": {
         "text": "Shop the store",
         "url": "https://jussbeautifulhair.com"
       },
       "contact": {
         "site": "https://jussbeautifulhair.com",
-        "email": "support@jussbeautifulhair.com",
+        "email": "hello@jussbeautifulhair.com",
+        "wholesale": "wholesale@jussbeautifulhair.com",
         "instagram": "[JBH INSTAGRAM URL]",
         "facebook": "[JBH FACEBOOK PAGE URL]",
         "hello": "hello@jussbeautifulhair.com"
@@ -144,11 +145,15 @@
       "repo": "jussray/StoryEngine",
       "st": "building",
       "label": "Building",
-      "held": "Coming soon · no public link yet",
+      "link": {
+        "text": "Open StoryEngine (limited access)",
+        "url": "https://storyengine.jussco.company/"
+      },
       "contact": {
         "github": "https://github.com/jussray/StoryEngine",
         "email": "support@jussco.company"
       },
+      "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {},
       "display": {
         "group": "Stories & play"
@@ -171,6 +176,7 @@
         "github": "https://github.com/jussray/sync-party-game",
         "email": "support@jussco.company"
       },
+      "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {},
       "display": {
         "group": "Stories & play"
@@ -241,8 +247,8 @@
       "st": "building",
       "label": "Building",
       "link": {
-        "text": "Follow the build",
-        "url": "https://github.com/jussray/promptos"
+        "text": "Visit PromptOS",
+        "url": "https://www.promptos.jussco.company"
       },
       "contact": {
         "github": "https://github.com/jussray/promptos",
@@ -292,8 +298,8 @@
       "st": "building",
       "label": "Building",
       "link": {
-        "text": "Follow the build",
-        "url": "https://github.com/jussray/solcontinuity"
+        "text": "Visit SolContinuity",
+        "url": "https://sol.jussco.company"
       },
       "contact": {
         "github": "https://github.com/jussray/solcontinuity",
@@ -539,8 +545,8 @@
       "st": "building",
       "label": "Building",
       "link": {
-        "text": "Follow the build",
-        "url": "https://github.com/jussray/THINK-TANK"
+        "text": "Explore Think Tank",
+        "url": "https://thinktank.jussco.company/"
       },
       "contact": {
         "github": "https://github.com/jussray/THINK-TANK",
@@ -676,6 +682,26 @@
             "No public front door declared"
           ]
         ]
+      }
+    },
+    {
+      "name": "JussPay",
+      "repo": "jussray/JussPay",
+      "st": "progress",
+      "label": "Design preview · payments unverified",
+      "link": {
+        "text": "Open the JussPay preview",
+        "url": "https://jusspay.jussco.company/"
+      },
+      "contact": {
+        "site": "https://jusspay.jussco.company/",
+        "support": "support@jussco.company"
+      },
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "img": "assets/w-jusspay.svg",
+        "desc": "The shared checkout and billing platform for Juss & Co projects."
       }
     }
   ],

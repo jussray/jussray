@@ -1,6 +1,19 @@
 # Juss Rayy
 
-## Founder · Product & Full-Stack AI Systems Builder
+## Public attribution, licensing and billing
+
+**Public founder attribution:** Juss Rayy · Juss & Co. See the [company website](https://jussco.company) for public business information and licensing inquiries. Do not publish private founder or customer information, credentials, account verification documents, payment details or internal access material.
+
+**Licensing:** First-party profile and site materials are governed by the proprietary [LICENSE](LICENSE). Each portfolio repository retains its own license and applicable third-party terms; in particular, do not describe Apache-licensed SolContinuity source as proprietary. Public profile attribution is not a claim of ownership of every contribution.
+
+**Payments and access:** JussPay coordinates approved app billing; eligible new paid app subscriptions require a $1 first month and the product's disclosed approved monthly renewal. Retail, separate merchant lanes and separately agreed services are distinct. Pricing descriptions, donations and public links do not prove checkout availability, verified settlement or fulfillment. No subscription conveys founder or administrator privileges.
+
+**Presentation:** The homepage uses the full-scene layout from [PR #120](https://github.com/jussray/jussray/pull/120), fitting the original artwork without cropping or stretching. This follow-up keeps that layout unchanged; code, browser verification and deployment remain separate evidence.
+
+
+## Founder of Juss & Co · AI Systems Architect · Full-Stack Product Engineer
+
+**Build. Govern. Verify. Scale.**
 
 I turn ambiguous product ideas into **working, verifiable systems**: interface, backend, data/auth, AI behavior, deployment, and browser proof.
 
@@ -19,7 +32,7 @@ My work sits where product judgment meets engineering: **human-centered products
 | [Chief AI](https://github.com/jussray/chief-ai-machine) | Standalone founder-intelligence system for portable company knowledge, reasoning, synthesis, and bounded Chief-owned capabilities; peers with FCR and PromptOS | **In progress; public source available** |
 | [PromptOS public overview](https://foundercontrolroom.org/#promptos) | Independent prompt, skill, instruction, and mission operating system; the source repository remains private | **Building; public overview available** |
 | [StoryEngine / L99](https://github.com/jussray/StoryEngine) | Creator system for writing, creating, preparing, publishing, and selling work with provenance, recovery, and release controls | **Building** |
-| [Juss Beautiful Hair](https://jussbeautifulhair.com/) | Independent commerce storefront with Shopify-backed catalog and checkout source; [public source](https://github.com/jussray/jussbeautifulhair-site) | **Live checkout not verified in this audit** |
+| [Juss Beautiful Hair](https://jussbeautifulhair.com/) | Independent commerce storefront with a Stripe-first checkout direction; [public source](https://github.com/jussray/jussbeautifulhair-site) | **Live checkout not verified in this audit** |
 | [SYNC Party](https://sync.jussco.company/) | Standalone real-time party game; [public source](https://github.com/jussray/sync-party-game) | **Public game page accessible; multiplayer round not verified in this audit** |
 | [SolContinuity](https://github.com/jussray/solcontinuity) | Provider-aware continuity, quorum, failover, recovery, and portable evidence tooling | **Building** |
 
@@ -32,6 +45,23 @@ The parent-company website at [jussco.company](https://jussco.company) is being 
 **Current state:** implemented on the `feature/approved-outcome-showcase` branch only. It is **not verified as deployed**. The public feed at `site/data/approved-stories.json` starts empty; no customer stories or testimonials have been published through this feature.
 
 The feed is checked by `scripts/verify-approved-stories.mjs` in `.github/workflows/site-proof.yml`, and `scripts/verify-site.mjs` contains browser regression cases. These checks are committed, **not yet reported as passing at the exact feature head**. **Publication lock active:** the CI validator requires an empty story feed until trusted consent and revocation controls are verified. A source-file approval flag is not authenticated consent. Real-person content must not enter the public feed until the approval source, revocation/removal process, and publication readback are verified. Operational status and evidence continue to live in `site/data/worlds.json`.
+
+## Product ecosystem
+
+| Product | Focus |
+|---|---|
+| Founder Control Room | Founder governance and execution |
+| Chief AI | Founder intelligence |
+| PromptOS | Prompt and instruction infrastructure |
+| SOL | System continuity and recovery |
+| TruthWeaver | Evidence and verification |
+| Think Tank | Intelligent ideation |
+| Se’kret Bip | Emotional growth and family connection |
+| StoryEngine | Creative production |
+| JussPay | Payment infrastructure |
+| Juss Beautiful Hair | Digital commerce |
+
+These descriptions identify product focus, not independently verified runtime capabilities.
 
 ## What I build
 
@@ -83,7 +113,7 @@ NEXT     → the next exact gate
 I take on **paid, focused engagements** where the outcome can be verified rather than hand-waved.
 
 **Current paid paths**
-- **[Chief AI Founder Intelligence](https://github.com/jussray/chief-ai-machine#founding-pilot--300)** — **$300 one time** today; approved lower-entry **$160/month** continuity pricing is pending verified Stripe recurring checkout, tax, and live-account activation.
+- **[Chief AI Founder Intelligence](https://github.com/jussray/chief-ai-machine#founding-pilot--300)** — **$300 one-time listed pilot offer** (current availability unverified); approved lower-entry **$160/month** continuity pricing is pending verified Stripe recurring checkout, tax, and live-account activation.
 - **AI product repair + verification** — trace a real blocker across repo, CI, deployment, runtime, and browser behavior; make the smallest reversible fix; return proof and rollback.
 - **Founder operating-system setup** — structure approvals, evidence, release gates, and cross-tool execution using the patterns proven across Founder Control Room and the wider portfolio.
 
