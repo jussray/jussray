@@ -29,8 +29,8 @@ test('repair adds four systematic checks but preserves all other rules and produ
   assert.deepEqual(plan.payload.conditions,{ref_name:{include:['refs/heads/Production','refs/heads/main'],exclude:[]}});
   assert.deepEqual(plan.payload.bypass_actors,[]);
   assert.deepEqual(plan.payload.conditions.ref_name.include,['refs/heads/Production','refs/heads/main']);
-  assert.equal(getRule(plan.payload,'pull_request').parameters.required_approving_review_count,0);
-  assert.deepEqual(plan.warnings,['Native approvals set to 0; the required Independent Review Evidence check enforces the founder review','Narrowing ~ALL to explicit protected branches; feature branches will no longer inherit this ruleset','Removing existing bypass actors requires separate explicit approval','Existing required deployment environments are preserved, including PR preview environments']);
+  assert.equal(getRule(plan.payload,'pull_request').parameters.required_approving_review_count,1);
+  assert.deepEqual(plan.warnings,['Narrowing ~ALL to explicit protected branches; feature branches will no longer inherit this ruleset','Removing existing bypass actors requires separate explicit approval','Existing required deployment environments are preserved, including PR preview environments']);
   assert.equal(plan.existingDigest,fingerprint(current));
 });
 
@@ -42,7 +42,7 @@ test('repair adds missing non-fast-forward protection, without duplication or we
   missing.rules=missing.rules.filter(r=>r.type!=='non_fast_forward');
   const result=planNativeRepair(missing);
   assert.equal(result.payload.rules.filter(r=>r.type==='non_fast_forward').length,1);
-  assert.equal(getRule(result.payload,'pull_request').parameters.required_approving_review_count,0);
+  assert.equal(getRule(result.payload,'pull_request').parameters.required_approving_review_count,1);
   assert.equal(getRule(result.payload,'required_status_checks').parameters.strict_required_status_checks_policy,true);
   assert.ok(result.warnings.includes('Missing non-fast-forward protection will be enabled'));
   assert.equal(result.existingDigest,fingerprint(missing));
@@ -54,6 +54,7 @@ test('repair preserves existing check contexts without duplicating them',()=>{
   const updated=getRule(planNativeRepair(c).payload,'required_status_checks').parameters.required_status_checks;
   assert.deepEqual(updated.map(x=>x.context),['Repo Reality / exact-head','custom-lint',...REQUIRED_CONTEXTS.filter(c=>c!=='Repo Reality / exact-head')]);
   assert.deepEqual(updated[1],{context:'custom-lint',integration_id:12});
+  assert.ok(updated.filter(c=>REQUIRED_CONTEXTS.includes(c.context)).every(c=>c.integration_id===15368));
 });
 
 test('rejects wrong repo, disabled ruleset, unresolved conversations and unexpected review count',()=>{
@@ -71,7 +72,7 @@ test('narrows global creation rule to named protected branches before bypass rem
   assert.deepEqual(plan.payload.conditions.ref_name.include,['refs/heads/Production','refs/heads/main']);
   assert.equal(plan.payload.rules.filter(x=>x.type==='creation').length,1);
   assert.equal(plan.payload.bypass_actors.length,0);
-  assert.equal(getRule(plan.payload,'pull_request').parameters.required_approving_review_count,0);
+  assert.equal(getRule(plan.payload,'pull_request').parameters.required_approving_review_count,1);
   assert.equal(plan.payload.conditions.ref_name.include.includes('~ALL'),false);
   assert.ok(plan.warnings.some(x=>/named protected branches/.test(x)));
 });
@@ -127,4 +128,20 @@ test('403 and rejected post-write readback fail closed; no success claim',async(
   await assert.rejects(()=>applyNativeRepair({token:'test',rulesetId:26428639,expectedDigest:fingerprint(live()),confirmGlobal:true,confirmBypassRemoval:true,confirmScopeNarrowing:true,request:async()=>({ok:false,status:403})}),/HTTP 403/);
   const request=async(_url,opts)=>({ok:true,json:async()=>opts.method==='PUT'?{...live(),bypass_actors:[]}:live()});
   await assert.rejects(()=>applyNativeRepair({token:'test',rulesetId:26428639,expectedDigest:fingerprint(live()),confirmGlobal:true,confirmBypassRemoval:true,confirmScopeNarrowing:true,request}),/readback/);
+});
+
+
+test('planner repairs only required publishers and preserves native review settings',()=>{
+  const current=live();
+  const review=getRule(current,'pull_request').parameters;
+  review.require_code_owner_review=true;
+  review.require_last_push_approval=true;
+  getRule(current,'required_status_checks').parameters.required_status_checks=[
+    {context:'Independent Review Evidence',integration_id:1}, {context:'vendor-check',integration_id:88},
+  ];
+  const updated=planNativeRepair(current).payload;
+  assert.deepEqual(getRule(updated,'pull_request').parameters,review);
+  const required=getRule(updated,'required_status_checks').parameters.required_status_checks;
+  assert.deepEqual(required[0],{context:'Independent Review Evidence',integration_id:15368});
+  assert.deepEqual(required[1],{context:'vendor-check',integration_id:88});
 });
