@@ -153,3 +153,67 @@ html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
 @media (max-width: 1180px) {
   .home-world.studio-world .site-header:not(:has(> .site-logo)) { justify-content: space-between; }
 }
+
+/* Optically clear homepage glass: the frame moves with the document while the
+   adaptive scenery stays fixed underneath. Keep text on a legible local tint. */
+.home-world.studio-world .eco-band {
+  background: linear-gradient(180deg, #251936bd 0%, #30214167 28%, #26152e52 78%, #9e602942 100%);
+  -webkit-backdrop-filter: blur(3px) saturate(1.12);
+  backdrop-filter: blur(3px) saturate(1.12);
+  box-shadow: 0 0 22px #ffb95a7a, inset 0 0 0 1px #ffdfad59,
+    inset 0 3px 12px #ffdb9f50, 0 5px 0 #9a5c39, 0 10px 0 #ffd48b, 0 16px 28px #1510238a;
+}
+.home-world.studio-world .eco-band::before {
+  opacity: .24;
+}
+.home-world.studio-world .eco-tile > a {
+  background: linear-gradient(165deg, #38234d98, #171328e0 76%);
+}
+.home-world.studio-world .founder-quote {
+  background: linear-gradient(155deg, #3c293ab2, #21182dde 62%, #644125ad);
+  -webkit-backdrop-filter: blur(3px) saturate(1.1);
+  backdrop-filter: blur(3px) saturate(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-world.studio-world .eco-band.glass::before { animation: none; }
+}
+
+/* Register the effect to the decoded artwork. Inactive skies and reduced
+   motion leave the artwork untouched, and neither layer can intercept input. */
+.home-world.studio-world .scene-motion-plate { --fountain-waterline: 55.4%; }
+.home-world.studio-world :is(.sky-dawn, .sky-sunset) .scene-motion-plate { --fountain-waterline: 57.8%; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-rendered-tod=day] .home-world .sky-day .scene-motion-plate,
+  html[data-rendered-tod=dawn] .home-world .sky-dawn .scene-motion-plate,
+  html[data-rendered-tod=sunset] .home-world .sky-sunset .scene-motion-plate,
+  html[data-rendered-tod=night] .home-world .sky-night .scene-motion-plate {
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: var(--fountain-waterline);
+      pointer-events: none;
+    }
+    &::before {
+      width: 19%;
+      height: 11%;
+      transform: translate(-50%, -73%);
+      background: radial-gradient(ellipse, #ffe5a16b 0, #ffcb6d25 34%, transparent 69%);
+      animation: home-fountain-glow 5.4s ease-in-out infinite;
+    }
+    &::after {
+      width: 21%;
+      height: 4%;
+      border-radius: 50%;
+      border: 1px solid #ffd980ba;
+      box-shadow: 0 0 10px #ffc2678f, inset 0 0 8px #ffe6ae60;
+      animation: home-fountain-ripple 3.4s ease-out infinite;
+    }
+  }
+}
+@keyframes home-fountain-glow { 0%, 100% { opacity: .32; } 50% { opacity: .74; } }
+@keyframes home-fountain-ripple {
+  0% { transform: translate(-50%, -50%) scale(.68); opacity: .15; }
+  28% { opacity: .65; }
+  100% { transform: translate(-50%, -50%) scale(1.14); opacity: 0; }
+}

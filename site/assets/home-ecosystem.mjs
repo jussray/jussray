@@ -30,7 +30,15 @@ export function ecosystemEntries(worlds = [], projects = []) {
       link:{url:'/portfolio.html#map-title', text:'View portfolio listing'}});
   }
   const rank = name => { const i = PRIORITY.indexOf(name); return i < 0 ? PRIORITY.length : i; };
-  return [...entries.values()].sort((a, b) => rank(a.name) - rank(b.name));
+  // A homepage position is editorial, not a launch or billing attestation.
+  const tier = world => {
+    if (homeIdentity(world.name) === 'jusspay') return 0;
+    if (world.st === 'live' && world.label === 'Live' &&
+        ecosystemDestination(world).text === 'Visit public site') return 1;
+    if (world.label === 'Published build') return 2;
+    return 3;
+  };
+  return [...entries.values()].sort((a, b) => tier(a) - tier(b) || rank(a.name) - rank(b.name));
 }
 
 // Exact public front doors with independently observed Cloudflare-served product
@@ -40,6 +48,7 @@ const CLOUDFLARE_FRONT_DOORS = new Map([
   ["Se'kret Bip", 'https://sekretbip.net/'],
   ['Founder Control Room', 'https://foundercontrolroom.org/'],
   ['Juss Beautiful Hair', 'https://jussbeautifulhair.com/'],
+  ['JussPay', 'https://jusspay.jussco.company/'],
   ['StoryEngine', 'https://storyengine.jussco.company/'],
   ['Sync Party', 'https://sync.jussco.company/'],
   ['PromptOS', 'https://www.promptos.jussco.company/'],
