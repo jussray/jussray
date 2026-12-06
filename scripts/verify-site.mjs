@@ -170,9 +170,9 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   await page.emulateMedia({reducedMotion:'no-preference'});
   say(await page.locator('.eco-band').evaluate(el => {
     const shine = getComputedStyle(el, '::before');
-    return getComputedStyle(el).backdropFilter === 'blur(8px)' &&
+    return getComputedStyle(el).backdropFilter === 'blur(3px) saturate(1.12)' &&
       shine.display === 'block' && shine.animationName === 'glass-reflection';
-  }), `${vp.n}: ecosystem glass depth and reflection restored`);
+  }), `${vp.n}: ecosystem clear glass depth and reflection preserved`);
   await page.emulateMedia({reducedMotion:'reduce'});
   say(await page.locator('.eco-band').evaluate(el => {
     const shine = getComputedStyle(el, '::before');
