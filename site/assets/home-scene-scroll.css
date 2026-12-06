@@ -177,3 +177,43 @@ html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
 @media (prefers-reduced-motion: reduce) {
   .home-world.studio-world .eco-band.glass::before { animation: none; }
 }
+
+/* Register the effect to the decoded artwork. Inactive skies and reduced
+   motion leave the artwork untouched, and neither layer can intercept input. */
+.home-world.studio-world .scene-motion-plate { --fountain-waterline: 55.4%; }
+.home-world.studio-world :is(.sky-dawn, .sky-sunset) .scene-motion-plate { --fountain-waterline: 57.8%; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-rendered-tod=day] .home-world .sky-day .scene-motion-plate,
+  html[data-rendered-tod=dawn] .home-world .sky-dawn .scene-motion-plate,
+  html[data-rendered-tod=sunset] .home-world .sky-sunset .scene-motion-plate,
+  html[data-rendered-tod=night] .home-world .sky-night .scene-motion-plate {
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: var(--fountain-waterline);
+      pointer-events: none;
+    }
+    &::before {
+      width: 19%;
+      height: 11%;
+      transform: translate(-50%, -73%);
+      background: radial-gradient(ellipse, #ffe5a16b 0, #ffcb6d25 34%, transparent 69%);
+      animation: home-fountain-glow 5.4s ease-in-out infinite;
+    }
+    &::after {
+      width: 21%;
+      height: 4%;
+      border-radius: 50%;
+      border: 1px solid #ffd980ba;
+      box-shadow: 0 0 10px #ffc2678f, inset 0 0 8px #ffe6ae60;
+      animation: home-fountain-ripple 3.4s ease-out infinite;
+    }
+  }
+}
+@keyframes home-fountain-glow { 0%, 100% { opacity: .32; } 50% { opacity: .74; } }
+@keyframes home-fountain-ripple {
+  0% { transform: translate(-50%, -50%) scale(.68); opacity: .15; }
+  28% { opacity: .65; }
+  100% { transform: translate(-50%, -50%) scale(1.14); opacity: 0; }
+}

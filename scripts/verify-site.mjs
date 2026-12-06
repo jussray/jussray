@@ -756,6 +756,7 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   say(await layer.evaluate(el=>getComputedStyle(el,'::before').animationName==='creation-water-light'),'sunset: water light moves independently');
   say(await layer.locator('.scene-motion').count()===3,'sunset: three source-plate motion regions');
   say(await layer.locator('.scene-falls').evaluate(e=>getComputedStyle(e).animationName==='scene-falls-flow'&&getComputedStyle(e).animationPlayState==='running'),'sunset: waterfall texture moves');
+  say(await layer.locator('.scene-motion-plate').evaluate(e=>getComputedStyle(e,'::after').animationName==='home-fountain-ripple'&&getComputedStyle(e,'::after').animationPlayState==='running'&&getComputedStyle(e).pointerEvents==='none'),'sunset: golden fountain ripples without blocking carousel controls');
   say(await layer.locator('.scene-blossoms').evaluate(e=>getComputedStyle(e).animationName==='scene-canopy-sway'),'sunset: canopy sways independently');
   say(await page.locator('.sky-night .scene-water').evaluate(e=>getComputedStyle(e).animationPlayState==='paused'),'inactive scene effects are paused');
   await page.emulateMedia({reducedMotion:'reduce'});
