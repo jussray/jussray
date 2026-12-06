@@ -41,3 +41,14 @@ test('rejects unsafe request targets without contacting provider', async () => {
   for (const p of ['https://other.example/', '/repos/../user', '/repos/a/b#x','/repos/a/b\\x']) await assert.rejects(get(p),/invalid_github_path/);
   assert.equal(calls.length,0);
 });
+test('preserves the shorter enrichment timeout across retries', async () => {
+  const observed=[];
+  const original=AbortSignal.timeout;
+  AbortSignal.timeout=ms=>{ observed.push(ms); return original(ms); };
+  try {
+    const statuses=[502,200];
+    const get=createGithubRead({token:'test-only',timeoutMs:10000,sleep:async()=>{},fetchImpl:async()=>new Response('{}',{status:statuses.shift()})});
+    await get('/repos/example/repo');
+    assert.deepEqual(observed,[10000,10000]);
+  } finally { AbortSignal.timeout=original; }
+});
