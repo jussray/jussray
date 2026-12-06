@@ -26,6 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ env.TARGET_SHA }}
+          fetch-depth: 2
           persist-credentials: false
       - name: Verify exact current main, complete green checks and Worker changes
         id: gates
@@ -35,6 +36,15 @@ jobs:
           test "$(git rev-parse HEAD)" = "$TARGET_SHA"
           main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           test "$main" = "$TARGET_SHA" || { echo 'BLOCKED: main moved'; exit 1; }
+          # A no-op is not release authorization or evidence. Read the complete
+          # exact-commit diff locally before evaluating publication-only gates.
+          parent="$(git rev-parse --verify "$TARGET_SHA^1")"
+          git diff --name-only --no-renames "$parent" "$TARGET_SHA" -- workers/public-evidence.mjs wrangler.evidence.jsonc > "$RUNNER_TEMP/changed-paths.txt"
+          if [ ! -s "$RUNNER_TEMP/changed-paths.txt" ]; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            echo 'Public-evidence Worker unchanged; no deployment necessary.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET_SHA/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json"
           gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET_SHA/status" > "$RUNNER_TEMP/status.json"
           python3 - <<'PY'
@@ -60,14 +70,7 @@ jobs:
               sys.exit('BLOCKED: non-green external commit status contexts')
           print('Exact-head review clear; source release may proceed.')
           PY
-          # Avoid unnecessary Cloudflare uploads when public-evidence files did not change.
-          gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET_SHA" --jq '.files[].filename' > "$RUNNER_TEMP/changed-paths.txt"
-          if grep -Eq '^(workers/public-evidence\.mjs|wrangler\.evidence\.jsonc)$' "$RUNNER_TEMP/changed-paths.txt"; then
-            echo 'changed=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'changed=false' >> "$GITHUB_OUTPUT"
-            echo 'Public-evidence Worker unchanged; no deployment necessary.' >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         if: ${{ steps.gates.outputs.changed == 'true' }}
         with:
