@@ -1,5 +1,6 @@
 /* Homepage world stage: atmosphere by local time, opt-in ambient sound, and the
-   "Our Ecosystem" band built only from founder-declared site/data/worlds.json. */
+   "Our Ecosystem" band uses the approved worlds and public portfolio catalogs. */
+import {ecosystemEntries,ecosystemDestination} from "./home-ecosystem.mjs";
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 
@@ -34,26 +35,17 @@ soundBtn?.addEventListener('click', async () => {
 });
 
 const BADGE = { "Se'kret Bip": 'SK', "SolContinuity": 'SOL', "Juss Beautiful Hair": 'JBH' }; // reference presentation labels
-const REFERENCE_ORDER=['Founder Control Room','Chief AI','PromptOS',"Se'kret Bip",'SolContinuity','Think Tank','Truth Weaver Counsel','SleepWealth Agent','Juss Beautiful Hair'];
 const TILE_LABELS={'SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
-function referenceWorlds(worlds,portfolio){
-  const all=[...worlds];
-  const truth=portfolio.find(p=>p.slug==='truth-weaver'&&p.name==='Truth Weaver Counsel'&&typeof p.publicLabel==='string'&&p.publicLabel);
-  if(truth&&!all.some(w=>w.name===truth.name))all.push({name:truth.name,label:truth.publicLabel,st:'portfolio',link:{url:'/portfolio.html',text:'View portfolio'}});
-  const rank=name=>{const i=REFERENCE_ORDER.indexOf(name);return i<0?REFERENCE_ORDER.length:i;};
-  return all.sort((a,b)=>rank(a.name)-rank(b.name));
-}
 const BADGE_ART = { "Se'kret Bip": "bip", "Founder Control Room": "fcr", "Chief AI": "chief", "Juss Beautiful Hair": "jbh", "StoryEngine": "story", "Sync Party": "sync" };
 // Hidden tab: the shared ambience engine (ambience.mjs) fades and suspends itself.
 const initials = (name) => BADGE[name] || name.replace(/[’']/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-// CLAUDE.md: a world links only when worlds.json declares a link and its front door is live.
-// "Opening soon" worlds stay unlinked unless the founder confirmed the front door (Se'kret Bip, 2026-11-08).
-const LIVE_FRONT_DOORS = new Set(["Se'kret Bip"]);
-const linkable = (w) => w.link?.url && (w.st !== 'soon' || LIVE_FRONT_DOORS.has(w.name));
 function tile(w) {
   const li = document.createElement('li'); li.className = 'eco-tile'; li.dataset.st = w.st || ''; li.dataset.name=w.name;
-  const inner = document.createElement(linkable(w) ? 'a' : 'div');
-  if (linkable(w)) { inner.href = w.link.url; if (/^https?:/.test(w.link.url)) inner.rel = 'noopener noreferrer'; inner.setAttribute('aria-label', `${w.name}: ${w.label || ''}. ${w.link.text || 'Visit'}`); }
+  const destination = ecosystemDestination(w);
+  const inner = document.createElement('a');
+  inner.href = destination.url;
+  if (/^https:/.test(destination.url)) inner.rel = 'noopener noreferrer';
+  inner.setAttribute('aria-label', `${w.name}: ${w.label || 'Status pending'}. ${destination.text}`);
   const badge = document.createElement('span'); badge.className = 'eco-badge'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = initials(w.name);
   if (BADGE_ART[w.name]) { const img = document.createElement("img"); img.src = `/assets/w-${BADGE_ART[w.name]}.jpg`; img.alt = ""; img.loading = "lazy"; badge.replaceChildren(img); }
   const name = document.createElement('strong'); name.textContent = TILE_LABELS[w.name] || w.name;
@@ -89,10 +81,18 @@ async function annotatePublicSourceActivity(track, worlds) {
 async function ecosystem() {
   const track = $('#ecoTrack'); if (!track) return;
   try {
-    const data = await (await fetch('/data/worlds.json', { cache: 'no-cache' })).json();
-    const portfolio=await fetch('/data/portfolio.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-    track.replaceChildren(...referenceWorlds(data.worlds||[],portfolio?.projects||[]).map(tile));
-    void annotatePublicSourceActivity(track,data.worlds||[]);
+    const read = path => fetch(path, {cache:'no-cache'}).then(r => {
+      if (!r.ok) throw Error('Catalog unavailable');
+      return r.json();
+    }).catch(() => null);
+    const [data, portfolio] = await Promise.all([read('/data/worlds.json'), read('/data/portfolio.json')]);
+    const worlds = Array.isArray(data?.worlds) ? data.worlds : [];
+    const projects = Array.isArray(portfolio?.projects) ? portfolio.projects : [];
+    const entries = ecosystemEntries(worlds, projects);
+    if (!entries.length) throw Error('No public products available');
+    track.replaceChildren(...entries.map(tile));
+    if (!data || !portfolio) $('#publicSourceStatus').textContent = 'Some product listings are unavailable right now.';
+    else void annotatePublicSourceActivity(track,worlds);
   } catch {
     track.innerHTML = '<li class="eco-loading">The ecosystem is unavailable right now. <a href="/portfolio.html">Open the portfolio</a>.</li>';
   }
@@ -100,9 +100,19 @@ async function ecosystem() {
   $('#ecoPrev')?.addEventListener('click', () => page(-1));
   $('#ecoNext')?.addEventListener('click', () => page(1));
   const dots = $('#ecoDots');
-  if (dots) { dots.replaceChildren(...Array.from({ length: 4 }, () => document.createElement('i')));
-    const upd = () => { const max = track.scrollWidth - track.clientWidth, k = max > 0 ? Math.round(track.scrollLeft / max * 3) : 0; [...dots.children].forEach((d, j) => d.classList.toggle('on', j === k)); };
-    track.addEventListener('scroll', upd, { passive: true }); upd(); }
+  if (dots) {
+    const update = () => {
+      const max = Math.max(0, track.scrollWidth - track.clientWidth);
+      const pages = track.clientWidth > 0 ? 1 + Math.ceil(max / track.clientWidth) : 1;
+      if (dots.children.length !== pages) dots.replaceChildren(...Array.from({length:pages}, () => document.createElement('i')));
+      const k = max ? Math.round(track.scrollLeft / max * (pages - 1)) : 0;
+      [...dots.children].forEach((dot, j) => dot.classList.toggle('on', j === k));
+    };
+    track.addEventListener('scroll', update, {passive:true});
+    track.addEventListener('catalogfilter', update);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(update).observe(track);
+    update();
+  }
 }
 // Header search: the whole public company map, not just the band.
 // Sources are the site's own truth only: its pages, the Game Hub worlds, worlds.json and
@@ -127,7 +137,7 @@ async function buildIndex() {
   try {
     const worlds = (await (await fetch('/data/worlds.json', { cache: 'no-cache' })).json()).worlds || [];
     for (const w of worlds) { if (seen.has(norm(w.name))) continue; seen.add(norm(w.name));
-      items.push({ name: w.name, url: linkable(w) ? w.link.url : '/portfolio.html', kind: (w.display?.group || 'Project') + ' · ' + (w.label || 'Status pending') }); }
+      items.push({ name: w.name, url: ecosystemDestination(w).url, kind: (w.display?.group || 'Project') + ' · ' + (w.label || 'Status pending') }); }
   } catch {}
   try {
     const projects = (await (await fetch('/data/portfolio.json', { cache: 'no-cache' })).json()).projects || [];
@@ -145,6 +155,7 @@ async function buildIndex() {
     n = q ? hits.length : 0;
     // Narrow the band only when something in it matches; never leave it empty.
     tiles.forEach((li) => { li.hidden = q && hits.length > 0 && !hits.includes(li); });
+    $('#ecoTrack')?.dispatchEvent(new Event('catalogfilter'));
     if (!q) { status.textContent = ''; list.replaceChildren(); return; }
     const items = (await buildIndex()).filter((i) => norm(`${i.name} ${i.kind} ${i.text || ''}`).includes(q));
     if (norm(field.value.trim()) !== q) return; // a newer keystroke owns the list
