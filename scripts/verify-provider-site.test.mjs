@@ -246,3 +246,30 @@ test('non-auth provider failures retain failure truth and never become success',
   await assert.rejects(() => cfRequest({ accountId: 'a'.repeat(32), token: 'fixture', endpoint: 'scrape', body: {url:'https://jussco.company/'}, fetchImpl: fake }),
     e => e.httpStatus === 503 && e.providerCodes[0] === 123);
 });
+
+test('unavailable GitHub source observation preserves a non-authorizing exact-checkout blocker', async () => {
+  const root=mkdtempSync(join(tmpdir(),'jussco-source-observation-'));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  git('init','-q');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-qm','fixture');
+  const sha=git('rev-parse','HEAD').trim();
+  const env={GITHUB_SHA:sha,GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'push',CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_BROWSER_RENDERING_TOKEN:'fixture-secret'};
+  let calls=0;
+  const fetchImpl=async url=>{
+    calls++;
+    assert.match(url,/^https:\/\/api\.github\.com\//);
+    return {ok:false,status:403};
+  };
+  await assert.rejects(()=>runProof({env,root,fetchImpl}),/GitHub main ref lookup failed/);
+  const raw=readFileSync(join(root,'proof','site','provider-'+sha+'.json'),'utf8');
+  const receipt=JSON.parse(raw);
+  assert.equal(receipt.sourceSha,sha);
+  assert.equal(receipt.status,'BLOCKED_SOURCE_OBSERVATION');
+  assert.equal(receipt.sourceMainVerified,false);
+  assert.equal(receipt.readbackComplete,false);
+  assert.equal(receipt.deploymentShaAttested,false);
+  assert.deepEqual(receipt.failure,{kind:'source_observation'});
+  assert.deepEqual(receipt.registries,[]);
+  assert.equal(calls,1);
+  assert.doesNotMatch(raw,/fixture-secret/);
+});

@@ -281,7 +281,23 @@ export async function runProof({env=process.env, fetchImpl=fetch, root=ROOT}={})
   assertReleaseContext(env);
   const checkoutHead = execFileSync('git', ['rev-parse','HEAD'], {cwd:root, encoding:'utf8'}).trim();
   if (checkoutHead !== expectedHead) throw new Error('Git checkout SHA differs from GitHub Actions exact head');
-  if (await fetchHead(env.GITHUB_TOKEN, fetchImpl) !== expectedHead) throw new Error('main moved before proof; evidence is stale');
+  let observedMain;
+  try {
+    observedMain = await fetchHead(env.GITHUB_TOKEN, fetchImpl);
+  } catch (error) {
+    // The checkout is exact, but current-main provider observation is absent.
+    // Preserve the blocker without minting a current-main or deployment witness.
+    writeReadbackWitness(root, {
+      ...makePartialReadbackWitness(expectedHead),
+      status: 'BLOCKED_SOURCE_OBSERVATION',
+      sourceMainVerified: false,
+      readbackComplete: false,
+      deploymentShaAttested: false,
+      failure: { kind: 'source_observation' },
+    });
+    throw error;
+  }
+  if (observedMain !== expectedHead) throw new Error('main moved before proof; evidence is stale');
 
   // A source SHA and public file matches do not attest the deployed Worker version.
   const witness = makePartialReadbackWitness(expectedHead);
