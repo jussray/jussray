@@ -91,3 +91,11 @@ test('public product guidance distinguishes identity from product subscription a
   assert.match(section,/href="https:\/\/jusspay\.jussco\.company\/"[^>]*rel="noopener noreferrer"/);
   assert.doesNotMatch(section,/href="[^"]*\/checkout|data-payment-token|<form/i);
 });
+
+test('home landscape uses an uncropped viewport plate with registered effects',()=>{
+ const css=read('site/assets/home-scene-scroll.css').toString('utf8');
+ assert.match(css,/background:\s*var\(--studio-scene\) center top \/ contain no-repeat/);
+ assert.match(css,/width:\s*min\(100%,\s*calc\(100svh \* var\(--home-scene-ratio\)\)\)/);
+ assert.match(css,/\.scene-motion-plate\s*\{[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*height:\s*100%/s);
+ assert.doesNotMatch(css,/--home-scene-width:\s*max\(/);
+});

@@ -110,6 +110,29 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(await page.evaluate(()=>document.documentElement.scrollHeight<innerHeight*3.8),`${vp.n}: homepage scroll is bounded`);
   await page.waitForFunction(()=>!!document.documentElement.dataset.renderedTod);
   say(await page.evaluate(()=>{const phase=document.documentElement.dataset.renderedTod;const layer=document.querySelector('.studio-sky-layer.sky-'+phase);return !!layer&&getComputedStyle(layer).backgroundImage.includes('.webp')&&getComputedStyle(layer).visibility!=='hidden';}),`${vp.n}: cinematic background retained with the decoded local phase`);
+  say(await page.evaluate(async () => {
+    const sky = document.querySelector('.studio-sky');
+    const frame = sky.getBoundingClientRect();
+    const near = (a, b) => Math.abs(a - b) <= 1;
+    if (getComputedStyle(document.body, '::before').backgroundSize !== 'contain') return false;
+    const plates = await Promise.all([...sky.querySelectorAll('.studio-sky-layer')].map(async (layer) => {
+      const styles = getComputedStyle(layer);
+      const source = /^url\("(.*)"\)$/.exec(styles.backgroundImage);
+      if (!source || styles.backgroundSize !== 'contain') return false;
+      const asset = new Image();
+      asset.src = source[1];
+      await asset.decode();
+      const plate = layer.getBoundingClientRect();
+      const motion = layer.querySelector('.scene-motion-plate').getBoundingClientRect();
+      const scale = Math.min(frame.width / asset.naturalWidth, frame.height / asset.naturalHeight);
+      return near(plate.width, asset.naturalWidth * scale) &&
+        near(plate.height, asset.naturalHeight * scale) && near(plate.top, frame.top) &&
+        near(plate.left, frame.left + (frame.width - plate.width) / 2) &&
+        near(motion.left, plate.left) && near(motion.top, plate.top) &&
+        near(motion.width, plate.width) && near(motion.height, plate.height);
+    }));
+    return plates.length === 4 && plates.every(Boolean);
+  }), vp.n + ': all four decoded paintings auto-fit without crop or distortion and motion stays aligned');
   // The viewport painting must stay fixed while the real glass content scrolls.
   const scrollGeometry = () => page.evaluate(() => {
     const sky = document.querySelector('.studio-sky');
