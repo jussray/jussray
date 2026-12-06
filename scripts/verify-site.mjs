@@ -86,10 +86,10 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('.site-header a[href="/work.html"]').count())===1,`${vp.n}: Our Work remains in primary navigation`);
   for (const [href,label] of [['/products.html','Our Products'],['/work.html','Our Work']]) {
     const link=page.locator(`main a[href="${href}"]`).filter({has:page.locator('strong',{hasText:new RegExp('^'+label+'$')})});
-    say((await link.count())===1,`${vp.n}: ${label} destination remains in the ecosystem panel`);
+    say((await link.count())===0,`${vp.n}: redundant ${label} side-panel link is removed`);
     const menu=page.locator('#site-navigation');
     const button=page.locator('.menu-toggle');
-    say(!(await link.isVisible()),`${vp.n}: duplicate side panel stays out of the reference composition`);
+
     if (vp.n==='mobile') {
       say(!(await menu.isVisible()),'mobile: primary navigation starts collapsed');
       await button.click();
@@ -103,7 +103,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     await page.goto(url,{waitUntil:'load'});
   }
   say((await page.locator('.home-bottom-nav').count())===0,`${vp.n}: bottom navigation stays removed`);
-  say((await page.locator('.site-header a[href="/portfolio.html"]').count())===1,`${vp.n}: portfolio has a proper page route`);
+  say((await page.locator('#ecoTrack + button').count())===1 && (await page.locator('.eco-foot a[href="/portfolio.html"]').count())===1,
+    `${vp.n}: carousel retains its navigation and a proper portfolio route`);
   say((await page.locator('a[href="https://games.jussco.company/"]').count())>=2,`${vp.n}: game hub remains independent`);
   { const cta=page.locator('.site-header .work-cta'); const shown=await cta.isVisible(); say(!shown||(await cta.boundingBox()).height<=48,`${vp.n}: Work with Juss stays a compact header button (founder mockup), never oversized`); }
   say(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${vp.n}: homepage has no horizontal overflow`);
@@ -150,9 +151,20 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     Math.abs((beforeScroll.glassTop - afterScroll.glassTop) - (afterScroll.scroll - beforeScroll.scroll)) <= 1,
     `${vp.n}: full-viewport scenery stays stationary while glass follows page scrolling`);
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
-  if (vp.n === 'mobile') {
-    say(!(await page.locator('.founder-quote').isVisible()), 'mobile: approved scene remains free of a duplicate quote card');
-  }
+  const quoteWindow = page.locator('[data-home-quote-window]');
+  const nextQuote = quoteWindow.getByRole('button', {name:'Next quote'});
+  const currentQuote = quoteWindow.locator('[data-home-quote][aria-hidden="false"]');
+  const initialQuote = await currentQuote.innerText();
+  const originalQuoteBounds = await quoteWindow.boundingBox();
+  await nextQuote.click();
+  const nextQuoteBounds = await quoteWindow.boundingBox();
+  say(await quoteWindow.count()===1 && await currentQuote.count()===1 &&
+    (await currentQuote.innerText())!==initialQuote &&
+    await quoteWindow.getByRole('button', {name:'Play quote rotation'}).isVisible() &&
+    originalQuoteBounds && nextQuoteBounds && originalQuoteBounds.height===nextQuoteBounds.height &&
+    nextQuoteBounds.x>=0 && nextQuoteBounds.x+nextQuoteBounds.width<=vp.w+1,
+    `${vp.n}: one readable quote window stays in place when the quote advances`);
+  await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   // Homepage glass polish: verify computed styles in both motion modes.
   await page.emulateMedia({reducedMotion:'no-preference'});
   say(await page.locator('.eco-band').evaluate(el => {
@@ -174,17 +186,29 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   // Founder mockup world stage (2026-11-08): crown, headline, ecosystem band from worlds.json, ambience controls.
   await page.waitForFunction(()=>document.querySelectorAll('#ecoTrack .eco-tile').length>0,null,{timeout:5000});
   const worldsData=JSON.parse(readFileSync(join(ROOT,'data/worlds.json'),'utf8')).worlds;
-  const truth=portfolio.projects.find(p=>p.slug==='truth-weaver'&&p.name==='Truth Weaver Counsel');
-  const expectedWorlds=[...worldsData,...(truth&&!worldsData.some(w=>w.name===truth.name)?[{name:truth.name,label:truth.publicLabel,st:'portfolio',link:{url:'/portfolio.html'}}]:[])];
+  const projectDisplayNames = {'chief-ai-machine':'Chief AI','sekret-bip':"Se'kret Bip",'sync-party':'Sync Party','ayure':'Ayure'};
+  const expectedWorlds = [...worldsData];
+  for (const project of portfolio.projects) {
+    const name = projectDisplayNames[project.slug] || project.name;
+    if (!expectedWorlds.some(w=>w.name===name)) expectedWorlds.push({
+      name, label:project.publicLabel, st:'portfolio', link:{url:'/portfolio.html#map-title'},
+    });
+  }
+  say(await page.locator('header .site-logo, #site-navigation a[href="/portfolio.html"], #site-navigation a[href="/founder.html"]').count()===0,
+    `${vp.n}: homepage header omits the repeated brand, Portfolio and Founder`);
   const names=await page.locator('#ecoTrack .eco-tile').evaluateAll(tiles=>tiles.map(e=>e.dataset.name));
   const referenceOrder=['Founder Control Room','Chief AI','PromptOS',"Se'kret Bip",'SolContinuity','Think Tank','Truth Weaver Counsel','SleepWealth Agent','Juss Beautiful Hair'];
   say(JSON.stringify(names.slice(0,9))===JSON.stringify(referenceOrder),`${vp.n}: first nine projects follow the reference composition`);
-  say(names.length===expectedWorlds.length&&new Set(names).size===names.length&&expectedWorlds.every(w=>names.includes(w.name)),`${vp.n}: every canonical world remains present, with the portfolio-derived Truth Weaver tile`);
+  say(names.length===expectedWorlds.length&&new Set(names).size===names.length&&expectedWorlds.every(w=>names.includes(w.name)),`${vp.n}: every approved public identity and featured world appears exactly once`);
   const labels=await page.locator('#ecoTrack .eco-tile small').allTextContents();
   say(names.every((n,i)=>labels[i]===expectedWorlds.find(w=>w.name===n)?.label),`${vp.n}: band statuses equal founder-declared labels`);
   const links=await page.locator('#ecoTrack .eco-tile a').evaluateAll(a=>a.map(x=>[x.closest('.eco-tile').dataset.name,x.getAttribute('href')]));
-  say(links.every(([n,h])=>expectedWorlds.some(w=>w.name===n&&w.link?.url===h&&(w.st!=='soon'||w.name==="Se'kret Bip"))),`${vp.n}: all destinations retain source identity; portfolio-only Truth Weaver does not claim a live front door`);
-  say((await page.locator('#ecoTrack a[href="https://storyengine.jussco.company/"]').count())===1 && (await page.locator('#ecoTrack a[href="https://sekretbip.net"]').count())===1,`${vp.n}: StoryEngine limited-access door and Se'kret Bip have declared links`);
+  say(links.length === names.length && links.every(([n,h])=>{
+    if (h==='/portfolio.html#map-title') return true;
+    const source = expectedWorlds.find(w=>w.name===n)?.link?.url;
+    return source && h===new URL(source).href && !h.includes('github.com');
+  }),`${vp.n}: each card uses its public app route or a public listing, never a raw GitHub carrier`);
+  say((await page.locator('#ecoTrack a[href="https://storyengine.jussco.company/"]').count())===1 && (await page.locator('#ecoTrack a[href="https://sekretbip.net/"]').count())===1,`${vp.n}: StoryEngine limited-access door and Se'kret Bip have declared links`);
   say(/Creative Technology/.test(await page.locator('#landing-title').innerText())&&/AI-powered product creation/i.test(await page.locator('.subline').innerText()),`${vp.n}: mockup headline and subline render`);
   const bandBox=await page.locator('.eco-band').boundingBox();
   if (vp.n === 'desktop') {
@@ -202,9 +226,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     const quote=await page.locator('.founder-quote').boundingBox();
     const headline=await page.locator('.stage-center').boundingBox();
     const controls=await page.locator('.stage-controls').boundingBox();
-    const phase = await page.locator('html').getAttribute('data-rendered-tod');
-    say(phase === 'night' ? !quote : quote&&headline&&quote.x>=headline.x+headline.width,
-      'desktop: night window is clear; other phases retain the right-side founder quote');
+    say(quote && headline && quote.x>=headline.x+headline.width,
+      'desktop: the founder quote is right of the headline in every atmosphere phase');
     say(bandBox&&controls&&controls.x+controls.width<=bandBox.x+1,`desktop: ambience is left of the ecosystem platform`);
     say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,`desktop: ecosystem platform centered`);
   }
@@ -216,7 +239,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('#ecoTrack .eco-tile:not([hidden])').count())===1&&/1 in Our Ecosystem/.test(await page.textContent('#home-search-status')),`${vp.n}: header search filters Our Ecosystem`);
   const promptOSLink = worldsData.find(w => w.name === 'PromptOS')?.link?.url;
   say(promptOSLink === 'https://www.promptos.jussco.company', `${vp.n}: world registry keeps the verified public PromptOS destination`);
-  say((await page.locator('#home-search-results a',{hasText:'PromptOS'}).getAttribute('href'))===promptOSLink,`${vp.n}: PromptOS search result uses the worlds.json link`);
+  say((await page.locator('#home-search-results a',{hasText:'PromptOS'}).getAttribute('href'))===new URL(promptOSLink).href,`${vp.n}: PromptOS search result uses the worlds.json link`);
   const hrefFor=async(q,name)=>{await page.fill('#home-search-input',q);await page.waitForFunction(n=>[...document.querySelectorAll('#home-search-results a strong')].some(s=>s.textContent===n),name,{timeout:5000});return page.locator('#home-search-results a',{has:page.locator('strong',{hasText:new RegExp('^'+name+'$')})}).first().getAttribute('href');};
   say((await hrefFor('truth compass','Truth Compass'))==='/portfolio.html',`${vp.n}: portfolio-only projects open the portfolio, never a guessed link`);
   say((await hrefFor('lumora','LUMORA'))==='https://games.jussco.company/lumora/',`${vp.n}: search opens LUMORA preview`);
