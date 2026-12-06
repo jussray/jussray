@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Test exact-head release check classification
+        run: python3 -m unittest discover -s scripts -p test_public_evidence_check_policy.py
       - name: Wrangler runtime-truth guard (static-assets baseline, no Worker script)
         run: node --test scripts/wrangler-runtime-truth.test.mjs
       - name: Verify Games Worker preview config without changing production route

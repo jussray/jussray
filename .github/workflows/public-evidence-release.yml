@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
   checks: read
+  actions: read
   statuses: read
 
 concurrency:
@@ -48,8 +49,10 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET_SHA/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json"
           gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET_SHA/status" > "$RUNNER_TEMP/status.json"
           python3 - <<'PY'
-          import json, os, sys
+          import json, os, sys, subprocess
           from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          from public_evidence_check_policy import is_not_applicable
           root=Path(os.environ['RUNNER_TEMP'])
           checks=json.loads((root/'checks.json').read_text())
           runs=checks.get('check_runs',[])
@@ -57,14 +60,23 @@ jobs:
               sys.exit('BLOCKED: incomplete or missing check evidence')
           own='/actions/runs/'+os.environ['GITHUB_RUN_ID']+'/'
           runs=[r for r in runs if own not in (r.get('details_url') or '')]
+          repository=os.environ['GITHUB_REPOSITORY']
+          target=os.environ['TARGET_SHA']
+          def lookup(run_id):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{repository}/actions/runs/{run_id}'], text=True))
+          runs=[r for r in runs if not is_not_applicable(r, repository, target, lookup)]
           if not runs:
               sys.exit('BLOCKED: no independent exact-head check evidence')
+          required={'Juss & Co Site Browser Proof','Repo Reality / exact-head'}
+          present={r.get('name') for r in runs if (r.get('app') or {}).get('slug')=='github-actions'}
+          if required-present:
+              sys.exit('BLOCKED: missing independent check evidence: '+', '.join(sorted(required-present)))
           by_name={}
           for run in sorted(runs,key=lambda x:x.get('started_at') or ''):
-              by_name[run['name']]=run
+              by_name[((run.get('app') or {}).get('slug') or '', run['name'])]=run
           failures=[k for k,v in by_name.items() if v.get('status')!='completed' or v.get('conclusion')!='success']
           if failures:
-              sys.exit('BLOCKED: non-green exact-head check runs: '+', '.join(failures))
+              sys.exit('BLOCKED: non-green exact-head check runs: '+', '.join('/'.join(k) for k in failures))
           status=json.loads((root/'status.json').read_text())
           if status.get('total_count',0) and status.get('state')!='success':
               sys.exit('BLOCKED: non-green external commit status contexts')
