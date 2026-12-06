@@ -76,3 +76,15 @@ test('public page canonical metadata uses the www origin and sitemap locations',
   assert.ok(opportunity.includes('<meta property="og:url" content="https://www.jussco.company/opportunity-engine.html">'));
   assert.ok(opportunity.includes('<meta property="og:image" content="https://www.jussco.company/assets/home-scene.webp">'));
 });
+
+test('public product guidance distinguishes identity from product subscription and does not claim live checkout',()=>{
+  const products=read('site/products.html').toString('utf8');
+  const section=products.match(/<section[^>]*id="product-account-policy"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section,'public product account policy is missing');
+  assert.match(section,/sign-in is required/i);
+  assert.match(section,/JussPay/i);
+  assert.match(section,/does not replace a Juss &amp; Co product subscription/i);
+  assert.match(section,/not yet verified across every product/i);
+  assert.match(section,/href="https:\/\/jusspay\.jussco\.company\/"[^>]*rel="noopener noreferrer"/);
+  assert.doesNotMatch(section,/href="[^"]*\/checkout|data-payment-token|<form/i);
+});
