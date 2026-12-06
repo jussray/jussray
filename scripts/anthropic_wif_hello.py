@@ -1,17 +1,31 @@
 """Call Claude from GitHub Actions with workload identity federation (no API key).
 
-Run by .github/workflows/anthropic-wif-test.yml after its "Fetch GitHub OIDC
-token" step exports JWT. Exits non-zero if the exchange or the call fails.
+Run by .github/workflows/anthropic-wif-test.yml. Fetches a fresh OIDC token
+for each SDK exchange. Exits non-zero if the exchange or the call fails.
 """
+import json
 import os
+import urllib.parse
+import urllib.request
 
 import anthropic
 from anthropic import WorkloadIdentityCredentials
 
 
 def fetch_github_oidc_token() -> str:
-    # Set by the "Fetch GitHub OIDC token" step in .github/workflows/anthropic-wif-test.yml.
-    return os.environ["JWT"]
+    # GitHub OIDC assertions are single-use at Anthropic by default.
+    url = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
+    separator = '&' if '?' in url else '?'
+    url += separator + urllib.parse.urlencode({'audience': 'https://api.anthropic.com'})
+    request = urllib.request.Request(url, headers={
+        'Authorization': 'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN'],
+        'Accept': 'application/json',
+    })
+    with urllib.request.urlopen(request, timeout=15) as response:
+        token = json.load(response)['value']
+    if not isinstance(token, str) or not token:
+        raise ValueError('GitHub OIDC response contained no token')
+    return token
 
 
 client = anthropic.Anthropic(
