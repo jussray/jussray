@@ -2,58 +2,68 @@
 /* Home only: the living scenery is a viewport plate, never a scrolling card.
    Keep the fallback, decoded sky, motion samples and creation core registered. */
 body.home-world.studio-world {
-  --home-scene-width: min(100vw, 177.5862069vh);
-  --home-scene-width: min(100vw, 177.5862069dvh);
-  --home-scene-height: calc(var(--home-scene-width) * 928 / 1648);
-  --home-scene-top: max(0px, calc((100dvh - var(--home-scene-height)) / 2));
-  --home-scene-focus: 50%;
   background: #151023;
 }
 body.home-world.studio-world::before {
   content: "";
   position: fixed;
   inset: 0 0 auto;
-  height: 100vh;
-  height: 100dvh;
+  height: 100svh;
   z-index: -2;
   pointer-events: none;
-  background: var(--studio-scene) var(--home-scene-focus) var(--home-scene-top) / var(--home-scene-width) auto no-repeat;
+  background: var(--studio-scene) center top / contain no-repeat;
 }
 html.studio-sky-ready body.home-world.studio-world::before { visibility: hidden; }
 .home-world.studio-world > .studio-sky {
   position: fixed;
   inset: 0 0 auto;
-  height: 100vh;
-  height: 100dvh;
+  height: 100svh;
   pointer-events: none;
 }
+/* Use the exact shared source dimensions; mobile derivatives round to 836:470.
+   The fixed sky fills the viewport, but the painting fills only the largest
+   rectangle that fits without cropping. Decorations use that same rectangle. */
 html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
-  background-size: var(--home-scene-width) auto;
-  background-position: var(--home-scene-focus) var(--home-scene-top);
+  --home-scene-ratio: calc(1672 / 941);
+  inset: 0 auto auto 50%;
+  width: min(100%, calc(100svh * var(--home-scene-ratio)));
+  height: auto;
+  aspect-ratio: var(--home-scene-ratio);
+  transform: translateX(-50%);
+  background-size: contain;
+  background-position: center top;
   background-repeat: no-repeat;
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  html.studio-sky-ready .home-world.studio-world .studio-sky-layer:not(.sky-sunset) {
+    --home-scene-ratio: calc(836 / 470);
+  }
 }
 .home-world.studio-world .studio-sky-layer .scene-motion-plate {
-  left: var(--home-scene-focus);
-  top: var(--home-scene-top);
-  width: var(--home-scene-width);
-  transform: translateX(calc(-1 * var(--home-scene-focus)));
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
 }
 .home-world.studio-world .studio-sky-layer::after {
-  left: var(--home-scene-focus);
+  left: 50%;
 }
 .home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-sunset)::after {
-  top: calc(var(--home-scene-top) + var(--home-scene-width) * .252);
-  width: calc(var(--home-scene-width) * .095);
+  top: calc(100% * .252 * var(--home-scene-ratio, 1.777));
+  width: min(10%, 190px);
 }
 .home-world.studio-world .studio-sky-layer:is(.sky-day,.sky-night)::after {
-  top: calc(var(--home-scene-top) + var(--home-scene-width) * .262);
-  width: calc(var(--home-scene-width) * .08);
+  top: calc(100% * .262 * var(--home-scene-ratio, 1.777));
+  width: min(8.5%, 150px);
 }
 .home-world.studio-world main {
   height: auto;
   min-height: max(700px, 100svh);
   overflow: visible;
 }
+.home-world.studio-world .world-stage.cinematic { background: transparent; }
 .home-world.studio-world .world-stage.cinematic::before { background: none; }
 .home-world.studio-world .tod-art { visibility: hidden; }
 .home-world.studio-world .eco-track {
@@ -81,15 +91,4 @@ html:not(.studio-sky-ready)[data-tod=night] .home-world.studio-world .founder-qu
   .home-world.studio-world .stage-controls { margin-top: auto; }
   .home-world.studio-world .founder-quote { display: none; }
   .home-world.studio-world .eco-band { flex: none; }
-}
-
-/* Keep decorative overlays within the same fitted landscape, including portrait. */
-.home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-sunset)::before {
-  inset: auto; left: 50%; top: calc(var(--home-scene-top) + var(--home-scene-height) * .6);
-  width: calc(var(--home-scene-width) * .64); height: calc(var(--home-scene-height) * .4);
-  transform: translateX(-50%);
-}
-html .home-world.studio-world > .studio-sky::before,
-html[data-holiday] .home-world.studio-world > .studio-sky::after {
-  background-size: contain;
 }

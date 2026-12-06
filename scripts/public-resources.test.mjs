@@ -91,9 +91,8 @@ test('public product guidance distinguishes identity from product subscription a
 
 test('home landscape uses an uncropped viewport plate with registered effects',()=>{
  const css=read('site/assets/home-scene-scroll.css').toString('utf8');
- assert.match(css,/--home-scene-width:\s*min\(100vw,\s*177\.5862069dvh\)/);
- assert.match(css,/--home-scene-top:/);
- assert.match(css,/background-size:\s*var\(--home-scene-width\) auto/);
- assert.match(css,/\.scene-motion-plate\s*\{[^}]*top:\s*var\(--home-scene-top\)/s);
+ assert.match(css,/background:\s*var\(--studio-scene\) center top \/ contain no-repeat/);
+ assert.match(css,/width:\s*min\(100%,\s*calc\(100svh \* var\(--home-scene-ratio\)\)\)/);
+ assert.match(css,/\.scene-motion-plate\s*\{[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*height:\s*100%/s);
  assert.doesNotMatch(css,/--home-scene-width:\s*max\(/);
 });
