@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {observePublicSources, servePublicEvidence} from '../workers/public-evidence.mjs';
 
 const read = p => readFileSync(new URL('../'+p, import.meta.url),'utf8');
@@ -83,6 +86,57 @@ test('automatic release holds on stale or red exact-head checks and verifies the
   assert.ok(workflow.includes('CLOUDFLARE_API_TOKEN'));
   assert.ok(workflow.includes('api/public-evidence'));
   assert.doesNotMatch(workflow,/^  pull_request:/m);
+});
+
+
+test('unchanged evidence is a no-op; actual changes still require green exact-head checks',()=>{
+  const workflow=read('.github/workflows/public-evidence-release.yml');
+  const block=workflow.match(/        id: gates\n[\s\S]*?        run: \|\n((?: {10}[^\n]*\n|\n)+)/);
+  assert.ok(block,'missing release gate script');
+  const gate=block[1].replace(/^ {10}/gm,'');
+  const shell=String.raw`
+git() {
+  if [ "$1" = diff ]; then
+    if [ "$SCENARIO" = incomplete ]; then return 2; fi
+    if [ "$SCENARIO" != unchanged ]; then echo workers/public-evidence.mjs; fi
+    return 0
+  fi
+  printf '%s\n' "$TARGET_SHA"
+}
+gh() {
+  case "$2" in
+    */git/ref/heads/main)
+      if [ "$SCENARIO" = stale ]; then echo stale; else echo "$TARGET_SHA"; fi ;;
+    */check-runs*)
+      if [ "$SCENARIO" = unchanged ]; then return 99; fi
+      result=failure
+      if [ "$SCENARIO" = green ]; then result=success; fi
+      printf '{"total_count":1,"check_runs":[{"name":"Browser","status":"completed","conclusion":"%s"}]}\n' "$result" ;;
+    */status) echo '{"total_count":0}' ;;
+    *) return 98 ;;
+  esac
+}
+`;
+  for(const [scenario,status,changed] of [
+    ['unchanged',0,'changed=false\n'], ['green',0,'changed=true\n'],
+    ['red',1,null], ['stale',1,null], ['incomplete',2,null],
+  ]){
+    const dir=mkdtempSync(join(tmpdir(),'jussco-release-test-'));
+    const output=join(dir,'output');
+    try{
+      const result=spawnSync('bash',['-c',shell+gate],{
+        encoding:'utf8',
+        env:{PATH:process.env.PATH,SCENARIO:scenario,TARGET_SHA:sha,GITHUB_REPOSITORY:'jussray/jussray',
+          GITHUB_RUN_ID:'42',RUNNER_TEMP:dir,GITHUB_OUTPUT:output,GITHUB_STEP_SUMMARY:join(dir,'summary')},
+      });
+      assert.equal(result.status,status,scenario+': '+result.stderr);
+      if(changed!==null) assert.equal(readFileSync(output,'utf8'),changed);
+      else assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+      if(scenario==='red') assert.match(result.stderr,/BLOCKED: non-green exact-head check runs/);
+    }finally{
+      rmSync(dir,{recursive:true,force:true});
+    }
+  }
 });
 
 test('deep universe cannot display obsolete release, checkout or signup claims',()=>{
