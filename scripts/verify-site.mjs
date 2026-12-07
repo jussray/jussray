@@ -64,6 +64,8 @@ const worldSlugByName = new Map([
   ['Alexa Commerce Engine', 'alexa-commerce-engine'],
   ['Ayure', 'ayure'],
   ['Solwealth', 'solwealth'],
+  ['Mood Board', 'moodboard'],
+  ['Visual Makeover', 'visual-makeover'],
 ]);
 const forbiddenProjectionTokens = ['jussray/jbh-private', 'jussray/exact-match-engine-', 'jussray/juss-protect-me', '6a9213ad92e06cfad8756b2b', '6a93e49bb1804a2648534bdf'];
 const projectionText = JSON.stringify(portfolio);
