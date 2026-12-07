@@ -88,7 +88,8 @@ async function ecosystem() {
     const [data, portfolio] = await Promise.all([read('/data/worlds.json'), read('/data/portfolio.json')]);
     const worlds = Array.isArray(data?.worlds) ? data.worlds : [];
     const projects = Array.isArray(portfolio?.projects) ? portfolio.projects : [];
-    const entries = ecosystemEntries(worlds, projects);
+    const overlays = Array.isArray(portfolio?.featuredWorldOverlays) ? portfolio.featuredWorldOverlays : [];
+    const entries = ecosystemEntries(worlds, projects, overlays);
     if (!entries.length) throw Error('No public products available');
     track.replaceChildren(...entries.map(tile));
     if (!data || !portfolio) $('#publicSourceStatus').textContent = 'Some product listings are unavailable right now.';

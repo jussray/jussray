@@ -7,14 +7,14 @@ const read = name => JSON.parse(readFileSync(new URL('../site/data/'+name+'.json
 test('all approved public projects appear once, with JussPay then the strongest public states', () => {
   const {worlds}=read('worlds');
   const {projects,featuredWorldOverlays}=read('portfolio');
-  const out=ecosystemEntries(worlds,projects);
+  const out=ecosystemEntries(worlds,projects,featuredWorldOverlays);
   assert.equal(out.length,projects.length+featuredWorldOverlays.length);
   assert.equal(new Set(out.map(x=>x.name)).size,out.length);
   assert.deepEqual(out.slice(0,5).map(x=>x.name),
     ['JussPay','Sync Party','Truth Weaver Counsel','Truth Compass','Exact Match Engine']);
   for(const name of ['Truth Compass','Exact Match Engine','Living Truth','Proof Core']) {
     const entry = out.find(x=>x.name===name);
-    assert.equal(entry?.link?.url, '/portfolio.html#map-title', name);
+    assert.equal(entry?.link?.url, '/portfolio.html#project-'+projects.find(x=>x.name===name).slug, name);
     assert.equal(entry.label,projects.find(x=>x.name===name).publicLabel, name);
   }
   assert.equal(out.find(x=>x.name==="Se'kret Bip").link.url, 'https://sekretbip.net');
@@ -24,7 +24,7 @@ test('catalog-only tiles never expose repository or provider URLs', () => {
   const p=[{slug:'example',name:'Example',publicLabel:'Private build',repo:'owner/secret',link:'https://internal.invalid'},
     {slug:'example',name:'Duplicate candidate',publicLabel:'Pending'},
     {slug:'../hidden',name:'No',publicLabel:'Hidden'}];
-  assert.deepEqual(ecosystemEntries([],p),[{name:'Example',label:'Private build',st:'portfolio',link:{url:'/portfolio.html#map-title',text:'View portfolio listing'}}]);
+  assert.deepEqual(ecosystemEntries([],p),[{name:'Example',label:'Private build',st:'portfolio',portfolioSlug:'example',link:{url:'/portfolio.html#project-example',text:'View portfolio listing'}}]);
 });
 
 test('links from the old homepage panel remain reachable via primary search or footer', () => {
@@ -69,4 +69,22 @@ test('an unverified link or a live-looking preview cannot jump the published pro
  const projects=[{slug:'published',name:'Published project',publicLabel:'Published build'}];
  assert.deepEqual(ecosystemEntries(worlds,projects).map(x=>x.name),
    ['JussPay','Published project','Sync Party','Other Preview']);
+});
+
+
+test('all approved catalog identities have unique stable directory anchors', async () => {
+  const { ecosystemDestination } = await import('../site/assets/home-ecosystem.mjs');
+  const {worlds}=read('worlds'), {projects,featuredWorldOverlays}=read('portfolio');
+  const entries=ecosystemEntries(worlds,projects,featuredWorldOverlays);
+  const html=readFileSync(new URL('../site/portfolio.html',import.meta.url),'utf8');
+  const slugs=[...projects,...featuredWorldOverlays].map(item=>item.slug).sort();
+  assert.deepEqual(entries.map(world=>world.portfolioSlug).sort(),slugs);
+  const ids=[...html.matchAll(/id="project-([a-z0-9-]+)"/g)].map(([_,slug])=>slug).sort();
+  assert.deepEqual(ids,slugs);
+  const chief=entries.find(world=>world.name==='Chief AI');
+  assert.equal(ecosystemDestination(chief).url,'/portfolio.html#project-chief-ai-machine');
+  const solwealth=entries.find(world=>world.name==='Solwealth');
+  assert.equal(ecosystemDestination(solwealth).url,'/portfolio.html#project-solwealth');
+  const [unmapped]=ecosystemEntries([{name:'Unknown',portfolioSlug:'spoofed-id'}]);
+  assert.equal(ecosystemDestination(unmapped).url,'/portfolio.html#map-title');
 });

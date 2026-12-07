@@ -6,28 +6,46 @@ const PRIORITY = [
 const identity = name => name.toLowerCase().replace(/[’']/g, '').trim().replace(/\s+/g, ' ');
 const aliases = new Map([['chief ai machine', 'chief ai']]);
 const homeIdentity = name => aliases.get(identity(name)) ?? identity(name);
+const validSlug = slug => typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+const listingFor = slug => validSlug(slug) ? `/portfolio.html#project-${slug}` : '/portfolio.html#map-title';
 
-export function ecosystemEntries(worlds = [], projects = []) {
+export function ecosystemEntries(worlds = [], projects = [], overlays = []) {
   const entries = new Map();
   for (const world of worlds) {
     if (!world || typeof world.name !== 'string' || !world.name.trim()) continue;
     const key = homeIdentity(world.name);
-    if (!entries.has(key)) entries.set(key, world);
+    if (!entries.has(key)) {
+      // Resolve only from the approved identity and overlay catalogs below.
+      const {portfolioSlug: _untrustedSlug, ...worldFields} = world;
+      entries.set(key, worldFields);
+    }
   }
   const canonicalSlugs = new Set();
   for (const project of projects) {
-    if (!project || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug ?? '') ||
+    if (!project || !validSlug(project.slug) ||
         typeof project.name !== 'string' || !project.name.trim() ||
         typeof project.publicLabel !== 'string' || !project.publicLabel.trim() ||
         canonicalSlugs.has(project.slug)) continue;
     canonicalSlugs.add(project.slug);
     const keys = [project.name, ...(Array.isArray(project.aliases)
       ? project.aliases.filter(alias => typeof alias === 'string') : [])].map(homeIdentity);
-    if (keys.some(key => entries.has(key))) continue;
+    const existing = keys.find(key => entries.has(key));
+    if (existing) {
+      entries.set(existing, {...entries.get(existing),portfolioSlug:project.slug});
+      continue;
+    }
     // Catalog-only entries expose an internal public listing, not a guessed
     // deployment URL or an underlying private GitHub repository.
-    entries.set(keys[0], {name:project.name, label:project.publicLabel, st:'portfolio',
-      link:{url:'/portfolio.html#map-title', text:'View portfolio listing'}});
+    entries.set(keys[0], {name:project.name, label:project.publicLabel, st:'portfolio', portfolioSlug:project.slug,
+      link:{url:listingFor(project.slug), text:'View portfolio listing'}});
+  }
+  for (const overlay of overlays) {
+    if (!overlay || overlay.canonicalIdentity !== false || !validSlug(overlay.slug) ||
+        canonicalSlugs.has(overlay.slug) || typeof overlay.name !== 'string') continue;
+    const key = homeIdentity(overlay.name);
+    if (entries.has(key) && !entries.get(key).portfolioSlug) {
+      entries.set(key, {...entries.get(key),portfolioSlug:overlay.slug});
+    }
   }
   const rank = name => { const i = PRIORITY.indexOf(name); return i < 0 ? PRIORITY.length : i; };
   // A homepage position is editorial, not a launch or billing attestation.
@@ -57,7 +75,7 @@ const CLOUDFLARE_FRONT_DOORS = new Map([
 ]);
 
 export function ecosystemDestination(world) {
-  const listing = '/portfolio.html#map-title';
+  const listing = listingFor(world?.portfolioSlug);
   const candidate = world?.link?.url;
   if (typeof candidate !== 'string') return {url:listing, text:'View portfolio listing'};
   try {
