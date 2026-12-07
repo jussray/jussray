@@ -5,7 +5,7 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
   push:
-    branches: [main]
+    branches: [main, 'fix/ooda-ci-history-read-recovery-*']
   workflow_dispatch:
 
 permissions:
@@ -46,6 +46,8 @@ jobs:
         run: node --test scripts/audit-required-checks.node-test.mjs
       - name: Verify historical workflow attempt observation contract
         run: node --test scripts/observe-workflow-attempts.node-test.mjs
+      - name: Verify bounded history transport on every exact-head check
+        run: node --test ci-history/github-read.test.mjs ci-history/observe.test.mjs scripts/enrich-workflow-history.node-test.mjs
       - name: Require structured PR evidence fields (not proof of factual accuracy)
         if: github.event_name == 'pull_request'
         shell: bash
