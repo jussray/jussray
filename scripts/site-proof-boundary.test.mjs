@@ -35,10 +35,6 @@ test('required site proof runs on every PR and keeps publication lock enabled', 
   assert.match(sourceWorkflow, /name: Juss & Co Site Browser Proof/);
 });
 
-test('GitHub webhook receiver test runs in site-proof CI', () => {
-  assert.match(sourceWorkflow, /run: node --test tests\/jussco-github-webhook\.test\.mjs/);
-});
-
 test('webhook security tests run on every PR and on relevant main pushes', () => {
   const push = sourceWorkflow.slice(sourceWorkflow.indexOf('  push:'), sourceWorkflow.indexOf('  pull_request:'));
   const pr = sourceWorkflow.slice(sourceWorkflow.indexOf('  pull_request:'), sourceWorkflow.indexOf('  workflow_dispatch:'));
