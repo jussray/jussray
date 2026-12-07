@@ -730,7 +730,11 @@
             "Opening soon"
           ]
         ]
-      }
+      },
+      "contact": {
+        "email": "support@jussco.company"
+      },
+      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
     },
     {
       "name": "Visual Makeover",
@@ -758,7 +762,11 @@
             "Opening soon"
           ]
         ]
-      }
+      },
+      "contact": {
+        "email": "support@jussco.company"
+      },
+      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
     }
   ],
   "company": {
