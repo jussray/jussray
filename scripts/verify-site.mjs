@@ -51,6 +51,7 @@ const worldSlugByName = new Map([
   ['Founder Control Room', 'founder-control-room'],
   ['Chief AI', 'chief-ai-machine'],
   ['Juss Beautiful Hair', 'juss-beautiful-hair'],
+  ['JussPay', 'jusspay'],
   ['StoryEngine', 'storyengine'],
   ['Sync Party', 'sync-party'],
   ['Bip Jr', 'bip-jr'],
@@ -169,9 +170,9 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   await page.emulateMedia({reducedMotion:'no-preference'});
   say(await page.locator('.eco-band').evaluate(el => {
     const shine = getComputedStyle(el, '::before');
-    return getComputedStyle(el).backdropFilter === 'blur(8px)' &&
+    return getComputedStyle(el).backdropFilter === 'blur(3px) saturate(1.12)' &&
       shine.display === 'block' && shine.animationName === 'glass-reflection';
-  }), `${vp.n}: ecosystem glass depth and reflection restored`);
+  }), `${vp.n}: ecosystem clear glass depth and reflection preserved`);
   await page.emulateMedia({reducedMotion:'reduce'});
   say(await page.locator('.eco-band').evaluate(el => {
     const shine = getComputedStyle(el, '::before');
@@ -197,8 +198,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(await page.locator('header .site-logo, #site-navigation a[href="/portfolio.html"], #site-navigation a[href="/founder.html"]').count()===0,
     `${vp.n}: homepage header omits the repeated brand, Portfolio and Founder`);
   const names=await page.locator('#ecoTrack .eco-tile').evaluateAll(tiles=>tiles.map(e=>e.dataset.name));
-  const referenceOrder=['Founder Control Room','Chief AI','PromptOS',"Se'kret Bip",'SolContinuity','Think Tank','Truth Weaver Counsel','SleepWealth Agent','Juss Beautiful Hair'];
-  say(JSON.stringify(names.slice(0,9))===JSON.stringify(referenceOrder),`${vp.n}: first nine projects follow the reference composition`);
+  const referenceOrder=['JussPay','Sync Party','Truth Weaver Counsel','Truth Compass','Exact Match Engine'];
+  say(JSON.stringify(names.slice(0,5))===JSON.stringify(referenceOrder),`${vp.n}: JussPay leads, then the live and published projects`);
   say(names.length===expectedWorlds.length&&new Set(names).size===names.length&&expectedWorlds.every(w=>names.includes(w.name)),`${vp.n}: every approved public identity and featured world appears exactly once`);
   const labels=await page.locator('#ecoTrack .eco-tile small').allTextContents();
   say(names.every((n,i)=>labels[i]===expectedWorlds.find(w=>w.name===n)?.label),`${vp.n}: band statuses equal founder-declared labels`);
@@ -210,6 +211,14 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   }),`${vp.n}: each card uses its public app route or a public listing, never a raw GitHub carrier`);
   say((await page.locator('#ecoTrack a[href="https://storyengine.jussco.company/"]').count())===1 && (await page.locator('#ecoTrack a[href="https://sekretbip.net/"]').count())===1,`${vp.n}: StoryEngine limited-access door and Se'kret Bip have declared links`);
   say(/Creative Technology/.test(await page.locator('#landing-title').innerText())&&/AI-powered product creation/i.test(await page.locator('.subline').innerText()),`${vp.n}: mockup headline and subline render`);
+  await page.locator('.studio-sky').first().waitFor({state:'attached'});
+  say(await page.locator('.eco-band').evaluate(el => {
+    const panel = getComputedStyle(el);
+    const scenery = document.querySelector('.studio-sky');
+    return /blur\(3px\)/.test(panel.backdropFilter) && scenery &&
+      getComputedStyle(scenery).position === 'fixed' &&
+      getComputedStyle(scenery).pointerEvents === 'none';
+  }), `${vp.n}: carousel glass remains clear over fixed, non-interactive scenery`);
   const bandBox=await page.locator('.eco-band').boundingBox();
   if (vp.n === 'desktop') {
     say(bandBox&&bandBox.y+bandBox.height<=vp.h+1,`${vp.n}: Our Ecosystem band is fully visible on the first screen`);
@@ -315,7 +324,7 @@ say(worldOverlays.every((overlay) =>
   !projectBySlug.has(overlay.slug) &&
   worlds.worlds.some((world) => worldSlugByName.get(world.name) === overlay.slug &&
     world.name === overlay.name && world.repo === overlay.repository && world.label === overlay.publicLabel)
-), 'portfolio: experimental world overlays preserve canonical company boundary and match world registry');
+), 'portfolio: featured world overlays preserve canonical company boundary and match world registry');
 say(portfolio.featuredWorlds.length === worlds.worlds.length, 'portfolio: featured count matches worlds.json');
 say(worlds.worlds.every((world) => {
   const slug = worldSlugByName.get(world.name);
@@ -747,6 +756,7 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   say(await layer.evaluate(el=>getComputedStyle(el,'::before').animationName==='creation-water-light'),'sunset: water light moves independently');
   say(await layer.locator('.scene-motion').count()===3,'sunset: three source-plate motion regions');
   say(await layer.locator('.scene-falls').evaluate(e=>getComputedStyle(e).animationName==='scene-falls-flow'&&getComputedStyle(e).animationPlayState==='running'),'sunset: waterfall texture moves');
+  say(await layer.locator('.scene-motion-plate').evaluate(e=>getComputedStyle(e,'::after').animationName==='home-fountain-ripple'&&getComputedStyle(e,'::after').animationPlayState==='running'&&getComputedStyle(e).pointerEvents==='none'),'sunset: golden fountain ripples without blocking carousel controls');
   say(await layer.locator('.scene-blossoms').evaluate(e=>getComputedStyle(e).animationName==='scene-canopy-sway'),'sunset: canopy sways independently');
   say(await page.locator('.sky-night .scene-water').evaluate(e=>getComputedStyle(e).animationPlayState==='paused'),'inactive scene effects are paused');
   await page.emulateMedia({reducedMotion:'reduce'});
