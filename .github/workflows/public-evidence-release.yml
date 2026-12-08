@@ -3,6 +3,12 @@ on:
   workflow_run:
     workflows: ['Juss & Co site browser proof']
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      expected_head_sha:
+        description: Exact approved main commit for restoring the missing evidence route
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,12 +22,12 @@ concurrency:
 
 jobs:
   publish-public-source-evidence:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_sha == github.sha }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.expected_head_sha == github.sha) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_sha == github.sha) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: jussco-production
     env:
-      TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+      TARGET_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_head_sha || github.event.workflow_run.head_sha }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -34,6 +40,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] && [ "$GITHUB_REF" = refs/heads/main ] && [ "$GITHUB_SHA" = "$TARGET_SHA" ] ||
+              { echo 'BLOCKED: recovery must name the exact selected main commit'; exit 1; }
+          fi
           test "$(git rev-parse HEAD)" = "$TARGET_SHA"
           main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           test "$main" = "$TARGET_SHA" || { echo 'BLOCKED: main moved'; exit 1; }
@@ -41,7 +51,7 @@ jobs:
           # exact-commit diff locally before evaluating publication-only gates.
           parent="$(git rev-parse --verify "$TARGET_SHA^1")"
           git diff --name-only --no-renames "$parent" "$TARGET_SHA" -- workers/public-evidence.mjs wrangler.evidence.jsonc > "$RUNNER_TEMP/changed-paths.txt"
-          if [ ! -s "$RUNNER_TEMP/changed-paths.txt" ]; then
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ ! -s "$RUNNER_TEMP/changed-paths.txt" ]; then
             echo 'changed=false' >> "$GITHUB_OUTPUT"
             echo 'Public-evidence Worker unchanged; no deployment necessary.' >> "$GITHUB_STEP_SUMMARY"
             exit 0

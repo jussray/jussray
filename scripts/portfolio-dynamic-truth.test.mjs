@@ -81,8 +81,8 @@ test('automatic release holds on stale or red exact-head checks and verifies the
   assert.match(workflow, /test "\$main" = "\$TARGET_SHA" \|\|/);
   assert.match(workflow, /test "\$\(gh api [^\n]+\)" = "\$TARGET_SHA"/);
   assert.ok(workflow.includes('jussco-production'));
-  assert.ok(workflow.includes('check-runs?per_page=100'));
-  assert.ok(workflow.includes("status')!='completed'"));
+  assert.ok(workflow.includes('check-runs?filter=latest&per_page=100'));
+  assert.ok(workflow.includes("require_green_checks"));
   assert.ok(workflow.includes('CLOUDFLARE_API_TOKEN'));
   assert.ok(workflow.includes('api/public-evidence'));
   assert.doesNotMatch(workflow,/^  pull_request:/m);
@@ -98,7 +98,7 @@ test('unchanged evidence is a no-op; actual changes still require green exact-he
 git() {
   if [ "$1" = diff ]; then
     if [ "$SCENARIO" = incomplete ]; then return 2; fi
-    if [ "$SCENARIO" != unchanged ]; then echo workers/public-evidence.mjs; fi
+    if [[ "$SCENARIO" != unchanged && "$SCENARIO" != manual-* ]]; then echo workers/public-evidence.mjs; fi
     return 0
   fi
   printf '%s\n' "$TARGET_SHA"
@@ -110,8 +110,8 @@ gh() {
     */check-runs*)
       if [ "$SCENARIO" = unchanged ]; then return 99; fi
       result=failure
-      if [ "$SCENARIO" = green ]; then result=success; fi
-      printf '{"total_count":1,"check_runs":[{"name":"Browser","status":"completed","conclusion":"%s"}]}\n' "$result" ;;
+      if [[ "$SCENARIO" = green || "$SCENARIO" = manual-green ]]; then result=success; fi
+      printf '{"total_count":2,"check_runs":[{"id":1,"head_sha":"%s","app":{"slug":"github-actions"},"name":"Juss & Co Site Browser Proof","status":"completed","conclusion":"%s"},{"id":2,"head_sha":"%s","app":{"slug":"github-actions"},"name":"Repo Reality / exact-head","status":"completed","conclusion":"success"}]}\n' "$TARGET_SHA" "$result" "$TARGET_SHA" ;;
     */status) echo '{"total_count":0}' ;;
     *) return 98 ;;
   esac
@@ -120,6 +120,8 @@ gh() {
   for(const [scenario,status,changed] of [
     ['unchanged',0,'changed=false\n'], ['green',0,'changed=true\n'],
     ['red',1,null], ['stale',1,null], ['incomplete',2,null],
+    ['manual-green',0,'changed=true\n'], ['manual-red',1,null],
+    ['manual-stale-input',1,null], ['manual-other-ref',1,null],
   ]){
     const dir=mkdtempSync(join(tmpdir(),'jussco-release-test-'));
     const output=join(dir,'output');
@@ -127,12 +129,15 @@ gh() {
       const result=spawnSync('bash',['-c',shell+gate],{
         encoding:'utf8',
         env:{PATH:process.env.PATH,SCENARIO:scenario,TARGET_SHA:sha,GITHUB_REPOSITORY:'jussray/jussray',
+          GITHUB_EVENT_NAME:scenario.startsWith('manual-')?'workflow_dispatch':'workflow_run',
+          GITHUB_REF:scenario==='manual-other-ref'?'refs/heads/preview':'refs/heads/main',
+          GITHUB_SHA:scenario==='manual-stale-input'?'b'.repeat(40):sha,
           GITHUB_RUN_ID:'42',RUNNER_TEMP:dir,GITHUB_OUTPUT:output,GITHUB_STEP_SUMMARY:join(dir,'summary')},
       });
       assert.equal(result.status,status,scenario+': '+result.stderr);
       if(changed!==null) assert.equal(readFileSync(output,'utf8'),changed);
       else assert.throws(()=>readFileSync(output),{code:'ENOENT'});
-      if(scenario==='red') assert.match(result.stderr,/BLOCKED: non-green exact-head check runs/);
+      if(scenario==='red'||scenario==='manual-red') assert.match(result.stderr,/BLOCKED: non-green exact-head check runs/);
     }finally{
       rmSync(dir,{recursive:true,force:true});
     }
