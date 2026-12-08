@@ -7,7 +7,14 @@ from pathlib import Path
 
 
 def build_receipt(*, repository, event, expected, observed, run_id, attempt, missing, preflight):
-    if not (re.fullmatch(r'[\w.-]+/[\w.-]+', repository) and re.fullmatch(r'[0-9a-f]{40}', expected) and re.fullmatch(r'[1-9][0-9]*', run_id) and re.fullmatch(r'[1-9][0-9]*', attempt)):
+    def valid_sha(value):
+        return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{40}', value) and value != '0' * 40
+
+    if not (isinstance(repository, str) and re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository)
+            and event in ('pull_request', 'push', 'workflow_dispatch')
+            and valid_sha(expected) and (observed is None or valid_sha(observed))
+            and isinstance(run_id, str) and re.fullmatch(r'[1-9][0-9]*', run_id)
+            and isinstance(attempt, str) and re.fullmatch(r'[1-9][0-9]*', attempt)):
         raise ValueError('invalid evidence identity')
     exact = observed == expected
     checkout = 'VERIFIED' if exact else ('FAILED' if observed else 'UNKNOWN')
@@ -53,7 +60,7 @@ def main():
     try:
         observed = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, check=False, timeout=10)
         head = observed.stdout.strip() if observed.returncode == 0 else None
-        if not head or not re.fullmatch(r'[0-9a-f]{40}', head):
+        if not head or not re.fullmatch(r'[0-9a-f]{40}', head) or head == '0' * 40:
             head = None
             checkout_error = 'CHECKOUT_OBSERVATION_UNAVAILABLE'
     except (OSError, subprocess.TimeoutExpired, UnicodeError):
