@@ -728,7 +728,7 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   st = await engine(); say(!st.on && (await page.getAttribute('.amb-float', 'aria-pressed')) === 'false', `${vp.n}: remembered sound never autoplays on load`);
   await page.click('h1'); await page.waitForFunction(() => document.querySelector('.amb-float').getAttribute('aria-pressed') === 'true', null, { timeout: 3000 }).catch(() => {});
   st = await engine(); say(st.on && (await page.getAttribute('.amb-float', 'aria-pressed')) === 'true', `${vp.n}: remembered sound resumes on the next tap, not before`);
-  await page.goto(url + 'games/index.html', { waitUntil: 'load' }); await page.waitForTimeout(300); await page.click('body', { position: { x: 5, y: 5 } }); await page.waitForTimeout(200);
+  await page.goto(url + 'games/index.html', { waitUntil: 'load' }); await page.locator('.hero h1').click(); await page.waitForFunction(() => document.querySelector('#ambient-toggle').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 });
   st = await engine(); say(st.on && st.context === 'running' && (await page.locator('.amb-float').count()) === 0, `${vp.n}: Game Hub resumes the shared soundscape without a duplicate control`);
   await page.click('#ambient-toggle');
   await page.goto(url + 'opportunity-engine.html', { waitUntil: 'load' }); await page.waitForTimeout(300); await page.click('#ambience-toggle'); await page.waitForTimeout(200);

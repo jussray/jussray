@@ -77,6 +77,9 @@ try {
     await page.locator('#ambient-toggle').click();
     await page.waitForFunction(async()=> !(await import('/assets/ambience.mjs')).ambienceState().on);
     assert.equal(await page.locator('#ambient-toggle').getAttribute('aria-pressed'),'false','explicit mute works after restoration');
+    await page.reload({waitUntil:'load'});
+    await page.locator('.hero h1').click();
+    assert.equal((await audioState()).on,false,'explicit mute persists after reload and gesture');
     {
     await page.locator('#search-toggle').click();
     assert.equal(await page.locator('#search-toggle').getAttribute('aria-expanded'),'true','search exposes expanded state');
@@ -152,6 +155,17 @@ try {
       await page.locator('#details-back').click();
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='home');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'featured and SYNC navigation preserve no-scroll landing');
+    }
+    // Short landscape is scrollable rather than clipping controls behind the viewport.
+    if(label==='mobile'){
+      await page.setViewportSize({width:693,height:320});
+      await page.locator('#ambient-toggle').scrollIntoViewIfNeeded();
+      assert.equal(await page.locator('#ambient-toggle').isVisible(),true);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      await page.locator('#ambient-toggle').click();
+      await page.waitForFunction(async()=> (await import('/assets/ambience.mjs')).ambienceState().context==='running');
+      await page.locator('#ambient-toggle').click();
+      await page.setViewportSize({width,height});
     }
     // Verify the LUMORA asset route and a complete local tracing/progress cycle.
     const gamePage=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',locale:'en-US'});

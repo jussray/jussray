@@ -82,3 +82,12 @@ test('portfolio recovery branch gets source-only CI while production remains mai
   assert.match(promotion, /workflow_run\.head_repository\.full_name == github\.repository/);
   assert.match(promotion, /workflow_run\.event == 'push'/);
 });
+
+
+test('homepage and Games recovery branch gets exact-source CI without production promotion', () => {
+  const push = sourceWorkflow.slice(sourceWorkflow.indexOf('  push:'),sourceWorkflow.indexOf('  pull_request:'));
+  assert.match(push, /'fix\/home-hub-navigation-ambience-20261208'/);
+  assert.match(sourceWorkflow, /tests\/home-ambience\.test\.mjs/);
+  const release = readFileSync('.github/workflows/public-evidence-release.yml','utf8');
+  assert.match(release, /workflow_run\.head_branch == 'main'/);
+});

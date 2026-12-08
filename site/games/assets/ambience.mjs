@@ -3,8 +3,10 @@
    Off by default. Sound starts only on a user gesture; a visitor's on/off and volume
    are remembered on this device and re-armed on their next gesture, never autoplayed. */
 const KEY = 'jc-ambience';
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...v })); } catch { /* storage blocked */ } };
+let prefs = {};
+try { const stored = JSON.parse(localStorage.getItem(KEY)); if (stored && typeof stored === 'object' && !Array.isArray(stored)) prefs = stored; } catch { /* storage blocked: use memory */ }
+const read = () => prefs;
+const write = v => { prefs = { ...prefs, ...v }; try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* keep per-visit preferences */ } };
 
 const SCENES = {
   //        pad chord (Hz)                       pad filter  water  events
@@ -27,7 +29,7 @@ let ctx = null, master = null, noise = null, layer = null, timer = 0, on = false
 const listeners = new Set();
 const emit = () => listeners.forEach((fn) => fn(on));
 const rand = (a, b) => a + Math.random() * (b - a);
-const level = () => { const v = read().vol; return (Number.isFinite(v) ? v : 0.4) * 0.5; };
+const level = () => { const v = read().vol; return (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.4) * 0.5; };
 
 function noiseBuffer() {
   // Brown noise: soft, low, reads as water and wind rather than hiss.
@@ -93,7 +95,7 @@ const EVENTS = {
 };
 function schedule() {
   clearTimeout(timer);
-  if (!on || !layer) return;
+  if (!on || !layer || document.hidden || ctx.state !== 'running') return;
   const cfg = SCENES[layer.name];
   EVENTS[cfg.events[Math.floor(Math.random() * cfg.events.length)]](layer.out, ctx.currentTime + 0.05);
   timer = setTimeout(schedule, rand(...cfg.every));
@@ -132,10 +134,11 @@ async function apply(next) {
   return true;
 }
 export function setVolume(v) {
+  if (!Number.isFinite(v)) return;
   write({ vol: Math.max(0, Math.min(1, v)) });
   if (ctx && on) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.2);
 }
-export const storedVolume = () => { const v = read().vol; return Number.isFinite(v) ? v : 0.4; };
+export const storedVolume = () => { const v = read().vol; return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.4; };
 export const isOn = () => on;
 /* Read-only state for browser checks: whether sound is on, the context state, and the playing scene. */
 export const ambienceState = () => ({ on, context: ctx?.state || 'none', scene: on ? layer?.name || '' : '' });
@@ -151,7 +154,7 @@ setInterval(follow, 60000);
 document.addEventListener('visibilitychange', () => {
   if (!ctx || !on) return;
   master.gain.setTargetAtTime(document.hidden ? 0 : level(), ctx.currentTime, 0.2);
-  if (document.hidden) { clearTimeout(timer); sleep(); } else { clearTimeout(sleepTimer); ctx.resume().catch(() => {}); schedule(); }
+  if (document.hidden) { clearTimeout(timer); sleep(); } else { clearTimeout(sleepTimer); ctx.resume().then(schedule).catch(() => {}); }
 });
 // Remembered "on": resume on the visitor's next gesture, but only on a page that shows an ambience
 // switch wired to this engine (armRemembered is called by that switch's owner), and never through
@@ -160,9 +163,9 @@ const GESTURES = ['pointerup', 'touchend', 'keydown'];
 // Mobile browsers may interrupt an already-enabled context on backgrounding.
 // Resume on the next permitted gesture, without overriding a visitor's mute.
 for (const event of GESTURES) addEventListener(event, e => {
-  if (on && ctx && ctx.state !== 'running' && !document.hidden && !e.target?.closest?.('[data-ambience-switch]')) ctx.resume().catch(() => {});
+  if (on && ctx && ctx.state !== 'running' && !document.hidden && !e.target?.closest?.('[data-ambience-switch]')) ctx.resume().then(schedule).catch(() => {});
 }, true);
-addEventListener('pageshow', () => { if (on && ctx && !document.hidden) { clearTimeout(sleepTimer); ctx.resume().catch(() => {}); schedule(); } });
+addEventListener('pageshow', () => { if (on && ctx && !document.hidden) { clearTimeout(sleepTimer); master.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); ctx.resume().then(schedule).catch(() => {}); } });
 let arm = null;
 function disarm() { if (arm) { GESTURES.forEach((t) => removeEventListener(t, arm, true)); arm = null; } }
 export function armRemembered() {
