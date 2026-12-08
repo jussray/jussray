@@ -26,6 +26,7 @@
 <script type="module" src="/assets/landing-nav.mjs"></script>
 <link rel="stylesheet" href="/assets/home-world.css">
 <script type="module" src="/assets/home-world.mjs"></script>
+<script type="module" src="/assets/home-ambience-controls.mjs"></script>
 <script type="module" src="/assets/home-quotes.mjs"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.jussco.company/#juss-rayy","name":"Juss Rayy","jobTitle":"Founder, Product & Full-Stack AI Systems Builder"},{"@type":"Organization","@id":"https://www.jussco.company/#organization","name":"Juss & Co","url":"https://www.jussco.company/","founder":{"@id":"https://www.jussco.company/#juss-rayy"}},{"@type":"WebSite","@id":"https://www.jussco.company/#website","url":"https://www.jussco.company/","name":"Juss & Co"}]}</script>
 <link rel="stylesheet" href="/assets/studio-world.css">
@@ -56,7 +57,7 @@
 </div>
 </aside>
 <div class="stage-controls" aria-label="Ambience">
-<div class="ctl-card glass"><div class="ctl-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg><span id="sound-label">Ambient Sound</span><button class="switch" id="sound" type="button" role="switch" aria-checked="false" aria-labelledby="sound-label"></button></div>
+<div class="ctl-card glass"><div class="ctl-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg><span id="sound-label">Ambient Sound</span><button class="switch" id="sound" data-ambience-switch type="button" role="switch" aria-checked="false" aria-labelledby="sound-label"></button></div>
 <div class="ctl-vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg><input class="vol" id="vol" type="range" min="0" max="100" value="40" aria-label="Ambient volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg></div></div>
 <button class="atmo-btn glass" id="atmo" type="button"><svg class="sun-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#ffd25e" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="#ffd25e"/></svg><span><small>Current Atmosphere</small><span id="atmoName">Sunset</span><small id="seasonWindow"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>

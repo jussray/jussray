@@ -123,6 +123,7 @@ async function apply(next) {
   }
   if (!ctx) { on = false; emit(); return false; }
   try { if (next) await ctx.resume(); } catch { return false; }
+  if (next && ctx.state !== 'running') return false;
   on = !!next;
   if (on) crossfade(currentScene());
   master.gain.setTargetAtTime(on ? level() : 0, ctx.currentTime, 0.5);
@@ -156,6 +157,12 @@ document.addEventListener('visibilitychange', () => {
 // switch wired to this engine (armRemembered is called by that switch's owner), and never through
 // the switch itself. Gestures that browsers treat as activation: pointerup, touchend, keydown.
 const GESTURES = ['pointerup', 'touchend', 'keydown'];
+// Mobile browsers may interrupt an already-enabled context on backgrounding.
+// Resume on the next permitted gesture, without overriding a visitor's mute.
+for (const event of GESTURES) addEventListener(event, e => {
+  if (on && ctx && ctx.state !== 'running' && !document.hidden && !e.target?.closest?.('[data-ambience-switch]')) ctx.resume().catch(() => {});
+}, true);
+addEventListener('pageshow', () => { if (on && ctx && !document.hidden) { clearTimeout(sleepTimer); ctx.resume().catch(() => {}); schedule(); } });
 let arm = null;
 function disarm() { if (arm) { GESTURES.forEach((t) => removeEventListener(t, arm, true)); arm = null; } }
 export function armRemembered() {
