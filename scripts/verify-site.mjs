@@ -286,6 +286,11 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const expectedDestinations=["https://github.com/jussray","https://www.jussco.company/","https://chief.foundercontrolroom.org","https://sync.jussco.company/","https://compass.jussco.company/","https://exactmatch.jussco.company/","https://jussbeautifulhair.com/","https://games.jussco.company/","https://protect.jussco.company/","https://protect2.jussco.company/","https://makevideo.jussco.company/","https://junglejinx.jussco.company/","https://lumora.jussco.company/","https://aegis.foundercontrolroom.org/","https://sarissa.jussco.company/","https://foundercontrolroom.org","https://www.promptos.jussco.company","https://sol.jussco.company","https://truthweaver.jussco.company","https://thinktank.jussco.company/","https://storyengine.jussco.company/","https://sekretbip.net","https://jusspay.jussco.company/"];
   const actualDestinations=await page.locator('.directory-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')));
   say(JSON.stringify(actualDestinations.sort())===JSON.stringify(expectedDestinations.sort()),`${vp.n}: all twenty-three exact public destinations, including GitHub and the canonical company site`);
+  const domainNotes=page.locator("#domain-notes");
+  say(await domainNotes.count()===1,`${vp.n}: domain status notes are present`);
+  say(await domainNotes.locator('a[href="https://chief.jussco.company/"]').count()===1,`${vp.n}: Chief alternate public front door is listed`);
+  say(JSON.stringify(await domainNotes.locator("code").allTextContents())===JSON.stringify(["parent.sekretbip.net","notes.jussco.company"]),`${vp.n}: intended domains are listed as text, not verified product links`);
+  say(await domainNotes.locator("a").count()===1,`${vp.n}: planned domains do not become active links`);
   say(errors.length===0,`${vp.n}: no JS exceptions on new routed pages${errors.length?' — '+errors.join(' | '):''}`);
   await ctx.close();
 }
