@@ -217,3 +217,38 @@ html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
   28% { opacity: .65; }
   100% { transform: translate(-50%, -50%) scale(1.14); opacity: 0; }
 }
+
+/* Preserve the complete decoded painting; extend only the unused portrait
+   viewport with a soft, phase-matched water/reflection backdrop. The extension
+   belongs to its phase layer so it follows the existing decode-aware crossfade. */
+@media (max-aspect-ratio: 5/4) {
+  html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
+    overflow: visible;
+  }
+  html.studio-sky-ready .home-world.studio-world .studio-sky-layer::before {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: max(0px, calc(100svh - 100%));
+    background-image: inherit;
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: auto 200%;
+    filter: blur(8px) brightness(.7);
+    clip-path: inset(0);
+    mask-image: linear-gradient(#000 0%, #000 76%, #0008 100%);
+    pointer-events: none;
+  }
+  .home-world.studio-world .scene-motion-plate { overflow: hidden; }
+}
+/* Honor the in-app motion setting as well as the OS setting. */
+html[data-motion=reduced] .home-world.studio-world .studio-sky-layer {
+  transition: none;
+}
+html[data-motion=reduced] .home-world.studio-world .scene-motion-plate {
+  display: none;
+}
+html[data-motion=reduced] .home-world.studio-world .studio-sky-layer::after,
+html[data-motion=reduced] .home-world.studio-world .eco-band.glass::before {
+  animation: none !important;
+}
