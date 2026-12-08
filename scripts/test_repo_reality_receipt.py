@@ -42,6 +42,24 @@ class ReceiptTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_receipt(repository='x', event='push', expected='abc', observed='abc', run_id='123', attempt='1', missing=(), preflight='success')
 
+    def test_rejects_malformed_evidence_identities(self):
+        baseline = dict(repository='owner/repo', event='push', expected=HEAD,
+                        observed=HEAD, run_id='123', attempt='1',
+                        missing=(), preflight='success')
+        for changes in ({'event': 'unknown'}, {'expected': '0' * 40},
+                        {'observed': 'not-a-sha'}, {'observed': '0' * 40},
+                        {'repository': 'é/repo'}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                build_receipt(**{**baseline, **changes})
+
+    def test_supported_event_identities(self):
+        for event in ('push', 'workflow_dispatch', 'pull_request'):
+            with self.subTest(event=event):
+                self.assertEqual(self.receipt(event=event)['checks']['checkout']['status'], 'VERIFIED')
+
+    def test_missing_observation_remains_unknown(self):
+        self.assertEqual(self.receipt(observed=None)['checks']['checkout']['status'], 'UNKNOWN')
+
     def failed_observation(self, payload, git_result):
         with tempfile.TemporaryDirectory() as directory:
             previous = Path.cwd()
