@@ -139,18 +139,16 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   // original four painting bounds or the decode-aware phase transition.
   say(await page.evaluate(() => {
     const frame = document.querySelector('.studio-sky').getBoundingClientRect();
-    const portrait = matchMedia('(max-aspect-ratio: 5/4)').matches;
     return [...document.querySelectorAll('.studio-sky-layer')].every(layer => {
-      const rect = layer.getBoundingClientRect();
       const fill = getComputedStyle(layer, '::before');
-      if (!portrait) return fill.content === 'none' || fill.content === 'normal';
       return fill.content !== 'none' &&
         fill.backgroundImage === getComputedStyle(layer).backgroundImage &&
-        Math.abs(parseFloat(fill.height) + rect.height - frame.height) <= 1 &&
-        Math.abs(parseFloat(fill.width) - rect.width) <= 1 &&
+        Math.abs(parseFloat(fill.height) - frame.height) <= 1 &&
+        Math.abs(parseFloat(fill.width) - frame.width) <= 1 &&
+        fill.maskComposite.includes('exclude') &&
         fill.pointerEvents === 'none';
     });
-  }), vp.n + ': phase-matched portrait extension fills unused viewport without altering the painting');
+  }), vp.n + ': phase-matched continuation fills viewport without obscuring the painting');
   say(await page.evaluate(() => {
     const root = document.documentElement;
     const previous = root.getAttribute('data-motion');
