@@ -135,6 +135,37 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     }));
     return plates.length === 4 && plates.every(Boolean);
   }), vp.n + ': all four decoded paintings auto-fit without crop or distortion and motion stays aligned');
+  // Portrait continuation must fill the letterbox without changing the
+  // original four painting bounds or the decode-aware phase transition.
+  say(await page.evaluate(() => {
+    const frame = document.querySelector('.studio-sky').getBoundingClientRect();
+    const portrait = matchMedia('(max-aspect-ratio: 5/4)').matches;
+    return [...document.querySelectorAll('.studio-sky-layer')].every(layer => {
+      const rect = layer.getBoundingClientRect();
+      const fill = getComputedStyle(layer, '::before');
+      if (!portrait) return fill.content === 'none' || fill.content === 'normal';
+      return fill.content !== 'none' &&
+        fill.backgroundImage === getComputedStyle(layer).backgroundImage &&
+        Math.abs(parseFloat(fill.height) + rect.height - frame.height) <= 1 &&
+        Math.abs(parseFloat(fill.width) - rect.width) <= 1 &&
+        fill.pointerEvents === 'none';
+    });
+  }), vp.n + ': phase-matched portrait extension fills unused viewport without altering the painting');
+  say(await page.evaluate(() => {
+    const root = document.documentElement;
+    const previous = root.getAttribute('data-motion');
+    root.dataset.motion = 'reduced';
+    try {
+      return [...document.querySelectorAll('.studio-sky-layer')].every(layer =>
+        getComputedStyle(layer).transitionDuration === '0s' &&
+        getComputedStyle(layer.querySelector('.scene-motion-plate')).display === 'none' &&
+        getComputedStyle(layer, '::after').animationName === 'none') &&
+        getComputedStyle(document.querySelector('.eco-band'), '::before').animationName === 'none';
+    } finally {
+      if (previous === null) root.removeAttribute('data-motion');
+      else root.setAttribute('data-motion', previous);
+    }
+  }), vp.n + ': manual reduced-motion disables scenery, crossfade and glass animation');
   // The viewport painting must stay fixed while the real glass content scrolls.
   const scrollGeometry = () => page.evaluate(() => {
     const sky = document.querySelector('.studio-sky');
