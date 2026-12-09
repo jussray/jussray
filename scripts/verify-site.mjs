@@ -184,10 +184,13 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   // The single foundation retains light glass without a competing moving panel.
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.emulateMedia({reducedMotion});
-    say(await page.locator('.eco-band').evaluate(el => {
-      const shine = getComputedStyle(el, '::before');
-      return getComputedStyle(el).backdropFilter.includes('blur(3px)') && shine.content === 'none';
-    }), `${vp.n}: foundation stays quiet in ${reducedMotion} motion mode`);
+    say(await page.locator('.scene-ecosystem').evaluate(el => {
+      const band = el.querySelector('.eco-band');
+      const title = el.querySelector('summary');
+      const shell = getComputedStyle(el);
+      return shell.backdropFilter.includes('blur(3px)') && parseFloat(shell.borderTopWidth)>0 &&
+        getComputedStyle(band).backgroundImage==='none' && parseFloat(getComputedStyle(title).borderTopWidth)===0;
+    }), `${vp.n}: title and tiles share one golden plinth in ${reducedMotion} motion mode`);
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
   if (vp.n === 'mobile') {
@@ -227,7 +230,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(await page.locator('.eco-band').evaluate(el => {
     const panel = getComputedStyle(el);
     const scenery = document.querySelector('.studio-sky');
-    return /blur\(3px\)/.test(panel.backdropFilter) && scenery &&
+    return /blur\(3px\)/.test(getComputedStyle(el.closest('.scene-ecosystem')).backdropFilter) && scenery &&
       getComputedStyle(scenery).position === 'fixed' &&
       getComputedStyle(scenery).pointerEvents === 'none';
   }), `${vp.n}: carousel glass remains clear over fixed, non-interactive scenery`);
@@ -242,7 +245,19 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
   const perView=await page.evaluate(()=>{const t=document.querySelector('#ecoTrack');const r=t.getBoundingClientRect();return [...t.querySelectorAll('.eco-tile')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length});
-  say(vp.n==='mobile'?perView>=2&&perView<=3:perView>=7&&perView<=8,`${vp.n}: compact carousel shows ${perView} full tiles and retains the rest`);
+  say(vp.n==='mobile'?perView>=2&&perView<=3:perView===9,`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
+  const leadingTile=page.locator('#ecoTrack .eco-tile a').first();
+  const statusText=await leadingTile.locator('small').textContent();
+  say((await leadingTile.getAttribute('aria-label')).includes(statusText) &&
+    await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='0'),
+    `${vp.n}: honest status stays accessible without adding default text clutter`);
+  await leadingTile.hover();
+  say(await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='1'),
+    `${vp.n}: honest status is visible when inspecting a tile`);
+  await page.mouse.move(0,0);
+  say(await page.locator('.header-tools > :is(button,details)').count()===4 &&
+    await page.locator('.header-tools .scene-tools > summary').count()===1,
+    `${vp.n}: upper-right group retains search, audio, notifications and account`);
   if(vp.n==='desktop') {
     const quote=await page.locator('.founder-quote').boundingBox();
     const nav=await page.locator('#site-navigation').boundingBox();
@@ -252,6 +267,16 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     say(nav && Math.abs(nav.x+nav.width/2-vp.w/2)<=2 && mark && mark.x<vp.w*.1,
       'desktop: center navigation and left home marker stay in their assigned positions');
     say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,'desktop: ecosystem platform centered');
+    say(await page.evaluate(()=>{
+      const layer=document.querySelector('.sky-'+document.documentElement.dataset.renderedTod).getBoundingClientRect();
+      const base=document.querySelector('.scene-ecosystem').getBoundingClientRect();
+      return Math.abs(base.width/layer.width-.67)<.018 &&
+        Math.abs((base.top-layer.top)/layer.height-.681)<.018 &&
+        Math.abs((base.bottom-layer.top)/layer.height-.916)<.032;
+    }),'desktop: plinth sits below the fountain with bottom margin within the fitted painting');
+    const home=page.locator('#site-navigation a[aria-current="page"]');
+    say(await home.count()===1 && await home.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')),
+      'desktop: cool floating navigation preserves a distinct active Home');
   }
   const ambience = page.locator('.scene-tools');
   say(!await page.locator('#sound').isVisible() && !await page.locator('.local-environment').isVisible(),
@@ -278,9 +303,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('#home-search-results li').count())===0,`${vp.n}: no false search results`);
   await page.keyboard.press('Escape');
   say((await page.locator('#ecoTrack .eco-tile[hidden]').count())===0,`${vp.n}: Escape clears the ecosystem search`);
-  await page.locator('.scene-links > summary').click();
-  await page.locator('.hdr-btn.soon').first().click();
-  say(/coming soon/i.test(await page.textContent('#home-toast')),`${vp.n}: unbuilt secondary features say coming soon`);
+  await page.locator('.header-tools .hdr-btn.soon').first().click();
+  say(/coming soon/i.test(await page.textContent('#home-toast')),`${vp.n}: unbuilt top-right features say coming soon`);
   say(!!(await page.locator('html').getAttribute('data-tod')),`${vp.n}: automatic atmosphere is set`);
   const atmoBefore=await page.textContent('#atmoName');await page.click('#atmo');
   say((await page.textContent('#atmoName'))!==atmoBefore,`${vp.n}: atmosphere card is visible and cycles (founder, 2026-11-13: keep the card)`);

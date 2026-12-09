@@ -4,10 +4,10 @@ body.scenery-home.home-world.studio-world {
   --scene-art-day: url('/assets/juss-home-window-day.webp');
   --scene-art-night: url('/assets/juss-home-window-night.webp');
   --studio-scene: var(--scene-art-sunset);
-  --quote-window-center-x: .923;
-  --quote-window-center-y: .524;
-  --quote-window-width: .125;
-  --quote-window-height: .107;
+  --quote-window-center-x: .920;
+  --quote-window-center-y: .490;
+  --quote-window-width: .104;
+  --quote-window-height: .211;
 }
 html[data-tod=day] body.scenery-home.home-world.studio-world { --studio-scene: var(--scene-art-day); }
 html[data-tod=night] body.scenery-home.home-world.studio-world { --studio-scene: var(--scene-art-night); }
@@ -15,10 +15,16 @@ html[data-tod=night] body.scenery-home.home-world.studio-world { --studio-scene:
 .scenery-home.home-world.studio-world .studio-sky-layer.sky-day { background-image: var(--scene-art-day); }
 .scenery-home.home-world.studio-world .studio-sky-layer.sky-night { background-image: var(--scene-art-night); }
 html:is([data-rendered-tod=day],[data-rendered-tod=night]) body.scenery-home.home-world.studio-world {
-  --quote-window-center-x: .895;
-  --quote-window-center-y: .452;
-  --quote-window-width: .155;
-  --quote-window-height: .131;
+  --quote-window-center-x: .899;
+  --quote-window-center-y: .391;
+  --quote-window-width: .121;
+  --quote-window-height: .228;
+}
+html[data-rendered-tod=night] body.scenery-home.home-world.studio-world {
+  --quote-window-center-x: .888;
+  --quote-window-center-y: .397;
+  --quote-window-width: .119;
+  --quote-window-height: .229;
 }
 @media (max-width: 700px) {
   body.scenery-home.home-world.studio-world {
@@ -42,18 +48,18 @@ html:is([data-rendered-tod=day],[data-rendered-tod=night]) body.scenery-home.hom
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  padding: 4px 6px;
+  padding: 8px clamp(5px, .55vw, 10px);
   overflow: visible;
 }
 .scenery-home.home-world.studio-world .scene-quote[data-wall="true"] > .founder-quote::before { content: none; }
 .scenery-home .scene-quote[data-wall="true"] .founder-quote p {
-  font-size: clamp(10.5px, .94vw, 14px);
-  line-height: 1.19;
+  font-size: clamp(11px, 1.01vw, 15px);
+  line-height: 1.26;
   text-shadow: 0 1px 3px #09060a;
 }
 .scenery-home .scene-quote[data-wall="true"] .founder-quote figcaption {
-  font-size: clamp(10px, .89vw, 14px);
-  margin-top: 4px;
+  font-size: clamp(13px, 1.36vw, 21px);
+  margin-top: 8px;
 }
 .scenery-home .scene-quote[data-wall="true"] .quote-window-controls:not([hidden]) {
   position: absolute;
