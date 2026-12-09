@@ -84,10 +84,17 @@ test('portfolio recovery branch gets source-only CI while production remains mai
 });
 
 
-test('homepage and Games recovery branch gets exact-source CI without production promotion', () => {
-  const push = sourceWorkflow.slice(sourceWorkflow.indexOf('  push:'),sourceWorkflow.indexOf('  pull_request:'));
-  assert.match(push, /'fix\/home-hub-navigation-ambience-20261208'/);
-  assert.match(sourceWorkflow, /tests\/home-ambience\.test\.mjs/);
+test('homepage and Games browser proof runs once per PR head without production promotion', () => {
+  const push = sourceWorkflow.slice(sourceWorkflow.indexOf('  push:'), sourceWorkflow.indexOf('  pull_request:'));
+  const pr = sourceWorkflow.slice(sourceWorkflow.indexOf('  pull_request:'), sourceWorkflow.indexOf('  workflow_dispatch:'));
+  assert.doesNotMatch(push, /'fix\/home-hub-navigation-ambience-20261208'/, 'open PR already runs the required browser proof');
+  assert.doesNotMatch(pr, /paths:/, 'every PR still runs the required browser proof');
+  for (const file of ['tests/home-ambience.test.mjs', 'scripts/verify-games-hub-cinematic.mjs']) {
+    assert.ok(push.includes(`'${file}'`), `${file} still triggers a relevant main push`);
+
+  }
+  assert.match(sourceWorkflow, /run: node --test tests\/atmosphere\.test\.mjs tests\/home-ambience\.test\.mjs/);
+  assert.match(sourceWorkflow, /run: node scripts\/verify-games-hub-cinematic\.mjs/);
   const release = readFileSync('.github/workflows/public-evidence-release.yml','utf8');
   assert.match(release, /workflow_run\.head_branch == 'main'/);
 });
