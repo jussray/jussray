@@ -19,6 +19,11 @@ const SYNC_BOARD_URL = 'https://sync.jussco.company/api/leaderboard';
 const rawNewContext = browser.newContext.bind(browser);
 browser.newContext = async (...args) => {
   const c = await rawNewContext(...args);
+  // Source proof exercises the checked-in layout and app assets. Keep an
+  // unavailable third-party font CDN from masking actual browser errors.
+  await c.route(/^https:\/\/fonts\.googleapis\.com\/css2?(?:\?|$)/, (r) => r.fulfill({
+    status: 200, contentType: 'text/css', body: '/* Offline font fixture; use the declared fallback family. */',
+  }));
   // The evidence API is a separate Cloudflare Worker, not part of the local static server.
   // Explicitly fulfill it so source-only Playwright cannot hit production or report 404.
   await c.route('**/api/public-evidence', (r) => r.fulfill({
