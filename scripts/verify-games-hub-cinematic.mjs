@@ -153,8 +153,8 @@ try {
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='home');
       assert.equal(await page.locator('html').getAttribute('data-hub-view'),'home','back opens the no-scroll landing');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'landing still fits after return');
-      assert.equal(await page.locator('#featured .featured-tile').nth(1).getAttribute('href'),'/lumora/','featured LUMORA tile opens the playable game route');
-      assert.equal(await page.locator('#lumora-world a[href="/lumora/"]').count(),1,'LUMORA detail card exposes one explicit preview entry');
+      assert.equal(await page.locator('#featured .featured-tile').nth(1).getAttribute('href'),'https://games.jussco.company/lumora/','featured LUMORA tile opens the playable game route');
+      assert.equal(await page.locator('#lumora-world a[href="https://games.jussco.company/lumora/"]').count(),1,'LUMORA detail card exposes one explicit preview entry');
       assert.equal(await page.locator('#lumora-world a[href="https://lumora.jussco.company/"]').count(),1,'Standalone Lumora link preserves the canonical game domain');
       await page.locator('#featured .featured-tile').nth(0).click();
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='details');

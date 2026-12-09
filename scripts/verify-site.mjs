@@ -681,7 +681,7 @@ for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'mobile
   const links = await page.locator('.edition a.action').evaluateAll(nodes => nodes.map(x => x.getAttribute('href')));
   say(links.length === 3 && links.includes('https://sync.jussco.company/') && links.includes('https://sync.jussco.company/chat/') && links.includes('https://sync-playtest.lovable.app/'), `games hub: ${vp.name} canonical destinations`);
   say((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `games hub: ${vp.name} no horizontal overflow`);
-  say(await page.locator('.card:has(h3:text("LUMORA")) a[href="/lumora/"]').count() === 1 && await page.locator('.card:has(h3:text("ChatQuest")) a[href="https://games.jussco.company/chatquest/"]').count() === 1, `games hub: ${vp.name} both approved preview entries are present`);
+  say(await page.locator('.card:has(h3:text("LUMORA")) a[href="https://games.jussco.company/lumora/"]').count() === 1 && await page.locator('.card:has(h3:text("ChatQuest")) a[href="https://games.jussco.company/chatquest/"]').count() === 1, `games hub: ${vp.name} both approved preview entries are present`);
   say(errors.length === 0, `games hub: ${vp.name} no JS errors`);
   await page.screenshot({ path: `proof/site/games-${vp.name}.png`, fullPage: true });
   await ctx.close();
