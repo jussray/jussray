@@ -736,7 +736,7 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
     }
     if(!q&&searchOpenedDetails){searchOpenedDetails=false;syncHubView();}
     // Also match Juss & Co apps on the featured row that have no game card (Se'kret Bip, StoryEngine, FCR, PromptOS).
-    const apps=q?[...document.querySelectorAll('#featured .featured-tile')].filter(t=>!(t.getAttribute('href')||'').endsWith('-world')&&t.textContent.toLocaleLowerCase().includes(q)):[];
+    const apps=q?[...document.querySelectorAll('#featured .tile-sekretbip, #featured .tile-storyengine, #featured .tile-fcr, #featured .tile-promptos')].filter(t=>t.textContent.toLocaleLowerCase().includes(q)):[];
     document.getElementById('search-apps').replaceChildren(...apps.map(t=>{const li=document.createElement('li');const name=t.querySelector('strong').textContent,st=t.querySelector('small').textContent;
       const el=document.createElement(t.tagName==='A'?'a':'span');if(t.tagName==='A'){el.href=t.getAttribute('href');el.rel='noopener noreferrer';}
       el.textContent=name+' · '+st;li.append(el);return li;}));

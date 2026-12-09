@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ecosystemEntries} from '../site/assets/home-ecosystem.mjs';
+import {ecosystemEntries,ecosystemDestination,GAME_CARDS} from '../site/assets/home-ecosystem.mjs';
 const read = name => JSON.parse(readFileSync(new URL('../site/data/'+name+'.json', import.meta.url),'utf8'));
 
 test('all approved public projects appear once, with JussPay then the strongest public states', () => {
@@ -86,4 +86,25 @@ test('Mood Board and Visual Makeover have distinct public cards without unverifi
   }
   assert.notEqual(entries.find(item=>item.name==='Mood Board').display.desc,
     entries.find(item=>item.name==='Visual Makeover').display.desc);
+});
+
+test('all six game families have one homepage card with their existing public destination', () => {
+  const {worlds}=read('worlds'), {projects}=read('portfolio');
+  const entries=ecosystemEntries(worlds,projects,true);
+  assert.equal(entries.length,ecosystemEntries(worlds,projects).length+5);
+  assert.equal(new Set(entries.map(e=>e.name)).size,entries.length);
+  const hub=readFileSync(new URL('../site/games/index.html',import.meta.url),'utf8');
+  for(const game of GAME_CARDS) {
+    const found=entries.filter(e=>e.name===game.name);
+    assert.equal(found.length,1,game.name);
+    assert.equal(found[0].label,game.label);
+    assert.equal(ecosystemDestination(found[0]).url,game.url);
+    assert.equal(ecosystemDestination({...found[0],link:{url:'https://example.invalid/'}}).url,'/portfolio.html#map-title');
+    if(game.art) {
+      assert.match(readFileSync(new URL('../site/assets/game-'+game.art+'.svg',import.meta.url),'utf8'), /^<svg[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+      assert.ok(hub.includes('tile-'+game.art));
+    }
+  }
+  assert.equal(entries.filter(e=>/^(sync|sync party)$/i.test(e.name)).length,1);
+  assert.equal(entries[0].name,'JussPay');
 });

@@ -85,7 +85,7 @@ try {
     assert.equal(await page.locator('#search-toggle').getAttribute('aria-expanded'),'true','search exposes expanded state');
     await page.locator('#game-search').fill('LUMORA');
     assert.equal(await page.locator('#games article.card:visible').count(),1,'search reveals matching game even on a collapsed mobile collection');
-    assert.match(await page.locator('#search-status').innerText(),/1 game(?: and 1 app)? found/,'search announces the game match and any matching app accessibly');
+    assert.match(await page.locator('#search-status').innerText(),/1 game found/,'Lumora is a game result, never also an app result');
     assert.equal(await page.locator('#search-view').isVisible(),true,'search provides a jump to visible matches');
     await page.locator('#game-search').fill('promptos');
     assert.equal(await page.locator('#search-apps a[href="https://www.promptos.jussco.company"]').count(),1,'search also finds Juss & Co apps on the featured row');
