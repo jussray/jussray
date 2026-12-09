@@ -1,7 +1,7 @@
 // Exact-source Playwright proof for the Juss & Co site. Production reachability belongs to verify-provider-site.mjs.
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, appendFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 const ROOT = new URL('../site/', import.meta.url).pathname; const MIME = { '.html': 'text/html', '.jpg': 'image/jpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.xml': 'application/xml', '.pdf': 'application/pdf' };
 const WORLD_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/worlds.json'), 'utf8')); const EXPECTED_WORLDS = WORLD_REGISTRY.worlds.map((w) => w.name); const IDEA_WORLDS = WORLD_REGISTRY.worlds.filter((w) => w.display?.group === 'Ideas & systems').map((w) => w.name);
@@ -12,7 +12,7 @@ const CONNECTOR_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/connectors.j
 const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = join(ROOT, p); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
 await new Promise((res) => srv.listen(0, '127.0.0.1', res)); const url = `http://127.0.0.1:${srv.address().port}/`; const universeUrl = url + 'universe.html';
 mkdirSync('proof/site', { recursive: true });
-const browser = await chromium.launch(); let failed = 0;
+const browser = await chromium.launch(); let failed = 0; let passed = 0;
 // PR checks never call production. Every context gets an empty SYNC leaderboard
 // fixture; the leaderboard checks override it per page (page routes win).
 const SYNC_BOARD_URL = 'https://sync.jussco.company/api/leaderboard';
@@ -37,7 +37,7 @@ browser.newContext = async (...args) => {
       boards:{'2':[],'3':[],'4+':[]}, entries:[]})
   }));
   return c;
-}; const say = (ok, m) => { console.log(`${ok ? 'ok ' : 'FAIL'} ${m}`); if (!ok) failed++; };
+}; const say = (ok, m) => { console.log(`${ok ? 'ok ' : 'FAIL'} ${m}`); if (ok) passed++; else failed++; };
 
 const projectSlugs = portfolio.projects.map((project) => project.slug);
 const featuredSlugs = portfolio.projects.filter((project) => project.featured).map((project) => project.slug).sort();
@@ -64,6 +64,8 @@ const worldSlugByName = new Map([
   ['Alexa Commerce Engine', 'alexa-commerce-engine'],
   ['Ayure', 'ayure'],
   ['Solwealth', 'solwealth'],
+  ['Mood Board', 'moodboard'],
+  ['Visual Makeover', 'visual-makeover'],
 ]);
 const forbiddenProjectionTokens = ['jussray/jbh-private', 'jussray/exact-match-engine-', 'jussray/juss-protect-me', '6a9213ad92e06cfad8756b2b', '6a93e49bb1804a2648534bdf'];
 const projectionText = JSON.stringify(portfolio);
@@ -281,9 +283,14 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('.feature-card').filter({has: page.getByRole('heading', {name:'StoryEngine'})}).locator('a.action').getAttribute('href'))==='https://storyengine.jussco.company/',`${vp.n}: StoryEngine product card opens the declared limited-access front door`);
    say((await page.locator('.feature-card a[href="/opportunity-engine.html"]').count())===1,`${vp.n}: Opportunity Engine is a discoverable product route`);
   await page.goto(url+'sites.html',{waitUntil:'load'});
-  const expectedDestinations=["https://github.com/jussray","https://www.jussco.company/","https://chief.foundercontrolroom.org","https://sync.jussco.company/","https://compass.jussco.company/","https://exactmatch.jussco.company/","https://jussbeautifulhair.com/","https://games.jussco.company/","https://protect.jussco.company/","https://protect2.jussco.company/","https://makevideo.jussco.company/","https://junglejinx.jussco.company/","https://lumora.jussco.company/"];
+  const expectedDestinations=["https://github.com/jussray","https://www.jussco.company/","https://chief.foundercontrolroom.org","https://sync.jussco.company/","https://compass.jussco.company/","https://exactmatch.jussco.company/","https://jussbeautifulhair.com/","https://games.jussco.company/","https://protect.jussco.company/","https://protect2.jussco.company/","https://makevideo.jussco.company/","https://junglejinx.jussco.company/","https://lumora.jussco.company/","https://aegis.foundercontrolroom.org/","https://sarissa.jussco.company/","https://foundercontrolroom.org","https://www.promptos.jussco.company","https://sol.jussco.company","https://truthweaver.jussco.company","https://thinktank.jussco.company/","https://storyengine.jussco.company/","https://sekretbip.net","https://jusspay.jussco.company/"];
   const actualDestinations=await page.locator('.directory-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')));
-  say(JSON.stringify(actualDestinations.sort())===JSON.stringify(expectedDestinations.sort()),`${vp.n}: all thirteen exact public destinations, including GitHub and the canonical company site`);
+  say(JSON.stringify(actualDestinations.sort())===JSON.stringify(expectedDestinations.sort()),`${vp.n}: all twenty-three exact public destinations, including GitHub and the canonical company site`);
+  const domainNotes=page.locator("#domain-notes");
+  say(await domainNotes.count()===1,`${vp.n}: domain status notes are present`);
+  say(await domainNotes.locator('a[href="https://chief.jussco.company/"]').count()===1,`${vp.n}: Chief alternate public front door is listed`);
+  say(JSON.stringify(await domainNotes.locator("code").allTextContents())===JSON.stringify(["parent.sekretbip.net","notes.jussco.company"]),`${vp.n}: intended domains are listed as text, not verified product links`);
+  say(await domainNotes.locator("a").count()===1,`${vp.n}: planned domains do not become active links`);
   say(errors.length===0,`${vp.n}: no JS exceptions on new routed pages${errors.length?' — '+errors.join(' | '):''}`);
   await ctx.close();
 }
@@ -930,4 +937,9 @@ for (const [mode, vp] of [['loaded', { width: 1440, height: 900 }], ['loaded', {
 }
 
 await browser.close(); srv.close();
-console.log(failed ? `\n${failed} check(s) FAILED` : '\nall checks passed'); process.exit(failed ? 1 : 0);
+const total = passed + failed;
+const filled = total ? Math.floor(20 * passed / total) : 0;
+const proofSummary = `Exact-source browser assertions: [${'█'.repeat(filled)}${'░'.repeat(20 - filled)}] ${passed}/${total} passed; ${failed} failed. Production deployment and runtime are not verified by this suite.`;
+console.log(proofSummary);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n### Browser proof results\n\n${proofSummary}\n`);
+console.log(failed ? `\n${failed} check(s) FAILED` : '\nall checks passed'); process.exit(failed || !total ? 1 : 0);
