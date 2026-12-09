@@ -1,6 +1,6 @@
 /* Homepage world stage: atmosphere by local time, opt-in ambient sound, and the
    "Our Ecosystem" band uses the approved worlds and public portfolio catalogs. */
-import {ecosystemEntries,ecosystemDestination} from "./home-ecosystem.mjs";
+import {ecosystemEntries,ecosystemDestination,GAME_CARDS} from "./home-ecosystem.mjs";
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 
@@ -19,7 +19,7 @@ const root = document.documentElement;
 
 
 const BADGE = { 'Mood Board': 'MB', 'Visual Makeover': 'VM', "Se'kret Bip": 'SK', "SolContinuity": 'SOL', "Juss Beautiful Hair": 'JBH' }; // reference presentation labels
-const TILE_LABELS={'SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
+const TILE_LABELS={'Sync Party':'SYNC','SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
 const BADGE_ART = { "Se'kret Bip": "bip", "Founder Control Room": "fcr", "Chief AI": "chief", "Juss Beautiful Hair": "jbh", "StoryEngine": "story", "Sync Party": "sync" };
 // Hidden tab: the shared ambience engine (ambience.mjs) fades and suspends itself.
 const initials = (name) => BADGE[name] || name.replace(/[’']/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -31,7 +31,9 @@ function tile(w) {
   if (/^https:/.test(destination.url)) inner.rel = 'noopener noreferrer';
   inner.setAttribute('aria-label', `${w.name}: ${w.label || 'Status pending'}. ${destination.text}`);
   const badge = document.createElement('span'); badge.className = 'eco-badge'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = initials(w.name);
-  if (BADGE_ART[w.name]) { const img = document.createElement("img"); img.src = `/assets/w-${BADGE_ART[w.name]}.jpg`; img.alt = ""; img.loading = "lazy"; badge.replaceChildren(img); }
+  const game = GAME_CARDS.find(g => g.name === w.name);
+  const art = game?.art ? `/assets/game-${game.art}.svg` : BADGE_ART[w.name] ? `/assets/w-${BADGE_ART[w.name]}.jpg` : null;
+  if (art) { const img = document.createElement("img"); img.src = art; img.alt = ""; img.loading = "lazy"; badge.replaceChildren(img); }
   const name = document.createElement('strong'); name.textContent = TILE_LABELS[w.name] || w.name;
   const status = document.createElement('small'); status.textContent = w.label || 'Status pending';
   inner.append(badge, name, status); li.append(inner); return li;
@@ -72,7 +74,7 @@ async function ecosystem() {
     const [data, portfolio] = await Promise.all([read('/data/worlds.json'), read('/data/portfolio.json')]);
     const worlds = Array.isArray(data?.worlds) ? data.worlds : [];
     const projects = Array.isArray(portfolio?.projects) ? portfolio.projects : [];
-    const entries = ecosystemEntries(worlds, projects);
+    const entries = ecosystemEntries(worlds, projects, true);
     if (!entries.length) throw Error('No public products available');
     track.replaceChildren(...entries.map(tile));
     if (!data || !portfolio) $('#publicSourceStatus').textContent = 'Some product listings are unavailable right now.';
@@ -107,25 +109,22 @@ const PAGES = [
   ['Contact', '/contact.html', 'Page'], ['Game Hub', 'https://games.jussco.company/', 'Page'],
   ['Public destinations', '/sites.html', 'Page'], ['Licensing', '/licensing.html', 'Page'],
 ];
-const GAMES = [
-  ['SYNC', 'https://sync.jussco.company/', 'Game · Live'], ['LUMORA', 'https://games.jussco.company/lumora/', 'Game · Playable preview'],
-  ['ChatQuest', 'https://games.jussco.company/chatquest/', 'Game · Playable prototype'], ['Bip & Seek', 'https://games.jussco.company/#bipseek-world', 'Game · In development'],
-  ['Jungle Jinx', 'https://games.jussco.company/#junglejinx-world', 'Game · In development'], ['Last Laugh', 'https://games.jussco.company/#lastlaugh-world', 'Game · Private prototype'],
-];
+const GAMES = GAME_CARDS.map(g => [g.searchName || g.name, g.url, 'Game · '+g.label]);
 const norm = (t) => t.toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').trim();
 let index = null;
 async function buildIndex() {
   if (index) return index;
-  const items = [...PAGES.map(([n, u, k]) => ({ name: n, url: u, kind: k })), ...GAMES.map(([n, u, k]) => ({ name: n, url: u, kind: k }))];
-  const seen = new Set(items.map((i) => norm(i.name)));
+  const items = [...PAGES.map(([n, u, k]) => ({ name: n, url: u, kind: k })), ...GAMES.map(([n, u, k]) => ({ name: n, url: u, kind: k, text:n==='SYNC'?'Sync Party':'' }))];
+  const identity = name => norm(name)==='sync party' ? 'sync' : norm(name);
+  const seen = new Set(items.map((i) => identity(i.name)));
   try {
     const worlds = (await (await fetch('/data/worlds.json', { cache: 'no-cache' })).json()).worlds || [];
-    for (const w of worlds) { if (seen.has(norm(w.name))) continue; seen.add(norm(w.name));
+    for (const w of worlds) { if (seen.has(identity(w.name))) continue; seen.add(identity(w.name));
       items.push({ name: w.name, url: ecosystemDestination(w).url, kind: (w.display?.group || 'Project') + ' · ' + (w.label || 'Status pending') }); }
   } catch {}
   try {
     const projects = (await (await fetch('/data/portfolio.json', { cache: 'no-cache' })).json()).projects || [];
-    for (const p of projects) { if (seen.has(norm(p.name))) continue; seen.add(norm(p.name));
+    for (const p of projects) { if (seen.has(identity(p.name))) continue; seen.add(identity(p.name));
       items.push({ name: p.name, url: '/portfolio.html', kind: (p.category || 'Project') + ' · ' + (p.publicLabel || 'Status pending'), text: p.description || '' }); }
   } catch {}
   return (index = items);
