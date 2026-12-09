@@ -83,21 +83,6 @@ html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
 }
 .quote-window-stage { display: grid; }
 .quote-window-stage figure { grid-area: 1 / 1; margin: 0; }
-.quote-window-stage figure[aria-hidden="true"] { visibility: hidden; }
-.quote-window-controls:not([hidden]) {
-  display: flex; justify-content: space-between; gap: 6px;
-  border-top: 1px solid #ffdfae55; margin-top: 5px;
-}
-.quote-window-controls button {
-  border: 0; background: transparent; color: #ffedd1;
-  padding: 0 5px; min-height: 44px; font: 600 14px/1.25 system-ui;
-  cursor: pointer;
-}
-.quote-window-controls button:is(:hover,:focus-visible) {
-  text-decoration: underline;
-  text-underline-offset: .18em;
-}
-.quote-window-controls button:focus-visible { outline: 2px solid #ffe3a4; outline-offset: -2px; }
 @media (min-width: 1181px) {
   .home-world.studio-world .founder-quote {
     left: auto;
@@ -550,8 +535,6 @@ html.studio-sky-ready .scenery-home.home-world.studio-world .studio-sky-layer {
   .scenery-home.home-world.studio-world .scene-ecosystem .eco-source-status {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
-  .scenery-home .scene-quote[data-wall="true"] .quote-window-controls { opacity: 0; }
-  .scenery-home .scene-quote[data-wall="true"]:is(:hover,:focus-within) .quote-window-controls { opacity: 1; }
 }
 @media (width < 1100px), (height < 620px) {
   .scenery-home.home-world.studio-world .scene-ecosystem {

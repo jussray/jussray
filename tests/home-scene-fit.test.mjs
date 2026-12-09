@@ -31,7 +31,6 @@ test('the homepage makes scenery primary without removing working controls', () 
   assert.match(html, /quote\.open = desktop\.matches;/);
   assert.match(css, /\.scenery-home \.scene-ecosystem \{[^}]*bottom:[^}]*left: 50%/);
   assert.match(css, /--quote-window-center-x:\s*\.905;[^]*--quote-window-center-y:\s*\.415;/);
-  assert.match(css, /\[data-wall="true"\]:is\(:hover,:focus-within\) \.quote-window-controls \{ opacity: 1; \}/);
   for (const id of ['site-navigation', 'home-search', 'ecoTrack', 'ecoPrev', 'ecoNext', 'ecoDots', 'sound', 'vol', 'atmo', 'scene-link-content']) {
     assert.equal([...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id);
   }

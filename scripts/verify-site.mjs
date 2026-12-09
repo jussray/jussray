@@ -78,6 +78,7 @@ const expectedOS = ['Truth Weaver', 'Truth Compass', 'Exact Match Engine', 'Livi
 for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const ctx=await browser.newContext({viewport:{width:vp.w,height:vp.h}});
   const page=await ctx.newPage();const errors=[];
+  await page.clock.install();
   page.on('pageerror',e=>errors.push(String(e)));
   const response=await page.goto(url,{waitUntil:'load'});
   say(response?.status()===200, `${vp.n}: homepage status 200`);
@@ -164,21 +165,20 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   if (vp.n === 'mobile') {
     say(!await quoteWindow.isVisible(), 'mobile: quote remains closed until requested');
     await quoteToggle.click();
-  } else {
-    await quoteWindow.hover();
   }
-  const nextQuote = quoteWindow.getByRole('button', {name:'Next quote'});
-  const currentQuote = quoteWindow.locator('[data-home-quote][aria-hidden="false"]');
+  const currentQuote = quoteWindow.locator('blockquote');
   const initialQuote = await currentQuote.innerText();
   const originalQuoteBounds = await quoteWindow.boundingBox();
-  await nextQuote.click();
-  const nextQuoteBounds = await quoteWindow.boundingBox();
+  await page.clock.runFor(9000);
+  const settledQuoteBounds = await quoteWindow.boundingBox();
   say(await quoteWindow.count()===1 && await currentQuote.count()===1 &&
-    (await currentQuote.innerText())!==initialQuote &&
-    await quoteWindow.getByRole('button', {name:'Play quote rotation'}).isVisible() &&
-    originalQuoteBounds && nextQuoteBounds && originalQuoteBounds.height===nextQuoteBounds.height &&
-    nextQuoteBounds.x>=0 && nextQuoteBounds.x+nextQuoteBounds.width<=vp.w+1,
-    `${vp.n}: one readable quote window stays in place when the quote advances`);
+    originalQuoteBounds && settledQuoteBounds &&
+    initialQuote==='Build what you wish existed. Then hold the door open.' &&
+    (await currentQuote.innerText())===initialQuote &&
+    (await quoteWindow.locator('button').count())===0 &&
+    originalQuoteBounds.height===settledQuoteBounds.height &&
+    settledQuoteBounds.x>=0 && settledQuoteBounds.x+settledQuoteBounds.width<=vp.w+1,
+    `${vp.n}: one readable quote stays fixed, with no rotation controls`);
   if (vp.n === 'mobile') await quoteToggle.click();
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   // The single foundation retains light glass without a competing moving panel.

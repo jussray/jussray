@@ -61,16 +61,6 @@ html[data-rendered-tod=night] body.scenery-home.home-world.studio-world {
   font-size: clamp(13px, 1.36vw, 21px);
   margin-top: 8px;
 }
-.scenery-home .scene-quote[data-wall="true"] .quote-window-controls:not([hidden]) {
-  position: absolute;
-  inset: calc(100% + 5px) auto auto 50%;
-  transform: translateX(-50%);
-  padding: 0 4px;
-  border: 1px solid #f2cb8780;
-  border-radius: 8px;
-  background: #18111ff5;
-  white-space: nowrap;
-}
 
 /* Fill only the space outside the intact fitted artwork. Never crop the foreground plate. */
 html body.scenery-home.home-world.studio-world > .studio-sky::before {
