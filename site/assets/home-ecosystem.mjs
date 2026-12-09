@@ -78,7 +78,8 @@ export function ecosystemEntries(worlds = [], projects = [], includeGames = fals
   }
   if (includeGames) for (const game of GAME_CARDS) {
     const key = homeIdentity(game.name);
-    if (!entries.has(key)) entries.set(key, {name:game.name,label:game.label,st:game.st,link:{url:game.url}});
+    // The public Game Hub catalog owns game identity, status and destination.
+    entries.set(key, {name:game.name,label:game.label,st:game.st,link:{url:game.url}});
   }
   const rank = name => { const i = PRIORITY.indexOf(name); return i < 0 ? PRIORITY.length : i; };
   // A homepage position is editorial, not a launch or billing attestation.

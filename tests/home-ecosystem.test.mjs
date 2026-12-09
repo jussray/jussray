@@ -108,3 +108,25 @@ test('all six game families have one homepage card with their existing public de
   assert.equal(entries.filter(e=>/^(sync|sync party)$/i.test(e.name)).length,1);
   assert.equal(entries[0].name,'JussPay');
 });
+
+test('stale catalog entries cannot override approved game states, names or routes', () => {
+  const stale = GAME_CARDS.map(g => ({name:g.searchName || g.name.toLowerCase(),label:'Live',st:'live',link:{url:'https://wrong.example/'}}));
+  const entries = ecosystemEntries(stale, [], true);
+  assert.equal(entries.length, GAME_CARDS.length);
+  for (const game of GAME_CARDS) {
+    const found = entries.find(e=>e.name===game.name);
+    assert.ok(found, game.name);
+    assert.equal(found.label, game.label);
+    assert.equal(found.st, game.st);
+    assert.equal(ecosystemDestination(found).url,game.url);
+  }
+});
+test('catalog-only game listings cannot displace the approved preview', () => {
+  const entries=ecosystemEntries([], [{slug:'lumora',name:'LUMORA',publicLabel:'Published build'}],true);
+  assert.equal(entries.filter(e=>e.name==='LUMORA').length,1);
+  assert.equal(ecosystemDestination(entries.find(e=>e.name==='LUMORA')).url, GAME_CARDS[1].url);
+});
+test('game opt-in does not change the original portfolio-only behavior', () => {
+  const worlds=[{name:'Sync Party',label:'Legacy',st:'building',link:{url:'https://wrong.example/'}}];
+  assert.deepEqual(ecosystemEntries(worlds,[]),worlds);
+});
