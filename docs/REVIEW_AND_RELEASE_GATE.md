@@ -11,6 +11,12 @@
 - Cloudflare is the canonical host. Public asset readback is not a complete production deployment SHA attestation or proof of protected user flows.
 - Publication of real-person outcome stories stays locked until authenticated consent, revocation and readback are proven.
 
+## Founder merge actions and receipts (2026-12-08)
+
+Founder-enabled auto-merge in the GitHub UI after the current head was pushed is sufficient founder review and merge authorization for that exact head; no duplicate `/approve` comment is required. Disabling auto-merge or changing the head invalidates that signal. A directly performed founder merge, including an administrator merge, does not require a duplicate approval after the fact; record the observed merge actor and resulting commit as a distinct historical action. A merge event alone does not establish whether the administrator override button was used, whether the action was performed in the UI, or whether checks passed. Preserve those as UNKNOWN absent independent evidence. Existing strict checks, force-push and deletion protections remain required; this policy does not authorize agents to impersonate founder actions or bypass gates.
+
+The merge-observation workflow records each observed merged PR targeting `main`, with repository, PR, base/head/merge SHA, timestamp, actor, auto-merge enabling actor when available, and workflow run ID. It runs after merge with no candidate checkout or write permissions; the resulting receipt is non-authorizing and does not prove deployment or test success. The workflow must be installed on the protected base branch before it can record future events. Historical events are not backfilled by installation.
+
 ## GitHub administrator setup
 
 Configure an active native **branch ruleset for `main`** with:

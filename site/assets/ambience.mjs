@@ -41,7 +41,7 @@ export function currentScene() {
   return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night';
 }
 
-let ctx = null, master = null, noise = null, layer = null, timer = 0, on = false, scene = '', busy = false, sleepTimer = 0;
+let ctx = null, master = null, noise = null, layer = null, timer = 0, on = false, scene = '', busy = false, pendingOn = false, sleepTimer = 0;
 const listeners = new Set();
 const emit = () => listeners.forEach((fn) => fn(on));
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -128,11 +128,23 @@ function crossfade(name) {
 // Off or hidden: fade, then suspend the context so nothing renders in the background.
 function sleep() { clearTimeout(sleepTimer); sleepTimer = setTimeout(() => { if (ctx && (!on || document.hidden)) ctx.suspend().catch(() => {}); }, 1500); }
 
+async function stopPlayback() {
+  pendingOn = false;
+  clearTimeout(timer); clearTimeout(sleepTimer);
+  const previous = ctx;
+  ctx = master = noise = layer = null;
+  scene = ''; on = false; emit();
+  if (previous) { try { await previous.close(); } catch {} }
+}
+export const toggleAmbience = () => setAmbience(!(busy ? pendingOn : on));
 export async function setAmbience(next, { remember = true } = {}) {
   disarm(); // any explicit choice cancels a remembered-on resume
-  if (busy) return on === !!next;
-  busy = true;
-  try { return await apply(next, remember); } finally { busy = false; }
+  if (busy) {
+    if (!next) { pendingOn = false; revoke(); emit(); return true; }
+    return false;
+  }
+  pendingOn = !!next; busy = true;
+  try { return await apply(next, remember); } finally { busy = false; pendingOn = false; }
 }
 async function apply(next, remember) {
   if (!next) revoke();
@@ -141,8 +153,12 @@ async function apply(next, remember) {
     ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); noise = noiseBuffer();
   }
   if (!ctx) { on = false; emit(); return !next; }
-  try { if (next) await ctx.resume(); } catch { return false; }
-  if (next && ctx.state !== 'running') return false;
+  const starting = ctx;
+  try { if (next) await starting.resume(); } catch { if (next && ctx === starting) await stopPlayback(); return false; }
+  if (next && (!pendingOn || document.hidden || ctx !== starting || starting.state !== 'running')) {
+    if (ctx === starting) await stopPlayback();
+    return false;
+  }
   on = !!next;
   if (on) crossfade(currentScene());
   master.gain.setTargetAtTime(on ? level() : 0, ctx.currentTime, 0.5);
@@ -170,6 +186,7 @@ if (document.body) watchBody(); else document.addEventListener('DOMContentLoaded
 setInterval(follow, 60000);
 // Hidden tab: fade out and stop the event clock; back again: fade in if the visitor left it on.
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && busy && !on) { pendingOn = false; return; }
   if (!ctx || !on) return;
   master.gain.setTargetAtTime(document.hidden ? 0 : level(), ctx.currentTime, 0.2);
   if (document.hidden) { clearTimeout(timer); sleep(); } else { clearTimeout(sleepTimer); ctx.resume().then(schedule).catch(() => {}); }
@@ -183,7 +200,8 @@ const GESTURES = ['pointerup', 'touchend', 'keydown'];
 for (const event of GESTURES) addEventListener(event, e => {
   if (on && ctx && ctx.state !== 'running' && !document.hidden && !e.target?.closest?.('[data-ambience-switch]')) ctx.resume().then(schedule).catch(() => {});
 }, true);
-addEventListener('pageshow', () => { if (on && ctx && !document.hidden) { clearTimeout(sleepTimer); master.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); ctx.resume().then(schedule).catch(() => {}); } });
+addEventListener('pagehide', () => { disarm(); return stopPlayback(); });
+addEventListener('pageshow', () => { if (on && ctx && !document.hidden) { clearTimeout(sleepTimer); master.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); ctx.resume().then(schedule).catch(() => {}); } else if (!document.hidden && !busy) armRemembered(); });
 let arm = null;
 function disarm() { if (arm) { GESTURES.forEach((t) => removeEventListener(t, arm, true)); arm = null; } }
 export function armRemembered() {
@@ -209,7 +227,7 @@ export function mountAmbienceControl() {
   btn.innerHTML = '<span class="amb-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="amb-text">Ambient sound <b>Off</b></span>';
   const label = btn.querySelector('b');
   const render = (v) => { btn.setAttribute('aria-pressed', String(v)); label.textContent = v ? 'On' : 'Off'; };
-  btn.addEventListener('click', async () => { if (!(await setAmbience(!on))) render(false); });
+  btn.addEventListener('click', async () => { if (!(await toggleAmbience())) render(isOn()); });
   onAmbience(render);
   document.body.append(btn);
   armRemembered();
