@@ -145,3 +145,25 @@ test('planner repairs only required publishers and preserves native review setti
   assert.deepEqual(required[0],{context:'Independent Review Evidence',integration_id:15368});
   assert.deepEqual(required[1],{context:'vendor-check',integration_id:88});
 });
+
+
+test('Governance repair preserves the default-branch selector and adds both missing protections',()=>{
+  const current=live();
+  current.id=26857902;
+  current.name='Governance';
+  current.conditions.ref_name.include=['refs/heads/main','~DEFAULT_BRANCH','refs/heads/releases'];
+  current.rules=current.rules.filter(r=>!['deletion','non_fast_forward'].includes(r.type));
+  getRule(current,'pull_request').parameters.required_approving_review_count=0;
+  const plan=planNativeRepair(current);
+  assert.deepEqual(plan.payload.conditions,current.conditions);
+  assert.deepEqual(getRule(plan.payload,'pull_request').parameters,getRule(current,'pull_request').parameters);
+  assert.deepEqual(getRule(plan.payload,'required_deployments').parameters,getRule(current,'required_deployments').parameters);
+  for(const type of ['deletion','non_fast_forward']) assert.equal(plan.payload.rules.filter(r=>r.type===type).length,1);
+  assert.ok(plan.warnings.includes('Missing deletion protection will be enabled'));
+});
+
+test('rejects combining global narrowing with a dynamic default-branch selector',()=>{
+  const current=live();
+  current.conditions.ref_name.include.push('~DEFAULT_BRANCH');
+  assert.throws(()=>planNativeRepair(current),/Unapproved branch scope/);
+});
