@@ -149,6 +149,7 @@ try {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'landing still fits after return');
       assert.equal(await page.locator('#featured .featured-tile').nth(1).getAttribute('href'),'/lumora/','featured LUMORA tile opens the playable game route');
       assert.equal(await page.locator('#lumora-world a[href="/lumora/"]').count(),1,'LUMORA detail card exposes one explicit preview entry');
+      assert.equal(await page.locator('#lumora-world a[href="https://lumora.jussco.company/"]').count(),1,'Standalone Lumora link preserves the canonical game domain');
       await page.locator('#featured .featured-tile').nth(0).click();
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='details');
       assert.equal(await page.locator('#sync-world .edition a').count(),3,'SYNC detail view retains all three actual destinations');
