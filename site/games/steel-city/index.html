@@ -342,8 +342,19 @@ function resetSky(){sky.active=false;sky.hp=100;sky.kills=0;sky.shots.length=0;s
 el('skyToggle').addEventListener('click',toggleFlight);el('skyMobile').addEventListener('pointerdown',e=>{e.preventDefault();toggleFlight()});el('fireMobile').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
 const descent=el('descendMobile');descent.addEventListener('pointerdown',e=>{e.preventDefault();state.touch.add('KeyC');try{descent.setPointerCapture(e.pointerId)}catch(_){}});for(const event of ['pointerup','pointercancel','lostpointercapture'])descent.addEventListener(event,()=>state.touch.delete('KeyC'));
 
-function startMusic(){if(audioCtx){audioCtx.resume();return}audioCtx=new (window.AudioContext||window.webkitAudioContext)();let ac=audioCtx;function tone(freq,dur,type,vol,delay=0){let osc=ac.createOscillator(),gain=ac.createGain(),t=ac.currentTime+delay;osc.type=type;osc.frequency.setValueAtTime(freq,t);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(vol,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);osc.connect(gain);gain.connect(ac.destination);osc.start(t);osc.stop(t+dur+.03)}const seq=[110,130.81,146.83,174.61,164.81,146.83,130.81,98];let n=0;loopId=setInterval(()=>{if(!state.sound||!state.started||state.paused)return;let f=seq[n%seq.length];tone(f,.36,'triangle',.032);if(n%2===0)tone(f*2,.17,'sine',.019,.10);if(n%4===0)tone(f/2,.46,'sawtooth',.014);n++},330);state.note=(type)=>{if(!state.sound)return;let f=({jump:320,star:900,win:520,laser:1100,impact:270,bug:640,boost:180,hurt:100})[type]||180;tone(f,type==='win'?.7:type==='laser'?.09:.18,type==='jump'?'triangle':'sine',.055);if(type==='star'||type==='win')tone(f*1.5,.26,'sine',.045,.08)}}
-function soundToggle(on){state.sound=on;if(on)startMusic();el('audio').textContent=on?'♫ SOUND ON':'♫ SOUND OFF';el('audio').classList.toggle('on',on)}
+function startMusic(){if(audioCtx){return audioCtx.resume()}audioCtx=new (window.AudioContext||window.webkitAudioContext)();let ac=audioCtx;function tone(freq,dur,type,vol,delay=0){let osc=ac.createOscillator(),gain=ac.createGain(),t=ac.currentTime+delay;osc.type=type;osc.frequency.setValueAtTime(freq,t);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(vol,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);osc.connect(gain);gain.connect(ac.destination);osc.start(t);osc.stop(t+dur+.03)}const seq=[110,130.81,146.83,174.61,164.81,146.83,130.81,98];let n=0;loopId=setInterval(()=>{if(!state.sound||!state.started||state.paused)return;let f=seq[n%seq.length];tone(f,.36,'triangle',.032);if(n%2===0)tone(f*2,.17,'sine',.019,.10);if(n%4===0)tone(f/2,.46,'sawtooth',.014);n++},330);state.note=(type)=>{if(!state.sound)return;let f=({jump:320,star:900,win:520,laser:1100,impact:270,bug:640,boost:180,hurt:100})[type]||180;tone(f,type==='win'?.7:type==='laser'?.09:.18,type==='jump'?'triangle':'sine',.055);if(type==='star'||type==='win')tone(f*1.5,.26,'sine',.045,.08)};return audioCtx.resume();}
+let soundRequest=0;
+function soundToggle(on){
+ const request=++soundRequest;
+ const paint=()=>{el('audio').textContent=state.sound?'♫ SOUND ON':'♫ SOUND OFF';el('audio').classList.toggle('on',state.sound);};
+ state.sound=on===true;
+ const fail=()=>{if(request===soundRequest){state.sound=false;paint();}};
+ try{
+  if(state.sound){Promise.resolve(startMusic()).catch(fail);}
+  else if(audioCtx){Promise.resolve(audioCtx.suspend()).catch(()=>{});}
+ }catch{fail();}
+ paint();
+}
 function begin(sound){state.started=true;state.paused=false;el('titlecover').classList.add('hidden');soundToggle(sound)}
 el('play').onclick=()=>begin(true);el('playMuted').onclick=()=>begin(false);el('audio').onclick=()=>soundToggle(!state.sound);el('camReset').onclick=()=>{state.yaw=0;state.pitch=.22;toast('CAMERA RESET')};el('restart').onclick=()=>{state.pos={x:0,y:0,z:27};state.vel=0;state.stars=0;state.finished=false;pickups.forEach(p=>p.taken=false);resetSky();el('objectiveTitle').textContent='Collect five Steel Stars';el('objectiveDetail').textContent='Explore the city and rooftops';toast('NEW RUN · FREE ROAM')};
 
