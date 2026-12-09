@@ -1,5 +1,5 @@
 /* One audio owner for the company home and Games Hub. */
-import { armRemembered, isOn, onAmbience, setAmbience, setVolume, storedVolume } from './ambience.mjs';
+import { armRemembered, isOn, onAmbience, toggleAmbience, setVolume, storedVolume } from './ambience.mjs';
 const button = document.querySelector('#sound, #ambient-toggle');
 const volume = document.querySelector('#vol, #ambient-volume');
 if (button) {
@@ -19,8 +19,7 @@ if (button) {
   }
   button.addEventListener('click', async () => {
     try {
-      const next = !isOn();
-      if (!(await setAmbience(next))) render(isOn());
+      if (!(await toggleAmbience())) render(isOn());
     } catch { render(isOn()); }
   });
   armRemembered();
