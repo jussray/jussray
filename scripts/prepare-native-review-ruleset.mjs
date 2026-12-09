@@ -27,7 +27,7 @@ export function planNativeRepair(live) {
     throw new Error('Unrecognized or incomplete active repository ruleset');
   const types=live.rules.map(x=>x.type);
   if (new Set(types).size!==types.length) throw new Error('Duplicate rules; refuse ambiguous update');
-  for(const needed of ['pull_request','required_status_checks','deletion'])
+  for(const needed of ['pull_request','required_status_checks'])
     if(!types.includes(needed))throw new Error('Missing mandatory existing rule: '+needed);
   // Narrow only the founder-approved, explicitly named protected branches.
   // A global creation rule with zero bypass actors would lock out feature branches.
@@ -35,7 +35,8 @@ export function planNativeRepair(live) {
   const permitted=new Set(['refs/heads/main','refs/heads/Production','refs/heads/releases','refs/heads/Deployed']);
   const scope=live.conditions.ref_name;
   if(!Array.isArray(scope.exclude) || scope.exclude.length!==0 ||
-     scope.include.some(ref=>ref!=='~ALL' && !permitted.has(ref)) ||
+     scope.include.some(ref=>ref!=='~ALL' && ref!=='~DEFAULT_BRANCH' && !permitted.has(ref)) ||
+     (scope.include.includes('~ALL') && scope.include.includes('~DEFAULT_BRANCH')) ||
      !scope.include.includes('refs/heads/main'))
     throw new Error('Unapproved branch scope: only named release branches may remain after narrowing ~ALL');
   const protectedRefs=scope.include.filter(ref=>ref!=='~ALL');
@@ -63,10 +64,13 @@ export function planNativeRepair(live) {
       ...stableRules(live.rules).map(rule=>rule.type==='required_status_checks'
         ? {type:rule.type,parameters:{...rule.parameters,required_status_checks:[...existing,...extra]}}
         : rule),
+      ...(!types.includes('deletion') ? [{type:'deletion'}] : []),
       ...(!types.includes('non_fast_forward') ? [{type:'non_fast_forward'}] : []),
     ],
   };
   const warnings=[];
+  if(!types.includes('deletion'))
+    warnings.push('Missing deletion protection will be enabled');
   if(!types.includes('non_fast_forward'))
     warnings.push('Missing non-fast-forward protection will be enabled');
   if(scope.include.includes('~ALL'))
