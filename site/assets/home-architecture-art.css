@@ -1,0 +1,81 @@
+/* Homepage-only building art. The studio and Games keep their shared scenery. */
+body.scenery-home.home-world.studio-world {
+  --scene-art-sunset: url('/assets/juss-home-window-sunset.webp');
+  --scene-art-day: url('/assets/juss-home-window-day.webp');
+  --scene-art-night: url('/assets/juss-home-window-night.webp');
+  --studio-scene: var(--scene-art-sunset);
+  --quote-window-center-x: .923;
+  --quote-window-center-y: .524;
+  --quote-window-width: .125;
+  --quote-window-height: .107;
+}
+html[data-tod=day] body.scenery-home.home-world.studio-world { --studio-scene: var(--scene-art-day); }
+html[data-tod=night] body.scenery-home.home-world.studio-world { --studio-scene: var(--scene-art-night); }
+.scenery-home.home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-sunset) { background-image: var(--scene-art-sunset); }
+.scenery-home.home-world.studio-world .studio-sky-layer.sky-day { background-image: var(--scene-art-day); }
+.scenery-home.home-world.studio-world .studio-sky-layer.sky-night { background-image: var(--scene-art-night); }
+html:is([data-rendered-tod=day],[data-rendered-tod=night]) body.scenery-home.home-world.studio-world {
+  --quote-window-center-x: .895;
+  --quote-window-center-y: .452;
+  --quote-window-width: .155;
+  --quote-window-height: .131;
+}
+@media (max-width: 700px) {
+  body.scenery-home.home-world.studio-world {
+    --scene-art-sunset: url('/assets/juss-home-window-sunset-sm.webp');
+    --scene-art-day: url('/assets/juss-home-window-day-sm.webp');
+    --scene-art-night: url('/assets/juss-home-window-night-sm.webp');
+  }
+  html.studio-sky-ready .scenery-home.home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-day,.sky-sunset,.sky-night) {
+    --home-scene-ratio: calc(600 / 1066);
+  }
+}
+/* The frame is painted into the building; render only real, selectable quote text inside. */
+.scenery-home.home-world.studio-world .scene-quote[data-wall="true"] > .founder-quote {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  min-height: calc(var(--scene-art-height) * var(--quote-window-height));
+  max-height: calc(var(--scene-art-height) * var(--quote-window-height));
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 4px 6px;
+  overflow: visible;
+}
+.scenery-home.home-world.studio-world .scene-quote[data-wall="true"] > .founder-quote::before { content: none; }
+.scenery-home .scene-quote[data-wall="true"] .founder-quote p {
+  font-size: clamp(10.5px, .94vw, 14px);
+  line-height: 1.19;
+  text-shadow: 0 1px 3px #09060a;
+}
+.scenery-home .scene-quote[data-wall="true"] .founder-quote figcaption {
+  font-size: clamp(10px, .89vw, 14px);
+  margin-top: 4px;
+}
+.scenery-home .scene-quote[data-wall="true"] .quote-window-controls:not([hidden]) {
+  position: absolute;
+  inset: calc(100% + 5px) auto auto 50%;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  border: 1px solid #f2cb8780;
+  border-radius: 8px;
+  background: #18111ff5;
+  white-space: nowrap;
+}
+
+/* Fill only the space outside the intact fitted artwork. Never crop the foreground plate. */
+html body.scenery-home.home-world.studio-world > .studio-sky::before {
+  z-index: -1;
+  inset: -30px;
+  background: var(--studio-scene) center / cover no-repeat;
+  opacity: .55;
+  filter: blur(29px) brightness(.57);
+  transition: none;
+}
+html[data-holiday] body.scenery-home.home-world.studio-world > .studio-sky::after {
+  background: radial-gradient(ellipse at 50% 75%, #ffd98a18, transparent 63%);
+  opacity: .45;
+}
