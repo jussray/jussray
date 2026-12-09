@@ -753,14 +753,15 @@ html.studio-sky-ready .scenery-home.home-world.studio-world .studio-sky-layer {
     width: calc(var(--scene-art-width) * .67);
     min-height: calc(var(--scene-art-height) * .235);
     border-radius: 37px;
-    padding-top: clamp(10px, 1.4vw, 22px);
+    padding-top: clamp(7px, .8vw, 12px);
+    padding-bottom: 7px;
   }
-  .scenery-home.home-world.studio-world .scene-ecosystem > .scene-foundation { min-height: 46px; }
+  .scenery-home.home-world.studio-world .scene-ecosystem > .scene-foundation { min-height: 44px; }
   .scenery-home.home-world.studio-world .scene-ecosystem .eco-tile {
     flex: 0 0 calc((100% - 56px) / 9);
     min-width: 0;
   }
-  .scenery-home.home-world.studio-world .scene-ecosystem .eco-tile > a { min-height: clamp(76px, 8vw, 110px); }
+  .scenery-home.home-world.studio-world .scene-ecosystem .eco-tile > a { min-height: clamp(72px, 7vw, 100px); }
   .scenery-home.home-world.studio-world .scene-ecosystem .eco-badge {
     width: clamp(35px, 4.2vw, 62px);
     height: clamp(35px, 4.2vw, 62px);
