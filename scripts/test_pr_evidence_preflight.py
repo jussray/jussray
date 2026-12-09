@@ -9,6 +9,16 @@ class EvidenceTests(unittest.TestCase):
         body = "\n\n".join("### " + label + "\nSubstantive scope-specific explanation." for label in ("Scope", "Verification", "Evidence", "Limits", "Rollback"))
         self.assertEqual(missing_sections(body), [])
 
+    def test_empty_section_cannot_borrow_prose_from_parent_section(self):
+        for heading in ("# Parent topic", "## Parent topic", "### Unrelated topic"):
+            with self.subTest(heading=heading):
+                body = f"### Verification\n\n{heading}\nUnrelated substantive prose."
+                self.assertIn("Verification", missing_sections(body))
+
+    def test_section_can_contain_subheadings(self):
+        body = "### Verification\n\n#### Local tests\nObserved exact-head test output."
+        self.assertNotIn("Verification", missing_sections(body))
+
     def test_placeholder(self):
         self.assertIn("Verification", missing_sections("### Verification\nPending"))
 
