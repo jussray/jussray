@@ -3,6 +3,7 @@ import { armRemembered, isOn, onAmbience, setAmbience, setVolume, storedVolume }
 const button = document.querySelector('#sound, #ambient-toggle');
 const volume = document.querySelector('#vol, #ambient-volume');
 if (button) {
+  button.title = 'On saves your choice here for 7 days. Off clears it.';
   const attr = button.id === 'sound' ? 'aria-checked' : 'aria-pressed';
   const status = button.querySelector('.sr-only');
   const render = on => {
@@ -12,6 +13,7 @@ if (button) {
   render(isOn());
   onAmbience(render);
   if (volume) {
+    volume.title = 'Volume is saved on this site for 7 days.';
     volume.value = Math.round(storedVolume() * 100);
     volume.addEventListener('input', () => setVolume(Number(volume.value) / 100));
   }
