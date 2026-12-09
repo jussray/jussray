@@ -3,8 +3,26 @@
    Off by default. Sound starts only on a user gesture; a visitor's on/off and volume
    are remembered on this device and re-armed on their next gesture, never autoplayed. */
 const KEY = 'jc-ambience';
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...v })); } catch { /* storage blocked */ } };
+const MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+let prefs = {};
+const forget = () => { try { localStorage.removeItem(KEY); } catch { /* storage blocked */ } };
+try {
+  const raw = localStorage.getItem(KEY);
+  const stored = JSON.parse(raw);
+  const now = Date.now();
+  if (stored && Number.isFinite(stored.expiresAt) && stored.expiresAt > now && stored.expiresAt <= now + MAX_AGE) {
+    prefs = { on: stored.on === true, ...(Number.isFinite(stored.vol) ? { vol: stored.vol } : {}), expiresAt: stored.expiresAt };
+  } else if (raw !== null) forget();
+} catch { forget(); }
+const read = () => prefs;
+function save(v) {
+  prefs = { ...prefs, ...v, expiresAt: Date.now() + MAX_AGE };
+  try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* keep per-visit preferences */ }
+}
+function revoke() {
+  prefs = Number.isFinite(prefs.vol) ? { vol: prefs.vol } : {};
+  forget();
+}
 
 const SCENES = {
   //        pad chord (Hz)                       pad filter  water  events
@@ -27,7 +45,7 @@ let ctx = null, master = null, noise = null, layer = null, timer = 0, on = false
 const listeners = new Set();
 const emit = () => listeners.forEach((fn) => fn(on));
 const rand = (a, b) => a + Math.random() * (b - a);
-const level = () => { const v = read().vol; return (Number.isFinite(v) ? v : 0.4) * 0.5; };
+const level = () => { const v = read().vol; return (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.4) * 0.5; };
 
 function noiseBuffer() {
   // Brown noise: soft, low, reads as water and wind rather than hiss.
@@ -93,7 +111,7 @@ const EVENTS = {
 };
 function schedule() {
   clearTimeout(timer);
-  if (!on || !layer) return;
+  if (!on || !layer || document.hidden || ctx.state !== 'running') return;
   const cfg = SCENES[layer.name];
   EVENTS[cfg.events[Math.floor(Math.random() * cfg.events.length)]](layer.out, ctx.currentTime + 0.05);
   timer = setTimeout(schedule, rand(...cfg.every));
@@ -110,31 +128,35 @@ function crossfade(name) {
 // Off or hidden: fade, then suspend the context so nothing renders in the background.
 function sleep() { clearTimeout(sleepTimer); sleepTimer = setTimeout(() => { if (ctx && (!on || document.hidden)) ctx.suspend().catch(() => {}); }, 1500); }
 
-export async function setAmbience(next) {
+export async function setAmbience(next, { remember = true } = {}) {
   disarm(); // any explicit choice cancels a remembered-on resume
   if (busy) return on === !!next;
   busy = true;
-  try { return await apply(next); } finally { busy = false; }
+  try { return await apply(next, remember); } finally { busy = false; }
 }
-async function apply(next) {
+async function apply(next, remember) {
+  if (!next) revoke();
   if (next && !ctx) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); noise = noiseBuffer();
   }
-  if (!ctx) { on = false; emit(); return false; }
+  if (!ctx) { on = false; emit(); return !next; }
   try { if (next) await ctx.resume(); } catch { return false; }
+  if (next && ctx.state !== 'running') return false;
   on = !!next;
   if (on) crossfade(currentScene());
   master.gain.setTargetAtTime(on ? level() : 0, ctx.currentTime, 0.5);
   if (on) clearTimeout(sleepTimer); else sleep();
-  write({ on }); schedule(); emit();
+  if (on && remember) save({ on: true });
+  schedule(); emit();
   return true;
 }
 export function setVolume(v) {
-  write({ vol: Math.max(0, Math.min(1, v)) });
+  if (!Number.isFinite(v)) return;
+  save({ on: on || (prefs.on === true && prefs.expiresAt > Date.now()), vol: Math.max(0, Math.min(1, v)) });
   if (ctx && on) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.2);
 }
-export const storedVolume = () => { const v = read().vol; return Number.isFinite(v) ? v : 0.4; };
+export const storedVolume = () => { const v = read().vol; return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.4; };
 export const isOn = () => on;
 /* Read-only state for browser checks: whether sound is on, the context state, and the playing scene. */
 export const ambienceState = () => ({ on, context: ctx?.state || 'none', scene: on ? layer?.name || '' : '' });
@@ -150,17 +172,27 @@ setInterval(follow, 60000);
 document.addEventListener('visibilitychange', () => {
   if (!ctx || !on) return;
   master.gain.setTargetAtTime(document.hidden ? 0 : level(), ctx.currentTime, 0.2);
-  if (document.hidden) { clearTimeout(timer); sleep(); } else { clearTimeout(sleepTimer); ctx.resume().catch(() => {}); schedule(); }
+  if (document.hidden) { clearTimeout(timer); sleep(); } else { clearTimeout(sleepTimer); ctx.resume().then(schedule).catch(() => {}); }
 });
 // Remembered "on": resume on the visitor's next gesture, but only on a page that shows an ambience
 // switch wired to this engine (armRemembered is called by that switch's owner), and never through
 // the switch itself. Gestures that browsers treat as activation: pointerup, touchend, keydown.
 const GESTURES = ['pointerup', 'touchend', 'keydown'];
+// Mobile browsers may interrupt an already-enabled context on backgrounding.
+// Resume on the next permitted gesture, without overriding a visitor's mute.
+for (const event of GESTURES) addEventListener(event, e => {
+  if (on && ctx && ctx.state !== 'running' && !document.hidden && !e.target?.closest?.('[data-ambience-switch]')) ctx.resume().then(schedule).catch(() => {});
+}, true);
+addEventListener('pageshow', () => { if (on && ctx && !document.hidden) { clearTimeout(sleepTimer); master.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); ctx.resume().then(schedule).catch(() => {}); } });
 let arm = null;
 function disarm() { if (arm) { GESTURES.forEach((t) => removeEventListener(t, arm, true)); arm = null; } }
 export function armRemembered() {
-  if (arm || on || !read().on) return;
-  arm = (e) => { if (e.target?.closest?.('[data-ambience-switch]')) return; disarm(); setAmbience(true); };
+  if (arm || on || !read().on || read().expiresAt <= Date.now()) return;
+  arm = (e) => {
+    if (e.target?.closest?.('[data-ambience-switch]')) return;
+    disarm();
+    if (read().expiresAt > Date.now()) setAmbience(true, { remember: false });
+  };
   GESTURES.forEach((t) => addEventListener(t, arm, true));
 }
 
@@ -173,6 +205,7 @@ export function mountAmbienceControl() {
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'amb-float'; btn.dataset.ambienceSwitch = '';
   btn.setAttribute('aria-pressed', 'false');
+  btn.title = 'On saves your choice here for 7 days. Off clears it.';
   btn.innerHTML = '<span class="amb-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="amb-text">Ambient sound <b>Off</b></span>';
   const label = btn.querySelector('b');
   const render = (v) => { btn.setAttribute('aria-pressed', String(v)); label.textContent = v ? 'On' : 'Off'; };
