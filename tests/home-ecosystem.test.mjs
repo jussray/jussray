@@ -70,3 +70,20 @@ test('an unverified link or a live-looking preview cannot jump the published pro
  assert.deepEqual(ecosystemEntries(worlds,projects).map(x=>x.name),
    ['JussPay','Published project','Sync Party','Other Preview']);
 });
+
+test('Mood Board and Visual Makeover have distinct public cards without unverified launch links', async () => {
+  const {ecosystemDestination}=await import('../site/assets/home-ecosystem.mjs');
+  const {worlds}=read('worlds'), {projects,featuredWorldOverlays}=read('portfolio');
+  const entries=ecosystemEntries(worlds,projects);
+  for (const [name,slug] of [['Mood Board','moodboard'],['Visual Makeover','visual-makeover']]) {
+    const matches=entries.filter(item=>item.name===name);
+    assert.equal(matches.length,1,name);
+    assert.equal(matches[0].label,'Opening soon');
+    assert.equal(ecosystemDestination(matches[0]).url,'/portfolio.html#map-title');
+    assert.equal(matches[0].link,undefined);
+    assert.equal(matches[0].repo,undefined);
+    assert.equal(featuredWorldOverlays.filter(item=>item.slug===slug&&item.name===name).length,1);
+  }
+  assert.notEqual(entries.find(item=>item.name==='Mood Board').display.desc,
+    entries.find(item=>item.name==='Visual Makeover').display.desc);
+});

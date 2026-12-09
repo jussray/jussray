@@ -703,6 +703,70 @@
         "img": "assets/w-jusspay.svg",
         "desc": "The shared checkout and billing platform for Juss & Co projects."
       }
+    },
+    {
+      "name": "Mood Board",
+      "st": "soon",
+      "label": "Opening soon",
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "accent": "#E9B8A4",
+        "desc": "Turn visual inspiration into a design brief and interactive app mockups.",
+        "tags": [
+          "Mood boards",
+          "Design briefs",
+          "Mockups"
+        ],
+        "tag": "Inspiration becomes interface.",
+        "blurb": "Turn visual inspiration into a design brief and interactive app mockups.",
+        "facts": [
+          [
+            "Focus",
+            "AI-assisted design studio"
+          ],
+          [
+            "Public state",
+            "Opening soon"
+          ]
+        ]
+      },
+      "contact": {
+        "email": "support@jussco.company"
+      },
+      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
+    },
+    {
+      "name": "Visual Makeover",
+      "st": "soon",
+      "label": "Opening soon",
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "accent": "#8B5CF6",
+        "desc": "Explore website redesigns from real page evidence and create reviewable makeover proposals.",
+        "tags": [
+          "Website design",
+          "Visual analysis",
+          "Redesign"
+        ],
+        "tag": "Reimagine the web with evidence.",
+        "blurb": "Explore website redesigns from real page evidence and create reviewable makeover proposals.",
+        "facts": [
+          [
+            "Focus",
+            "Consent-first website redesign studio"
+          ],
+          [
+            "Public state",
+            "Opening soon"
+          ]
+        ]
+      },
+      "contact": {
+        "email": "support@jussco.company"
+      },
+      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
     }
   ],
   "company": {
