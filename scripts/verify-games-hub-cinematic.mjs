@@ -108,6 +108,12 @@ try {
       assert.equal(await page.locator('html').getAttribute('data-hub-view'),'home','mobile lands on the one-screen hub');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'landing has no vertical scrolling');
       assert.equal(await page.locator('#hub-bottom-nav').count(),0,'bottom navigation removed from the DOM');
+      // Restore the original December 3 mobile stage proportions without resurrecting the navigation.
+      const stageHeight=await page.locator('main').evaluate(el=>parseFloat(getComputedStyle(el).height));
+      const originalHeight=height-Math.max(60,Math.min(height*.09,74))-Math.max(68,Math.min(height*.10,86));
+      assert.ok(Math.abs(stageHeight-originalHeight)<=2,'restored founder layout reserves the original scenic space: '+stageHeight+' expected '+originalHeight);
+      const sceneBottom=await page.locator('#living-world-scene').evaluate(el=>el.getBoundingClientRect().bottom);
+      assert.ok(sceneBottom>=height-1,'the original scenic plate fills the newly unobstructed lower area');
       assert.equal(await page.locator('#site-nav a').count(),7,'all company destinations remain in the header menu');
       assert.equal(await page.locator('#ambient-mobile-mount #ambience').count(),1,'ambience stays on screen');
       assert.equal(await page.locator('#games').isVisible(),false,'game details do not extend the landing');

@@ -248,7 +248,8 @@ header .brand{font-size:23px}.brand .crown{font-size:27px;margin-right:7px}
  header nav.is-open{display:flex}
  header nav a{min-height:44px;display:inline-flex;align-items:center}
  #search-panel{position:absolute;top:100%;left:9px;right:9px;max-width:none;margin:0;z-index:36;background:#191734f8;border:1px solid #f0c79e}
- main{width:min(100%,580px);height:calc(100dvh - clamp(60px,9dvh,74px) - env(safe-area-inset-bottom,0px));min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;gap:clamp(6px,1dvh,11px);padding:0 12px 4px}
+ /* Restore the founder-approved December 3 mobile stage proportions. The former nav space is now unobstructed scenery. */
+ main{width:min(100%,580px);height:calc(100dvh - clamp(60px,9dvh,74px) - clamp(68px,10dvh,86px) - env(safe-area-inset-bottom,0px));min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;gap:clamp(6px,1dvh,11px);padding:0 12px 4px}
  .hero{min-height:0;height:100%;padding:clamp(3px,1dvh,11px) 2px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
  .hero .eyebrow{font-size:11px;letter-spacing:.37em}
  .hero h1{font-size:clamp(46px,13vw,72px);line-height:1.05;white-space:nowrap;margin:4px 0;text-shadow:0 0 19px #ff9a8e91,0 3px 17px #0c0721}
