@@ -19,6 +19,11 @@ const SYNC_BOARD_URL = 'https://sync.jussco.company/api/leaderboard';
 const rawNewContext = browser.newContext.bind(browser);
 browser.newContext = async (...args) => {
   const c = await rawNewContext(...args);
+  // Source proof exercises the checked-in layout and app assets. Keep an
+  // unavailable third-party font CDN from masking actual browser errors.
+  await c.route(/^https:\/\/fonts\.googleapis\.com\/css2?(?:\?|$)/, (r) => r.fulfill({
+    status: 200, contentType: 'text/css', body: '/* Offline font fixture; use the declared fallback family. */',
+  }));
   // The evidence API is a separate Cloudflare Worker, not part of the local static server.
   // Explicitly fulfill it so source-only Playwright cannot hit production or report 404.
   await c.route('**/api/public-evidence', (r) => r.fulfill({
@@ -212,6 +217,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
       name, label:project.publicLabel, st:'portfolio', link:{url:'/portfolio.html#map-title'},
     });
   }
+  const gameCards = [{"name":"LUMORA","label":"Playable preview","link":{"url":"https://games.jussco.company/lumora/"}},{"name":"ChatQuest","label":"Playable prototype","link":{"url":"https://games.jussco.company/chatquest/"}},{"name":"Bip & Seek","label":"In development","link":{"url":"https://games.jussco.company/#bipseek-world"}},{"name":"Jungle Jinx","label":"In development","link":{"url":"https://games.jussco.company/#junglejinx-world"}},{"name":"Last Laugh","label":"Private prototype","link":{"url":"https://games.jussco.company/#lastlaugh-world"}}];
+  expectedWorlds.push(...gameCards);
   say(await page.locator('header .site-logo, #site-navigation a[href="/portfolio.html"], #site-navigation a[href="/founder.html"]').count()===0,
     `${vp.n}: homepage header omits the repeated brand, Portfolio and Founder`);
   const names=await page.locator('#ecoTrack .eco-tile').evaluateAll(tiles=>tiles.map(e=>e.dataset.name));
@@ -298,6 +305,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const hrefFor=async(q,name)=>{await page.fill('#home-search-input',q);await page.waitForFunction(n=>[...document.querySelectorAll('#home-search-results a strong')].some(s=>s.textContent===n),name,{timeout:5000});return page.locator('#home-search-results a',{has:page.locator('strong',{hasText:new RegExp('^'+name+'$')})}).first().getAttribute('href');};
   say((await hrefFor('truth compass','Truth Compass'))==='/portfolio.html',`${vp.n}: portfolio-only projects open the portfolio, never a guessed link`);
   say((await hrefFor('lumora','LUMORA'))==='https://games.jussco.company/lumora/',`${vp.n}: search opens LUMORA preview`);
+  say((await page.locator('#ecoTrack .eco-tile:not([hidden])').count())===1 && (await page.locator('#ecoTrack .eco-tile:not([hidden]) img').getAttribute('src'))==='/assets/game-lumora.svg',`${vp.n}: Lumora search reveals its dedicated illustrated carousel card`);
   say((await hrefFor('chatquest','ChatQuest'))==='https://games.jussco.company/chatquest/',`${vp.n}: search opens ChatQuest prototype`);
   say((await hrefFor('storyengine','StoryEngine'))==='https://storyengine.jussco.company/',`${vp.n}: StoryEngine search opens its declared limited-access front door`);
   say((await hrefFor('contact','Contact'))==='/contact.html',`${vp.n}: search reaches site pages`);

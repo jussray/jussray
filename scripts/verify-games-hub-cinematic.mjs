@@ -35,7 +35,7 @@ try {
     assert.equal(await page.locator('#featured .featured-tile').count(),10,'six game worlds plus Se’kret Bip, StoryEngine, Founder Control Room and PromptOS (founder: actual games and apps)');
     assert.deepEqual(await page.locator('#featured .featured-tile').evaluateAll(els=>els.slice(0,3).map(el=>el.querySelector('strong')?.textContent?.trim())),['SYNC','LUMORA','ChatQuest'],'first three cards match the founder Game Hub mockups');
     assert.equal(await page.locator('#featured .featured-icon svg').count(),10,'every featured world has its glowing art (founder v3 mockups)');
-    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','Playable preview · 2D','Playable preview','In development','In development','Private prototype','Opening soon','Building','Building','Building'],'featured statuses match the founder mockups');
+    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','Playable preview · Open world','Playable preview','In development','In development','Private prototype','Opening soon','Building','Building','Building'],'featured statuses match the current playable previews');
     assert.equal(await page.locator('#games article.card').count(),6,'existing game detail cards preserved');
     assert.equal(await page.locator('#games article.card:has(.tag.wait) a').count(),0,'unreleased game cards have no public play links');
     assert.equal(await page.locator('#chatquest-world a.action').getAttribute('href'),'https://games.jussco.company/chatquest/','ChatQuest opens on the Games Hub domain');
@@ -85,7 +85,7 @@ try {
     assert.equal(await page.locator('#search-toggle').getAttribute('aria-expanded'),'true','search exposes expanded state');
     await page.locator('#game-search').fill('LUMORA');
     assert.equal(await page.locator('#games article.card:visible').count(),1,'search reveals matching game even on a collapsed mobile collection');
-    assert.match(await page.locator('#search-status').innerText(),/1 game(?: and 1 app)? found/,'search announces the game match and any matching app accessibly');
+    assert.match(await page.locator('#search-status').innerText(),/1 game found/,'Lumora is a game result, never also an app result');
     assert.equal(await page.locator('#search-view').isVisible(),true,'search provides a jump to visible matches');
     await page.locator('#game-search').fill('promptos');
     assert.equal(await page.locator('#search-apps a[href="https://www.promptos.jussco.company"]').count(),1,'search also finds Juss & Co apps on the featured row');
@@ -108,6 +108,12 @@ try {
       assert.equal(await page.locator('html').getAttribute('data-hub-view'),'home','mobile lands on the one-screen hub');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'landing has no vertical scrolling');
       assert.equal(await page.locator('#hub-bottom-nav').count(),0,'bottom navigation removed from the DOM');
+      // Restore the original December 3 mobile stage proportions without resurrecting the navigation.
+      const stageHeight=await page.locator('main').evaluate(el=>parseFloat(getComputedStyle(el).height));
+      const originalHeight=height-Math.max(60,Math.min(height*.09,74))-Math.max(68,Math.min(height*.10,86));
+      assert.ok(Math.abs(stageHeight-originalHeight)<=2,'restored founder layout reserves the original scenic space: '+stageHeight+' expected '+originalHeight);
+      const sceneBottom=await page.locator('#living-world-scene').evaluate(el=>el.getBoundingClientRect().bottom);
+      assert.ok(sceneBottom>=height-1,'the original scenic plate fills the newly unobstructed lower area');
       assert.equal(await page.locator('#site-nav a').count(),7,'all company destinations remain in the header menu');
       assert.equal(await page.locator('#ambient-mobile-mount #ambience').count(),1,'ambience stays on screen');
       assert.equal(await page.locator('#games').isVisible(),false,'game details do not extend the landing');
@@ -149,6 +155,7 @@ try {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'landing still fits after return');
       assert.equal(await page.locator('#featured .featured-tile').nth(1).getAttribute('href'),'/lumora/','featured LUMORA tile opens the playable game route');
       assert.equal(await page.locator('#lumora-world a[href="/lumora/"]').count(),1,'LUMORA detail card exposes one explicit preview entry');
+      assert.equal(await page.locator('#lumora-world a[href="https://lumora.jussco.company/"]').count(),1,'Standalone Lumora link preserves the canonical game domain');
       await page.locator('#featured .featured-tile').nth(0).click();
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='details');
       assert.equal(await page.locator('#sync-world .edition a').count(),3,'SYNC detail view retains all three actual destinations');
@@ -175,23 +182,28 @@ try {
     assert.equal(await gamePage.locator('#world').isVisible(),true,'forest canvas is visible');
     assert.equal(await gamePage.locator('#multiplayer').isDisabled(),true,'multiplayer remains locked');
     assert.equal(await gamePage.locator('#game-hub-back').getAttribute('href'),'/','game links back to Games Hub');
-    await gamePage.keyboard.down('ArrowRight'); await gamePage.keyboard.down('ArrowDown');
-    await gamePage.waitForTimeout(450);
-    await gamePage.keyboard.up('ArrowRight'); await gamePage.keyboard.up('ArrowDown');
-    await gamePage.waitForFunction(()=>document.querySelector('#challenge').classList.contains('open'),null,{timeout:4000});
+    await gamePage.keyboard.down('ArrowRight');
+    await gamePage.locator('#trace-nearby').waitFor({state:'visible'});
+    await gamePage.keyboard.up('ArrowRight');
+    assert.equal(await gamePage.locator('#challenge.open').count(),0,'roaming does not force tracing');
+    await gamePage.keyboard.press('e');
+    await gamePage.locator('#challenge.open').waitFor({state:'visible'});
+    assert.equal(await gamePage.locator('#prompt').textContent(),'Trace A');
     const traceCanvas=gamePage.locator('#trace'); await traceCanvas.scrollIntoViewIfNeeded();
     const traceBox=await traceCanvas.boundingBox(); assert.ok(traceBox,'tracing canvas has a visible hit area');
     const guide=[[45,210],[130,35],[215,210],[173,122],[87,122]];
-    await gamePage.mouse.move(traceBox.x+guide[0][0],traceBox.y+guide[0][1]); await gamePage.mouse.down();
-    for(let segment=1;segment<guide.length;segment++){const from=guide[segment-1],to=guide[segment];for(let step=1;step<=10;step++){const f=step/10;await gamePage.mouse.move(traceBox.x+from[0]+(to[0]-from[0])*f,traceBox.y+from[1]+(to[1]-from[1])*f);}}
+    await gamePage.mouse.move(traceBox.x+guide[0][0]*traceBox.width/260,traceBox.y+guide[0][1]*traceBox.height/260); await gamePage.mouse.down();
+    for(let segment=1;segment<guide.length;segment++){const from=guide[segment-1],to=guide[segment];for(let step=1;step<=10;step++){const f=step/10;await gamePage.mouse.move(traceBox.x+(from[0]+(to[0]-from[0])*f)*traceBox.width/260,traceBox.y+(from[1]+(to[1]-from[1])*f)*traceBox.height/260);}}
     await gamePage.mouse.up();
-    await gamePage.waitForFunction(()=>document.querySelector('#progress').textContent==='1 / 6 symbols traced',null,{timeout:4000});
+    await gamePage.waitForFunction(()=>document.querySelector('#progress').textContent==='1 / 12 symbols traced',null,{timeout:4000});
     assert.equal(await gamePage.locator('#stars').textContent(),'10','tracing awards ten stars');
+    assert.equal(await gamePage.locator('#journey').evaluate(el=>el.value),1,'chapter progress reflects the earned star reward');
     assert.equal(await gamePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'LUMORA has no horizontal overflow at '+label);
     await gamePage.screenshot({path:'proof/site/lumora-'+label+'.png',fullPage:false});
     await gamePage.reload({waitUntil:'load'});
-    assert.equal(await gamePage.locator('#progress').textContent(),'1 / 6 symbols traced','progress persists locally after reload');
+    assert.equal(await gamePage.locator('#progress').textContent(),'1 / 12 symbols traced','progress persists locally after reload');
     assert.equal(await gamePage.locator('#stars').textContent(),'10','saved stars restore after reload');
+    assert.equal(await gamePage.locator('#journey').evaluate(el=>el.value),1,'chapter progress survives reload');
     assert.deepEqual(gameErrors,[],'LUMORA has no page script errors');
     await gamePage.close();
     await page.screenshot({path:'proof/site/game-hub-'+label+'.png',fullPage:false});

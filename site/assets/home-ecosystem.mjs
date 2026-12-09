@@ -1,13 +1,60 @@
 /** Build the homepage from the approved public product catalogs, never raw repository listings. */
+
+// Public Game Hub listings; preview and held states are not release attestations.
+export const GAME_CARDS = Object.freeze([
+  {
+    "name": "Sync Party",
+    "searchName": "SYNC",
+    "label": "Live",
+    "st": "live",
+    "url": "https://sync.jussco.company/"
+  },
+  {
+    "name": "LUMORA",
+    "label": "Playable preview",
+    "st": "preview",
+    "url": "https://games.jussco.company/lumora/",
+    "art": "lumora"
+  },
+  {
+    "name": "ChatQuest",
+    "label": "Playable prototype",
+    "st": "preview",
+    "url": "https://games.jussco.company/chatquest/",
+    "art": "chatquest"
+  },
+  {
+    "name": "Bip & Seek",
+    "label": "In development",
+    "st": "building",
+    "url": "https://games.jussco.company/#bipseek-world",
+    "art": "bipseek"
+  },
+  {
+    "name": "Jungle Jinx",
+    "label": "In development",
+    "st": "building",
+    "url": "https://games.jussco.company/#junglejinx-world",
+    "art": "junglejinx"
+  },
+  {
+    "name": "Last Laugh",
+    "label": "Private prototype",
+    "st": "building",
+    "url": "https://games.jussco.company/#lastlaugh-world",
+    "art": "lastlaugh"
+  }
+].map(Object.freeze));
+
 const PRIORITY = [
   'Founder Control Room', 'Chief AI', 'PromptOS', "Se'kret Bip", 'SolContinuity',
   'Think Tank', 'Truth Weaver Counsel', 'SleepWealth Agent', 'Juss Beautiful Hair',
 ];
 const identity = name => name.toLowerCase().replace(/[’']/g, '').trim().replace(/\s+/g, ' ');
-const aliases = new Map([['chief ai machine', 'chief ai']]);
+const aliases = new Map([['chief ai machine', 'chief ai'], ['sync', 'sync party']]);
 const homeIdentity = name => aliases.get(identity(name)) ?? identity(name);
 
-export function ecosystemEntries(worlds = [], projects = []) {
+export function ecosystemEntries(worlds = [], projects = [], includeGames = false) {
   const entries = new Map();
   for (const world of worlds) {
     if (!world || typeof world.name !== 'string' || !world.name.trim()) continue;
@@ -28,6 +75,11 @@ export function ecosystemEntries(worlds = [], projects = []) {
     // deployment URL or an underlying private GitHub repository.
     entries.set(keys[0], {name:project.name, label:project.publicLabel, st:'portfolio',
       link:{url:'/portfolio.html#map-title', text:'View portfolio listing'}});
+  }
+  if (includeGames) for (const game of GAME_CARDS) {
+    const key = homeIdentity(game.name);
+    // The public Game Hub catalog owns game identity, status and destination.
+    entries.set(key, {name:game.name,label:game.label,st:game.st,link:{url:game.url}});
   }
   const rank = name => { const i = PRIORITY.indexOf(name); return i < 0 ? PRIORITY.length : i; };
   // A homepage position is editorial, not a launch or billing attestation.
@@ -62,6 +114,8 @@ export function ecosystemDestination(world) {
   if (typeof candidate !== 'string') return {url:listing, text:'View portfolio listing'};
   try {
     const requested = new URL(candidate);
+    const game = GAME_CARDS.find(g => g.name === world.name && g.url === requested.href);
+    if (game) return {url:game.url,text:game.st === 'live' ? 'Visit public site' : game.st === 'preview' ? 'Open game preview' : 'View game details'};
     if (CLOUDFLARE_FRONT_DOORS.get(world.name) === requested.href) {
       return {url:requested.href,text:'Visit public site'};
     }
