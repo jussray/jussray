@@ -95,12 +95,14 @@ test('reduced motion is manual by default; changing to reduced motion cancels pl
   assert.equal(q.timers.size, 0);
 });
 
-test('home contains one quote window, attributes only the existing quote to Juss, and preserves uncropped art', () => {
+test('the facade shows one fixed company quote without rotation or rotation controls', () => {
   const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../site/assets/home-scene-scroll.css', import.meta.url), 'utf8');
-  assert.equal([...html.matchAll(/class="founder-quote glass"/g)].length, 1);
-  assert.equal([...html.matchAll(/<figcaption>Juss<\/figcaption>/g)].length, 1);
-  assert.equal([...html.matchAll(/<figcaption>Juss &amp; Co<\/figcaption>/g)].length, 3);
+  const windows = [...html.matchAll(/<aside[^>]*data-home-quote-window[^>]*>([\s\S]*?)<\/aside>/g)];
+  assert.equal(windows.length, 1);
+  assert.equal([...windows[0][1].matchAll(/<blockquote>/g)].length, 1);
+  assert.match(windows[0][1], /<p>Build what you wish existed\. Then hold the door open\.<\/p>/);
+  assert.match(windows[0][1], /<figcaption>Juss &amp; Co<\/figcaption>/);
+  assert.doesNotMatch(html, /home-quotes\.mjs|data-quote-(?:controls|toggle|next)/);
   assert.match(css, /background-size:\s*contain/);
-  assert.doesNotMatch(css, /\.founder-quote\s*\{\s*display:\s*none/);
 });

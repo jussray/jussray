@@ -18,3 +18,23 @@ test('home scenery shares an uncropped frame with its motion layers', () => {
     }
   }
 });
+
+test('the homepage makes scenery primary without removing working controls', () => {
+  const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<body class="home-world studio-world scenery-home">/);
+  assert.match(html, /home-scene-scroll\.css">\s*<link rel="stylesheet" href="\/assets\/home-architecture-art\.css">/);
+  assert.match(html, /<h1 class="scene-visually-hidden" id="landing-title">Creative Technology <span class="br">for a More Beautiful Life<\/span><\/h1>/);
+  assert.doesNotMatch(html, /class="(?:stage-center|subline|pillars|sig)"/);
+  assert.match(html, /<a class="scene-home-mark" href="\/"/);
+  assert.match(html, /<details class="scene-ecosystem" id="scene-ecosystem" open>[^]*<h2 id="eco-title">Our Ecosystem<\/h2>/);
+  assert.match(html, /<details class="scene-quote" id="scene-quote">[^]*data-home-quote-window/);
+  assert.match(html, /quote\.open = desktop\.matches;/);
+  assert.match(css, /\.scenery-home \.scene-ecosystem \{[^}]*bottom:[^}]*left: 50%/);
+  assert.match(css, /--quote-window-center-x:\s*\.905;[^]*--quote-window-center-y:\s*\.415;/);
+  for (const id of ['site-navigation', 'home-search', 'ecoTrack', 'ecoPrev', 'ecoNext', 'ecoDots', 'sound', 'vol', 'atmo', 'scene-link-content']) {
+    assert.equal([...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id);
+  }
+  for (const route of ['founder', 'portfolio', 'services', 'contact', 'licensing', 'returns']) {
+    assert.ok(html.includes('href="/' + route + '.html"'), route);
+  }
+});

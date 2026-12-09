@@ -1,7 +1,7 @@
 // Exact-source Playwright proof for the Juss & Co site. Production reachability belongs to verify-provider-site.mjs.
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, appendFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 const ROOT = new URL('../site/', import.meta.url).pathname; const MIME = { '.html': 'text/html', '.jpg': 'image/jpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.xml': 'application/xml', '.pdf': 'application/pdf' };
 const WORLD_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/worlds.json'), 'utf8')); const EXPECTED_WORLDS = WORLD_REGISTRY.worlds.map((w) => w.name); const IDEA_WORLDS = WORLD_REGISTRY.worlds.filter((w) => w.display?.group === 'Ideas & systems').map((w) => w.name);
@@ -12,7 +12,7 @@ const CONNECTOR_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/connectors.j
 const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = join(ROOT, p); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
 await new Promise((res) => srv.listen(0, '127.0.0.1', res)); const url = `http://127.0.0.1:${srv.address().port}/`; const universeUrl = url + 'universe.html';
 mkdirSync('proof/site', { recursive: true });
-const browser = await chromium.launch(); let failed = 0;
+const browser = await chromium.launch(); let failed = 0; let passed = 0;
 // PR checks never call production. Every context gets an empty SYNC leaderboard
 // fixture; the leaderboard checks override it per page (page routes win).
 const SYNC_BOARD_URL = 'https://sync.jussco.company/api/leaderboard';
@@ -37,7 +37,7 @@ browser.newContext = async (...args) => {
       boards:{'2':[],'3':[],'4+':[]}, entries:[]})
   }));
   return c;
-}; const say = (ok, m) => { console.log(`${ok ? 'ok ' : 'FAIL'} ${m}`); if (!ok) failed++; };
+}; const say = (ok, m) => { console.log(`${ok ? 'ok ' : 'FAIL'} ${m}`); if (ok) passed++; else failed++; };
 
 const projectSlugs = portfolio.projects.map((project) => project.slug);
 const featuredSlugs = portfolio.projects.filter((project) => project.featured).map((project) => project.slug).sort();
@@ -64,6 +64,8 @@ const worldSlugByName = new Map([
   ['Alexa Commerce Engine', 'alexa-commerce-engine'],
   ['Ayure', 'ayure'],
   ['Solwealth', 'solwealth'],
+  ['Mood Board', 'moodboard'],
+  ['Visual Makeover', 'visual-makeover'],
 ]);
 const forbiddenProjectionTokens = ['jussray/jbh-private', 'jussray/exact-match-engine-', 'jussray/juss-protect-me', '6a9213ad92e06cfad8756b2b', '6a93e49bb1804a2648534bdf'];
 const projectionText = JSON.stringify(portfolio);
@@ -78,10 +80,11 @@ const expectedOS = ['Truth Weaver', 'Truth Compass', 'Exact Match Engine', 'Livi
 for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const ctx=await browser.newContext({viewport:{width:vp.w,height:vp.h}});
   const page=await ctx.newPage();const errors=[];
+  await page.clock.install();
   page.on('pageerror',e=>errors.push(String(e)));
   const response=await page.goto(url,{waitUntil:'load'});
   say(response?.status()===200, `${vp.n}: homepage status 200`);
-  say((await page.locator('main > section').count())===2,`${vp.n}: home has only introduction and navigation choices`);
+  say((await page.locator('main > section.world-stage').count())===1 && (await page.locator('main > details.scene-ecosystem[open]').count())===1,`${vp.n}: home has a single scenic stage and visible ecosystem foundation`);
   say((await page.locator('.site-header a[href="/products.html"]').count())===1,`${vp.n}: products has a proper page route`);
   say((await page.locator('.stage-center a[href="/products.html"], .stage-center a[href="/work.html"]').count())===0,`${vp.n}: redundant hero destination buttons are absent`);
   say((await page.locator('.site-header a[href="/work.html"]').count())===1,`${vp.n}: Our Work remains in primary navigation`);
@@ -107,7 +110,14 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('#ecoTrack + button').count())===1 && (await page.locator('.eco-foot a[href="/portfolio.html"]').count())===1,
     `${vp.n}: carousel retains its navigation and a proper portfolio route`);
   say((await page.locator('a[href="https://games.jussco.company/"]').count())>=2,`${vp.n}: game hub remains independent`);
-  { const cta=page.locator('.site-header .work-cta'); const shown=await cta.isVisible(); say(!shown||(await cta.boundingBox()).height<=48,`${vp.n}: Work with Juss stays a compact header button (founder mockup), never oversized`); }
+  {
+    const links=page.locator('.scene-links'); const cta=links.locator('.work-cta');
+    say(!(await cta.isVisible()), `${vp.n}: secondary links do not cover the scenery`);
+    await links.locator('summary').click();
+    say(await cta.isVisible() && (await cta.boundingBox()).height>=44 &&
+      await cta.getAttribute('href')==='/services.html',`${vp.n}: Work with Juss remains reachable in Links`);
+    await links.locator('summary').click();
+  }
   say(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${vp.n}: homepage has no horizontal overflow`);
   say(await page.evaluate(()=>document.documentElement.scrollHeight<innerHeight*3.8),`${vp.n}: homepage scroll is bounded`);
   await page.waitForFunction(()=>!!document.documentElement.dataset.renderedTod);
@@ -128,14 +138,14 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
       const motion = layer.querySelector('.scene-motion-plate').getBoundingClientRect();
       const scale = Math.min(frame.width / asset.naturalWidth, frame.height / asset.naturalHeight);
       return near(plate.width, asset.naturalWidth * scale) &&
-        near(plate.height, asset.naturalHeight * scale) && near(plate.top, frame.top) &&
+        near(plate.height, asset.naturalHeight * scale) && near(plate.top, frame.top + (frame.height - plate.height) / 2) &&
         near(plate.left, frame.left + (frame.width - plate.width) / 2) &&
         near(motion.left, plate.left) && near(motion.top, plate.top) &&
         near(motion.width, plate.width) && near(motion.height, plate.height);
     }));
     return plates.length === 4 && plates.every(Boolean);
   }), vp.n + ': all four decoded paintings auto-fit without crop or distortion and motion stays aligned');
-  // The viewport painting must stay fixed while the real glass content scrolls.
+  // The fixed full viewport and scene controls must not move even after a scroll attempt.
   const scrollGeometry = () => page.evaluate(() => {
     const sky = document.querySelector('.studio-sky');
     const glass = document.querySelector('.eco-band');
@@ -147,44 +157,51 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   await page.evaluate(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'}));
   const afterScroll = await scrollGeometry();
   say(beforeScroll.position === 'fixed' && beforeScroll.pointerEvents === 'none' &&
-    beforeScroll.skyHeight >= vp.h - 1 && afterScroll.scroll > beforeScroll.scroll &&
+    beforeScroll.skyHeight >= vp.h - 1 && afterScroll.scroll <= 1 &&
     Math.abs(afterScroll.skyTop - beforeScroll.skyTop) <= 1 &&
-    Math.abs((beforeScroll.glassTop - afterScroll.glassTop) - (afterScroll.scroll - beforeScroll.scroll)) <= 1,
-    `${vp.n}: full-viewport scenery stays stationary while glass follows page scrolling`);
+    Math.abs(beforeScroll.glassTop - afterScroll.glassTop) <= 1,
+    `${vp.n}: closed controls preserve one stationary scenic screen`);
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   const quoteWindow = page.locator('[data-home-quote-window]');
-  const nextQuote = quoteWindow.getByRole('button', {name:'Next quote'});
-  const currentQuote = quoteWindow.locator('[data-home-quote][aria-hidden="false"]');
+  const quoteToggle = page.locator('#scene-quote > summary');
+  if (vp.n === 'mobile') {
+    say(!await quoteWindow.isVisible(), 'mobile: quote remains closed until requested');
+    await quoteToggle.click();
+  }
+  const currentQuote = quoteWindow.locator('blockquote');
   const initialQuote = await currentQuote.innerText();
   const originalQuoteBounds = await quoteWindow.boundingBox();
-  await nextQuote.click();
-  const nextQuoteBounds = await quoteWindow.boundingBox();
+  await page.clock.runFor(9000);
+  const settledQuoteBounds = await quoteWindow.boundingBox();
   say(await quoteWindow.count()===1 && await currentQuote.count()===1 &&
-    (await currentQuote.innerText())!==initialQuote &&
-    await quoteWindow.getByRole('button', {name:'Play quote rotation'}).isVisible() &&
-    originalQuoteBounds && nextQuoteBounds && originalQuoteBounds.height===nextQuoteBounds.height &&
-    nextQuoteBounds.x>=0 && nextQuoteBounds.x+nextQuoteBounds.width<=vp.w+1,
-    `${vp.n}: one readable quote window stays in place when the quote advances`);
+    originalQuoteBounds && settledQuoteBounds &&
+    initialQuote==='Build what you wish existed. Then hold the door open.' &&
+    (await currentQuote.innerText())===initialQuote &&
+    (await quoteWindow.locator('button').count())===0 &&
+    originalQuoteBounds.height===settledQuoteBounds.height &&
+    settledQuoteBounds.x>=0 && settledQuoteBounds.x+settledQuoteBounds.width<=vp.w+1,
+    `${vp.n}: one readable quote stays fixed, with no rotation controls`);
+  if (vp.n === 'mobile') await quoteToggle.click();
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
-  // Homepage glass polish: verify computed styles in both motion modes.
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  say(await page.locator('.eco-band').evaluate(el => {
-    const shine = getComputedStyle(el, '::before');
-    return getComputedStyle(el).backdropFilter === 'blur(3px) saturate(1.12)' &&
-      shine.display === 'block' && shine.animationName === 'glass-reflection';
-  }), `${vp.n}: ecosystem clear glass depth and reflection preserved`);
-  await page.emulateMedia({reducedMotion:'reduce'});
-  say(await page.locator('.eco-band').evaluate(el => {
-    const shine = getComputedStyle(el, '::before');
-    return shine.display === 'none' && shine.animationName === 'none';
-  }), `${vp.n}: glass reflection respects reduced motion`);
+  // The single foundation retains light glass without a competing moving panel.
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({reducedMotion});
+    say(await page.locator('.scene-ecosystem').evaluate(el => {
+      const band = el.querySelector('.eco-band');
+      const title = el.querySelector('summary');
+      const shell = getComputedStyle(el);
+      return shell.backdropFilter.includes('blur(3px)') && parseFloat(shell.borderTopWidth)>0 &&
+        getComputedStyle(band).backgroundImage==='none' && parseFloat(getComputedStyle(title).borderTopWidth)===0;
+    }), `${vp.n}: title and tiles share one golden plinth in ${reducedMotion} motion mode`);
+  }
   await page.emulateMedia({reducedMotion:'no-preference'});
   if (vp.n === 'mobile') {
-    say(await page.locator('.subline').evaluate(el => getComputedStyle(el).fontSize === '11px'), 'mobile: hero subtitle readability');
-    say(await page.locator('.eco-foot a').evaluate(el => el.getBoundingClientRect().height >= 44), 'mobile: portfolio touch target');
+    const links = page.locator('.scene-links');
+    await links.locator('summary').click();
+    say(await links.locator('a[href="/portfolio.html"]').evaluate(el => el.getBoundingClientRect().height >= 44), 'mobile: portfolio touch target');
+    await links.locator('summary').click();
   }
 
-  // Founder mockup world stage (2026-11-08): crown, headline, ecosystem band from worlds.json, ambience controls.
   await page.waitForFunction(()=>document.querySelectorAll('#ecoTrack .eco-tile').length>0,null,{timeout:5000});
   const worldsData=JSON.parse(readFileSync(join(ROOT,'data/worlds.json'),'utf8')).worlds;
   const projectDisplayNames = {'chief-ai-machine':'Chief AI','sekret-bip':"Se'kret Bip",'sync-party':'Sync Party','ayure':'Ayure'};
@@ -210,12 +227,12 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     return source && h===new URL(source).href && !h.includes('github.com');
   }),`${vp.n}: each card uses its public app route or a public listing, never a raw GitHub carrier`);
   say((await page.locator('#ecoTrack a[href="https://storyengine.jussco.company/"]').count())===1 && (await page.locator('#ecoTrack a[href="https://sekretbip.net/"]').count())===1,`${vp.n}: StoryEngine limited-access door and Se'kret Bip have declared links`);
-  say(/Creative Technology/.test(await page.locator('#landing-title').innerText())&&/AI-powered product creation/i.test(await page.locator('.subline').innerText()),`${vp.n}: mockup headline and subline render`);
+  say(/Creative Technology/.test(await page.locator('#landing-title').innerText()) && await page.locator('#landing-title').evaluate(el=>el.getBoundingClientRect().width<=1) && await page.locator('.stage-center, .subline, .pillars').count()===0,`${vp.n}: accessible heading retained without covering the artwork`);
   await page.locator('.studio-sky').first().waitFor({state:'attached'});
   say(await page.locator('.eco-band').evaluate(el => {
     const panel = getComputedStyle(el);
     const scenery = document.querySelector('.studio-sky');
-    return /blur\(3px\)/.test(panel.backdropFilter) && scenery &&
+    return /blur\(3px\)/.test(getComputedStyle(el.closest('.scene-ecosystem')).backdropFilter) && scenery &&
       getComputedStyle(scenery).position === 'fixed' &&
       getComputedStyle(scenery).pointerEvents === 'none';
   }), `${vp.n}: carousel glass remains clear over fixed, non-interactive scenery`);
@@ -226,20 +243,49 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     await page.locator('.eco-band').scrollIntoViewIfNeeded();
     const mobileBand = await page.locator('.eco-band').boundingBox();
     say(mobileBand && mobileBand.y >= -1 && mobileBand.y + mobileBand.height <= vp.h + 1,
-      'mobile: the complete ecosystem glass is reachable by natural vertical scrolling');
+      'mobile: the compact ecosystem foundation is visible without scrolling');
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
   const perView=await page.evaluate(()=>{const t=document.querySelector('#ecoTrack');const r=t.getBoundingClientRect();return [...t.querySelectorAll('.eco-tile')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length});
-  say(vp.n==='mobile'?perView===3:perView===9,`${vp.n}: ${vp.n==='mobile'?'three':'nine'} ecosystem tiles per view (${perView})`);
+  say(vp.n==='mobile'?perView>=2&&perView<=3:perView===9,`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
+  const leadingTile=page.locator('#ecoTrack .eco-tile a').first();
+  const statusText=await leadingTile.locator('small').textContent();
+  say((await leadingTile.getAttribute('aria-label')).includes(statusText) &&
+    await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='0'),
+    `${vp.n}: honest status stays accessible without adding default text clutter`);
+  await leadingTile.hover();
+  say(await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='1'),
+    `${vp.n}: honest status is visible when inspecting a tile`);
+  await page.mouse.move(0,0);
+  say(await page.locator('.header-tools > :is(button,details)').count()===4 &&
+    await page.locator('.header-tools .scene-tools > summary').count()===1,
+    `${vp.n}: upper-right group retains search, audio, notifications and account`);
   if(vp.n==='desktop') {
     const quote=await page.locator('.founder-quote').boundingBox();
-    const headline=await page.locator('.stage-center').boundingBox();
-    const controls=await page.locator('.stage-controls').boundingBox();
-    say(quote && headline && quote.x>=headline.x+headline.width,
-      'desktop: the founder quote is right of the headline in every atmosphere phase');
-    say(bandBox&&controls&&controls.x+controls.width<=bandBox.x+1,`desktop: ambience is left of the ecosystem platform`);
-    say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,`desktop: ecosystem platform centered`);
+    const nav=await page.locator('#site-navigation').boundingBox();
+    const mark=await page.locator('.scene-home-mark').boundingBox();
+    say(quote && quote.x + quote.width / 2 > vp.w * .8 && quote.x+quote.width<=vp.w+1,
+      'desktop: real quote window is contained in the visible right wall');
+    say(nav && Math.abs(nav.x+nav.width/2-vp.w/2)<=2 && mark && mark.x<vp.w*.1,
+      'desktop: center navigation and left home marker stay in their assigned positions');
+    say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,'desktop: ecosystem platform centered');
+    say(await page.evaluate(()=>{
+      const layer=document.querySelector('.sky-'+document.documentElement.dataset.renderedTod).getBoundingClientRect();
+      const base=document.querySelector('.scene-ecosystem').getBoundingClientRect();
+      return Math.abs(base.width/layer.width-.67)<.018 &&
+        Math.abs((base.top-layer.top)/layer.height-.681)<.018 &&
+        Math.abs((base.bottom-layer.top)/layer.height-.916)<.032;
+    }),'desktop: plinth sits below the fountain with bottom margin within the fitted painting');
+    const home=page.locator('#site-navigation a[aria-current="page"]');
+    say(await home.count()===1 && await home.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')),
+      'desktop: cool floating navigation preserves a distinct active Home');
   }
+  const ambience = page.locator('.scene-tools');
+  say(!await page.locator('#sound').isVisible() && !await page.locator('.local-environment').isVisible(),
+    `${vp.n}: audio and location controls are discreet until requested`);
+  await ambience.locator('summary').click();
+  say((await page.locator('#vol').boundingBox())?.width>=44 && await page.locator('.local-environment button').isVisible(),
+    `${vp.n}: ambience disclosure retains a usable slider and location control`);
   await page.click('#sound');
   say((await page.getAttribute('#sound','aria-checked'))==='true',`${vp.n}: ambient sound toggles on a user gesture`);
   say((await page.textContent('#atmoName'))===await page.evaluate(() => { const h=new Date().getHours(); return h>=5&&h<8?'Dawn':h>=8&&h<17?'Daylight':h>=17&&h<20?'Sunset':'Night'; })&&/\w{3} \d+ – \w{3} \d+/.test(await page.textContent('#seasonWindow')),`${vp.n}: opens on visitor local time with the live season window`);
@@ -259,8 +305,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('#home-search-results li').count())===0,`${vp.n}: no false search results`);
   await page.keyboard.press('Escape');
   say((await page.locator('#ecoTrack .eco-tile[hidden]').count())===0,`${vp.n}: Escape clears the ecosystem search`);
-  await page.locator('.hdr-btn.soon').first().click();
-  say(/coming soon/i.test(await page.textContent('#home-toast')),`${vp.n}: unbuilt header features say coming soon`);
+  await page.locator('.header-tools .hdr-btn.soon').first().click();
+  say(/coming soon/i.test(await page.textContent('#home-toast')),`${vp.n}: unbuilt top-right features say coming soon`);
   say(!!(await page.locator('html').getAttribute('data-tod')),`${vp.n}: automatic atmosphere is set`);
   const atmoBefore=await page.textContent('#atmoName');await page.click('#atmo');
   say((await page.textContent('#atmoName'))!==atmoBefore,`${vp.n}: atmosphere card is visible and cycles (founder, 2026-11-13: keep the card)`);
@@ -281,9 +327,14 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('.feature-card').filter({has: page.getByRole('heading', {name:'StoryEngine'})}).locator('a.action').getAttribute('href'))==='https://storyengine.jussco.company/',`${vp.n}: StoryEngine product card opens the declared limited-access front door`);
    say((await page.locator('.feature-card a[href="/opportunity-engine.html"]').count())===1,`${vp.n}: Opportunity Engine is a discoverable product route`);
   await page.goto(url+'sites.html',{waitUntil:'load'});
-  const expectedDestinations=["https://github.com/jussray","https://www.jussco.company/","https://chief.foundercontrolroom.org","https://sync.jussco.company/","https://compass.jussco.company/","https://exactmatch.jussco.company/","https://jussbeautifulhair.com/","https://games.jussco.company/","https://protect.jussco.company/","https://protect2.jussco.company/","https://makevideo.jussco.company/","https://junglejinx.jussco.company/","https://lumora.jussco.company/"];
+  const expectedDestinations=["https://github.com/jussray","https://www.jussco.company/","https://chief.foundercontrolroom.org","https://sync.jussco.company/","https://compass.jussco.company/","https://exactmatch.jussco.company/","https://jussbeautifulhair.com/","https://games.jussco.company/","https://protect.jussco.company/","https://protect2.jussco.company/","https://makevideo.jussco.company/","https://junglejinx.jussco.company/","https://lumora.jussco.company/","https://aegis.foundercontrolroom.org/","https://sarissa.jussco.company/","https://foundercontrolroom.org","https://www.promptos.jussco.company","https://sol.jussco.company","https://truthweaver.jussco.company","https://thinktank.jussco.company/","https://storyengine.jussco.company/","https://sekretbip.net","https://jusspay.jussco.company/"];
   const actualDestinations=await page.locator('.directory-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')));
-  say(JSON.stringify(actualDestinations.sort())===JSON.stringify(expectedDestinations.sort()),`${vp.n}: all thirteen exact public destinations, including GitHub and the canonical company site`);
+  say(JSON.stringify(actualDestinations.sort())===JSON.stringify(expectedDestinations.sort()),`${vp.n}: all twenty-three exact public destinations, including GitHub and the canonical company site`);
+  const domainNotes=page.locator("#domain-notes");
+  say(await domainNotes.count()===1,`${vp.n}: domain status notes are present`);
+  say(await domainNotes.locator('a[href="https://chief.jussco.company/"]').count()===1,`${vp.n}: Chief alternate public front door is listed`);
+  say(JSON.stringify(await domainNotes.locator("code").allTextContents())===JSON.stringify(["parent.sekretbip.net","notes.jussco.company"]),`${vp.n}: intended domains are listed as text, not verified product links`);
+  say(await domainNotes.locator("a").count()===1,`${vp.n}: planned domains do not become active links`);
   say(errors.length===0,`${vp.n}: no JS exceptions on new routed pages${errors.length?' — '+errors.join(' | '):''}`);
   await ctx.close();
 }
@@ -738,6 +789,7 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   say((await page.locator('.amb-float').count()) === 0, `${vp.n}: Ideas keeps its own ambience panel, no duplicate control`);
   await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(300);
   say((await page.locator('.amb-float').count()) === 0, `${vp.n}: homepage keeps its own ambience panel, no duplicate control`);
+  await page.locator('.scene-tools > summary').click();
   await page.click('#sound'); await page.click('#atmo'); await page.click('#atmo'); await page.waitForTimeout(300);
   st = await engine(); const tod = await page.evaluate(() => document.documentElement.dataset.tod);
   say((await page.getAttribute('#sound', 'aria-checked')) === 'true' && st.on && st.scene === tod, `${vp.n}: homepage sound stays on and crossfades as the atmosphere cycles (${st.scene}/${tod})`);
@@ -787,6 +839,7 @@ for (const timezoneId of ['America/New_York','Asia/Tokyo']) {
   const ctx = await browser.newContext({locale:'ja-JP',timezoneId:'Asia/Tokyo',geolocation:{latitude:35.68,longitude:139.69},permissions:['geolocation'],reducedMotion:'reduce'});
   const page = await ctx.newPage();
   await page.goto(url,{waitUntil:'load'});
+  await page.locator('.scene-tools > summary').click();
   await page.locator('.local-environment button').waitFor();
   say(await page.locator('.local-environment time').getAttribute('lang')==='ja-JP' && await page.locator('#atmoName').getAttribute('lang')==='ja','regional clock and phase labels use visitor language');
   await page.locator('.local-environment button').click();
@@ -805,6 +858,7 @@ for(const locale of ['ja-JP','ar','es-ES']){
   say(await page.locator('#landing-title .br').count()===1 && (await page.locator('#landing-title').getAttribute('lang'))===locale.split('-')[0],`${locale}: localized title retains styled span`);
   say(await page.locator('.studio-sky-layer').count()===4,`${locale}: shared landscape has four plates`);
   const panelTitle = {'ja-JP':'適応型の雰囲気','ar':'أجواء متكيّفة','es-ES':'Atmósfera adaptativa'}[locale];
+  await page.locator('.scene-tools > summary').click();
   await page.locator('[data-atmo-settings]').first().click();
   say(await page.locator('#atmoPanelTitle').textContent()===panelTitle, `${locale}: adaptive settings title localized`);
   say(await page.locator('.atmo-panel').getAttribute('dir')===(locale==='ar'?'rtl':'ltr'), `${locale}: adaptive settings direction`);
@@ -824,31 +878,47 @@ for(const locale of ['ja-JP','ar','es-ES']){
     await page.goto(url+route,{waitUntil:'load'});
     await page.waitForFunction(()=>!!document.documentElement.dataset.renderedTod);
     const tag='seasonal scenery '+(route||'home');
+    if (!route) await page.locator('.scene-tools > summary').click();
     await page.locator('[data-atmo-settings]').first().click();
     for(const season of ['spring','summer','autumn','winter']){
       await page.locator('.atmo-panel [data-k=season]').selectOption(season);
       const rendered=await page.evaluate(()=>({season:document.documentElement.dataset.season,art:getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage,phase:document.documentElement.dataset.renderedTod}));
-      say(rendered.season===season&&rendered.art.includes('scene-art-'+season+'-portrait.svg')&&rendered.phase==='day',tag+': '+season+' preserves daylight');
+      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : 'juss-home-window-';
+      say(rendered.season===season && rendered.art.includes(expectedSeasonArt) && rendered.phase==='day',
+        tag+': '+season+' preference preserves daylight and the route’s own composition');
     }
     await page.locator('.atmo-panel [data-k=season]').selectOption('auto');
     await page.locator('.atmo-panel [data-k=holidays]').check();
     for(const [date,holiday] of [['2026-10-31','halloween'],['2026-12-24','winter-lights'],['2027-01-01','new-year']]){
       await page.clock.setSystemTime(new Date(date+'T16:00:00Z'));
       await page.clock.fastForward(2000);
-      say(await page.evaluate(h=>document.documentElement.dataset.holiday===h&&getComputedStyle(document.querySelector('.studio-sky'),'::after').backgroundImage.includes('scene-art-'+h+'-portrait.svg'),holiday),tag+': '+holiday+' uses regional art');
+      say(await page.evaluate(({holiday, isGame})=>{
+        const art=getComputedStyle(document.querySelector('.studio-sky'),'::after').backgroundImage;
+        return document.documentElement.dataset.holiday===holiday &&
+          art.includes(isGame?'scene-art-'+holiday+'-portrait.svg':'radial-gradient');
+      },{holiday,isGame:!!route}),tag+': '+holiday+' uses route-specific regional treatment');
     }
     await page.locator('.atmo-panel [data-k=holidays]').uncheck();
     say(await page.evaluate(()=>!document.documentElement.dataset.holiday),tag+': holiday opt-out');
     await page.locator('.atmo-panel [data-k=holidays]').check();
     await page.keyboard.press('Escape');
     await page.setViewportSize({width:800,height:1000});
-    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter-portrait.svg')),tag+': portrait tablet retains edge scenery');
+    const retainsScene = (gameArt, mobileArt) => page.evaluate(({need,isGame,mobileArt})=>{
+      const sky=document.querySelector('.studio-sky');
+      if(isGame)return getComputedStyle(sky,'::before').backgroundImage.includes(need);
+      const phase=document.documentElement.dataset.renderedTod;
+      const layer=sky.querySelector('.sky-'+phase);
+      const art=getComputedStyle(layer).backgroundImage;
+      return art.includes('juss-home-window-') && art.includes('-sm.webp')===mobileArt &&
+        getComputedStyle(layer).backgroundSize==='contain';
+    },{need:gameArt,isGame:!!route,mobileArt});
+    say(await retainsScene('scene-art-winter-portrait.svg',false),tag+': portrait tablet retains route artwork');
     await page.setViewportSize({width:1024,height:1024});
-    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter-portrait.svg')),tag+': square viewport retains edge scenery');
+    say(await retainsScene('scene-art-winter-portrait.svg',false),tag+': square viewport retains route artwork');
     await page.setViewportSize({width:1440,height:900});
-    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter.svg')),tag+': landscape restores wide artwork');
+    say(await retainsScene('scene-art-winter.svg',false),tag+': landscape restores wide artwork');
     await page.setViewportSize({width:390,height:844});
-    say(await page.evaluate(()=>getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage.includes('scene-art-winter-portrait.svg')),tag+': portrait restores narrow artwork');
+    say(await retainsScene('scene-art-winter-portrait.svg',true),tag+': phone restores narrow artwork');
     await page.clock.setSystemTime(new Date('2026-10-31T16:00:00Z'));
     await page.clock.fastForward(2000);
   }
@@ -865,7 +935,7 @@ for(const locale of ['ja-JP','ar','es-ES']){
   const ctx=await browser.newContext({timezoneId:'America/New_York',reducedMotion:'reduce'});
   const page=await ctx.newPage();
   let release; const blocked=new Promise(resolve=>{release=resolve;});
-  await page.route('**/assets/ideas-night*.webp',async route=>{await blocked;await route.continue();});
+  await page.route(/\/assets\/(?:ideas-night|juss-home-window-night)[^/]*\.webp$/,async route=>{await blocked;await route.continue();});
   await page.clock.install({time:new Date('2026-11-25T20:00:00Z')});
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.renderedTod==='day');
@@ -930,4 +1000,9 @@ for (const [mode, vp] of [['loaded', { width: 1440, height: 900 }], ['loaded', {
 }
 
 await browser.close(); srv.close();
-console.log(failed ? `\n${failed} check(s) FAILED` : '\nall checks passed'); process.exit(failed ? 1 : 0);
+const total = passed + failed;
+const filled = total ? Math.floor(20 * passed / total) : 0;
+const proofSummary = `Exact-source browser assertions: [${'█'.repeat(filled)}${'░'.repeat(20 - filled)}] ${passed}/${total} passed; ${failed} failed. Production deployment and runtime are not verified by this suite.`;
+console.log(proofSummary);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n### Browser proof results\n\n${proofSummary}\n`);
+console.log(failed ? `\n${failed} check(s) FAILED` : '\nall checks passed'); process.exit(failed || !total ? 1 : 0);

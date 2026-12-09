@@ -26,7 +26,9 @@
     "think-tank",
     "alexa-commerce-engine",
     "ayure",
-    "solwealth"
+    "solwealth",
+    "moodboard",
+    "visual-makeover"
   ],
   "featuredWorldOverlays": [
     {
@@ -46,6 +48,24 @@
       "role": "Independent learning-agent experiment",
       "description": "A standalone experimental learning-agent world. It is visible on the homepage but is not promoted into the canonical 20-project identity map.",
       "repository": "jussray/SolWealth-Meteora-",
+      "source": "site/data/worlds.json",
+      "canonicalIdentity": false
+    },
+    {
+      "slug": "moodboard",
+      "name": "Mood Board",
+      "publicLabel": "Opening soon",
+      "role": "AI-assisted design studio",
+      "description": "Turn visual inspiration into a design brief and interactive app mockups.",
+      "source": "site/data/worlds.json",
+      "canonicalIdentity": false
+    },
+    {
+      "slug": "visual-makeover",
+      "name": "Visual Makeover",
+      "publicLabel": "Opening soon",
+      "role": "Consent-first website redesign studio",
+      "description": "Explore website redesigns from real page evidence and create reviewable makeover proposals.",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
     }
