@@ -217,3 +217,26 @@ html.studio-sky-ready .home-world.studio-world .studio-sky-layer {
   28% { opacity: .65; }
   100% { transform: translate(-50%, -50%) scale(1.14); opacity: 0; }
 }
+
+/* Game Hub-inspired homepage: floating glass header and compact, readable
+   doorway; preserve the full fixed painting and scrollable content. */
+@media (max-width: 760px) {
+  .home-world.studio-world .site-header {
+    margin: 6px 8px 0; padding: 4px 8px 4px 12px;
+    min-height: 58px; border: 1px solid #ffdeaaad; border-radius: 24px;
+    background: linear-gradient(110deg,#21122edb,#36305cdb,#281733d6);
+    box-shadow: 0 0 18px #ffb17955;
+  }
+  .home-world.studio-world .world-stage.cinematic {
+    padding: 12px 12px 0;
+    min-height: clamp(300px,48svh,440px);
+  }
+  .home-world.studio-world .stage-controls {
+    width: 100%; margin-inline: auto;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
+  }
+  .home-world.studio-world .eco-band {
+    margin-inline: 12px; border-radius: 26px;
+    border-color: #ffdcae99;
+  }
+}

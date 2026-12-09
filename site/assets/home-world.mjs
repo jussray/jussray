@@ -18,22 +18,6 @@ const root = document.documentElement;
     toast.textContent = b.dataset.soon || 'Coming soon.'; toast.hidden = false; clearTimeout(t); t = setTimeout(() => { toast.hidden = true; }, 2600); }); }
 
 
-// Ambient sound: the shared engine plays a soundscape matched to the current atmosphere
-// and crossfades when the atmosphere cycles (site/assets/ambience.mjs).
-const amb = import('./ambience.mjs');
-const soundBtn = $('#sound'), vol = $('#vol');
-if (soundBtn) soundBtn.dataset.ambienceSwitch = '';
-amb.then((m) => {
-  if (vol) vol.value = Math.round(m.storedVolume() * 100);
-  m.onAmbience((v) => soundBtn?.setAttribute('aria-checked', String(v)));
-  if (soundBtn) m.armRemembered();
-}).catch(() => {});
-vol?.addEventListener('input', () => amb.then((m) => m.setVolume(+vol.value / 100)));
-soundBtn?.addEventListener('click', async () => {
-  const m = await amb; const next = soundBtn.getAttribute('aria-checked') !== 'true';
-  if (!(await m.setAmbience(next))) soundBtn.setAttribute('aria-checked', 'false');
-});
-
 const BADGE = { 'Mood Board': 'MB', 'Visual Makeover': 'VM', "Se'kret Bip": 'SK', "SolContinuity": 'SOL', "Juss Beautiful Hair": 'JBH' }; // reference presentation labels
 const TILE_LABELS={'SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
 const BADGE_ART = { "Se'kret Bip": "bip", "Founder Control Room": "fcr", "Chief AI": "chief", "Juss Beautiful Hair": "jbh", "StoryEngine": "story", "Sync Party": "sync" };

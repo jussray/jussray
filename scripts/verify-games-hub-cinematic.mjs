@@ -66,6 +66,20 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'no horizontal overflow');
     assert.equal(await page.locator('#ambient-toggle').getAttribute('aria-pressed'),'false','audio off initially');
     await page.screenshot({path:'proof/site/game-hub-'+label+'-initial.png',fullPage:false});
+    const audioState=()=>page.evaluate(()=>import('/assets/ambience.mjs').then(m=>m.ambienceState()));
+    await page.locator('#ambient-toggle').click();
+    await page.waitForFunction(async()=>{const s=await import('/assets/ambience.mjs').then(m=>m.ambienceState());return s.on&&s.context==='running';});
+    assert.equal((await audioState()).scene,'day','actual scene audio runs after activation');
+    await page.reload({waitUntil:'load'});
+    assert.equal((await audioState()).on,false,'no unsolicited autoplay');
+    await page.locator('.hero h1').click();
+    await page.waitForFunction(async()=> (await import('/assets/ambience.mjs')).ambienceState().on);
+    await page.locator('#ambient-toggle').click();
+    await page.waitForFunction(async()=> !(await import('/assets/ambience.mjs')).ambienceState().on);
+    assert.equal(await page.locator('#ambient-toggle').getAttribute('aria-pressed'),'false','explicit mute works after restoration');
+    await page.reload({waitUntil:'load'});
+    await page.locator('.hero h1').click();
+    assert.equal((await audioState()).on,false,'explicit mute persists after reload and gesture');
     {
     await page.locator('#search-toggle').click();
     assert.equal(await page.locator('#search-toggle').getAttribute('aria-expanded'),'true','search exposes expanded state');
@@ -93,7 +107,8 @@ try {
     if(width<=800){
       assert.equal(await page.locator('html').getAttribute('data-hub-view'),'home','mobile lands on the one-screen hub');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'landing has no vertical scrolling');
-      assert.equal(await page.locator('#hub-bottom-nav a').count(),5,'all five company page destinations are available');
+      assert.equal(await page.locator('#hub-bottom-nav').count(),0,'bottom navigation removed from the DOM');
+      assert.equal(await page.locator('#site-nav a').count(),7,'all company destinations remain in the header menu');
       assert.equal(await page.locator('#ambient-mobile-mount #ambience').count(),1,'ambience stays on screen');
       assert.equal(await page.locator('#games').isVisible(),false,'game details do not extend the landing');
       assert.equal(await page.locator('#hub-lotus').isVisible(),true,'illuminated lotus is visible on phone landing');
@@ -140,6 +155,17 @@ try {
       await page.locator('#details-back').click();
       await page.waitForFunction(()=>document.documentElement.dataset.hubView==='home');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'featured and SYNC navigation preserve no-scroll landing');
+    }
+    // Short landscape is scrollable rather than clipping controls behind the viewport.
+    if(label==='mobile'){
+      await page.setViewportSize({width:693,height:320});
+      await page.locator('#ambient-toggle').scrollIntoViewIfNeeded();
+      assert.equal(await page.locator('#ambient-toggle').isVisible(),true);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      await page.locator('#ambient-toggle').click();
+      await page.waitForFunction(async()=> (await import('/assets/ambience.mjs')).ambienceState().context==='running');
+      await page.locator('#ambient-toggle').click();
+      await page.setViewportSize({width,height});
     }
     // Verify the LUMORA asset route and a complete local tracing/progress cycle.
     const gamePage=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',locale:'en-US'});

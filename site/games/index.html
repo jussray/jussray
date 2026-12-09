@@ -231,7 +231,7 @@ header .brand{font-size:23px}.brand .crown{font-size:27px;margin-right:7px}
 #search-view{display:inline-block;margin-top:8px;color:#9defff;text-underline-offset:3px;font-size:13px}
 
 /* One-screen phone doorway. Deep game details live in a distinct hash view. */
-#hub-bottom-nav,#ambient-mobile-mount,#details-back{display:none}
+#ambient-mobile-mount,#details-back{display:none}
 @media(max-width:800px){
  html[data-hub-view="home"],html[data-hub-view="home"] body{height:100%;overflow:hidden;overscroll-behavior:none}
  html[data-hub-view="home"] body{height:100dvh;min-height:0}
@@ -248,7 +248,7 @@ header .brand{font-size:23px}.brand .crown{font-size:27px;margin-right:7px}
  header nav.is-open{display:flex}
  header nav a{min-height:44px;display:inline-flex;align-items:center}
  #search-panel{position:absolute;top:100%;left:9px;right:9px;max-width:none;margin:0;z-index:36;background:#191734f8;border:1px solid #f0c79e}
- main{width:min(100%,580px);height:calc(100dvh - clamp(60px,9dvh,74px) - clamp(68px,10dvh,86px) - env(safe-area-inset-bottom,0px));min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;gap:clamp(6px,1dvh,11px);padding:0 12px 4px}
+ main{width:min(100%,580px);height:calc(100dvh - clamp(60px,9dvh,74px) - env(safe-area-inset-bottom,0px));min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;gap:clamp(6px,1dvh,11px);padding:0 12px 4px}
  .hero{min-height:0;height:100%;padding:clamp(3px,1dvh,11px) 2px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
  .hero .eyebrow{font-size:11px;letter-spacing:.37em}
  .hero h1{font-size:clamp(46px,13vw,72px);line-height:1.05;white-space:nowrap;margin:4px 0;text-shadow:0 0 19px #ff9a8e91,0 3px 17px #0c0721}
@@ -278,13 +278,10 @@ header .brand{font-size:23px}.brand .crown{font-size:27px;margin-right:7px}
  #ambience .amb-row span{flex:1}
  #ambience #ambient-toggle{min-height:34px;min-width:44px;padding:4px 6px}
  #ambience #current-season{font-size:10px;font-weight:500;text-align:right}
- #hub-bottom-nav{display:grid;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,580px);height:calc(clamp(68px,10dvh,86px) + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));z-index:20;border:1px solid #ffd6a8bd;border-bottom:0;border-radius:30px 30px 0 0;background:linear-gradient(120deg,#32214ddc,#212d4bdc,#44203adc);box-shadow:0 -4px 21px #ffb47c6b;backdrop-filter:blur(18px)}
- #hub-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:18px;font-size:clamp(10px,2.6vw,13px);white-space:nowrap;text-decoration:none}
- #hub-bottom-nav .hub-nav-symbol{font-size:clamp(22px,5.6vw,29px);line-height:1;color:#ffdbaf}
  html[data-hub-view="home"] #games,html[data-hub-view="home"] #upcoming,html[data-hub-view="home"] #safety{display:none}
  body>footer{display:none}
  html[data-hub-view="details"] body{overflow:auto}
- html[data-hub-view="details"] main{display:block;height:auto;min-height:calc(100dvh - 140px);overflow:visible;padding:12px 12px 100px}
+ html[data-hub-view="details"] main{display:block;height:auto;min-height:calc(100dvh - 140px);overflow:visible;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px))}
  html[data-hub-view="details"] .hero{display:none}
  html[data-hub-view="details"] #games,html[data-hub-view="details"] #safety{display:block}
  html[data-hub-view="details"] #details-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px;padding:8px 14px;border:1px solid #ffe0b1;border-radius:25px;background:#281c3fef;text-decoration:none}
@@ -304,7 +301,6 @@ header .brand{font-size:23px}.brand .crown{font-size:27px;margin-right:7px}
  #featured{height:clamp(145px,23dvh,172px)}
  #featured h2{font-size:21px}
 }
-@media(prefers-reduced-motion:reduce){#hub-bottom-nav *{transition:none!important}}
 
 /* Refined featured experience glass deck: three cards visible, additional cards swipe horizontally. */
 #featured .featured-icon{display:block;width:100%;max-width:94px;height:63px;overflow:visible;filter:drop-shadow(0 0 8px #a963ffab)}
@@ -421,7 +417,6 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
  #ambient-mobile-mount #ambience{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:auto;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
  #ambient-mobile-mount #ambience>*{border:1px solid #ffdcae66;border-radius:18px;background:#1c1538cc;padding:8px 12px;margin:0}
  #ambient-mobile-mount #ambient-volume{display:none}
- #hub-bottom-nav a[aria-current="page"]{background:#f5c14b26;box-shadow:inset 0 0 0 1px #ffd98a88;color:#ffd98a}
 }
 @media(min-width:801px){
  html[data-hub-view="home"] #ambience{position:fixed;left:max(22px,calc((100vw - 1480px)/2));bottom:34px;z-index:5}
@@ -500,12 +495,11 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
 .featured-dots{grid-column:1/-1;display:flex;justify-content:center;gap:8px;margin-top:10px}
 .featured-dots i{width:8px;height:8px;border-radius:50%;background:#ffffff55}.featured-dots i.on{background:#fff;box-shadow:0 0 8px #fff}
 .featured-toolbar button{border-color:#ffcf86}
-#hub-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:60;margin:0;padding:10px 18px;border-radius:999px;background:#1c1538f2;border:1px solid #ffcf86;color:#fff1de;font-size:14px;box-shadow:0 8px 24px #0008}
+#hub-toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;margin:0;padding:10px 18px;border-radius:999px;background:#1c1538f2;border:1px solid #ffcf86;color:#fff1de;font-size:14px;box-shadow:0 8px 24px #0008}
 #hub-toast[hidden]{display:none}
 @media(min-width:1121px){#featured{max-width:1060px}#featured .featured-track{grid-auto-columns:calc((100% - 55px)/6);gap:11px}#featured .featured-tile{height:156px}}
 @media(min-width:801px) and (max-width:1400px){#featured{margin-left:max(250px,calc((100% - 940px)/2));max-width:min(940px,calc(100% - 262px))}}
 @media(min-width:801px){html[data-hub-view="home"] #ambience{bottom:28px}}
-#hub-bottom-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:800px){
  header .inner{padding:0 8px 0 12px}
  .brand{gap:8px}.brand-crown{width:34px;height:24px}.brand-name{font-size:24px}.brand-sub{font-size:7px}
@@ -590,6 +584,13 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
 #featured .tile-fcr strong{font-size:15px}
 @media(max-width:800px){#featured .tile-fcr strong{font-size:12px}}
 #search-apps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}#search-apps a,#search-apps span{display:flex;align-items:center;min-height:40px;padding:4px 10px;border:1px solid #ffdcae40;border-radius:12px;color:#fff1de;text-decoration:none;font-size:13px}#search-apps a:hover{border-color:#ffd98a}
+/* Short landscape must allow every interactive control to remain reachable. */
+@media (max-width:800px) and (max-height:480px) {
+  html[data-hub-view="home"],html[data-hub-view="home"] body {height:auto;min-height:100dvh;overflow:visible;overscroll-behavior:auto}
+  html[data-hub-view="home"] main {height:auto;min-height:calc(100dvh - 60px);overflow:visible;grid-template-rows:minmax(230px,auto) auto auto auto;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  html[data-hub-view="home"] .hero {height:auto;min-height:230px}
+  #ambient-mobile-mount #ambience {margin-bottom:8px}
+}
 </style>
 <link rel="stylesheet" href="/assets/studio-world.css">
 </head>
@@ -645,7 +646,7 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
 <circle cx="220" cy="183" r="11" fill="#fff1ad" filter="url(#hub-petal-glow)"/>
 </svg>
 <div id="ambience" aria-label="Ambient sound and atmosphere">
-<div class="amb-card glass-world"><div class="amb-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg><span id="amb-label">Ambient Sound</span><button id="ambient-toggle" type="button" aria-pressed="false" aria-labelledby="amb-label"><span class="sr-only">Off</span></button></div>
+<div class="amb-card glass-world"><div class="amb-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg><span id="amb-label">Ambient Sound</span><button id="ambient-toggle" data-ambience-switch type="button" aria-pressed="false" aria-labelledby="amb-label"><span class="sr-only">Off</span></button></div>
 <div class="amb-vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg><input id="ambient-volume" type="range" min="0" max="100" value="40" aria-label="Ambient volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg></div></div>
 <button class="amb-atmo glass-world" id="atmo-cycle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#ffd25e" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="#ffd25e"/></svg><span><small>Current Atmosphere</small><strong id="current-season">Sunset</strong><small id="season-window"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
@@ -681,8 +682,9 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
 </div></section>
 <section id="leaderboards" aria-labelledby="leaderboards-title"><div class="section-heading"><h2 id="leaderboards-title">Leaderboards</h2><p>Real scores only. A game gets a board when it goes live.</p></div><div class="lb-grid"><article class="lb-card" id="sync-leaderboard" aria-labelledby="sync-lb-title"><span class="meta">Live · top rooms by room size</span><h3 id="sync-lb-title">SYNC</h3><p class="lb-status" id="sync-lb-status" role="status">Loading the SYNC board…</p><ol class="lb-list" id="sync-lb-list"></ol><p class="lb-note">Anonymous by design: no names or room codes, only sync %, players, rounds and the day.</p><a class="action" href="https://sync.jussco.company/">Play SYNC and set a score ↗</a></article><article class="lb-card" aria-labelledby="pending-lb-title"><span class="meta">In development</span><h3 id="pending-lb-title">Coming boards</h3><ul class="lb-pending-list"><li class="lb-pending"><a href="#lumora-world">LUMORA</a><span>Preview scores stay local; no public leaderboard yet.</span></li><li class="lb-pending"><a href="#chatquest-world">ChatQuest</a><span>Board opens when ChatQuest goes live.</span></li><li class="lb-pending"><a href="#bipseek-world">Bip &amp; Seek</a><span>Board opens when Bip &amp; Seek goes live.</span></li><li class="lb-pending"><a href="#junglejinx-world">Jungle Jinx</a><span>Board opens when Jungle Jinx goes live.</span></li><li class="lb-pending"><a href="#lastlaugh-world">Last Laugh</a><span>Board opens when Last Laugh goes live.</span></li></ul></article></div></section>
 <section class="notes" id="safety" aria-label="Safety and availability"><h2>Play with care ✨</h2><p>Games with friend chat or younger-player features are only opened publicly after their age, moderation, privacy, and guardian safeguards are verified. A game listing never means its unfinished experience is live.</p></section>
-</main><footer><div class="inner"><span>© 2026 Juss &amp; Co. · Different worlds. One place to discover them.</span><a href="#safety">Play with care</a> <a href="https://jussco.company/">Back to Juss &amp; Co. ↗</a></div></footer><nav id="hub-bottom-nav" aria-label="Juss and Co destinations"><a href="https://jussco.company/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a><a href="https://jussco.company/products.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Products</a><a href="https://jussco.company/services.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Solutions</a><a href="https://jussco.company/work.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l1.5-11-6 4.5L12 4l-4.5 7.5-6-4.5z"/><path d="M4 21h16"/></svg>Our Work</a><a href="https://jussco.company/founder.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4.5-7 8-7s7 2 8 7"/></svg>Founder</a></nav>
+</main><footer><div class="inner"><span>© 2026 Juss &amp; Co. · Different worlds. One place to discover them.</span><a href="#safety">Play with care</a> <a href="https://jussco.company/">Back to Juss &amp; Co. ↗</a></div></footer>
 <script type="module" src="/assets/atmosphere.mjs"></script>
+<script type="module" src="/assets/home-ambience-controls.mjs"></script>
 <script>
 (() => {
   const menu=document.getElementById('mobile-menu');
@@ -846,46 +848,7 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
   document.addEventListener('click',e=>{const b=e.target.closest('.soon');if(!b)return;toast.textContent=b.dataset.soon||'Coming soon.';toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,2600);});
   {const dots=document.getElementById('featured-dots'),tr=document.getElementById('featured-track');for(let i=0;i<4;i++)dots.append(document.createElement('i'));
    const upd=()=>{const max=tr.scrollWidth-tr.clientWidth,k=max>0?Math.round(tr.scrollLeft/max*3):0;[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===k));};tr.addEventListener('scroll',upd,{passive:true});upd();}
-  const vol=document.getElementById('ambient-volume');let gainNode=null;
-  const level=()=>.02*(+vol.value/40);
-  vol.addEventListener('input',()=>{if(gainNode)gainNode.gain.value=level();});
-  const sound=document.getElementById('ambient-toggle');
-  let ctx=null, source=null;
-  async function stop(){
-    try{source?.stop();}catch{}
-    source=null;const prior=ctx;ctx=null;
-    sound.setAttribute('aria-pressed','false');sound.firstChild.textContent='Off';gainNode=null;
-    if(prior)await prior.close().catch(()=>{});
-  }
-  sound.addEventListener('click',async()=>{
-    if(ctx){await stop();return;}
-    if(document.hidden)return;
-    const AudioContext=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContext){sound.firstChild.textContent='Unavailable';return;}
-    let next;
-    try{
-      next=new AudioContext();ctx=next;
-      const buffer=next.createBuffer(1,next.sampleRate*2,next.sampleRate);
-      const samples=buffer.getChannelData(0);
-      for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
-      const src=next.createBufferSource();src.buffer=buffer;src.loop=true;
-      const low=next.createBiquadFilter();low.type='lowpass';low.frequency.value=220;
-      const volume=next.createGain();volume.gain.value=level();gainNode=volume;
-      src.connect(low);low.connect(volume);volume.connect(next.destination);
-      await next.resume();
-      if(ctx!==next)return;
-      if(document.hidden){await stop();return;}
-      src.start();source=src;
-      sound.setAttribute('aria-pressed','true');sound.firstChild.textContent='On';
-    }catch{
-      if(next&&ctx!==next)return;
-      const closing=stop();
-      sound.firstChild.textContent='Unavailable';
-      await closing;
-    }
-  });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return stop();});
-  addEventListener('pagehide',stop);
+
 })();
 </script>
 <script>

@@ -726,17 +726,18 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await page.click('.amb-float');
   st = await engine(); say((await page.getAttribute('.amb-float', 'aria-pressed')) === 'false' && !st.on, `${vp.n}: ambient control turns off`);
   // Remembered "on": a returning visitor whose first gesture is the switch itself turns sound off; it must stay off.
-  await page.evaluate(() => localStorage.setItem('jc-ambience', JSON.stringify({ on: true, vol: 0.4 })));
+  await page.evaluate(() => localStorage.setItem('jc-ambience', JSON.stringify({ on: true, vol: 0.4, expiresAt: Date.now() + 60_000 })));
   await page.goto(url + 'services.html', { waitUntil: 'load' }); await page.locator('.amb-float').waitFor();
   await page.click('.amb-float'); await page.click('.amb-float'); await page.click('h1'); await page.keyboard.press('Tab'); await page.waitForTimeout(200);
   st = await engine(); say(!st.on && (await page.getAttribute('.amb-float', 'aria-pressed')) === 'false', `${vp.n}: sound turned off stays off after later taps`);
-  await page.evaluate(() => localStorage.setItem('jc-ambience', JSON.stringify({ on: true, vol: 0.4 })));
+  await page.evaluate(() => localStorage.setItem('jc-ambience', JSON.stringify({ on: true, vol: 0.4, expiresAt: Date.now() + 60_000 })));
   await page.goto(url + 'services.html', { waitUntil: 'load' }); await page.locator('.amb-float').waitFor();
   st = await engine(); say(!st.on && (await page.getAttribute('.amb-float', 'aria-pressed')) === 'false', `${vp.n}: remembered sound never autoplays on load`);
   await page.click('h1'); await page.waitForFunction(() => document.querySelector('.amb-float').getAttribute('aria-pressed') === 'true', null, { timeout: 3000 }).catch(() => {});
   st = await engine(); say(st.on && (await page.getAttribute('.amb-float', 'aria-pressed')) === 'true', `${vp.n}: remembered sound resumes on the next tap, not before`);
-  await page.goto(url + 'games/index.html', { waitUntil: 'load' }); await page.waitForTimeout(300); await page.click('body', { position: { x: 5, y: 5 } }); await page.waitForTimeout(200);
-  st = await engine(); say(!st.on && (await page.locator('.amb-float').count()) === 0, `${vp.n}: Game Hub keeps its own sound; the shared engine never starts there`);
+  await page.goto(url + 'games/index.html', { waitUntil: 'load' }); await page.locator('.hero h1').click(); await page.waitForFunction(() => document.querySelector('#ambient-toggle').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 });
+  st = await engine(); say(st.on && st.context === 'running' && (await page.locator('.amb-float').count()) === 0, `${vp.n}: Game Hub resumes the shared soundscape without a duplicate control`);
+  await page.click('#ambient-toggle');
   await page.goto(url + 'opportunity-engine.html', { waitUntil: 'load' }); await page.waitForTimeout(300); await page.click('#ambience-toggle'); await page.waitForTimeout(200);
   st = await engine(); say(!st.on && (await page.locator('.amb-float').count()) === 0, `${vp.n}: Opportunity Engine keeps its own ambience; no second soundscape`);
   await page.evaluate(() => localStorage.removeItem('jc-ambience'));
