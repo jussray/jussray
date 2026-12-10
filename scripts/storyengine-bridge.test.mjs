@@ -14,7 +14,7 @@ const health = { status: 'ok', service: 'l99-story-engine', release_sha: release
 const runtime = {
   service: 'l99-story-engine', release_sha: release, runtime_mode: 'production',
   release_sha_source: 'railway-git', state_backend: 'sqlite',
-  persistence_contract: 'explicit-mounted-path', persistence_witness: 'private-witness'
+  persistence_contract: 'explicit-mounted-path', persistence_witness: '123e4567-e89b-42d3-a456-426614174000'
 };
 
 test('Juss & Co cross-links StoryEngine at the single canonical destination without claiming open signup', () => {
@@ -43,7 +43,7 @@ test('published health and runtime identities agree without claiming account rea
     account_auth_verified: false,
     deployment_sha_attested: false
   });
-  assert.equal(JSON.stringify(result).includes('private-witness'), false);
+  assert.equal(JSON.stringify(result).includes('123e4567-e89b-42d3-a456-426614174000'), false);
 });
 
 test('different SHAs, absent SHA, wrong service, development mode and nonpersistent state fail closed', () => {
@@ -54,7 +54,10 @@ test('different SHAs, absent SHA, wrong service, development mode and nonpersist
     [health, { ...runtime, service: 'other-product' }],
     [health, { ...runtime, runtime_mode: 'development' }],
     [health, { ...runtime, state_backend: 'memory' }],
-    [health, { ...runtime, persistence_contract: 'repo-local' }]
+    [health, { ...runtime, persistence_contract: 'repo-local' }],
+    [health, { ...runtime, persistence_witness: undefined }],
+    [health, { ...runtime, persistence_witness: 'not-a-uuid' }],
+    [health, { ...runtime, persistence_witness: '00000000-0000-0000-0000-000000000000' }]
   ]) assert.throws(() => inspectPublicStoryEngine(h, r), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
 });
 
