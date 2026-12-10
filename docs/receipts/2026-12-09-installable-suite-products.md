@@ -27,7 +27,7 @@ whose Repo Reality / exact-head check passes with a complete five-section body.
 
 Each tool was verified installable on its own repo's main by the cyber-installable
 wave (2026-12-09): merged at the full bar, then proven by a clean clone of main —
-`npm install` plus the repo's committed install-smoke script, executed, passing.
+the dependency setup and repository install-smoke script, executed, passing.
 Each repo's main was re-read live on 2026-12-09 for this receipt and still sits
 exactly at its installability merge commit.
 
@@ -39,7 +39,7 @@ exactly at its installability merge commit.
 | Medusa | jussray/medusa | `medusa` | 0.1.0 | #10 | `96c4dcd4b4227448fdcd16658b33f83bdd0d0756` |
 
 All four packages are `private: true`. They are installable from source only
-(clone + `npm install` + `npm link`); no public registry publication is claimed
+(the historical source installation procedure); no public registry publication is claimed
 for any of them, on the page or here.
 
 ## Live-fetch proof of the Products page
