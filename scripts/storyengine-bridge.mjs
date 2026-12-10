@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 export const STORYENGINE_ORIGIN = 'https://storyengine.jussco.company';
 const DESTINATION = STORYENGINE_ORIGIN + '/';
 const SHA = /^[0-9a-f]{40}$/;
+const PERSISTENCE_WITNESS = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function blocked() {
   throw new Error('PUBLIC_STORYENGINE_PROOF_BLOCKED');
@@ -56,7 +57,9 @@ export function inspectPublicStoryEngine(health, runtime) {
       typeof health.release_sha !== 'string' || !SHA.test(health.release_sha) ||
       health.release_sha !== runtime.release_sha || runtime.runtime_mode !== 'production' ||
       runtime.state_backend !== 'sqlite' ||
-      runtime.persistence_contract !== 'explicit-mounted-path') blocked();
+      runtime.persistence_contract !== 'explicit-mounted-path' ||
+      typeof runtime.persistence_witness !== 'string' ||
+      !PERSISTENCE_WITNESS.test(runtime.persistence_witness)) blocked();
   // Do not return the persistence witness, provider configuration, or identity details.
   return {
     state: 'PUBLIC_RUNTIME_READBACK',
