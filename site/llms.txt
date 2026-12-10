@@ -39,5 +39,6 @@ For the repository license and source-code restrictions, see https://github.com/
 - [Chief AI](https://chief.foundercontrolroom.org/) — Standalone founder intelligence and bounded capability planning.
 - [SolContinuity](https://sol.foundercontrolroom.org/evidence.html) — Application-layer infrastructure continuity and resilience tooling.
 - [PromptOS](https://promptos.jussco.company/) — Standalone human-AI instruction governance product.
+- [Se’kret Bip](https://sekretbip.net/) — Privacy-first, age-aware family product for teens and parents. Canonical address is https://sekretbip.net/ (www.sekretbip.net redirects there); the app is served at https://app.sekretbip.net/.
 
 These are product definitions, not live capability or deployment attestations. Existing public-use and licensing terms remain in force.
