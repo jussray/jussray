@@ -1,0 +1,57 @@
+name: Juss & Co StoryEngine public bridge proof
+on:
+  pull_request:
+    paths:
+      - 'scripts/storyengine-bridge.mjs'
+      - 'scripts/storyengine-bridge.test.mjs'
+      - 'site/data/worlds.json'
+      - 'site/data/portfolio.json'
+      - 'site/products.html'
+      - 'site/sites.html'
+      - 'site/portfolio.html'
+      - '.github/workflows/storyengine-bridge-proof.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/storyengine-bridge.mjs'
+      - 'scripts/storyengine-bridge.test.mjs'
+      - 'site/data/worlds.json'
+      - 'site/data/portfolio.json'
+      - 'site/products.html'
+      - 'site/sites.html'
+      - 'site/portfolio.html'
+      - '.github/workflows/storyengine-bridge-proof.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: storyengine-bridge-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source:
+    name: Static link and negative runtime-contract checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Enforce StoryEngine link and fail-closed proof contracts
+        run: node --test scripts/storyengine-bridge.test.mjs
+  public:
+    name: Independent anonymous StoryEngine origin readback
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Read only public health and release identity (not login proof)
+        run: node scripts/storyengine-bridge.mjs --live
