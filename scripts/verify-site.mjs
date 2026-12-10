@@ -331,6 +331,9 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     const res=await page.request.get(url+route);say(res.status()===200,`${vp.n}: ${route} returns 200`);
   }
   await page.goto(url+'products.html',{waitUntil:'load'});
+  const publicProducts = await page.content();
+  say(!/<pre class="install-cmd"|git clone|npm link|npm install|href="https:\/\/github\.com\/jussray\/(?:juss-protect-me(?:-2)?|aegis|sarissa|medusa)(?:[/"#?])/i.test(publicProducts), `${vp.n}: public products omit security-suite installation instructions and direct source links`);
+  say((await page.locator('.install-card').count())===5, `${vp.n}: five security product summaries remain discoverable`);
   say((await page.locator('.feature-card').count())===7,`${vp.n}: all seven featured products on product page`);
   say((await page.locator('.feature-card').filter({has: page.getByRole('heading', {name:'StoryEngine'})}).locator('a.action').getAttribute('href'))==='https://storyengine.jussco.company/',`${vp.n}: StoryEngine product card opens the declared limited-access front door`);
    say((await page.locator('.feature-card a[href="/opportunity-engine.html"]').count())===1,`${vp.n}: Opportunity Engine is a discoverable product route`);
