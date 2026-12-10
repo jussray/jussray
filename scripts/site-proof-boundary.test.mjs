@@ -105,4 +105,6 @@ test('anonymous product page exposes summaries but no security-suite install ins
   assert.doesNotMatch(products, /<pre class="install-cmd"|git clone|npm link|npm install|href="https:\/\/github\.com\/jussray\/(?:juss-protect-me(?:-2)?|aegis|sarissa|medusa)(?:[/"#?])/i);
   assert.equal((products.match(/class="install-card"/g) || []).length, 5);
   assert.match(products, /Paid download access is not yet verified/);
+  const receipt = readFileSync('docs/receipts/2026-12-09-installable-suite-products.md', 'utf8');
+  assert.doesNotMatch(receipt, /npm install|npm link|git clone/i);
 });
