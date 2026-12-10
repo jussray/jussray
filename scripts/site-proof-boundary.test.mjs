@@ -98,3 +98,11 @@ test('homepage and Games browser proof runs once per PR head without production 
   const release = readFileSync('.github/workflows/public-evidence-release.yml','utf8');
   assert.match(release, /workflow_run\.head_branch == 'main'/);
 });
+
+
+test('anonymous product page exposes summaries but no security-suite install instructions or direct repository links', () => {
+  const products = readFileSync('site/products.html', 'utf8');
+  assert.doesNotMatch(products, /<pre class="install-cmd"|git clone|npm link|npm install|href="https:\/\/github\.com\/jussray\/(?:juss-protect-me(?:-2)?|aegis|sarissa|medusa)(?:[/"#?])/i);
+  assert.equal((products.match(/class="install-card"/g) || []).length, 5);
+  assert.match(products, /Paid download access is not yet verified/);
+});
