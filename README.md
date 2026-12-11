@@ -30,7 +30,7 @@ My work sits where product judgment meets engineering: **human-centered products
 | [Se’kret Bip](https://sekretbip.net/) | Privacy-first teen/family product for emotional growth, self-expression, and intentional family support; [public source](https://github.com/jussray/Sekret-Bip) | **Public preview accessible; member flows not independently verified** |
 | [Founder Control Room (FCR)](https://foundercontrolroom.org/) | Standalone founder operating platform for governed actions, approvals, evidence, release control, and rollback; [public source](https://github.com/jussray/founder-control-room) | **Public front door accessible; private workspace remains gated** |
 | [Chief AI](https://github.com/jussray/chief-ai-machine) | Standalone founder-intelligence system for portable company knowledge, reasoning, synthesis, and bounded Chief-owned capabilities; peers with FCR and PromptOS | **In progress; public source available** |
-| [PromptOS public overview](https://foundercontrolroom.org/#promptos) | Independent prompt, skill, instruction, and mission operating system; the source repository remains private | **Building; public overview available** |
+| [PromptOS](https://github.com/jussray/promptos) | Independent prompt, skill, instruction, and mission operating system; [public overview](https://foundercontrolroom.org/#promptos) | **Public source available; deployed account access not independently verified** |
 | [StoryEngine / L99](https://github.com/jussray/StoryEngine) | Creator system for writing, creating, preparing, publishing, and selling work with provenance, recovery, and release controls | **Building** |
 | [Juss Beautiful Hair](https://jussbeautifulhair.com/) | Independent commerce storefront with a Stripe-first checkout direction; [public source](https://github.com/jussray/jussbeautifulhair-site) | **Live checkout not verified in this audit** |
 | [SYNC Party](https://sync.jussco.company/) | Standalone real-time party game; [public source](https://github.com/jussray/sync-party-game) | **Public game page accessible; multiplayer round not verified in this audit** |
@@ -38,13 +38,13 @@ My work sits where product judgment meets engineering: **human-centered products
 
 These are separate products and systems. I do not present one project’s capability as another project’s feature unless the integration is actually implemented and verified.
 
-## Juss & Co outcome showcase (feature branch)
+## Juss & Co outcome showcase
 
 The parent-company website at [jussco.company](https://jussco.company) is being extended with **The Outcome Edit**, a brand-preserving showcase for independently verified achievements across the portfolio. Each project retains its own brand, original publication, and source attribution. The parent-company feature is a separate distribution destination, not a claim that projects have merged.
 
-**Current state:** implemented on the `feature/approved-outcome-showcase` branch only. It is **not verified as deployed**. The public feed at `site/data/approved-stories.json` starts empty; no customer stories or testimonials have been published through this feature.
+**Source state (2026-12-11 audit):** The public-only feed and its publication gate are present on main. The inspected feed contains zero stories; this does not establish live publication or deployment. **Production readback remains unverified.**
 
-The feed is checked by `scripts/verify-approved-stories.mjs` in `.github/workflows/site-proof.yml`, and `scripts/verify-site.mjs` contains browser regression cases. These checks are committed, **not yet reported as passing at the exact feature head**. **Publication lock active:** the CI validator requires an empty story feed until trusted consent and revocation controls are verified. A source-file approval flag is not authenticated consent. Real-person content must not enter the public feed until the approval source, revocation/removal process, and publication readback are verified. Operational status and evidence continue to live in `site/data/worlds.json`.
+The feed is checked by `scripts/verify-approved-stories.mjs` in `.github/workflows/site-proof.yml`, and `scripts/verify-site.mjs` contains browser regression cases. The [main-branch site browser proof](https://github.com/jussray/jussray/actions/runs/48619840391) passed the public outcome approval gate and local Chromium source checks at `2cb1d65a20b8bede4b0bb24cd8a7126ba56fe0b9`. These source checks do not establish the deployed feed's state. **Publication lock active:** the CI validator requires an empty story feed until trusted consent and revocation controls are verified. A source-file approval flag is not authenticated consent. Real-person content must not enter the public feed until the approval source, revocation/removal process, and publication readback are verified. Operational status and evidence continue to live in `site/data/worlds.json`.
 
 ## Product ecosystem
 
@@ -62,6 +62,18 @@ The feed is checked by `scripts/verify-approved-stories.mjs` in `.github/workflo
 | Juss Beautiful Hair | Digital commerce |
 
 These descriptions identify product focus, not independently verified runtime capabilities.
+
+## Production readiness — observed 2026-12-11
+
+This dated receipt distinguishes source and CI evidence from production authority, deployed commit identity, live browser journeys, and rollback verification. It is not a live status feed or a launch claim.
+
+| Scope | Observed evidence | Production status |
+|---|---|---|
+| Juss & Co | [Site browser/source checks passed](https://github.com/jussray/jussray/actions/runs/48619840391); [provider readback failed](https://github.com/jussray/jussray/actions/runs/48619840408) | Exact deployed release unverified |
+| Founder Control Room | [Main release provenance failed](https://github.com/jussray/founder-control-room/actions/runs/48750429752) | Release verification outstanding |
+| PromptOS | [Authentication candidate's GitHub App Tests passed](https://github.com/jussray/promptos/actions/runs/48766507729) | Candidate only; full CI and deployed authentication unverified |
+
+Readiness is counted only when all applicable release gates have current evidence. A missing, skipped or failed gate cannot count as verified. Current provider evidence supersedes this historical snapshot; see the public source and workflow links for subsequent results.
 
 ## What I build
 
