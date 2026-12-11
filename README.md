@@ -69,10 +69,10 @@ This dated receipt distinguishes source and CI evidence from production authorit
 
 | Scope | Observed evidence | Production status |
 |---|---|---|
-| Juss & Co | [Site browser/source checks passed](https://github.com/jussray/jussray/actions/runs/48619840391); [provider readback failed](https://github.com/jussray/jussray/actions/runs/48619840408) | Exact deployed release unverified |
+| Juss & Co | [Site browser/source checks passed](https://github.com/jussray/jussray/actions/runs/48619840391); [Browser Rendering readback failed](https://github.com/jussray/jussray/actions/runs/48619840408). Independent Cloudflare deployment metadata showed Worker version `7b047de3-d589-4694-befa-522a6acff79e` at 100% traffic on 2026-12-11. | Active version observed; exact deployed GitHub SHA and live browser readback remain unverified |
 | Founder Control Room | [Main release provenance failed](https://github.com/jussray/founder-control-room/actions/runs/48750429752) | Release verification outstanding |
 | PromptOS | [Authentication candidate's GitHub App Tests passed](https://github.com/jussray/promptos/actions/runs/48766507729) | Candidate only; full CI and deployed authentication unverified |
-| Chief AI | [Cloudflare deployment and production Prompt Remix verification passed](https://github.com/jussray/chief-ai-machine/actions/runs/48874549764) at `2b50394c007ffc3673ba09aca8228e377909c47d` | Exact-commit deployment and Prompt Remix journey verified by hosted workflow; full product release gates remain outstanding |
+| Chief AI | [Cloudflare deployment and production Prompt Remix verification passed](https://github.com/jussray/chief-ai-machine/actions/runs/48874549764) at `2b50394c007ffc3673ba09aca8228e377909c47d` | Exact-commit deployment and Prompt Remix journey verified by hosted workflow; independently observed matching Worker version `c5c34c30-c3b6-4514-92d7-bacdca170dc9` at 100% traffic. Full product release gates remain outstanding |
 
 Readiness is counted only when all applicable release gates have current evidence. A missing, skipped or failed gate cannot count as verified. Current provider evidence supersedes this historical snapshot; see the public source and workflow links for subsequent results.
 
