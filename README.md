@@ -72,6 +72,7 @@ This dated receipt distinguishes source and CI evidence from production authorit
 | Juss & Co | [Site browser/source checks passed](https://github.com/jussray/jussray/actions/runs/48619840391); [provider readback failed](https://github.com/jussray/jussray/actions/runs/48619840408) | Exact deployed release unverified |
 | Founder Control Room | [Main release provenance failed](https://github.com/jussray/founder-control-room/actions/runs/48750429752) | Release verification outstanding |
 | PromptOS | [Authentication candidate's GitHub App Tests passed](https://github.com/jussray/promptos/actions/runs/48766507729) | Candidate only; full CI and deployed authentication unverified |
+| Chief AI | [Cloudflare deployment and production Prompt Remix verification passed](https://github.com/jussray/chief-ai-machine/actions/runs/48874549764) at `2b50394c007ffc3673ba09aca8228e377909c47d` | Exact-commit deployment and Prompt Remix journey verified by hosted workflow; full product release gates remain outstanding |
 
 Readiness is counted only when all applicable release gates have current evidence. A missing, skipped or failed gate cannot count as verified. Current provider evidence supersedes this historical snapshot; see the public source and workflow links for subsequent results.
 
