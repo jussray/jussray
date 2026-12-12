@@ -99,6 +99,8 @@ export function ecosystemEntries(worlds = [], projects = [], includeGames = fals
 const CLOUDFLARE_FRONT_DOORS = new Map([
   ["Se'kret Bip", 'https://sekretbip.net/'],
   ['Founder Control Room', 'https://foundercontrolroom.org/'],
+  // Chief public welcome observed separately on 2026-12-11; private routes remain distinct.
+  ['Chief AI', 'https://chief.jussco.company/'],
   ['Juss Beautiful Hair', 'https://jussbeautifulhair.com/'],
   ['JussPay', 'https://jusspay.jussco.company/'],
   ['StoryEngine', 'https://storyengine.jussco.company/'],
