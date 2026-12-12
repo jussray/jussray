@@ -391,3 +391,46 @@ test('founder rerun: malformed current head fails',()=>assert.notEqual(executeFo
 test('founder rerun: malformed run ID fails',()=>assert.notEqual(executeFounderRerun({runValue:'invalid'}).status,0));
 test('founder rerun: failed PR read fails',()=>assert.notEqual(executeFounderRerun({apiStatus:'1'}).status,0));
 test('founder rerun: accepted rerun succeeds without claiming review passed',()=>{const r=executeFounderRerun();assert.equal(r.status,0);assert.match(r.stdout,/outcome pending/);});
+
+ 
+// Re-read the exact head immediately before dispatch. Only fixture files and stub
+// responses are used; the approval event and native review policy are unchanged.
+import {mkdtempSync as mkRerunTemp,existsSync as rerunExists,rmSync as rmRerunTemp} from 'node:fs';
+import {tmpdir as rerunTmpdir} from 'node:os';
+import {join as rerunJoin} from 'node:path';
+function executeRerunRace({secondHead='a'.repeat(40),runId='123',secondStatus='0'}={}) {
+  const dir=mkRerunTemp(rerunJoin(rerunTmpdir(),'founder-rerun-'));
+  const state=rerunJoin(dir,'state'),dispatched=rerunJoin(dir,'dispatch');
+  const stub=[
+    'gh() {',
+    '  if [[ "$1" == api ]]; then',
+    '    if [[ "$2" == */pulls/7 ]]; then',
+    '      if [[ -f "$STATE" ]]; then printf "%s\\n" "$SECOND_HEAD"; return "$SECOND_STATUS"; fi',
+    '      touch "$STATE"; printf "%s\\n" "$FIRST_HEAD"; return 0',
+    '    fi',
+    '    printf "%s\\n" "$RUN_ID"; return 0',
+    '  fi',
+    '  if [[ "$1" == run && "$2" == rerun ]]; then touch "$DISPATCH"; return 0; fi',
+    '  return 99',
+    '}',
+    ''
+  ].join('\n');
+  try {
+    const r=spawnFounderRerun('bash',['-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',STATE:state,DISPATCH:dispatched,FIRST_HEAD:'a'.repeat(40),SECOND_HEAD:secondHead,SECOND_STATUS:secondStatus,RUN_ID:runId}});
+    return {status:r.status,dispatched:rerunExists(dispatched)};
+  } finally {rmRerunTemp(dir,{recursive:true,force:true});}
+}
+for (const [name,fixture,allowed] of [
+  ['stable head',{},true],
+  ['moved head',{secondHead:'b'.repeat(40)},false],
+  ['invalid second head',{secondHead:'invalid'},false],
+  ['failed second read',{secondStatus:'1'},false],
+  ['zero run ID',{runId:'0'},false],
+  ['missing run ID',{runId:''},false],
+]) {
+  test('founder rerun race: '+name,()=>{
+    const result=executeRerunRace(fixture);
+    assert.equal(result.status===0,allowed);
+    assert.equal(result.dispatched,allowed);
+  });
+}

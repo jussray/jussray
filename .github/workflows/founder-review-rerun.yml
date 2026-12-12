@@ -27,6 +27,8 @@ jobs:
           head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
           if [[ ! "$head" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::Invalid current PR head"; exit 1; fi
           run=$(gh api "repos/$REPO/actions/workflows/independent-review-evidence.yml/runs?event=pull_request&head_sha=$head&per_page=1" --jq '.workflow_runs[0].id // empty')
-          if [[ ! "$run" =~ ^[0-9]+$ ]]; then echo "::error::No valid review-gate run found for $head"; exit 1; fi
+          if [[ ! "$run" =~ ^[1-9][0-9]*$ ]]; then echo "::error::No valid review-gate run found for $head"; exit 1; fi
+          current_head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          if [[ "$current_head" != "$head" ]]; then echo "::error::PR head changed before review-gate rerun"; exit 1; fi
           gh run rerun "$run" -R "$REPO"
           echo "Review-gate rerun accepted for $head; outcome pending."
