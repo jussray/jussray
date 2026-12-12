@@ -354,7 +354,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
 {
   const home = readFileSync(join(ROOT, 'universe.html'), 'utf8');
   const required = [
-    'https://chief.foundercontrolroom.org',
+    'https://chief.jussco.company/',
     'https://sync.jussco.company/',
     'https://compass.jussco.company/',
     'https://exactmatch.jussco.company/',
