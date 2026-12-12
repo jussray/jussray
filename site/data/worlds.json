@@ -71,10 +71,11 @@
       "st": "progress",
       "label": "In progress",
       "link": {
-        "text": "Follow the build",
-        "url": "https://github.com/jussray/chief-ai-machine"
+        "text": "Open Chief public welcome",
+        "url": "https://chief.jussco.company/"
       },
       "contact": {
+        "site": "https://chief.jussco.company/",
         "github": "https://github.com/jussray/chief-ai-machine",
         "email": "support@jussco.company"
       },

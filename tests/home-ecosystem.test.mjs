@@ -130,3 +130,19 @@ test('game opt-in does not change the original portfolio-only behavior', () => {
   const worlds=[{name:'Sync Party',label:'Legacy',st:'building',link:{url:'https://wrong.example/'}}];
   assert.deepEqual(ecosystemEntries(worlds,[]),worlds);
 });
+
+
+test('Chief welcome opens directly without upgrading readiness or trusting other routes', () => {
+  const {worlds}=read('worlds');
+  const entry=worlds.find(w=>w.name==='Chief AI');
+  const chief='https://chief.jussco.company/';
+  assert.deepEqual(ecosystemDestination(entry),{url:chief,text:'Visit public site'});
+  assert.equal(entry.st,'progress');
+  assert.equal(entry.label,'In progress');
+  for(const [name,url] of [['Chief AI','https://chief.foundercontrolroom.org/'],['Chief AI','https://github.com/jussray/chief-ai-machine'],['Chief AI',chief+'?override=1'],['Chief AI','http://chief.jussco.company/'],['Chief AI',chief+'private'],['Founder Control Room',chief]]) {
+    assert.equal(ecosystemDestination({name,link:{url}}).url,'/portfolio.html#map-title');
+  }
+  const universe=readFileSync(new URL('../site/universe.html',import.meta.url),'utf8');
+  assert.ok(universe.includes('<h3>Chief AI</h3><p>Standalone AI workspace</p><a href="'+chief+'"'));
+  assert.ok(universe.includes('link:["Open Chief public welcome","'+chief+'"]}'));
+});

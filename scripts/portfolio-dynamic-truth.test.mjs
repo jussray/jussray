@@ -174,3 +174,23 @@ test('FCR identity projection keeps SYNC editions nested and does not promote re
   const html=read('site/portfolio.html');
   assert.match(html,/data-slug="truth-weaver"[^]*?Published build[^]*?<span class="tag">active<\/span>/);
 });
+
+test('Chief public welcome is linked consistently without promoting readiness',()=>{
+  const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
+  const portfolio=JSON.parse(read('site/data/portfolio.json')).projects;
+  const world=worlds.find(w=>w.name==='Chief AI');
+  const project=portfolio.find(p=>p.slug==='chief-ai-machine');
+  assert.ok(world&&project);
+  assert.equal(world.link.url,'https://chief.jussco.company/');
+  assert.equal(world.contact.site,world.link.url);
+  assert.equal(world.contact.github,'https://github.com/jussray/chief-ai-machine');
+  assert.equal(world.st,'progress');
+  assert.equal(world.label,'In progress');
+  assert.equal(project.publicLabel,world.label);
+  assert.equal(project.link,world.link.url);
+  const html=read('site/portfolio.html');
+  const start=html.indexOf('data-slug="chief-ai-machine"');
+  assert.ok(start>0);
+  const card=html.slice(start,html.indexOf('</article>',start));
+  assert.ok(card.includes('href="https://chief.jussco.company/"'));
+});
