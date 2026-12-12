@@ -373,3 +373,21 @@ test('an unrelated strict rule does not make a lax systematic rule strict',()=>{
   unrelated.rules[0].parameters.required_status_checks=[{context:'unrelated',integration_id:15368}];
   assert.equal(rulesetDecision([rule,unrelated]).ok,false);
 });
+
+
+// Exercise the actual workflow shell with a deterministic gh stub; no real API writes.
+import {readFileSync as readFounderRerunWorkflow} from 'node:fs';
+import {spawnSync as spawnFounderRerun} from 'node:child_process';
+const founderRerunSource=readFounderRerunWorkflow(new URL('../.github/workflows/founder-review-rerun.yml',import.meta.url),'utf8');
+const founderRerunShell=founderRerunSource.match(/^\s{8}run: \|\r?\n((?: {10}[^\n]*\n?)+)/m)?.[1]?.replace(/^ {10}/gm,'');
+assert.ok(founderRerunShell,'Missing founder review rerun shell');
+function executeFounderRerun({headValue='a'.repeat(40),runValue='123',rerunStatus='0',apiStatus='0'}={}) {
+  const stub='gh() { if [[ "$1" == api ]]; then if [[ "$2" == */pulls/7 ]]; then printf "%s\\n" "$HEAD_VALUE"; return "$API_STATUS"; fi; printf "%s\\n" "$RUN_VALUE"; return 0; fi; if [[ "$1" == run && "$2" == rerun && "$3" == 123 ]]; then return "$RERUN_STATUS"; fi; return 99; }\n';
+  return spawnFounderRerun('bash',['-e','-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',HEAD_VALUE:headValue,RUN_VALUE:runValue,RERUN_STATUS:rerunStatus,API_STATUS:apiStatus}});
+}
+test('founder rerun: missing exact-head run fails',()=>assert.notEqual(executeFounderRerun({runValue:''}).status,0));
+test('founder rerun: provider rerun rejection fails',()=>assert.notEqual(executeFounderRerun({rerunStatus:'1'}).status,0));
+test('founder rerun: malformed current head fails',()=>assert.notEqual(executeFounderRerun({headValue:'invalid'}).status,0));
+test('founder rerun: malformed run ID fails',()=>assert.notEqual(executeFounderRerun({runValue:'invalid'}).status,0));
+test('founder rerun: failed PR read fails',()=>assert.notEqual(executeFounderRerun({apiStatus:'1'}).status,0));
+test('founder rerun: accepted rerun succeeds without claiming review passed',()=>{const r=executeFounderRerun();assert.equal(r.status,0);assert.match(r.stdout,/outcome pending/);});
