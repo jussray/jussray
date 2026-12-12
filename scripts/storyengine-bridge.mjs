@@ -51,7 +51,8 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   return { state: 'SOURCE_LINK_PRESENT_LIMITED_ACCESS', origin: STORYENGINE_ORIGIN, releaseVerified: false };
 }
 
-export function inspectPublicStoryEngine(health, runtime) {
+export function inspectPublicStoryEngine(health, runtime, { expectedReleaseSha } = {}) {
+  if (expectedReleaseSha !== undefined && (typeof expectedReleaseSha !== 'string' || !SHA.test(expectedReleaseSha) || health?.release_sha !== expectedReleaseSha)) blocked();
   if (!health || !runtime || health.status !== 'ok' ||
       health.service !== 'l99-story-engine' || runtime.service !== 'l99-story-engine' ||
       typeof health.release_sha !== 'string' || !SHA.test(health.release_sha) ||
@@ -68,7 +69,8 @@ export function inspectPublicStoryEngine(health, runtime) {
     service: 'l99-story-engine',
     state_backend: 'sqlite',
     account_auth_verified: false,
-    deployment_sha_attested: false
+    deployment_sha_attested: false,
+    ...(expectedReleaseSha === undefined ? {} : { expected_release_sha_match: true })
   };
 }
 
@@ -88,18 +90,18 @@ async function publicJson(path, fetchImpl, timeoutMs) {
   try { return await response.json(); } catch { blocked(); }
 }
 
-export async function probePublicStoryEngine({ fetchImpl = globalThis.fetch, timeoutMs = 12000 } = {}) {
+export async function probePublicStoryEngine({ fetchImpl = globalThis.fetch, timeoutMs = 12000, expectedReleaseSha } = {}) {
   if (typeof fetchImpl !== 'function' || !Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) blocked();
   const [health, runtime] = await Promise.all([
     publicJson('/healthz', fetchImpl, timeoutMs),
     publicJson('/runtime-identity', fetchImpl, timeoutMs)
   ]);
-  return inspectPublicStoryEngine(health, runtime);
+  return inspectPublicStoryEngine(health, runtime, { expectedReleaseSha });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv.length !== 3 || process.argv[2] !== '--live') blocked();
-  probePublicStoryEngine()
+  probePublicStoryEngine({ expectedReleaseSha: process.env.EXPECTED_STORYENGINE_SHA || undefined })
     .then(result => console.log(JSON.stringify(result)))
     .catch(() => { console.error('PUBLIC_STORYENGINE_PROOF_BLOCKED'); process.exitCode = 1; });
 }
