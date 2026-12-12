@@ -103,3 +103,24 @@ test('HTTP 200 challenge HTML, redirects and mismatched observed host are not pu
       /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
   }
 });
+
+
+test('an explicit expected release must match both public identities; it is not provider attestation', () => {
+  const result = inspectPublicStoryEngine(health, runtime, { expectedReleaseSha: release });
+  assert.equal(result.expected_release_sha_match, true);
+  assert.equal(result.deployment_sha_attested, false);
+  assert.equal(result.account_auth_verified, false);
+  assert.throws(() => inspectPublicStoryEngine(health, runtime, { expectedReleaseSha: 'b'.repeat(40) }), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
+  assert.throws(() => inspectPublicStoryEngine(health, runtime, { expectedReleaseSha: 'main' }), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
+});
+
+test('a pinned release mismatch fails the live bridge even when both endpoints agree', async () => {
+  await assert.rejects(() => probePublicStoryEngine({
+    expectedReleaseSha: 'b'.repeat(40),
+    fetchImpl: async url => {
+      const result = Response.json(url.endsWith('/healthz') ? health : runtime);
+      Object.defineProperty(result, 'url', { value: url });
+      return result;
+    }
+  }), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
+});
