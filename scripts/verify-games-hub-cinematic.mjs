@@ -49,7 +49,7 @@ try {
     assert.deepEqual(await page.locator('#game-hub-center a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['#games','#sync-world'],'Game Hub Center links only to real destinations');
     assert.equal(await page.locator('#game-hub-center button.soon').count(),4,'Tournaments, Events, Creator Zone and Rewards are shown as coming soon, not as live features');
     assert.equal(await page.locator('#featured .tile-storyengine a, a.tile-storyengine').count(),0,'StoryEngine has no public product link until its front door is live');
-    assert.deepEqual(await page.locator('a.tile-fcr, a.tile-promptos').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['https://foundercontrolroom.org','https://www.promptos.jussco.company'],'FCR and PromptOS use their founder-declared links from worlds.json');
+    assert.deepEqual(await page.locator('a.tile-fcr, a.tile-promptos').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['https://foundercontrolroom.org','https://promptos.jussco.company'],'FCR and PromptOS use their founder-declared links from worlds.json');
     await page.waitForFunction(()=>document.documentElement.dataset.renderedTod==='day');
     assert.equal(await page.locator('#current-season').textContent(),'Daylight','standalone hub opens on visitor-local daylight');
     await page.locator('#library-btn').click();
