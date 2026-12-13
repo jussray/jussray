@@ -689,7 +689,7 @@
       "name": "JussPay",
       "repo": "jussray/JussPay",
       "st": "progress",
-      "label": "Design preview · payments unverified",
+      "label": "Backend deployed · payments disabled",
       "link": {
         "text": "Open the JussPay preview",
         "url": "https://jusspay.jussco.company/"
