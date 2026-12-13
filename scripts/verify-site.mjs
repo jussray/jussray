@@ -182,10 +182,14 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     originalQuoteBounds && settledQuoteBounds &&
     initialQuote==='Build what you wish existed. Then hold the door open.' &&
     (await currentQuote.innerText())===initialQuote &&
-    (await quoteWindow.locator('button').count())===0 &&
+    (await quoteWindow.locator('button').count())===2 &&
     originalQuoteBounds.height===settledQuoteBounds.height &&
     settledQuoteBounds.x>=0 && settledQuoteBounds.x+settledQuoteBounds.width<=vp.w+1,
-    `${vp.n}: one readable quote stays fixed, with no rotation controls`);
+    `${vp.n}: one readable quote stays fixed until manually changed`);
+  await quoteWindow.locator('.waterfront-quote-next').click();
+  say((await currentQuote.innerText())!==initialQuote, `${vp.n}: next quote changes real text`);
+  await quoteWindow.locator('.waterfront-quote-prev').click();
+  say((await currentQuote.innerText())===initialQuote, `${vp.n}: previous quote restores original text`);
   if (vp.n === 'mobile') await quoteToggle.click();
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   // The single foundation retains light glass without a competing moving panel.
@@ -253,13 +257,18 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
       'mobile: the compact ecosystem foundation is visible without scrolling');
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
+  say(await page.locator('.waterfront-hero').isVisible() && await page.locator('.waterfront-repo').getAttribute('href')==='https://github.com/jussray/jussray', `${vp.n}: waterfront hero and repository link are real controls`);
+  await page.locator('.waterfront-clear').click();
+  say(await page.locator('main').evaluate(e=>e.inert) && await page.locator('.waterfront-clear').getAttribute('aria-pressed')==='true',`${vp.n}: scenery mode preserves artwork and makes hidden controls inert`);
+  await page.locator('.waterfront-clear').click();
+  say(!(await page.locator('main').evaluate(e=>e.inert)),`${vp.n}: scenery mode restores the original controls`);
   const perView=await page.evaluate(()=>{const t=document.querySelector('#ecoTrack');const r=t.getBoundingClientRect();return [...t.querySelectorAll('.eco-tile')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length});
-  say(vp.n==='mobile'?perView>=2&&perView<=3:perView===9,`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
+  say(vp.n==='mobile'?perView>=2&&perView<=3:perView===5,`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
   const leadingTile=page.locator('#ecoTrack .eco-tile a').first();
   const statusText=await leadingTile.locator('small').textContent();
   say((await leadingTile.getAttribute('aria-label')).includes(statusText) &&
-    await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='0'),
-    `${vp.n}: honest status stays accessible without adding default text clutter`);
+    await leadingTile.locator('small').evaluate((el,mobile)=>getComputedStyle(el).opacity===(mobile?'0':'1'), vp.n==='mobile'),
+    `${vp.n}: honest status remains accessible in the responsive presentation`);
   await leadingTile.hover();
   say(await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='1'),
     `${vp.n}: honest status is visible when inspecting a tile`);
@@ -271,17 +280,17 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     const quote=await page.locator('.founder-quote').boundingBox();
     const nav=await page.locator('#site-navigation').boundingBox();
     const mark=await page.locator('.scene-home-mark').boundingBox();
-    say(quote && quote.x + quote.width / 2 > vp.w * .8 && quote.x+quote.width<=vp.w+1,
-      'desktop: real quote window is contained in the visible right wall');
+    say(quote && quote.x < vp.w*.25 && quote.y>vp.h*.7 && quote.x+quote.width<=vp.w+1,
+      'desktop: real quote remains in the approved waterfront ribbon');
     say(nav && Math.abs(nav.x+nav.width/2-vp.w/2)<=2 && mark && mark.x<vp.w*.1,
       'desktop: center navigation and left home marker stay in their assigned positions');
-    say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,'desktop: ecosystem platform centered');
+    say(bandBox&&bandBox.x+bandBox.width/2<vp.w/2,'desktop: waterfront carousel leaves room for the mermaid');
     say(await page.evaluate(()=>{
       const layer=document.querySelector('.sky-'+document.documentElement.dataset.renderedTod).getBoundingClientRect();
       const base=document.querySelector('.scene-ecosystem').getBoundingClientRect();
-      return Math.abs(base.width/layer.width-.67)<.018 &&
-        Math.abs((base.top-layer.top)/layer.height-.681)<.018 &&
-        Math.abs((base.bottom-layer.top)/layer.height-.916)<.032;
+      return Math.abs(base.width/layer.width-.68)<.018 &&
+        Math.abs((base.top-layer.top)/layer.height-.567)<.018 &&
+        (base.bottom-layer.top)/layer.height<.83;
     }),'desktop: plinth sits below the fountain with bottom margin within the fitted painting');
     const home=page.locator('#site-navigation a[aria-current="page"]');
     say(await home.count()===1 && await home.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')),
