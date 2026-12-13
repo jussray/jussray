@@ -196,15 +196,23 @@ test('Chief public welcome is linked consistently without promoting readiness',(
 });
 
 
-test('PromptOS links use the Cloudflare canonical public hostname', () => {
+test('PromptOS public surfaces use the Cloudflare canonical hostname and bounded live status', () => {
   const worlds = JSON.parse(read('site/data/worlds.json')).worlds;
   const portfolio = JSON.parse(read('site/data/portfolio.json')).projects;
+  const sites = read('site/sites.html');
+  const games = read('site/games/index.html');
   const world = worlds.find(item => item.name === 'PromptOS');
   const project = portfolio.find(item => item.name === 'PromptOS');
   assert.ok(world && project, 'both public registries must include PromptOS');
+  assert.equal(world.st, 'building');
+  assert.equal(world.label, 'Public welcome live · guest-only');
+  assert.equal(project.publicLabel, world.label);
   assert.equal(world.link?.url, 'https://promptos.jussco.company');
   assert.equal(project.link, 'https://promptos.jussco.company');
-  assert.doesNotMatch(JSON.stringify({world, project}), /https:\/\/www\.promptos\.jussco\.company/);
+  assert.match(sites, /href="https:\/\/promptos\.jussco\.company"[^>]*><strong>PromptOS<\/strong><span>Public welcome live · guest-only<\/span>/);
+  assert.match(games, /tile-promptos" href="https:\/\/promptos\.jussco\.company"/);
+  assert.match(games, /<strong>PromptOS<\/strong><small>Public welcome live · guest-only<\/small>/);
+  assert.doesNotMatch(JSON.stringify({world, project, sites, games}), /https:\/\/www\.promptos\.jussco\.company/);
 });
 
 
