@@ -13,13 +13,13 @@
       "kind": "standalone_os",
       "public": true,
       "status": "published",
-      "label": "Published legal research · Paid tools in preparation",
+      "label": "Free notice explainer live · Lawyer Case Prep on hold",
       "publicUrl": "https://truthweaver.jussco.company",
-      "role": "Independent legal-navigation and notice-research product. Helps people organize legal questions, jurisdiction, official-source research, dates and uncertainty. Not legal advice; paid reports remain in preparation.",
+      "role": "Independent legal-navigation and notice-research product. Helps people organize legal questions, jurisdiction, official-source research, dates and uncertainty. Free upload-to-explainer after sign-in; guides, templates and courses are being prepared; Case Prep organizes intake for a lawyer the user chooses, while lawyer listings, session requests and payments stay on hold. Not legal advice.",
       "builder": {
         "provider": "Lovable",
         "projectId": "8ef43cd3-8d93-4494-a685-59ce0f795614",
-        "latestCommit": "3878af5fab35a4d486df9625f6eaff8f20c0dceb",
+        "latestCommit": "fd5e630907fa00b0298faaaa4ffbfe92d53e9609",
         "published": true,
         "preview": "https://id-preview--8ef43cd3-8d93-4494-a685-59ce0f795614.lovable.app"
       },
