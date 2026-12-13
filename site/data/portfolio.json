@@ -28,7 +28,9 @@
     "ayure",
     "solwealth",
     "moodboard",
-    "visual-makeover"
+    "visual-makeover",
+    "gridproof",
+    "watertruth"
   ],
   "featuredWorldOverlays": [
     {
@@ -66,6 +68,24 @@
       "publicLabel": "Opening soon",
       "role": "Consent-first website redesign studio",
       "description": "Explore website redesigns from real page evidence and create reviewable makeover proposals.",
+      "source": "site/data/worlds.json",
+      "canonicalIdentity": false
+    },
+    {
+      "slug": "gridproof",
+      "name": "GRIDPROOF",
+      "publicLabel": "Research prototype · release pending",
+      "role": "Electrical-grid evidence review",
+      "description": "Review simulated grid commitments and evidence integrity. No live infrastructure control, compliance certification or payment availability.",
+      "source": "site/data/worlds.json",
+      "canonicalIdentity": false
+    },
+    {
+      "slug": "watertruth",
+      "name": "WaterTruth",
+      "publicLabel": "Research prototype · release pending",
+      "role": "Water-system evidence review",
+      "description": "A software-only shadow review of water-system evidence. No physical actuation, water-safety certification or payment availability.",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
     }

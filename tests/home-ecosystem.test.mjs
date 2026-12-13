@@ -167,3 +167,27 @@ test('PromptOS carousel links to the canonical public hostname, not legacy or ar
     assert.equal(ecosystemDestination({name,link:{url}}).url,'/portfolio.html#map-title');
   }
 });
+
+test('GRIDPROOF and WaterTruth research cards stay distinct and non-authorizing', () => {
+  const {worlds}=read('worlds'), {projects,featuredWorlds,featuredWorldOverlays}=read('portfolio');
+  const entries=ecosystemEntries(worlds,projects);
+  const html=readFileSync(new URL('../site/portfolio.html',import.meta.url),'utf8');
+  for(const [name,slug] of [['GRIDPROOF','gridproof'],['WaterTruth','watertruth']]) {
+    const matches=entries.filter(e=>e.name===name);
+    assert.equal(matches.length,1);
+    const entry=matches[0], overlay=featuredWorldOverlays.find(e=>e.slug===slug);
+    assert.equal(entry.st,'building');
+    assert.equal(entry.label,'Research prototype · release pending');
+    assert.equal(overlay.publicLabel,entry.label);
+    assert.equal(overlay.canonicalIdentity,false);
+    assert.ok(featuredWorlds.includes(slug));
+    assert.equal(projects.some(p=>p.slug===slug),false);
+    assert.equal(ecosystemDestination(entry).url,'/portfolio.html#map-title');
+    for(const field of ['repo','repository','link','carriers','contact']) assert.equal(entry[field],undefined);
+    assert.equal(overlay.repository,undefined);
+    const card=html.match(new RegExp('data-slug="'+slug+'"[^]*?</article>'))?.[0];
+    assert.ok(card);
+    assert.doesNotMatch(card,/href=/);
+    assert.match(card,/Research prototype · release pending/);
+  }
+});

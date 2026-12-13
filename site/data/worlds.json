@@ -768,6 +768,62 @@
         "email": "support@jussco.company"
       },
       "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
+    },
+    {
+      "name": "GRIDPROOF",
+      "st": "building",
+      "label": "Research prototype · release pending",
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "accent": "#F5C14B",
+        "desc": "Review simulated grid commitments and evidence integrity. No live infrastructure control, compliance certification or payment availability.",
+        "tags": [
+          "Grid evidence",
+          "Research",
+          "Verification"
+        ],
+        "tag": "Electrical-grid evidence review",
+        "blurb": "Review simulated grid commitments and evidence integrity. No live infrastructure control, compliance certification or payment availability.",
+        "facts": [
+          [
+            "Focus",
+            "Electrical-grid evidence review"
+          ],
+          [
+            "Public state",
+            "Research prototype · release pending"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "WaterTruth",
+      "st": "building",
+      "label": "Research prototype · release pending",
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "accent": "#3BE3FF",
+        "desc": "A software-only shadow review of water-system evidence. No physical actuation, water-safety certification or payment availability.",
+        "tags": [
+          "Water evidence",
+          "Research",
+          "Verification"
+        ],
+        "tag": "Water-system evidence review",
+        "blurb": "A software-only shadow review of water-system evidence. No physical actuation, water-safety certification or payment availability.",
+        "facts": [
+          [
+            "Focus",
+            "Water-system evidence review"
+          ],
+          [
+            "Public state",
+            "Research prototype · release pending"
+          ]
+        ]
+      }
     }
   ],
   "company": {
