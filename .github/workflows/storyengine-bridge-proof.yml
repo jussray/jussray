@@ -16,6 +16,7 @@ on:
     paths:
       - 'scripts/storyengine-bridge.mjs'
       - 'scripts/storyengine-bridge.test.mjs'
+      - 'config/storyengine-release.json'
       - 'site/data/worlds.json'
       - 'site/data/portfolio.json'
       - 'site/products.html'
