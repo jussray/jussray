@@ -1,5 +1,6 @@
 // Anonymous Juss & Co → StoryEngine bridge. This is runtime/source evidence,
 // never account availability, provider identity, checkout, or release approval.
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const STORYENGINE_ORIGIN = 'https://storyengine.jussco.company';
@@ -9,6 +10,28 @@ const PERSISTENCE_WITNESS = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-
 
 function blocked() {
   throw new Error('PUBLIC_STORYENGINE_PROOF_BLOCKED');
+}
+
+export function loadStoryEngineReleasePin(raw = readFileSync(
+  new URL('../config/storyengine-release.json', import.meta.url),
+  'utf8'
+)) {
+  let pin;
+  try { pin = JSON.parse(raw); } catch { blocked(); }
+  if (!pin || pin.schema_version !== 1 ||
+      pin.source_repository !== 'jussray/StoryEngine' ||
+      pin.origin !== STORYENGINE_ORIGIN ||
+      typeof pin.expected_release_sha !== 'string' ||
+      !SHA.test(pin.expected_release_sha)) blocked();
+  return pin;
+}
+
+export function resolveExpectedStoryEngineSha({ override, pin } = {}) {
+  const configured = pin || loadStoryEngineReleasePin();
+  const requested = String(override ?? '').trim();
+  if (!requested) return configured.expected_release_sha;
+  if (!SHA.test(requested)) blocked();
+  return requested;
 }
 
 function selectedCard(document, marker, elementEnd) {
@@ -101,7 +124,10 @@ export async function probePublicStoryEngine({ fetchImpl = globalThis.fetch, tim
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv.length !== 3 || process.argv[2] !== '--live') blocked();
-  probePublicStoryEngine({ expectedReleaseSha: process.env.EXPECTED_STORYENGINE_SHA || undefined })
+  const expectedReleaseSha = resolveExpectedStoryEngineSha({
+    override: process.env.EXPECTED_STORYENGINE_SHA
+  });
+  probePublicStoryEngine({ expectedReleaseSha })
     .then(result => console.log(JSON.stringify(result)))
     .catch(() => { console.error('PUBLIC_STORYENGINE_PROOF_BLOCKED'); process.exitCode = 1; });
 }
