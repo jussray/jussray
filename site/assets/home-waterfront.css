@@ -63,6 +63,8 @@ html body.waterfront-home.scenery-home.home-world.studio-world > .studio-sky::be
  .waterfront-home .waterfront-copy{font-size:13px}
  .waterfront-home .waterfront-repo{right:0}
  .waterfront-home .scene-quote{right:calc(var(--scene-edge) + 150px)}
+ /* Keep the trigger clear of the other controls, but anchor the open panel to the viewport edge. */
+ .waterfront-home.scenery-home.home-world.studio-world .scene-quote[data-wall=false]>.founder-quote{right:-150px;box-sizing:border-box}
  .waterfront-home .founder-quote{padding-inline:38px!important;text-align:center}
 }
 @media (orientation:portrait){
