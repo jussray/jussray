@@ -34,7 +34,7 @@
     {
       "slug": "jusspay",
       "name": "JussPay",
-      "publicLabel": "Design preview · payments unverified",
+      "publicLabel": "Backend deployed · payments disabled",
       "role": "Shared checkout and billing platform",
       "description": "The public design preview for the shared checkout platform. This listing does not establish checkout or payout availability.",
       "repository": "jussray/JussPay",
@@ -77,7 +77,7 @@
       "category": "Founder software",
       "role": "Core software company",
       "portfolioStatus": "active",
-      "publicLabel": "Building",
+      "publicLabel": "Public site · building",
       "featured": true,
       "description": "A governed founder operating environment for intent, authority, execution, evidence, continuity and next gates.",
       "link": "https://foundercontrolroom.org"
@@ -171,7 +171,7 @@
       "category": "Founder software",
       "role": "Acquisition wedge",
       "portfolioStatus": "external",
-      "publicLabel": "Building",
+      "publicLabel": "Public welcome · building",
       "featured": true,
       "description": "Turns rough ideas into challenged, scored and portable idea records.",
       "link": "https://thinktank.jussco.company/"
@@ -182,7 +182,7 @@
       "category": "Founder software",
       "role": "Continuity system",
       "portfolioStatus": "external",
-      "publicLabel": "Building",
+      "publicLabel": "Public welcome · building",
       "featured": true,
       "description": "Continuity, evidence history and resilience infrastructure.",
       "link": "https://sol.jussco.company"
@@ -207,7 +207,7 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Building",
+      "publicLabel": "Public welcome · billing in development",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
       "description": "Carries creative work from idea through controlled release preparation while preserving provenance and creator authority."
@@ -218,7 +218,7 @@
       "category": "Family product",
       "role": "Core family product",
       "portfolioStatus": "active",
-      "publicLabel": "Opening soon",
+      "publicLabel": "Welcome available · opening soon",
       "featured": true,
       "description": "A private emotional-growth and self-expression world designed around teen trust and relationship-aware family boundaries.",
       "link": "https://sekretbip.net"

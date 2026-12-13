@@ -206,3 +206,20 @@ test('PromptOS links use the Cloudflare canonical public hostname', () => {
   assert.equal(project.link, 'https://promptos.jussco.company');
   assert.doesNotMatch(JSON.stringify({world, project}), /https:\/\/www\.promptos\.jussco\.company/);
 });
+
+
+test('observed public card labels match portfolio data and static fallback without upgrading readiness', () => {
+  const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
+  const portfolio=JSON.parse(read('site/data/portfolio.json'));
+  const html=read('site/portfolio.html');
+  for (const [slug,name] of Object.entries({"sekret-bip":"Se'kret Bip","founder-control-room":"Founder Control Room","storyengine":"StoryEngine","solcontinuity":"SolContinuity","think-tank":"Think Tank","jusspay":"JussPay"})) {
+    const world=worlds.find(w=>w.name===name);
+    const project=[...portfolio.projects,...portfolio.featuredWorldOverlays].find(p=>p.slug===slug);
+    assert.ok(world&&project,slug);
+    assert.equal(project.publicLabel,world.label,slug);
+    assert.notEqual(world.st,'live',slug);
+    const start=html.indexOf('data-slug="'+slug+'"');
+    assert.ok(start>=0,slug);
+    assert.ok(html.slice(start,html.indexOf('</article>',start)).includes('<span class="state">'+world.label+'</span>'),slug);
+  }
+});

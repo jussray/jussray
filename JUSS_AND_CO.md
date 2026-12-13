@@ -16,3 +16,7 @@ A source commit, successful CI, provider deployment, and runtime readback are di
 ## Publication boundary
 
 Publish only public-safe portfolio content. Never expose credentials, private prompts, user/customer data, internal admin controls, or another product's private evidence. Preserve each product's independent branding, licenses, and authority.
+
+## Public portfolio synchronization
+
+Every product release or material readiness change must reconcile the actual public ecosystem card, description, canonical destination and readiness label, including `site/data/worlds.json`, `site/data/portfolio.json` and static fallback cards where applicable. Preserve public/private boundaries and independently verified product authority. A reachable welcome page is not proof of signed-in functionality or payment availability. Check the affected source, merge through required gates, deploy through the canonical Cloudflare lane, then verify the rendered public card and destination. A ledger entry or candidate commit alone does not complete publication. Record unknown or stale state honestly; never publish credentials or private operational evidence.

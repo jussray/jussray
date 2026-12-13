@@ -6,7 +6,7 @@
       "name": "Se'kret Bip",
       "repo": "jussray/Sekret-Bip",
       "st": "soon",
-      "label": "Opening soon",
+      "label": "Welcome available · opening soon",
       "contact": {
         "site": "https://sekretbip.net",
         "github": "https://github.com/jussray/Sekret-Bip",
@@ -40,7 +40,7 @@
       "name": "Founder Control Room",
       "repo": "jussray/founder-control-room",
       "st": "building",
-      "label": "Building",
+      "label": "Public site · building",
       "link": {
         "text": "Visit Founder Control Room",
         "url": "https://foundercontrolroom.org"
@@ -145,7 +145,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "building",
-      "label": "Building",
+      "label": "Public welcome · billing in development",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -297,7 +297,7 @@
       "name": "SolContinuity",
       "repo": "jussray/solcontinuity",
       "st": "building",
-      "label": "Building",
+      "label": "Public welcome · building",
       "link": {
         "text": "Visit SolContinuity",
         "url": "https://sol.jussco.company"
@@ -544,7 +544,7 @@
       "name": "Think Tank",
       "repo": "jussray/THINK-TANK",
       "st": "building",
-      "label": "Building",
+      "label": "Public welcome · building",
       "link": {
         "text": "Explore Think Tank",
         "url": "https://thinktank.jussco.company/"
