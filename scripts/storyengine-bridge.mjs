@@ -50,10 +50,10 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'building' ||
-      world.label !== 'Building' || world.link?.url !== DESTINATION ||
+      world.label !== 'Public welcome · billing in development' || world.link?.url !== DESTINATION ||
       !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
-      project.publicLabel !== 'Building') blocked();
+      project.publicLabel !== 'Public welcome · billing in development') blocked();
 
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
