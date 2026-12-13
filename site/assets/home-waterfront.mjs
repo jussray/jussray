@@ -1,3 +1,4 @@
+import './waterfront-motion.mjs';
 const body=document.body,clear=document.querySelector('.waterfront-clear');
 const panels=[...document.querySelectorAll('.site-header,main,.page-footer')];
 function setClear(on){body.dataset.clearScene=String(on);clear.setAttribute('aria-pressed',String(on));clear.textContent=on?'Back to site':'Scenery';for(const p of panels)p.inert=on;}

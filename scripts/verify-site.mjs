@@ -230,7 +230,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const referenceOrder=['JussPay','Sync Party','Truth Weaver Counsel','Truth Compass','Exact Match Engine'];
   say(JSON.stringify(names.slice(0,5))===JSON.stringify(referenceOrder),`${vp.n}: JussPay leads, then the live and published projects`);
   say(names.length===expectedWorlds.length&&new Set(names).size===names.length&&expectedWorlds.every(w=>names.includes(w.name)),`${vp.n}: every approved public identity and featured world appears exactly once`);
-  const labels=await page.locator('#ecoTrack .eco-tile small').allTextContents();
+  const labels=await page.locator('#ecoTrack .eco-tile small').evaluateAll(nodes=>nodes.map(n=>n.dataset.declaredStatus));
   say(names.every((n,i)=>labels[i]===expectedWorlds.find(w=>w.name===n)?.label),`${vp.n}: band statuses equal founder-declared labels`);
   const links=await page.locator('#ecoTrack .eco-tile a').evaluateAll(a=>a.map(x=>[x.closest('.eco-tile').dataset.name,x.getAttribute('href')]));
   say(links.length === names.length && links.every(([n,h])=>{
@@ -836,6 +836,32 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await page.emulateMedia({reducedMotion:'reduce'});
   say(!(await layer.locator('.scene-motion-plate').isVisible()),'reduced motion disables texture displacement');
   say(await layer.evaluate(el=>getComputedStyle(el,'::after').animationName==='none'&&getComputedStyle(el,'::after').backgroundImage.includes('data:image/svg+xml')&&getComputedStyle(el,'::before').animationName==='none'),'sunset: reduced motion retains static core without animation');
+  await ctx.close();
+}
+
+// Independent local animation is input-safe, fixed and pausable.
+{
+  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+  const page=await ctx.newPage();
+  await page.goto(url,{waitUntil:'load'});
+  await page.waitForFunction(()=>Number(document.querySelector('.waterfront-motion')?.dataset.frame)>2);
+  const canvas=page.locator('.waterfront-motion');
+  const frame=Number(await canvas.getAttribute('data-frame'));
+  await page.waitForFunction(n=>Number(document.querySelector('.waterfront-motion')?.dataset.frame)>n,frame);
+  say(await canvas.evaluate(el=>getComputedStyle(el).pointerEvents==='none'&&el.getAttribute('aria-hidden')==='true'),'waterfront motion does not intercept interaction');
+  const bg=await page.locator('body > .studio-sky').boundingBox();
+  await page.evaluate(()=>window.scrollTo(0,100));
+  const next=await page.locator('body > .studio-sky').boundingBox();
+  say(bg.x===next.x&&bg.y===next.y&&bg.width===next.width&&bg.height===next.height,'waterfront scene remains fixed during scrolling');
+  await page.locator('.scene-tools > summary').click();
+  await page.locator('[data-waterfront-motion]').uncheck();
+  say(await canvas.isHidden(),'waterfront animation can be paused');
+  await page.locator('[data-waterfront-motion]').check();
+  await page.waitForFunction(()=>document.querySelector('.waterfront-motion')?.hidden===false);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  say(await canvas.isHidden(),'waterfront respects reduced motion');
+  const stamp=page.locator('#ecoTrack [data-name="JussPay"] small');
+  say(await stamp.getAttribute('data-audit-date')==='2026-12-13'&&/payments unverified/.test(await stamp.innerText()),'dated ecosystem audit does not claim payment proof');
   await ctx.close();
 }
 

@@ -93,3 +93,17 @@ html body.waterfront-home.scenery-home.home-world.studio-world > .studio-sky::be
  .waterfront-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-tile strong{font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){.waterfront-home .waterfront-actions a{transition:none}}
+
+/* Visibility-first: the art never participates in foreground scrolling. */
+.waterfront-home .waterfront-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.waterfront-home .waterfront-motion[hidden]{display:none!important}
+.waterfront-home .waterfront-motion-choice{display:flex;align-items:center;gap:8px;min-height:32px;font-size:12px}
+.waterfront-home .waterfront-motion-choice input{width:16px;height:16px;flex:none}
+.waterfront-home.scenery-home.home-world.studio-world .scene-ecosystem{background:rgba(17,19,28,.32);backdrop-filter:blur(3px) saturate(1.08)}
+.waterfront-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-tile>a{background:rgba(22,24,31,.25)}
+.waterfront-home.scenery-home.home-world.studio-world .scene-quote[data-wall=true]>.founder-quote{background:rgba(35,31,45,.34)}
+.waterfront-home[data-scene-motion=paused] .studio-sky-layer::before,
+.waterfront-home[data-scene-motion=paused] .studio-sky-layer::after,
+.waterfront-home[data-scene-motion=paused] .scene-motion,
+.waterfront-home[data-scene-motion=paused] .scene-motion-plate::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.waterfront-home .waterfront-motion{display:none!important}}

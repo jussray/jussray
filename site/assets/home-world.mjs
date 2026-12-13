@@ -18,6 +18,26 @@ const root = document.documentElement;
     toast.textContent = b.dataset.soon || 'Coming soon.'; toast.hidden = false; clearTimeout(t); t = setTimeout(() => { toast.hidden = true; }, 2600); }); }
 
 
+// Dated public-safe main-workflow observations; never a fresh production attestation.
+const ECOSYSTEM_AUDIT=Object.freeze({
+  "JussPay": "Source checks passed · payments unverified",
+  "Sync Party": "Authority and core proof passed",
+  "Truth Weaver Counsel": "Source checks passed · runtime unverified",
+  "Exact Match Engine": "Source checks passed · runtime unverified",
+  "Living Truth": "Review outstanding",
+  "Se'kret Bip": "Release checks outstanding",
+  "Founder Control Room": "Release evidence outstanding",
+  "Chief AI": "Production proof not complete",
+  "Juss Beautiful Hair": "Checkout not verified",
+  "StoryEngine": "Production-domain check passed",
+  "PromptOS": "Source checks passed · runtime unverified",
+  "SolContinuity": "Source checks passed · runtime unverified",
+  "Think Tank": "Release checks outstanding",
+  "SleepWealth Agent": "Source checks passed · runtime unverified",
+  "Solwealth": "Source checks passed · runtime unverified",
+  "Alexa Commerce Engine": "Private build · release unverified",
+  "Ayure": "Private build · release unverified"
+});
 const BADGE = { 'Mood Board': 'MB', 'Visual Makeover': 'VM', "Se'kret Bip": 'SK', "SolContinuity": 'SOL', "Juss Beautiful Hair": 'JBH' }; // reference presentation labels
 const TILE_LABELS={'Sync Party':'SYNC','SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
 const BADGE_ART = { "Se'kret Bip": "bip", "Founder Control Room": "fcr", "Chief AI": "chief", "Juss Beautiful Hair": "jbh", "StoryEngine": "story", "Sync Party": "sync" };
@@ -36,6 +56,9 @@ function tile(w) {
   if (art) { const img = document.createElement("img"); img.src = art; img.alt = ""; img.loading = "lazy"; badge.replaceChildren(img); }
   const name = document.createElement('strong'); name.textContent = TILE_LABELS[w.name] || w.name;
   const status = document.createElement('small'); status.textContent = w.label || 'Status pending';
+  status.dataset.declaredStatus=status.textContent;
+  const audit = ECOSYSTEM_AUDIT[w.name];
+  if(audit){status.textContent=audit;status.dataset.auditDate='2026-12-13';status.title='Observed 2026-12-13 · '+audit+' · declared: '+status.dataset.declaredStatus;inner.setAttribute('aria-label',inner.getAttribute('aria-label')+'. Observed 2026-12-13: '+audit);}
   inner.append(badge, name, status); li.append(inner); return li;
 }
 async function annotatePublicSourceActivity(track, worlds) {
@@ -55,7 +78,7 @@ async function annotatePublicSourceActivity(track, worlds) {
       if(!node)continue;
       const status=node.querySelector('small');
       if(!status)continue;
-      status.title='Public source commit '+item.sha.slice(0,7)+' on '+item.committedAt.slice(0,10)+'; not a release or launch verification';
+      status.title=[status.title,'Public source commit '+item.sha.slice(0,7)+' on '+item.committedAt.slice(0,10)+'; not a release or launch verification'].filter(Boolean).join(' · ');
       node.dataset.publicSourceSha=item.sha;
       shown++;
     }
