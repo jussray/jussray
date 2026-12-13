@@ -132,10 +132,10 @@ test('committed StoryEngine release pin binds Juss & Co to the current verified 
   const pin = JSON.parse(source('config/storyengine-release.json'));
   assert.equal(pin.schema_version, 1);
   assert.equal(pin.origin, STORYENGINE_ORIGIN);
-  assert.equal(pin.expected_release_sha, 'd2e9f57a36aec1575ba57b946a2eb5c2b597dd35');
+  assert.equal(pin.expected_release_sha, 'b5a4683a0af22a93dff05d1e9cb938e1a324fd3e');
   assert.equal(pin.source_repository, 'jussray/StoryEngine');
-  assert.equal(pin.verification.workflow_run_id, 49110677735);
-  assert.equal(pin.verification.job_id, 151069561447);
+  assert.equal(pin.verification.workflow_run_id, 49112648503);
+  assert.equal(pin.verification.job_id, 151075766740);
   assert.equal(pin.verification.browser_tests_passed, 4);
 });
 
