@@ -160,3 +160,17 @@ test('release pin loader and resolver fail closed on malformed or drifted pins',
     /PUBLIC_STORYENGINE_PROOF_BLOCKED/
   );
 });
+
+test('public bridge rejects matching hashes without consistent Railway-native release identity', () => {
+  const result = inspectPublicStoryEngine(health, runtime, { expectedReleaseSha: release });
+  assert.equal(result.expected_release_sha_match, true);
+  assert.equal(result.account_auth_verified, false);
+  assert.equal(result.deployment_sha_attested, false);
+  for (const change of [
+    { release_sha_source: 'configured' },
+    { release_sha_source: undefined },
+    { configured_release_sha_matches: false }
+  ]) {
+    assert.throws(() => inspectPublicStoryEngine(health, { ...runtime, ...change }, { expectedReleaseSha: release }), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
+  }
+});

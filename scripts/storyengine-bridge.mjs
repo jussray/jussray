@@ -80,6 +80,7 @@ export function inspectPublicStoryEngine(health, runtime, { expectedReleaseSha }
       health.service !== 'l99-story-engine' || runtime.service !== 'l99-story-engine' ||
       typeof health.release_sha !== 'string' || !SHA.test(health.release_sha) ||
       health.release_sha !== runtime.release_sha || runtime.runtime_mode !== 'production' ||
+      runtime.release_sha_source !== 'railway-git' || runtime.configured_release_sha_matches === false ||
       runtime.state_backend !== 'sqlite' ||
       runtime.persistence_contract !== 'explicit-mounted-path' ||
       typeof runtime.persistence_witness !== 'string' ||
