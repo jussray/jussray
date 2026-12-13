@@ -22,10 +22,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.issue.number }}
+          APPROVAL_COMMENT: ${{ github.event.comment.body }}
         run: |
           set -euo pipefail
           head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
           if [[ ! "$head" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::Invalid current PR head"; exit 1; fi
+          shopt -s nocasematch
+          if [[ ! "$APPROVAL_COMMENT" =~ ^[[:space:]]*/approve[[:space:]]+([0-9a-f]{7,40})([^[:alnum:]_]|$) ]]; then echo "::error::Invalid approval command"; exit 1; fi
+          approved_prefix=${BASH_REMATCH[1],,}
+          shopt -u nocasematch
+          if [[ "$head" != "$approved_prefix"* ]]; then echo "::error::Approval comment does not match current PR head"; exit 1; fi
           run=$(gh api "repos/$REPO/actions/workflows/independent-review-evidence.yml/runs?event=pull_request&head_sha=$head&per_page=1" --jq '.workflow_runs[0].id // empty')
           if [[ ! "$run" =~ ^[1-9][0-9]*$ ]]; then echo "::error::No valid review-gate run found for $head"; exit 1; fi
           current_head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)

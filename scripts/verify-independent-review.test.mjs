@@ -381,9 +381,9 @@ import {spawnSync as spawnFounderRerun} from 'node:child_process';
 const founderRerunSource=readFounderRerunWorkflow(new URL('../.github/workflows/founder-review-rerun.yml',import.meta.url),'utf8');
 const founderRerunShell=founderRerunSource.match(/^\s{8}run: \|\r?\n((?: {10}[^\n]*\n?)+)/m)?.[1]?.replace(/^ {10}/gm,'');
 assert.ok(founderRerunShell,'Missing founder review rerun shell');
-function executeFounderRerun({headValue='a'.repeat(40),runValue='123',rerunStatus='0',apiStatus='0'}={}) {
+function executeFounderRerun({headValue='a'.repeat(40),runValue='123',rerunStatus='0',apiStatus='0',approvalComment='/approve '+'a'.repeat(40)}={}) {
   const stub='gh() { if [[ "$1" == api ]]; then if [[ "$2" == */pulls/7 ]]; then printf "%s\\n" "$HEAD_VALUE"; return "$API_STATUS"; fi; printf "%s\\n" "$RUN_VALUE"; return 0; fi; if [[ "$1" == run && "$2" == rerun && "$3" == 123 ]]; then return "$RERUN_STATUS"; fi; return 99; }\n';
-  return spawnFounderRerun('bash',['-e','-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',HEAD_VALUE:headValue,RUN_VALUE:runValue,RERUN_STATUS:rerunStatus,API_STATUS:apiStatus}});
+  return spawnFounderRerun('bash',['-e','-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',HEAD_VALUE:headValue,RUN_VALUE:runValue,RERUN_STATUS:rerunStatus,API_STATUS:apiStatus,APPROVAL_COMMENT:approvalComment}});
 }
 test('founder rerun: missing exact-head run fails',()=>assert.notEqual(executeFounderRerun({runValue:''}).status,0));
 test('founder rerun: provider rerun rejection fails',()=>assert.notEqual(executeFounderRerun({rerunStatus:'1'}).status,0));
@@ -416,7 +416,7 @@ function executeRerunRace({secondHead='a'.repeat(40),runId='123',secondStatus='0
     ''
   ].join('\n');
   try {
-    const r=spawnFounderRerun('bash',['-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',STATE:state,DISPATCH:dispatched,FIRST_HEAD:'a'.repeat(40),SECOND_HEAD:secondHead,SECOND_STATUS:secondStatus,RUN_ID:runId}});
+    const r=spawnFounderRerun('bash',['-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',STATE:state,DISPATCH:dispatched,FIRST_HEAD:'a'.repeat(40),SECOND_HEAD:secondHead,SECOND_STATUS:secondStatus,RUN_ID:runId,APPROVAL_COMMENT:'/approve '+'a'.repeat(40)}});
     return {status:r.status,dispatched:rerunExists(dispatched)};
   } finally {rmRerunTemp(dir,{recursive:true,force:true});}
 }
@@ -434,3 +434,21 @@ for (const [name,fixture,allowed] of [
     assert.equal(result.dispatched,allowed);
   });
 }
+
+test('founder rerun: only current-head approval commands can request a rerun',()=>{
+  for (const [approvalComment,allowed] of [
+    ['/approve '+'a'.repeat(40),true],
+    ['/approve aaaaaaa',true],
+    ['/APPROVE AAAAAAA',true],
+    ['/approve bbbbbbb',false],
+    ['/approvejunk aaaaaaa',false],
+    ['/approve',false],
+    ['/approve '+'a'.repeat(41),false],
+    ['/approve aaaaaaaZ',false],
+    ['/approve aaaaaaa\nreview note',true],
+  ]) {
+    const result=executeFounderRerun({approvalComment});
+    assert.equal(result.status===0,allowed);
+    assert.equal(result.stdout.includes('outcome pending'),allowed);
+  }
+});
