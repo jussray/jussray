@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   STORYENGINE_ORIGIN,
+  loadStoryEngineReleasePin,
+  resolveExpectedStoryEngineSha,
   verifyCompanyStoryEngineSource,
   inspectPublicStoryEngine,
   probePublicStoryEngine
@@ -135,4 +137,26 @@ test('committed StoryEngine release pin binds Juss & Co to the current verified 
   assert.equal(pin.verification.workflow_run_id, 49089302405);
   assert.equal(pin.verification.job_id, 151001934820);
   assert.equal(pin.verification.browser_tests_passed, 4);
+});
+
+
+test('release pin loader and resolver fail closed on malformed or drifted pins', () => {
+  const current = loadStoryEngineReleasePin(source('config/storyengine-release.json'));
+  assert.equal(resolveExpectedStoryEngineSha({ pin: current }), current.expected_release_sha);
+  assert.equal(
+    resolveExpectedStoryEngineSha({ pin: current, override: 'b'.repeat(40) }),
+    'b'.repeat(40)
+  );
+  assert.throws(
+    () => resolveExpectedStoryEngineSha({ pin: current, override: 'main' }),
+    /PUBLIC_STORYENGINE_PROOF_BLOCKED/
+  );
+  assert.throws(
+    () => loadStoryEngineReleasePin(JSON.stringify({ ...current, origin: 'https://example.com' })),
+    /PUBLIC_STORYENGINE_PROOF_BLOCKED/
+  );
+  assert.throws(
+    () => loadStoryEngineReleasePin('{not-json'),
+    /PUBLIC_STORYENGINE_PROOF_BLOCKED/
+  );
 });
