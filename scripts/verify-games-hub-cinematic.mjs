@@ -35,7 +35,7 @@ try {
     assert.equal(await page.locator('#featured .featured-tile').count(),10,'six game worlds plus Se’kret Bip, StoryEngine, Founder Control Room and PromptOS (founder: actual games and apps)');
     assert.deepEqual(await page.locator('#featured .featured-tile').evaluateAll(els=>els.slice(0,3).map(el=>el.querySelector('strong')?.textContent?.trim())),['SYNC','LUMORA','ChatQuest'],'first three cards match the founder Game Hub mockups');
     assert.equal(await page.locator('#featured .featured-icon svg').count(),10,'every featured world has its glowing art (founder v3 mockups)');
-    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','Playable preview · Open world','Playable preview','In development','In development','Private prototype','Opening soon','Building','Building','Building'],'featured statuses match the current playable previews');
+    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','Playable preview · Open world','Playable preview','In development','In development','Private prototype','Opening soon','Building','Building','Public welcome live · guest-only'],'featured statuses match the current playable previews');
     assert.equal(await page.locator('#games article.card').count(),6,'existing game detail cards preserved');
     assert.equal(await page.locator('#games article.card:has(.tag.wait) a').count(),0,'unreleased game cards have no public play links');
     assert.equal(await page.locator('#chatquest-world a.action').getAttribute('href'),'https://games.jussco.company/chatquest/','ChatQuest opens on the Games Hub domain');
