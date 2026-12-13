@@ -131,25 +131,26 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     const sky = document.querySelector('.studio-sky');
     const frame = sky.getBoundingClientRect();
     const near = (a, b) => Math.abs(a - b) <= 1;
-    if (getComputedStyle(document.body, '::before').backgroundSize !== 'contain') return false;
+    if (getComputedStyle(document.body, '::before').backgroundSize !== '100% 100%' ||
+        getComputedStyle(sky, '::before').backgroundImage !== 'none' ||
+        !near(frame.width, innerWidth) || !near(frame.height, innerHeight)) return false;
     const plates = await Promise.all([...sky.querySelectorAll('.studio-sky-layer')].map(async (layer) => {
       const styles = getComputedStyle(layer);
       const source = /^url\("(.*)"\)$/.exec(styles.backgroundImage);
-      if (!source || styles.backgroundSize !== 'contain') return false;
+      if (!source || !source[1].includes('/assets/home-waterfront-') || styles.backgroundSize !== '100% 100%') return false;
       const asset = new Image();
       asset.src = source[1];
       await asset.decode();
       const plate = layer.getBoundingClientRect();
       const motion = layer.querySelector('.scene-motion-plate').getBoundingClientRect();
-      const scale = Math.min(frame.width / asset.naturalWidth, frame.height / asset.naturalHeight);
-      return near(plate.width, asset.naturalWidth * scale) &&
-        near(plate.height, asset.naturalHeight * scale) && near(plate.top, frame.top + (frame.height - plate.height) / 2) &&
-        near(plate.left, frame.left + (frame.width - plate.width) / 2) &&
+      return asset.naturalWidth > 0 && asset.naturalHeight > 0 &&
+        near(plate.width, frame.width) && near(plate.height, frame.height) &&
+        near(plate.top, frame.top) && near(plate.left, frame.left) &&
         near(motion.left, plate.left) && near(motion.top, plate.top) &&
         near(motion.width, plate.width) && near(motion.height, plate.height);
     }));
     return plates.length === 4 && plates.every(Boolean);
-  }), vp.n + ': all four decoded paintings auto-fit without crop or distortion and motion stays aligned');
+  }), vp.n + ': all four decoded paintings fill the viewport without clipping source edges; motion stays aligned');
   // The fixed full viewport and scene controls must not move even after a scroll attempt.
   const scrollGeometry = () => page.evaluate(() => {
     const sky = document.querySelector('.studio-sky');
@@ -902,9 +903,11 @@ for(const locale of ['ja-JP','ar','es-ES']){
     await page.locator('[data-atmo-settings]').first().click();
     for(const season of ['spring','summer','autumn','winter']){
       await page.locator('.atmo-panel [data-k=season]').selectOption(season);
-      const rendered=await page.evaluate(()=>({season:document.documentElement.dataset.season,art:getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage,phase:document.documentElement.dataset.renderedTod}));
-      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : 'juss-home-window-';
-      say(rendered.season===season && rendered.art.includes(expectedSeasonArt) && rendered.phase==='day',
+      const rendered=await page.evaluate(()=>{const root=document.documentElement,sky=document.querySelector('.studio-sky'),layer=sky.querySelector('.sky-'+root.dataset.renderedTod),style=getComputedStyle(layer);return {season:root.dataset.season,art:getComputedStyle(sky,'::before').backgroundImage,phase:root.dataset.renderedTod,plate:style.backgroundImage,hue:style.getPropertyValue('--season-hue').trim(),saturation:style.getPropertyValue('--season-saturation').trim()};});
+      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : null;
+      const expectedGrade={spring:['7deg','1.12'],summer:['0deg','1.14'],autumn:['-13deg','1.15'],winter:['-8deg','.72']}[season];
+      const correctArt=route?rendered.art.includes(expectedSeasonArt):rendered.art==='none'&&rendered.plate.includes('/assets/home-waterfront-day.webp')&&rendered.hue===expectedGrade[0]&&Number(rendered.saturation)===Number(expectedGrade[1]);
+      say(rendered.season===season && correctArt && rendered.phase==='day',
         tag+': '+season+' preference preserves daylight and the route’s own composition');
     }
     await page.locator('.atmo-panel [data-k=season]').selectOption('auto');
@@ -929,8 +932,11 @@ for(const locale of ['ja-JP','ar','es-ES']){
       const phase=document.documentElement.dataset.renderedTod;
       const layer=sky.querySelector('.sky-'+phase);
       const art=getComputedStyle(layer).backgroundImage;
-      return art.includes('juss-home-window-') && art.includes('-sm.webp')===mobileArt &&
-        getComputedStyle(layer).backgroundSize==='contain';
+      const rect=layer.getBoundingClientRect();
+      return art.includes('/assets/home-waterfront-'+phase+'.webp') &&
+        getComputedStyle(layer).backgroundSize==='100% 100%' &&
+        getComputedStyle(sky,'::before').backgroundImage==='none' &&
+        Math.abs(rect.width-innerWidth)<=1 && Math.abs(rect.height-innerHeight)<=1 && Math.abs(rect.left)<=1 && Math.abs(rect.top)<=1;
     },{need:gameArt,isGame:!!route,mobileArt});
     say(await retainsScene('scene-art-winter-portrait.svg',false),tag+': portrait tablet retains route artwork');
     await page.setViewportSize({width:1024,height:1024});
@@ -955,7 +961,7 @@ for(const locale of ['ja-JP','ar','es-ES']){
   const ctx=await browser.newContext({timezoneId:'America/New_York',reducedMotion:'reduce'});
   const page=await ctx.newPage();
   let release; const blocked=new Promise(resolve=>{release=resolve;});
-  await page.route(/\/assets\/(?:ideas-night|juss-home-window-night)[^/]*\.webp$/,async route=>{await blocked;await route.continue();});
+  await page.route(/\/assets\/(?:ideas-night|juss-home-window-night|home-waterfront-night)[^/]*\.webp$/,async route=>{await blocked;await route.continue();});
   await page.clock.install({time:new Date('2026-11-25T20:00:00Z')});
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.renderedTod==='day');

@@ -4,16 +4,20 @@ body.waterfront-home.scenery-home.home-world.studio-world {
  --scene-art-day:url('/assets/home-waterfront-day.webp');
  --scene-art-dawn:url('/assets/home-waterfront-dawn.webp');
  --scene-art-night:url('/assets/home-waterfront-night.webp');
- --scene-art-width:min(100vw,calc(100svh * 1672 / 941));
- --scene-art-height:calc(var(--scene-art-width) * 941 / 1672);
+ --scene-art-width:100vw;
+ --scene-art-height:100svh;
+ --scene-art-height:100dvh;
  --wf-x:calc((100vw - var(--scene-art-width))/2);
- --wf-y:calc((100svh - var(--scene-art-height))/2);
+ --wf-y:0px;
  --wf-unit:calc(var(--scene-art-width)/100);
  background:#151522;
 }
 html[data-tod=dawn] body.waterfront-home.scenery-home.home-world.studio-world {--studio-scene:var(--scene-art-dawn)}
 .waterfront-home.scenery-home.home-world.studio-world .studio-sky-layer.sky-dawn{background-image:var(--scene-art-dawn)}
-html.studio-sky-ready .waterfront-home.scenery-home.home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-day,.sky-sunset,.sky-night){--home-scene-ratio:calc(1672 / 941);background-size:contain;background-position:center}
+/* Explicit edge-to-edge mode: all source pixels retained, independent x/y scaling. */
+body.waterfront-home.scenery-home.home-world.studio-world::before{inset:0;height:100svh;height:100dvh;background-size:100% 100%;background-position:center}
+html body.waterfront-home.scenery-home.home-world.studio-world>.studio-sky{inset:0;height:100svh;height:100dvh}
+html.studio-sky-ready .waterfront-home.scenery-home.home-world.studio-world .studio-sky-layer:is(.sky-dawn,.sky-day,.sky-sunset,.sky-night){--home-scene-ratio:calc(1672 / 941);inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none;background-size:100% 100%;background-position:center}
 html body.waterfront-home.scenery-home.home-world.studio-world > .studio-sky::before{background:none;filter:none;opacity:0}
 .waterfront-home.scenery-home.home-world.studio-world .scene-motion-plate{--fountain-waterline:58%}
 .waterfront-home .waterfront-hero{position:absolute;z-index:5;color:#fff8ee;text-align:left;text-shadow:0 2px 8px #080a14}
