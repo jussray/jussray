@@ -28,3 +28,15 @@ async function regressionCases(enrich,test,eq){
 
 }
 await regressionCases(enrichHistoricalFailures,test,assert.equal);
+
+
+test('base collection failure is held explicitly without provider requests or invalid-scope relabeling',async()=>{
+ const head='d'.repeat(40); let requests=0;
+ const receipt={contract:'juss/ci-history-observation@v1',head,coverage:'INCOMPLETE',gaps:['collection_failed'],collectionFailureCode:'github_http_403',commits:[],historicalNonSuccess:[],authorizesMerge:false,authorizesDeployment:false,productionReadinessProven:false};
+ const result=await enrichHistoricalFailures({receipt,repository:'jussray/jussray',pr:6,read:async()=>{requests++;return {};},observe:async()=>{throw new Error('must not observe');}});
+ assert.equal(result.coverage,'INCOMPLETE');
+ assert.deepEqual(result.held,['BASE_COLLECTION_FAILED']);
+ assert.equal(result.requests,0);
+ assert.equal(requests,0);
+ assert.deepEqual(result.observations,[]);
+});
