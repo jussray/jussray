@@ -60,7 +60,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   if (!product.includes('href="' + DESTINATION + '"') ||
       !/Creator software[^<]*Limited access/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
-      !listing.includes('<span class="state">Building</span>')) blocked();
+      !listing.includes('<span class="state">Public welcome · billing in development</span>')) blocked();
   if (typeof sites !== 'string') blocked();
   const directoryIndex = sites.indexOf('<strong>StoryEngine</strong>');
   if (directoryIndex < 0 || sites.indexOf('<strong>StoryEngine</strong>', directoryIndex + 1) >= 0) blocked();
