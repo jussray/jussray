@@ -194,3 +194,15 @@ test('Chief public welcome is linked consistently without promoting readiness',(
   const card=html.slice(start,html.indexOf('</article>',start));
   assert.ok(card.includes('href="https://chief.jussco.company/"'));
 });
+
+
+test('PromptOS links use the Cloudflare canonical public hostname', () => {
+  const worlds = JSON.parse(read('site/data/worlds.json')).worlds;
+  const portfolio = JSON.parse(read('site/data/portfolio.json')).projects;
+  const world = worlds.find(item => item.name === 'PromptOS');
+  const project = portfolio.find(item => item.name === 'PromptOS');
+  assert.ok(world && project, 'both public registries must include PromptOS');
+  assert.equal(world.link?.url, 'https://promptos.jussco.company');
+  assert.equal(project.link, 'https://promptos.jussco.company');
+  assert.doesNotMatch(JSON.stringify({world, project}), /https:\/\/www\.promptos\.jussco\.company/);
+});
