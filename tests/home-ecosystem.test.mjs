@@ -191,3 +191,24 @@ test('GRIDPROOF and WaterTruth research cards stay distinct and non-authorizing'
     assert.match(card,/Research prototype · release pending/);
   }
 });
+
+
+test('Medusa and Athena share one held ecosystem card without billing or release claims', () => {
+  const {worlds}=read('worlds'), {projects,featuredWorlds,featuredWorldOverlays}=read('portfolio');
+  const matches=ecosystemEntries(worlds,projects).filter(e=>e.name==='Medusa / Athena');
+  assert.equal(matches.length,1);
+  const entry=matches[0],overlay=featuredWorldOverlays.find(e=>e.slug==='medusa');
+  assert.equal(entry.st,'building');
+  assert.equal(entry.label,'Source verified · release pending');
+  assert.equal(overlay.publicLabel,entry.label);
+  assert.equal(overlay.canonicalIdentity,false);
+  assert.ok(featuredWorlds.includes('medusa'));
+  assert.equal(projects.length,20);
+  assert.equal(ecosystemDestination(entry).url,'/portfolio.html#map-title');
+  assert.equal(entry.link,undefined);
+  const html=readFileSync(new URL('../site/portfolio.html',import.meta.url),'utf8');
+  const card=html.match(/data-slug="medusa"[^]*?<\/article>/)?.[0];
+  assert.ok(card);
+  assert.doesNotMatch(card,/href=/);
+  assert.match(card,/billing and production release remain unverified/);
+});

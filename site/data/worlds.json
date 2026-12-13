@@ -824,6 +824,34 @@
           ]
         ]
       }
+    },
+    {
+      "name": "Medusa / Athena",
+      "st": "building",
+      "label": "Source verified · release pending",
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "accent": "#8B5CF6",
+        "desc": "Medusa reviews evidence and claims; Athena checks controls and recovery evidence. Customer access, billing and production release remain unverified.",
+        "tags": [
+          "Evidence",
+          "Assurance",
+          "Decision review"
+        ],
+        "tag": "Decision scrutiny and assurance",
+        "blurb": "Medusa reviews evidence and claims; Athena checks controls and recovery evidence. Customer access, billing and production release remain unverified.",
+        "facts": [
+          [
+            "Focus",
+            "Decision scrutiny and assurance"
+          ],
+          [
+            "Public state",
+            "Source verified · release pending"
+          ]
+        ]
+      }
     }
   ],
   "company": {
