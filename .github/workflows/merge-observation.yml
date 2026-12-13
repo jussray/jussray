@@ -1,0 +1,38 @@
+name: Merge observation receipt
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+permissions: {}
+jobs:
+  receipt:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Record provider merge event without checking out candidate code
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          function receipt(e,repo,runId){
+           const p=e?.pull_request;
+           if(e?.action!=="closed"||p?.merged!==true||p?.base?.repo?.full_name!==repo||p?.base?.ref!=="main")throw Error("Not a merged PR to the expected main branch");
+           const sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/i.test(x)?x:null;
+           const actor=x=>x&&typeof x.login==="string"?{login:x.login,id:x.id??null,type:x.type??null}:null;
+           const mergedBy=actor(p.merged_by),autoEnabledBy=actor(p.auto_merge?.enabled_by);
+           const founder=mergedBy?.id===286642846&&mergedBy?.type==="User"&&mergedBy?.login.toLowerCase()==="jussray";
+           return {schema:"jussco/merge-observation@v1",repository:repo,pr:p.number,headSha:sha(p.head?.sha),baseSha:sha(p.base?.sha),mergeCommitSha:sha(p.merge_commit_sha),mergedAt:p.merged_at??null,mergedBy,autoMergeEnabledBy:autoEnabledBy,eventSender:actor(e.sender),runId,mergeObserved:true,founderAccountMergeObserved:founder,mergeMode:"UNKNOWN",administratorBypass:"UNKNOWN",humanUiAction:"UNKNOWN",requiredChecks:"UNKNOWN",deployment:"UNKNOWN",releaseAuthorized:false};
+          }
+          const evidence = receipt(JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')),process.env.GITHUB_REPOSITORY,process.env.GITHUB_RUN_ID);
+          fs.mkdirSync('artifacts',{recursive:true});
+          fs.writeFileSync('artifacts/merge-observation.json',JSON.stringify(evidence,null,2)+'\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### Observed merge receipt\n\n```json\n'+JSON.stringify(evidence,null,2)+'\n```\n');
+          NODE
+      - name: Preserve non-authorizing merge receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: merge-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/merge-observation.json
+          if-no-files-found: error
+          retention-days: 90
