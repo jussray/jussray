@@ -852,6 +852,62 @@
           ]
         ]
       }
+    },
+    {
+      "name": "Juss Protect Me — Model One",
+      "st": "building",
+      "label": "Checkup preview · enrollment closed",
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "accent": "#F5C14B",
+        "desc": "A guided educational safety checkup. No device scanning, threat blocking or paid enrollment is claimed.",
+        "tags": [
+          "Digital safety",
+          "Evidence",
+          "Education"
+        ],
+        "tag": "Guided digital safety checkup",
+        "blurb": "A guided educational safety checkup. No device scanning, threat blocking or paid enrollment is claimed.",
+        "facts": [
+          [
+            "Focus",
+            "Guided digital safety checkup"
+          ],
+          [
+            "Public state",
+            "Checkup preview · enrollment closed"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Juss Protect Me — Model Two",
+      "st": "building",
+      "label": "Gateway preview · enrollment closed",
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "accent": "#8B5CF6",
+        "desc": "A gateway for configured agent boundaries and action review. Paid enrollment and production release verification remain outstanding.",
+        "tags": [
+          "Digital safety",
+          "Evidence",
+          "Education"
+        ],
+        "tag": "Policy-based agent gateway",
+        "blurb": "A gateway for configured agent boundaries and action review. Paid enrollment and production release verification remain outstanding.",
+        "facts": [
+          [
+            "Focus",
+            "Policy-based agent gateway"
+          ],
+          [
+            "Public state",
+            "Gateway preview · enrollment closed"
+          ]
+        ]
+      }
     }
   ],
   "company": {

@@ -31,7 +31,9 @@
     "visual-makeover",
     "gridproof",
     "watertruth",
-    "medusa"
+    "medusa",
+    "protect-model-one",
+    "protect-model-two"
   ],
   "featuredWorldOverlays": [
     {
@@ -96,6 +98,24 @@
       "publicLabel": "Source verified · release pending",
       "role": "Decision scrutiny and assurance",
       "description": "Medusa reviews evidence and claims; Athena checks controls and recovery evidence. Customer access, billing and production release remain unverified.",
+      "source": "site/data/worlds.json",
+      "canonicalIdentity": false
+    },
+    {
+      "slug": "protect-model-one",
+      "name": "Juss Protect Me — Model One",
+      "publicLabel": "Checkup preview · enrollment closed",
+      "role": "Guided digital safety checkup",
+      "description": "A guided educational safety checkup. No device scanning, threat blocking or paid enrollment is claimed.",
+      "source": "site/data/worlds.json",
+      "canonicalIdentity": false
+    },
+    {
+      "slug": "protect-model-two",
+      "name": "Juss Protect Me — Model Two",
+      "publicLabel": "Gateway preview · enrollment closed",
+      "role": "Policy-based agent gateway",
+      "description": "A gateway for configured agent boundaries and action review. Paid enrollment and production release verification remain outstanding.",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
     }

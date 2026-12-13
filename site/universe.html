@@ -880,7 +880,7 @@ a.eco-item:hover,a.eco-item:focus-visible{transform:translateY(-4px);border-colo
     if(!box||!ul)return;
     ul.replaceChildren();
     (worlds||[]).forEach(function(w){
-      var c=w.contact||{}, email=c.email||c.support;
+      var c=w.contact||{}, email=c.email||c.support||"support@jussco.company";
       if(!validContactEmail(email))return;
       var li=document.createElement("li"), label=document.createElement("strong"), a=document.createElement("a");
       label.textContent=w.name; a.href="mailto:"+email; a.textContent=email;

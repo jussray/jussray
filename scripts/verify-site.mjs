@@ -74,6 +74,8 @@ const worldSlugByName = new Map([
   ['GRIDPROOF', 'gridproof'],
   ['WaterTruth', 'watertruth'],
   ['Medusa / Athena', 'medusa'],
+  ['Juss Protect Me — Model One', 'protect-model-one'],
+  ['Juss Protect Me — Model Two', 'protect-model-two'],
 ]);
 const forbiddenProjectionTokens = ['jussray/jbh-private', 'jussray/exact-match-engine-', 'jussray/juss-protect-me', '6a9213ad92e06cfad8756b2b', '6a93e49bb1804a2648534bdf'];
 const projectionText = JSON.stringify(portfolio);
@@ -536,6 +538,9 @@ for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'tablet', w: 834, h: 1
   const routes=await page.locator('#projectContactList li').evaluateAll(nodes=>nodes.map(li=>({name:li.querySelector('strong')?.textContent,href:li.querySelector('a')?.getAttribute('href'),text:li.querySelector('a')?.textContent,shared:li.querySelector('small')?.textContent||''})));
   const byName=Object.fromEntries(routes.map(r=>[r.name,r]));
   say(routes.length===EXPECTED_WORLDS.length, `${vp.n}: every world has a discoverable project contact`);
+  for (const name of ['GRIDPROOF','WaterTruth','Medusa / Athena','Juss Protect Me — Model One','Juss Protect Me — Model Two']) {
+    say(byName[name]?.href==='mailto:support@jussco.company' && byName[name]?.shared.includes('Shared'), `${vp.n}: ${name} uses shared company support`);
+  }
   say(byName['Founder Control Room']?.href==='mailto:support@foundercontrolroom.org' && byName['Juss Beautiful Hair']?.href==='mailto:hello@jussbeautifulhair.com' && byName["Se'kret Bip"]?.href==='mailto:founder@sekretbip.net' && byName['Bip Jr']?.href==='mailto:support@sekretbip.net', `${vp.n}: domain-specific FCR, hair and Bip routing preserved`);
   say(routes.every(r=>r.href==='mailto:'+r.text && !r.href.includes('[')) && !routes.some(r=>r.name!=='Juss Beautiful Hair' && r.href.endsWith('@jussbeautifulhair.com')), `${vp.n}: project emails have matching mailto and no hair-store leakage`);
   say(byName['StoryEngine']?.href==='mailto:support@jussco.company' && byName['StoryEngine']?.shared.includes('Shared'), `${vp.n}: projects without proven mailboxes show shared company support`);

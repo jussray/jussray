@@ -212,3 +212,19 @@ test('Medusa and Athena share one held ecosystem card without billing or release
   assert.doesNotMatch(card,/href=/);
   assert.match(card,/billing and production release remain unverified/);
 });
+
+
+test('Protect Me models remain separate held cards with no launch links', () => {
+  const {worlds}=read('worlds'), {projects,featuredWorlds,featuredWorldOverlays}=read('portfolio');
+  const entries=ecosystemEntries(worlds,projects);
+  for(const [name,slug,label] of [["Juss Protect Me — Model One","protect-model-one","Checkup preview · enrollment closed"],["Juss Protect Me — Model Two","protect-model-two","Gateway preview · enrollment closed"]]) {
+    const matches=entries.filter(e=>e.name===name);
+    assert.equal(matches.length,1);
+    assert.equal(matches[0].label,label);
+    assert.equal(matches[0].st,'building');
+    assert.equal(ecosystemDestination(matches[0]).url,'/portfolio.html#map-title');
+    assert.ok(featuredWorlds.includes(slug));
+    assert.ok(featuredWorldOverlays.some(e=>e.slug===slug&&e.publicLabel===label&&e.canonicalIdentity===false));
+    assert.ok(!projects.some(e=>e.slug===slug));
+  }
+});
