@@ -20,7 +20,7 @@ const root = document.documentElement;
 
 // Dated public-safe main-workflow observations; never a fresh production attestation.
 const ECOSYSTEM_AUDIT=Object.freeze({
-  "JussPay": "Catalog checks passed · payments disabled",
+  "JussPay": "Catalog checks passed · payments unverified",
   "Sync Party": "Authority and core proof passed",
   "Truth Weaver Counsel": "Source checks passed · runtime unverified",
   "Exact Match Engine": "Source checks passed · runtime unverified",
@@ -30,7 +30,7 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "Chief AI": "Production proof not complete",
   "Juss Beautiful Hair": "Checkout not verified",
   "StoryEngine": "Production proof passed · billing unavailable",
-  "PromptOS": "Source checks passed · runtime unverified",
+  "PromptOS": "Public welcome deployed · guest-only",
   "SolContinuity": "Source checks passed · runtime unverified",
   "Think Tank": "Production payment binding blocked",
   "SleepWealth Agent": "Source checks passed · runtime unverified",
