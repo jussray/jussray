@@ -32,7 +32,8 @@ jobs:
           approved_prefix=${BASH_REMATCH[1],,}
           shopt -u nocasematch
           if [[ "$head" != "$approved_prefix"* ]]; then echo "::error::Approval comment does not match current PR head"; exit 1; fi
-          run=$(gh api "repos/$REPO/actions/workflows/independent-review-evidence.yml/runs?event=pull_request&head_sha=$head&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [[ ! "$PR" =~ ^[1-9][0-9]*$ ]]; then echo "::error::Invalid PR number"; exit 1; fi
+          run=$(gh api "repos/$REPO/actions/workflows/independent-review-evidence.yml/runs?event=pull_request&head_sha=$head&per_page=100" --jq "[.workflow_runs[] | select(.event == \"pull_request\" and .head_sha == \"$head\" and any(.pull_requests[]?; .number == $PR and .head.sha == \"$head\"))][0].id // empty")
           if [[ ! "$run" =~ ^[1-9][0-9]*$ ]]; then echo "::error::No valid review-gate run found for $head"; exit 1; fi
           current_head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
           if [[ "$current_head" != "$head" ]]; then echo "::error::PR head changed before review-gate rerun"; exit 1; fi

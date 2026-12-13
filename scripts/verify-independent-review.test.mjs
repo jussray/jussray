@@ -452,3 +452,25 @@ test('founder rerun: only current-head approval commands can request a rerun',()
     assert.equal(result.stdout.includes('outcome pending'),allowed);
   }
 });
+
+ 
+// Run the actual jq selector against synthetic provider responses.
+function executeRerunBinding(runs) {
+  const stub = [
+    'gh() {',
+    '  if [[ "$1" == api ]]; then',
+    '    if [[ "$2" == */pulls/7 ]]; then printf "%s\\n" "$HEAD_VALUE"; return 0; fi',
+    '    printf "%s\\n" "$RUNS_JSON" | jq -r "$4"; return $?;',
+    '  fi',
+    '  if [[ "$1" == run && "$2" == rerun ]]; then printf "dispatched:%s\\n" "$3"; return 0; fi',
+    '  return 99;',
+    '}',
+    ''
+  ].join('\n');
+  return spawnFounderRerun('bash',['-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',HEAD_VALUE:'a'.repeat(40),APPROVAL_COMMENT:'/approve '+'a'.repeat(40),RUNS_JSON:JSON.stringify({workflow_runs:runs})}});
+}
+const boundRun=(id,number=7,head='a'.repeat(40),event='pull_request')=>({id,event,head_sha:head,pull_requests:[{number,head:{sha:head}}]});
+test('founder rerun binding: skips another PR with identical SHA',()=>{const r=executeRerunBinding([boundRun(456,8),boundRun(123)]);assert.equal(r.status,0);assert.match(r.stdout,/dispatched:123\b/);assert.doesNotMatch(r.stdout,/dispatched:456\b/);});
+test('founder rerun binding: rejects only foreign PRs or missing associations',()=>{for(const runs of [[boundRun(456,8)],[{...boundRun(456),pull_requests:[]}],[{...boundRun(456),pull_requests:undefined}]]){const r=executeRerunBinding(runs);assert.notEqual(r.status,0);assert.doesNotMatch(r.stdout,/dispatched:/);}});
+test('founder rerun binding: rejects wrong event or mismatched head',()=>{for(const runs of [[boundRun(456,7,'b'.repeat(40))],[boundRun(456,7,'a'.repeat(40),'push')],[{...boundRun(456),pull_requests:[{number:7,head:{sha:'b'.repeat(40)}}]}]]){const r=executeRerunBinding(runs);assert.notEqual(r.status,0);assert.doesNotMatch(r.stdout,/dispatched:/);}});
+test('founder rerun binding: accepts matching PR and head',()=>{const r=executeRerunBinding([boundRun(123)]);assert.equal(r.status,0);assert.match(r.stdout,/dispatched:123\b/);});
