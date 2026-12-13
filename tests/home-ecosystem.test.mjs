@@ -157,3 +157,13 @@ test('dated audit badges distinguish catalog mapping, production proof, and rele
   assert.ok(audit.includes("\"Think Tank\": \"Production payment binding blocked\""));
   assert.match(source,/status\.dataset\.auditDate='2026-12-13'/);
 });
+
+
+test('PromptOS carousel links to the canonical public hostname, not legacy or arbitrary destinations', () => {
+  const world=read('worlds').worlds.find(w=>w.name==='PromptOS');
+  assert.ok(world);
+  assert.equal(ecosystemDestination(world).url,'https://promptos.jussco.company/');
+  for (const [name,url] of [['PromptOS','https://www.promptos.jussco.company/'],['PromptOS','https://promptos.jussco.company/private'],['StoryEngine','https://promptos.jussco.company/'],['PromptOS','https://promptos.jussco.company/?x=1']]) {
+    assert.equal(ecosystemDestination({name,link:{url}}).url,'/portfolio.html#map-title');
+  }
+});

@@ -105,7 +105,7 @@ const CLOUDFLARE_FRONT_DOORS = new Map([
   ['JussPay', 'https://jusspay.jussco.company/'],
   ['StoryEngine', 'https://storyengine.jussco.company/'],
   ['Sync Party', 'https://sync.jussco.company/'],
-  ['PromptOS', 'https://www.promptos.jussco.company/'],
+  ['PromptOS', 'https://promptos.jussco.company/'],
   ['SolContinuity', 'https://sol.jussco.company/'],
   ['Think Tank', 'https://thinktank.jussco.company/'],
 ]);
