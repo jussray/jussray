@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   STORYENGINE_ORIGIN,
+  loadStoryEngineReleasePin,
+  resolveExpectedStoryEngineSha,
   verifyCompanyStoryEngineSource,
   inspectPublicStoryEngine,
   probePublicStoryEngine
@@ -123,4 +125,52 @@ test('a pinned release mismatch fails the live bridge even when both endpoints a
       return result;
     }
   }), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
+});
+
+
+test('committed StoryEngine release pin binds Juss & Co to the current verified release', () => {
+  const pin = JSON.parse(source('config/storyengine-release.json'));
+  assert.equal(pin.schema_version, 1);
+  assert.equal(pin.origin, STORYENGINE_ORIGIN);
+  assert.equal(pin.expected_release_sha, '8f0928f5a2748d664a33337dca083b4571462abd');
+  assert.equal(pin.source_repository, 'jussray/StoryEngine');
+  assert.equal(pin.verification.workflow_run_id, 49089302405);
+  assert.equal(pin.verification.job_id, 151001934820);
+  assert.equal(pin.verification.browser_tests_passed, 4);
+});
+
+
+test('release pin loader and resolver fail closed on malformed or drifted pins', () => {
+  const current = loadStoryEngineReleasePin(source('config/storyengine-release.json'));
+  assert.equal(resolveExpectedStoryEngineSha({ pin: current }), current.expected_release_sha);
+  assert.equal(
+    resolveExpectedStoryEngineSha({ pin: current, override: 'b'.repeat(40) }),
+    'b'.repeat(40)
+  );
+  assert.throws(
+    () => resolveExpectedStoryEngineSha({ pin: current, override: 'main' }),
+    /PUBLIC_STORYENGINE_PROOF_BLOCKED/
+  );
+  assert.throws(
+    () => loadStoryEngineReleasePin(JSON.stringify({ ...current, origin: 'https://example.com' })),
+    /PUBLIC_STORYENGINE_PROOF_BLOCKED/
+  );
+  assert.throws(
+    () => loadStoryEngineReleasePin('{not-json'),
+    /PUBLIC_STORYENGINE_PROOF_BLOCKED/
+  );
+});
+
+test('public bridge rejects matching hashes without consistent Railway-native release identity', () => {
+  const result = inspectPublicStoryEngine(health, runtime, { expectedReleaseSha: release });
+  assert.equal(result.expected_release_sha_match, true);
+  assert.equal(result.account_auth_verified, false);
+  assert.equal(result.deployment_sha_attested, false);
+  for (const change of [
+    { release_sha_source: 'configured' },
+    { release_sha_source: undefined },
+    { configured_release_sha_matches: false }
+  ]) {
+    assert.throws(() => inspectPublicStoryEngine(health, { ...runtime, ...change }, { expectedReleaseSha: release }), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
+  }
 });

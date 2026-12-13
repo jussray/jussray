@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/storyengine-bridge.mjs'
       - 'scripts/storyengine-bridge.test.mjs'
+      - 'config/storyengine-release.json'
       - 'site/data/worlds.json'
       - 'site/data/portfolio.json'
       - 'site/products.html'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'scripts/storyengine-bridge.mjs'
       - 'scripts/storyengine-bridge.test.mjs'
+      - 'config/storyengine-release.json'
       - 'site/data/worlds.json'
       - 'site/data/portfolio.json'
       - 'site/products.html'
@@ -24,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_storyengine_sha:
-        description: Optional exact StoryEngine release SHA to demand at both public endpoints
+        description: Optional exact StoryEngine release SHA override; defaults to committed config/storyengine-release.json pin
         required: false
         type: string
 permissions:
