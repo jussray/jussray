@@ -152,7 +152,7 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   const audit=source.split('const ECOSYSTEM_AUDIT=Object.freeze({')[1]?.split('});')[0];
   assert.ok(audit);
   const badges=JSON.parse('{'+audit+'}');
-  assert.equal(badges["JussPay"],"Catalog mapping merged · payments disabled");
+  assert.equal(badges["JussPay"],"Backend deployed · checkout unverified");
   assert.equal(badges["Se'kret Bip"],"Signup code present · release blocked");
   assert.equal(badges["Founder Control Room"],"Founder login code · release gate blocked");
   assert.equal(badges["Juss Beautiful Hair"],"Storefront deployed · checkout unverified");
@@ -162,7 +162,9 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   assert.equal(badges["StoryEngine"],"Welcome live · signup and billing unavailable");
   assert.equal(badges["PromptOS"],"Account code present · activation pending");
   assert.equal(badges["Think Tank"],"Payment service bound · release blocked");
-  assert.match(source,/status\.dataset\.auditDate='2026-12-13'/);
+  assert.match(source,/ECOSYSTEM_AUDIT_DEFAULT_DATE='2026-12-13'/);
+  assert.match(source,/ECOSYSTEM_AUDIT_DATE=Object\.freeze\(\{JussPay:'2026-12-14'\}\)/);
+  assert.match(source,/status\.dataset\.auditDate=date/);
   const browserProof=readFileSync(new URL('../scripts/verify-site.mjs',import.meta.url),'utf8');
   for (const [name, locator] of [['JussPay','stamp'],['StoryEngine','storyStamp']]) {
     assert.ok(browserProof.includes(locator+".innerText()==='"+badges[name]+"'"), name+' browser proof must agree with the displayed audit label');

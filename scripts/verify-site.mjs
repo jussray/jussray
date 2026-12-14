@@ -870,7 +870,7 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await page.emulateMedia({reducedMotion:'reduce'});
   say(await canvas.isHidden(),'waterfront respects reduced motion');
   const stamp=page.locator('#ecoTrack [data-name="JussPay"] small');
-  say(await stamp.getAttribute('data-audit-date')==='2026-12-13'&&await stamp.innerText()==='Catalog mapping merged · payments disabled'&&await stamp.getAttribute('data-declared-status')==='Backend deployed · payments disabled','dated JussPay audit distinguishes merged catalog mapping from disabled payments');
+  say(await stamp.getAttribute('data-audit-date')==='2026-12-14'&&await stamp.innerText()==='Backend deployed · checkout unverified'&&await stamp.getAttribute('data-declared-status')==='Backend deployed · payments disabled','dated JussPay audit separates deployed backend, disabled payments and unverified checkout');
   const thinkStamp=page.locator('#ecoTrack [data-name="Think Tank"] small');
   say(await thinkStamp.getAttribute('data-audit-date')==='2026-12-13'&&await thinkStamp.innerText()==='Payment service bound · release blocked','dated Think Tank audit distinguishes payment service binding from blocked release');
   const storyStamp=page.locator('#ecoTrack [data-name="StoryEngine"] small');
