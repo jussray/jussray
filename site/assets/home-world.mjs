@@ -20,7 +20,7 @@ const root = document.documentElement;
 
 // Dated public-safe main-workflow observations; never a fresh production attestation.
 const ECOSYSTEM_AUDIT=Object.freeze({
-  "JussPay": "Catalog mapping deployed · checkout unverified",
+  "JussPay": "Catalog deployed · payments disabled",
   "AI Field Notes": "Code verified · deployment blocked",
   "Sync Party": "Authority and core proof passed",
   "Truth Weaver Counsel": "Source checks passed · runtime unverified",
@@ -30,7 +30,7 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "Founder Control Room": "Frontend deployed · release checks outstanding",
   "Chief AI": "Production proof not complete",
   "Juss Beautiful Hair": "Storefront deployed · checkout unverified",
-  "StoryEngine": "Public welcome · billing unavailable",
+  "StoryEngine": "Catalog mapped · billing unavailable",
   "PromptOS": "Public welcome deployed · guest-only",
   "SolContinuity": "Source checks passed · runtime unverified",
   "Think Tank": "Payment service bound · release blocked",
@@ -38,7 +38,7 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "Solwealth": "Source checks passed · runtime unverified",
   "Alexa Commerce Engine": "Private build · release unverified",
   "Ayure": "Private build · release unverified",
-  "Medusa / Athena": "Catalog mapping candidate tested · billing unverified",
+  "Medusa / Athena": "Catalog mapped · billing unavailable",
   "GRIDPROOF": "Offline demonstration verified · release pending",
   "WaterTruth": "Catalog mapping deployed · release pending"
 });
