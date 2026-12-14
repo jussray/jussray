@@ -13,6 +13,11 @@ const PUBLIC_REPOS = Object.freeze([
 ]);
 const HOSTS = new Set(["https://www.jussco.company","https://jussco.company"]);
 const SHA=/^[0-9a-f]{40}$/i;
+const canonicalCommitDate = value => {
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value))return false;
+  const time=Date.parse(value);
+  return Number.isFinite(time)&&new Date(time).toISOString()===(value.includes(".")?value:value.replace(/Z$/,".000Z"));
+};
 export async function observePublicSources(fetcher=fetch, now=new Date()) {
   const sources=(await Promise.all(PUBLIC_REPOS.map(async ([name,repo])=>{
     try {
@@ -24,7 +29,7 @@ export async function observePublicSources(fetcher=fetch, now=new Date()) {
       const list=await response.json();
       const first=Array.isArray(list)?list[0]:null;
       const sha=first?.sha,committedAt=first?.commit?.committer?.date;
-      if(!SHA.test(sha||"")||typeof committedAt!=="string"||!Number.isFinite(Date.parse(committedAt)))return null;
+      if(typeof sha!=="string"||!SHA.test(sha)||!canonicalCommitDate(committedAt))return null;
       return {name,repo,sha,committedAt,kind:"public_source_commit_only"};
     }catch{return null;}
   }))).filter(Boolean);
