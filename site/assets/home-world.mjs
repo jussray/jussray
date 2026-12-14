@@ -20,7 +20,7 @@ const root = document.documentElement;
 
 // Dated public-safe main-workflow observations; never a fresh production attestation.
 const ECOSYSTEM_AUDIT=Object.freeze({
-  "JussPay": "StoryEngine catalog mapped · checkout unverified",
+  "JussPay": "Catalog mapping deployed · checkout unverified",
   "Sync Party": "Authority and core proof passed",
   "Truth Weaver Counsel": "Source checks passed · runtime unverified",
   "Exact Match Engine": "Source checks passed · runtime unverified",
@@ -37,7 +37,9 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "Solwealth": "Source checks passed · runtime unverified",
   "Alexa Commerce Engine": "Private build · release unverified",
   "Ayure": "Private build · release unverified",
-  "Medusa / Athena": "Catalog mapping candidate tested · billing unverified"
+  "Medusa / Athena": "Catalog mapping candidate tested · billing unverified",
+  "GRIDPROOF": "Offline demonstration verified · release pending",
+  "WaterTruth": "Catalog mapping deployed · release pending"
 });
 const BADGE = { 'Mood Board': 'MB', 'Visual Makeover': 'VM', "Se'kret Bip": 'SK', "SolContinuity": 'SOL', "Juss Beautiful Hair": 'JBH' }; // reference presentation labels
 const TILE_LABELS={'Sync Party':'SYNC','SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
