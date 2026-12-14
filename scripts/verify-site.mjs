@@ -869,7 +869,7 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await page.emulateMedia({reducedMotion:'reduce'});
   say(await canvas.isHidden(),'waterfront respects reduced motion');
   const stamp=page.locator('#ecoTrack [data-name="JussPay"] small');
-  say(await stamp.getAttribute('data-audit-date')==='2026-12-13'&&await stamp.innerText()==='Payments disabled · checkout unverified'&&await stamp.getAttribute('data-declared-status')==='Backend deployed · payments disabled','dated JussPay audit distinguishes disabled payments from unverified checkout');
+  say(await stamp.getAttribute('data-audit-date')==='2026-12-13'&&await stamp.innerText()==='StoryEngine catalog mapped · checkout unverified'&&await stamp.getAttribute('data-declared-status')==='Backend deployed · payments disabled','dated JussPay audit distinguishes merged StoryEngine catalog mapping from unverified checkout');
   const storyStamp=page.locator('#ecoTrack [data-name="StoryEngine"] small');
   say(await storyStamp.getAttribute('data-audit-date')==='2026-12-13'&&await storyStamp.innerText()==='Public welcome · billing unavailable'&&await storyStamp.getAttribute('data-declared-status')==='Public welcome · billing in development','StoryEngine audit preserves limited public welcome and unavailable billing');
   await ctx.close();

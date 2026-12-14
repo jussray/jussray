@@ -152,7 +152,7 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   const audit=source.split('const ECOSYSTEM_AUDIT=Object.freeze({')[1]?.split('});')[0];
   assert.ok(audit);
   const badges=JSON.parse('{'+audit+'}');
-  assert.equal(badges["JussPay"],"Catalog candidate checks passed · checkout unverified");
+  assert.equal(badges["JussPay"],"StoryEngine catalog mapped · checkout unverified");
   assert.equal(badges["Se'kret Bip"],"Frontend deployed · release checks outstanding");
   assert.equal(badges["Founder Control Room"],"Frontend deployed · release checks outstanding");
   assert.equal(badges["Juss Beautiful Hair"],"Storefront deployed · checkout unverified");
