@@ -235,3 +235,29 @@ test('Protect Me models remain separate held cards with no launch links', () => 
     assert.ok(!projects.some(e=>e.slug===slug));
   }
 });
+
+
+test('AI Field Notes remains a held, noncanonical card while Studio deployment is blocked', () => {
+  const {worlds} = read('worlds');
+  const {projects,featuredWorlds,featuredWorldOverlays} = read('portfolio');
+  const matches = ecosystemEntries(worlds, projects).filter((item) => item.name === 'AI Field Notes');
+  assert.equal(matches.length, 1);
+  const entry = matches[0];
+  assert.equal(entry.st, 'building');
+  assert.equal(entry.label, 'Code verified · deployment blocked');
+  assert.equal(entry.link, undefined);
+  assert.equal(entry.repo, undefined);
+  assert.deepEqual(ecosystemDestination(entry), {url:'/portfolio.html#map-title', text:'View portfolio listing'});
+  const overlay = featuredWorldOverlays.find((item) => item.slug === 'ai-field-notes');
+  assert.ok(overlay);
+  assert.equal(overlay.canonicalIdentity, false);
+  assert.equal(overlay.publicLabel, entry.label);
+  assert.ok(featuredWorlds.includes('ai-field-notes'));
+  assert.equal(projects.some((item) => item.slug === 'ai-field-notes'), false);
+  const html = readFileSync(new URL('../site/portfolio.html',import.meta.url),'utf8');
+  const card = html.match(/data-slug="ai-field-notes"[^]*?<\/article>/)?.[0];
+  assert.ok(card);
+  assert.doesNotMatch(card, /href=/);
+  assert.match(card, /Code verified · deployment blocked/);
+  assert.match(card, /No production deployment or checkout availability is verified/);
+});
