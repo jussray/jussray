@@ -4,6 +4,7 @@ const PUBLIC_REPOS = Object.freeze([
   ["Founder Control Room","jussray/founder-control-room"],
   ["Chief AI","jussray/chief-ai-machine"],
   ["Juss Beautiful Hair","jussray/jussbeautifulhair-site"],
+  ["JussPay","jussray/JussPay"],
   ["StoryEngine","jussray/StoryEngine"],
   ["Sync Party","jussray/sync-party-game"],
   ["SolContinuity","jussray/solcontinuity"],
