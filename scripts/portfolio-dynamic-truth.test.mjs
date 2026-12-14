@@ -250,3 +250,16 @@ test('JussPay public source activity is observed without promoting payment readi
   assert.equal(world.repo,'jussray/JussPay');
   assert.notEqual(world.st,'live');
 });
+
+test('public evidence rejects coerced commit identities and noncanonical dates',async()=>{
+  const date='2026-12-14T12:00:00Z';
+  const observe=(id,committedAt)=>observePublicSources(async url=>({
+    ok:url.includes('/jussray/JussPay/'),
+    async json(){return [{sha:id,commit:{committer:{date:committedAt}}}];}
+  }));
+  for(const id of [[sha],{toString:()=>sha}])assert.deepEqual((await observe(id,date)).sources,[]);
+  for(const invalid of ['1','2026-02-30T12:00:00Z','2026-12-14'])assert.deepEqual((await observe(sha,invalid)).sources,[]);
+  for(const valid of [date,'2026-12-14T12:00:00.123Z']){
+    assert.deepEqual((await observe(sha,valid)).sources,[{name:'JussPay',repo:'jussray/JussPay',sha,committedAt:valid,kind:'public_source_commit_only'}]);
+  }
+});
