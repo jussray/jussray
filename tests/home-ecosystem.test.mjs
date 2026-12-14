@@ -160,7 +160,7 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   assert.equal(badges["GRIDPROOF"],"Offline demonstration verified · release pending");
   assert.equal(badges["WaterTruth"],"Catalog mapping deployed · release pending");
   assert.equal(badges["StoryEngine"],"Public welcome · billing unavailable");
-  assert.equal(badges["Think Tank"],"Production payment binding blocked");
+  assert.equal(badges["Think Tank"],"Payment service bound · release blocked");
   assert.match(source,/status\.dataset\.auditDate='2026-12-13'/);
 });
 

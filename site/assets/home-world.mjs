@@ -32,7 +32,7 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "StoryEngine": "Public welcome · billing unavailable",
   "PromptOS": "Public welcome deployed · guest-only",
   "SolContinuity": "Source checks passed · runtime unverified",
-  "Think Tank": "Production payment binding blocked",
+  "Think Tank": "Payment service bound · release blocked",
   "SleepWealth Agent": "Source checks passed · runtime unverified",
   "Solwealth": "Source checks passed · runtime unverified",
   "Alexa Commerce Engine": "Private build · release unverified",
