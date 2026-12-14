@@ -152,14 +152,14 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   const audit=source.split('const ECOSYSTEM_AUDIT=Object.freeze({')[1]?.split('});')[0];
   assert.ok(audit);
   const badges=JSON.parse('{'+audit+'}');
-  assert.equal(badges["JussPay"],"Catalog mapping deployed · checkout unverified");
+  assert.equal(badges["JussPay"],"Catalog deployed · payments disabled");
   assert.equal(badges["Se'kret Bip"],"Frontend deployed · release checks outstanding");
   assert.equal(badges["Founder Control Room"],"Frontend deployed · release checks outstanding");
   assert.equal(badges["Juss Beautiful Hair"],"Storefront deployed · checkout unverified");
-  assert.equal(badges["Medusa / Athena"],"Catalog mapping candidate tested · billing unverified");
+  assert.equal(badges["Medusa / Athena"],"Catalog mapped · billing unavailable");
   assert.equal(badges["GRIDPROOF"],"Offline demonstration verified · release pending");
   assert.equal(badges["WaterTruth"],"Catalog mapping deployed · release pending");
-  assert.equal(badges["StoryEngine"],"Public welcome · billing unavailable");
+  assert.equal(badges["StoryEngine"],"Catalog mapped · billing unavailable");
   assert.equal(badges["Think Tank"],"Payment service bound · release blocked");
   assert.match(source,/status\.dataset\.auditDate='2026-12-13'/);
 });
