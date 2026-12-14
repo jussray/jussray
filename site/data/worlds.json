@@ -908,6 +908,34 @@
           ]
         ]
       }
+    },
+    {
+      "name": "AI Field Notes",
+      "st": "building",
+      "label": "Code verified · deployment blocked",
+      "evidence": {},
+      "display": {
+        "group": "Ideas & systems",
+        "accent": "#C7B8F8",
+        "desc": "Juss & Co AI Field Notes studio source passed exact-main verification, but the production deployment is blocked. No production deployment or checkout availability is verified.",
+        "tags": [
+          "Editorial",
+          "AI workbench",
+          "Deployment pending"
+        ],
+        "tag": "Founder-controlled AI publishing studio",
+        "blurb": "Juss & Co AI Field Notes studio source passed exact-main verification, but the production deployment is blocked. No production deployment or checkout availability is verified.",
+        "facts": [
+          [
+            "Source state",
+            "Verified main source"
+          ],
+          [
+            "Public state",
+            "Code verified · deployment blocked"
+          ]
+        ]
+      }
     }
   ],
   "company": {
