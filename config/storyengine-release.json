@@ -2,13 +2,13 @@
   "schema_version": 1,
   "source_repository": "jussray/StoryEngine",
   "origin": "https://storyengine.jussco.company",
-  "expected_release_sha": "8f0928f5a2748d664a33337dca083b4571462abd",
+  "expected_release_sha": "b5a4683a0af22a93dff05d1e9cb938e1a324fd3e",
   "verification": {
     "workflow": "Cloudflare Production Domain Proof",
-    "workflow_run_id": 49089302405,
-    "job_id": 151001934820,
+    "workflow_run_id": 49112648503,
+    "job_id": 151075766740,
     "browser_tests_passed": 4,
-    "observed_at": "2026-12-13T08:51:50Z"
+    "observed_at": "2026-12-13T13:21:16Z"
   },
   "claims": {
     "public_runtime_exact_release_verified": true,
