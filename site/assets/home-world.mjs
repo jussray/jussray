@@ -21,6 +21,7 @@ const root = document.documentElement;
 // Dated public-safe main-workflow observations; never a fresh production attestation.
 const ECOSYSTEM_AUDIT=Object.freeze({
   "JussPay": "Catalog mapping deployed · checkout unverified",
+  "AI Field Notes": "Code verified · deployment blocked",
   "Sync Party": "Authority and core proof passed",
   "Truth Weaver Counsel": "Source checks passed · runtime unverified",
   "Exact Match Engine": "Source checks passed · runtime unverified",
