@@ -74,6 +74,7 @@ const worldSlugByName = new Map([
   ['GRIDPROOF', 'gridproof'],
   ['WaterTruth', 'watertruth'],
   ['Medusa / Athena', 'medusa'],
+  ['AI Field Notes', 'ai-field-notes'],
   ['Juss Protect Me — Model One', 'protect-model-one'],
   ['Juss Protect Me — Model Two', 'protect-model-two'],
 ]);
