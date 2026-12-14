@@ -199,7 +199,8 @@ test('Medusa and Athena share one held ecosystem card without billing or release
   assert.equal(matches.length,1);
   const entry=matches[0],overlay=featuredWorldOverlays.find(e=>e.slug==='medusa');
   assert.equal(entry.st,'building');
-  assert.equal(entry.label,'Source verified · release pending');
+  assert.equal(entry.label,'Offline CLI tested · release pending');
+  assert.match(entry.display.desc,/standalone CLI passed main-branch checks/);
   assert.equal(overlay.publicLabel,entry.label);
   assert.equal(overlay.canonicalIdentity,false);
   assert.ok(featuredWorlds.includes('medusa'));

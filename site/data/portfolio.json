@@ -95,9 +95,9 @@
     {
       "slug": "medusa",
       "name": "Medusa / Athena",
-      "publicLabel": "Source verified · release pending",
+      "publicLabel": "Offline CLI tested · release pending",
       "role": "Decision scrutiny and assurance",
-      "description": "Medusa reviews evidence and claims; Athena checks controls and recovery evidence. Customer access, billing and production release remain unverified.",
+      "description": "Medusa records offline assessments and defensive controls; Athena checks controls and recovery evidence. The standalone CLI passed main-branch checks; customer access, billing and production release remain unverified.",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
     },
