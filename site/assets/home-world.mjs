@@ -20,15 +20,15 @@ const root = document.documentElement;
 
 // Dated public-safe main-workflow observations; never a fresh production attestation.
 const ECOSYSTEM_AUDIT=Object.freeze({
-  "JussPay": "Payments disabled · checkout unverified",
+  "JussPay": "Catalog candidate checks passed · checkout unverified",
   "Sync Party": "Authority and core proof passed",
   "Truth Weaver Counsel": "Source checks passed · runtime unverified",
   "Exact Match Engine": "Source checks passed · runtime unverified",
   "Living Truth": "Review outstanding",
-  "Se'kret Bip": "Release checks outstanding",
-  "Founder Control Room": "Source repair · release unverified",
+  "Se'kret Bip": "Frontend deployed · release checks outstanding",
+  "Founder Control Room": "Frontend deployed · release checks outstanding",
   "Chief AI": "Production proof not complete",
-  "Juss Beautiful Hair": "Checkout not verified",
+  "Juss Beautiful Hair": "Storefront deployed · checkout unverified",
   "StoryEngine": "Public welcome · billing unavailable",
   "PromptOS": "Public welcome deployed · guest-only",
   "SolContinuity": "Source checks passed · runtime unverified",
@@ -36,7 +36,8 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "SleepWealth Agent": "Source checks passed · runtime unverified",
   "Solwealth": "Source checks passed · runtime unverified",
   "Alexa Commerce Engine": "Private build · release unverified",
-  "Ayure": "Private build · release unverified"
+  "Ayure": "Private build · release unverified",
+  "Medusa / Athena": "Catalog mapping candidate tested · billing unverified"
 });
 const BADGE = { 'Mood Board': 'MB', 'Visual Makeover': 'VM', "Se'kret Bip": 'SK', "SolContinuity": 'SOL', "Juss Beautiful Hair": 'JBH' }; // reference presentation labels
 const TILE_LABELS={'Sync Party':'SYNC','SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};

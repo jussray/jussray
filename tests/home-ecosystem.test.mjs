@@ -147,14 +147,18 @@ test('Chief welcome opens directly without upgrading readiness or trusting other
   assert.ok(universe.includes('link:["Open Chief public welcome","'+chief+'"]}'));
 });
 
-test('dated audit badges distinguish catalog mapping, production proof, and release blockers', () => {
+test('dated audit badges distinguish catalog candidates, frontend deployment and release blockers', () => {
   const source=readFileSync(new URL('../site/assets/home-world.mjs',import.meta.url),'utf8');
   const audit=source.split('const ECOSYSTEM_AUDIT=Object.freeze({')[1]?.split('});')[0];
   assert.ok(audit);
-  assert.ok(audit.includes("\"JussPay\": \"Catalog checks passed · payments disabled\""));
-  assert.ok(audit.includes("\"StoryEngine\": \"Production proof passed · billing unavailable\""));
-  assert.ok(audit.includes("\"Founder Control Room\": \"Source repair · release unverified\""));
-  assert.ok(audit.includes("\"Think Tank\": \"Production payment binding blocked\""));
+  const badges=JSON.parse('{'+audit+'}');
+  assert.equal(badges["JussPay"],"Catalog candidate checks passed · checkout unverified");
+  assert.equal(badges["Se'kret Bip"],"Frontend deployed · release checks outstanding");
+  assert.equal(badges["Founder Control Room"],"Frontend deployed · release checks outstanding");
+  assert.equal(badges["Juss Beautiful Hair"],"Storefront deployed · checkout unverified");
+  assert.equal(badges["Medusa / Athena"],"Catalog mapping candidate tested · billing unverified");
+  assert.equal(badges["StoryEngine"],"Public welcome · billing unavailable");
+  assert.equal(badges["Think Tank"],"Production payment binding blocked");
   assert.match(source,/status\.dataset\.auditDate='2026-12-13'/);
 });
 
