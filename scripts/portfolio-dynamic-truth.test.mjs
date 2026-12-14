@@ -231,3 +231,19 @@ test('observed public card labels match portfolio data and static fallback witho
     assert.ok(html.slice(start,html.indexOf('</article>',start)).includes('<span class="state">'+world.label+'</span>'),slug);
   }
 });
+
+test('JussPay public source activity is observed without promoting payment readiness', async () => {
+  const requested=[];
+  const result=await observePublicSources(async (url, options)=>{
+    requested.push(url);
+    assert.equal(options.headers.Authorization,undefined);
+    if(url!=='https://api.github.com/repos/jussray/JussPay/commits?per_page=1')return {ok:false};
+    return {ok:true,async json(){return [{sha,commit:{committer:{date:'2026-12-14T12:00:00Z'}}}];}};
+  },new Date('2026-12-14T13:00:00Z'));
+  assert.deepEqual(result.sources,[{name:'JussPay',repo:'jussray/JussPay',sha,committedAt:'2026-12-14T12:00:00Z',kind:'public_source_commit_only'}]);
+  assert.equal(requested.some(url=>url.includes('/jbh-private/')),false);
+  assert.match(result.limitation,/Not deployment, availability, purchase, or launch verification/);
+  const world=JSON.parse(read('site/data/worlds.json')).worlds.find(w=>w.name==='JussPay');
+  assert.equal(world.repo,'jussray/JussPay');
+  assert.notEqual(world.st,'live');
+});
