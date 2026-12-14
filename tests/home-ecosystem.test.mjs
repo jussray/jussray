@@ -153,13 +153,14 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   assert.ok(audit);
   const badges=JSON.parse('{'+audit+'}');
   assert.equal(badges["JussPay"],"Catalog deployed · payments disabled");
-  assert.equal(badges["Se'kret Bip"],"Frontend deployed · release checks outstanding");
-  assert.equal(badges["Founder Control Room"],"Frontend deployed · release checks outstanding");
+  assert.equal(badges["Se'kret Bip"],"Signup code present · release blocked");
+  assert.equal(badges["Founder Control Room"],"Founder login code · release gate blocked");
   assert.equal(badges["Juss Beautiful Hair"],"Storefront deployed · checkout unverified");
   assert.equal(badges["Medusa / Athena"],"Catalog mapped · billing unavailable");
   assert.equal(badges["GRIDPROOF"],"Offline demonstration verified · release pending");
   assert.equal(badges["WaterTruth"],"Catalog mapping deployed · release pending");
   assert.equal(badges["StoryEngine"],"Catalog mapped · billing unavailable");
+  assert.equal(badges["PromptOS"],"Account code present · activation pending");
   assert.equal(badges["Think Tank"],"Payment service bound · release blocked");
   assert.match(source,/status\.dataset\.auditDate='2026-12-13'/);
 });
