@@ -263,3 +263,17 @@ test('public evidence rejects coerced commit identities and noncanonical dates',
     assert.deepEqual((await observe(sha,valid)).sources,[{name:'JussPay',repo:'jussray/JussPay',sha,committedAt:valid,kind:'public_source_commit_only'}]);
   }
 });
+
+
+test('Ayure deployment evidence does not imply verified customer access',()=>{
+  const world=JSON.parse(read('site/data/worlds.json')).worlds.find(w=>w.name==='Ayure');
+  const project=JSON.parse(read('site/data/portfolio.json')).projects.find(p=>p.slug==='ayure');
+  const card=read('site/portfolio.html').match(/<article class="project" data-slug="ayure"[\s\S]*?<\/article>/)?.[0];
+  assert.equal(world.label,'Infrastructure deployed · access unverified');
+  assert.equal(project.publicLabel,world.label);
+  assert.ok(card?.includes(world.label));
+  assert.notEqual(world.st,'live');
+  assert.equal(world.link,undefined);
+  assert.equal(project.link,undefined);
+  assert.doesNotMatch(card,/<a\s[^>]*href=/);
+});

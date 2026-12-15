@@ -642,8 +642,8 @@
       "name": "Ayure",
       "repo": "jussray/Ayure-",
       "st": "building",
-      "label": "Private build",
-      "held": "Private product build · tracked internally",
+      "label": "Infrastructure deployed · access unverified",
+      "held": "Production Worker deployed; customer access and release readiness unverified",
       "contact": {
         "email": "support@jussco.company"
       },
@@ -661,14 +661,14 @@
         "accent": "#C98BFF",
         "img": "assets/w-fcr.jpg",
         "alt": "Founder systems command-center artwork",
-        "desc": "An active private product build moving through its architecture and data layer.",
+        "desc": "Deployed infrastructure for an emerging property-network product; customer access is not verified.",
         "tags": [
           "Product",
           "Data",
           "Architecture"
         ],
-        "tag": "A private product under active construction.",
-        "blurb": "Ayure is tracked as an active company project while its product and runtime state continue to mature.",
+        "tag": "Infrastructure deployed; product release not established.",
+        "blurb": "Ayure has deployed infrastructure while its customer workflows and release readiness remain unverified.",
         "facts": [
           [
             "Source",
@@ -676,11 +676,11 @@
           ],
           [
             "Stage",
-            "Active architecture build"
+            "Infrastructure deployed"
           ],
           [
             "Public state",
-            "No public front door declared"
+            "Customer access unverified"
           ]
         ]
       }
