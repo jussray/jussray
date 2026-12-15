@@ -27,7 +27,7 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "Exact Match Engine": "Source checks passed · runtime unverified",
   "Living Truth": "Review outstanding",
   "Se'kret Bip": "Signup code present · release blocked",
-  "Founder Control Room": "Founder login code · release gate blocked",
+  "Founder Control Room": "Release blocked · runtime SHA unverified",
   "Chief AI": "Production proof not complete",
   "Juss Beautiful Hair": "Storefront deployed · checkout unverified",
   "StoryEngine": "Welcome live · signup and billing unavailable",
@@ -43,8 +43,8 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "WaterTruth": "Catalog mapping deployed · release pending"
 });
 const ECOSYSTEM_AUDIT_DEFAULT_DATE='2026-12-13';
-// Only JussPay was reverified for this update; preserve the dates of other tiles.
-const ECOSYSTEM_AUDIT_DATE=Object.freeze({JussPay:'2026-12-14'});
+// Only JussPay and FCR have December 14 observations; preserve other tile dates.
+const ECOSYSTEM_AUDIT_DATE=Object.freeze({JussPay:'2026-12-14','Founder Control Room':'2026-12-14'});
 const BADGE = { 'Mood Board': 'MB', 'Visual Makeover': 'VM', "Se'kret Bip": 'SK', "SolContinuity": 'SOL', "Juss Beautiful Hair": 'JBH' }; // reference presentation labels
 const TILE_LABELS={'Sync Party':'SYNC','SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
 const BADGE_ART = { "Se'kret Bip": "bip", "Founder Control Room": "fcr", "Chief AI": "chief", "Juss Beautiful Hair": "jbh", "StoryEngine": "story", "Sync Party": "sync" };
