@@ -31,7 +31,7 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "Chief AI": "Production proof not complete",
   "Juss Beautiful Hair": "Storefront deployed · checkout unverified",
   "StoryEngine": "Welcome live · signup and billing unavailable",
-  "PromptOS": "Account code present · activation pending",
+  "PromptOS": "Provider freeze reported · activation unverified",
   "SolContinuity": "Source checks passed · runtime unverified",
   "Think Tank": "Payment service bound · release blocked",
   "SleepWealth Agent": "Source checks passed · runtime unverified",

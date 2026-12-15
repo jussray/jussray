@@ -160,7 +160,7 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   assert.equal(badges["GRIDPROOF"],"Offline demonstration verified · release pending");
   assert.equal(badges["WaterTruth"],"Catalog mapping deployed · release pending");
   assert.equal(badges["StoryEngine"],"Welcome live · signup and billing unavailable");
-  assert.equal(badges["PromptOS"],"Account code present · activation pending");
+  assert.equal(badges["PromptOS"],"Provider freeze reported · activation unverified");
   assert.equal(badges["Think Tank"],"Payment service bound · release blocked");
   assert.match(source,/ECOSYSTEM_AUDIT_DEFAULT_DATE='2026-12-13'/);
   assert.match(source,/ECOSYSTEM_AUDIT_DATE=Object\.freeze\(\{JussPay:'2026-12-14','Founder Control Room':'2026-12-15',"Se'kret Bip":'2026-12-15'\}\)/);
