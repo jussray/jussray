@@ -20,7 +20,7 @@ const root = document.documentElement;
 
 // Dated public-safe observations; never a live release or activation signal.
 const ECOSYSTEM_AUDIT=Object.freeze({
-  "JussPay": "Backend deployed · checkout unverified",
+  "JussPay": "Sandbox sender merged · checkout unverified",
   "AI Field Notes": "Code verified · deployment blocked",
   "Sync Party": "Authority and core proof passed",
   "Truth Weaver Counsel": "Source checks passed · runtime unverified",

@@ -152,7 +152,7 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   const audit=source.split('const ECOSYSTEM_AUDIT=Object.freeze({')[1]?.split('});')[0];
   assert.ok(audit);
   const badges=JSON.parse('{'+audit+'}');
-  assert.equal(badges["JussPay"],"Backend deployed · checkout unverified");
+  assert.equal(badges["JussPay"],"Sandbox sender merged · checkout unverified");
   assert.equal(badges["Se'kret Bip"],"Signup code present · release blocked");
   assert.equal(badges["Founder Control Room"],"Release blocked · runtime SHA unverified");
   assert.equal(badges["Juss Beautiful Hair"],"Storefront deployed · checkout unverified");
