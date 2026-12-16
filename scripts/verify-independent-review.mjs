@@ -286,6 +286,14 @@ export function assertReviewGates(review, governance) {
   throw new Error('GitHub merge authority not verified: '+describe('FOUNDER_REVIEW',review)+'; '+describe('NATIVE_GOVERNANCE',governance));
 }
 
+// GitHub redacts bypass_actors from ruleset reads unless the token carries
+// repository Administration read, which the Actions GITHUB_TOKEN cannot hold.
+// A dedicated fine-grained PAT secret (Administration: read, this repo only)
+// supplies that readback; without it the gate stays fail-closed UNKNOWN.
+export function rulesToken(env) {
+  return env?.RULESET_READ_TOKEN || env?.GITHUB_TOKEN || null;
+}
+
 export async function runReviewGate(env=process.env,request=fetch){
   const repo=env.GITHUB_REPOSITORY;
   const number=Number(env.PR_NUMBER);
@@ -297,7 +305,7 @@ export async function runReviewGate(env=process.env,request=fetch){
     throw new Error('PR base repository differs from authorized target repository');
   const founder=await getFounderEvidence({repo,number,sha,token:env.GITHUB_TOKEN,request});
   const result=reviewDecision({pull:evidence.pull,reviews:evidence.reviews,expectedHead:sha,founder});
-  const rules=rulesetDecision(await getRulesEvidence({repo,token:env.GITHUB_TOKEN,request}));
+  const rules=rulesetDecision(await getRulesEvidence({repo,token:rulesToken(env),request}));
   // Guard against concurrent pushes between first PR readback and final witness.
   const latest=await apiGet('https://api.github.com/repos/'+repo+'/pulls/'+number,env.GITHUB_TOKEN,request);
   if (latest?.head?.sha!==sha || latest?.state!=='open' || latest?.base?.ref!=='main' || (latest?.base?.repo?.full_name && latest.base.repo.full_name!==repo)) {

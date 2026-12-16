@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate} from './verify-independent-review.mjs';
+import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate,rulesToken} from './verify-independent-review.mjs';
 
 const H='a'.repeat(40),OLD='b'.repeat(40);
 const pr=()=>({state:'open',draft:false,user:{login:'jussray'},head:{sha:H},base:{ref:'main'}});
@@ -373,3 +373,10 @@ test('an unrelated strict rule does not make a lax systematic rule strict',()=>{
   assert.equal(rulesetDecision([rule,unrelated]).ok,false);
 });
 
+
+test('ruleset readback prefers Administration-read PAT, falls back fail-closed',()=>{
+  assert.equal(rulesToken({RULESET_READ_TOKEN:'pat',GITHUB_TOKEN:'gha'}),'pat');
+  assert.equal(rulesToken({GITHUB_TOKEN:'gha'}),'gha');
+  assert.equal(rulesToken({RULESET_READ_TOKEN:'',GITHUB_TOKEN:'gha'}),'gha');
+  assert.equal(rulesToken({}),null);
+});
