@@ -1,0 +1,35 @@
+// Recurrence guard (2026-12-15): eco/product cards must carry honest app
+// state. A card may only upgrade its claim when the underlying proof exists;
+// JussPay stays fail-closed (preview only, no checkout) until entitlement
+// and checkout proof pass.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const worlds = JSON.parse(read('site/data/worlds.json')).worlds;
+const byName = n => worlds.find(w => w.name === n);
+const products = read('site/products.html');
+
+test('eco labels match verified app state, never ahead of proof', () => {
+  assert.equal(byName('JussPay').label, 'Design preview · payments unverified');
+  assert.equal(byName('Juss Beautiful Hair').label, 'Storefront listed · orders unverified');
+  assert.equal(byName("Se'kret Bip").label, 'Opening soon');
+  assert.equal(byName('Chief AI').label, 'In progress');
+  assert.equal(byName('Founder Control Room').label, 'Building');
+  assert.equal(byName('Think Tank').label, 'Building');
+  assert.equal(byName('StoryEngine').label, 'Building');
+  assert.equal(byName('Sync Party').label, 'Live');
+});
+
+test('product cards state gated/verified truth in copy', () => {
+  assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
+  assert.match(products, /Production verified; access remains limited/);
+  assert.match(products, /In development — production verification pending/);
+});
+
+test('JussPay integration is fail-closed on this site', () => {
+  assert.match(products, /No live charges are enabled through this site/);
+  assert.match(products, /payments unverified until entitlement and checkout proof pass/);
+  assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
+});
