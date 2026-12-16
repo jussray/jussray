@@ -3,11 +3,10 @@
 // Runs from trusted main checkout, never from an unreviewed PR branch.
 import { pathToFileURL } from 'node:url';
 
-// Founder review (Juss, 2026-11-09): Juss is the independent reviewer. GitHub forbids a PR
-// author approving her own PR, and every PR here is opened from her account, so her signal is
-// read from actions only a person in the GitHub UI can make on the exact head:
-//   - a PR comment "/approve <head sha, 7+ chars>", or
-//   - enabling auto-merge after the head was pushed (disabling it later withdraws that).
+// Founder review (Juss, 2026-11-09; /approve comment path removed 2026-12-15 by her ruling
+// "me pressing auto merge should be enough"): Juss is the independent reviewer. GitHub forbids
+// a PR author approving her own PR, and every PR here is opened from her account, so her signal
+// is enabling auto-merge in the GitHub UI after the head was pushed (disabling it withdraws that).
 // Actions made through an app (Claude, Codex, bots) carry performed_via_github_app and never count.
 export const FOUNDER='jussray';
 export const GITHUB_ACTIONS_APP_ID = 15368;
@@ -25,21 +24,18 @@ function missingStrictCheckContexts(rules) {
   return REQUIRED_CONTEXTS.filter(context =>
     !strict.some(check => check?.context === context && check.integration_id === GITHUB_ACTIONS_APP_ID));
 }
-const APPROVE=/^\s*\/approve\s+([0-9a-f]{7,40})\b/i;
 export function founderDecision({signals, expectedHead, headPushedAt, owner=FOUNDER}) {
   const pushed=Date.parse(headPushedAt||'');
   if (!Array.isArray(signals) || !Number.isFinite(pushed)) return {ok:false,via:null,reason:'Missing founder review evidence or head push time'};
   const human=signals.filter(x=>String(x?.login||'').toLowerCase()===owner && x?.viaApp===null && Number.isFinite(Date.parse(x?.at||'')))
     .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
-  const comment=human.find(x=>x.kind==='comment' && Date.parse(x.at)>=pushed && (()=>{const m=APPROVE.exec(String(x.body||''));return m && expectedHead.startsWith(m[1].toLowerCase());})());
-  if (comment) return {ok:true,via:'founder-approve-comment',at:comment.at};
   let auto=null;
   for (const x of human) {
     if (x.kind==='auto_merge_enabled') auto=Date.parse(x.at)>=pushed ? x : null;
     if (x.kind==='auto_merge_disabled') auto=null;
   }
   if (auto) return {ok:true,via:'founder-auto-merge',at:auto.at};
-  return {ok:false,via:null,reason:'Missing founder review on exact head (comment /approve '+expectedHead.slice(0,7)+' or enable auto-merge in GitHub)'};
+  return {ok:false,via:null,reason:'Missing founder review on exact head (enable auto-merge in GitHub)'};
 }
 
 export function reviewDecision({pull, reviews, expectedHead, founder}) {
