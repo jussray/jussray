@@ -42,7 +42,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · payments disabled",
       "role": "Shared checkout and billing platform",
-      "description": "The public design preview for the shared checkout platform. This listing does not establish checkout or payout availability.",
+      "description": "The shared checkout backend is deployed, but payment processing and paid entitlements remain disabled. No live checkout or payout availability is claimed.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
