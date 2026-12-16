@@ -1,6 +1,6 @@
 # Native review ruleset repair — admin-only, manual
 
-Standing order: review live main and exact PR head; perform systematic code and security review; apply a focused reversible repair; verify exact-head tests, CI and browser evidence; obtain Juss's founder review on that exact head (`/approve <sha>` comment or auto-merge, made in the GitHub UI; see CLAUDE.md); only then merge. Automated review is not an alternative to the founder review.
+Standing order: review live main and exact PR head; perform systematic code and security review; apply a focused reversible repair; verify exact-head tests, CI and browser evidence; obtain Juss's founder review on that exact head (auto-merge enabled in the GitHub UI; see CLAUDE.md); only then merge. Automated review is not an alternative to the founder review.
 
 This is a guarded reconciliation tool, not authority to merge or deploy. It only handles the existing repository ruleset in `jussray/jussray`. It does not grant permissions or install a GitHub token.
 

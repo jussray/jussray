@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T23:46:00Z",
+  "generatedAt": "2026-12-16T04:21:00.951Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -34,7 +34,7 @@
     {
       "slug": "jusspay",
       "name": "JussPay",
-      "publicLabel": "Design preview · payments unverified",
+      "publicLabel": "Backend deployed · payments disabled",
       "role": "Shared checkout and billing platform",
       "description": "The public design preview for the shared checkout platform. This listing does not establish checkout or payout availability.",
       "repository": "jussray/JussPay",
@@ -77,7 +77,7 @@
       "category": "Founder software",
       "role": "Core software company",
       "portfolioStatus": "active",
-      "publicLabel": "Building",
+      "publicLabel": "Production behind source · release blocked",
       "featured": true,
       "description": "A governed founder operating environment for intent, authority, execution, evidence, continuity and next gates.",
       "link": "https://foundercontrolroom.org"

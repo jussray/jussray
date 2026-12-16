@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate} from './verify-independent-review.mjs';
+import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate,rulesToken} from './verify-independent-review.mjs';
 
 const H='a'.repeat(40),OLD='b'.repeat(40);
 const pr=()=>({state:'open',draft:false,user:{login:'jussray'},head:{sha:H},base:{ref:'main'}});
@@ -204,11 +204,10 @@ test('missing resolved-conversation requirement is blocked even with required hu
 const PUSH='2026-11-09T12:00:00Z';
 const sig=(kind,at,extra={})=>({kind,login:'jussray',viaApp:null,at,body:'',...extra});
 const founder=(signals)=>({signals,headPushedAt:PUSH});
-test('founder /approve comment in the GitHub UI on the exact head passes the gate',()=>{
+test('founder /approve comment no longer passes the gate (removed 2026-12-15; auto-merge press is the signal)',()=>{
   const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:founder([sig('comment','2026-11-09T12:05:00Z',{body:'/approve '+H.slice(0,7)})])});
-  assert.equal(r.ok,true);
-  assert.equal(r.founderReview,'founder-approve-comment');
-  assert.equal(r.reviewMode,'founder-review-exact-head');
+  assert.equal(r.ok,false);
+  assert.equal(r.founderReview,null);
 });
 test('founder enabling auto-merge after the head push passes; disabling withdraws it',()=>{
   assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T12:05:00Z')],expectedHead:H,headPushedAt:PUSH}).via,'founder-auto-merge');
@@ -375,102 +374,9 @@ test('an unrelated strict rule does not make a lax systematic rule strict',()=>{
 });
 
 
-// Exercise the actual workflow shell with a deterministic gh stub; no real API writes.
-import {readFileSync as readFounderRerunWorkflow} from 'node:fs';
-import {spawnSync as spawnFounderRerun} from 'node:child_process';
-const founderRerunSource=readFounderRerunWorkflow(new URL('../.github/workflows/founder-review-rerun.yml',import.meta.url),'utf8');
-const founderRerunShell=founderRerunSource.match(/^\s{8}run: \|\r?\n((?: {10}[^\n]*\n?)+)/m)?.[1]?.replace(/^ {10}/gm,'');
-assert.ok(founderRerunShell,'Missing founder review rerun shell');
-function executeFounderRerun({headValue='a'.repeat(40),runValue='123',rerunStatus='0',apiStatus='0',approvalComment='/approve '+'a'.repeat(40)}={}) {
-  const stub='gh() { if [[ "$1" == api ]]; then if [[ "$2" == */pulls/7 ]]; then printf "%s\\n" "$HEAD_VALUE"; return "$API_STATUS"; fi; printf "%s\\n" "$RUN_VALUE"; return 0; fi; if [[ "$1" == run && "$2" == rerun && "$3" == 123 ]]; then return "$RERUN_STATUS"; fi; return 99; }\n';
-  return spawnFounderRerun('bash',['-e','-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',HEAD_VALUE:headValue,RUN_VALUE:runValue,RERUN_STATUS:rerunStatus,API_STATUS:apiStatus,APPROVAL_COMMENT:approvalComment}});
-}
-test('founder rerun: missing exact-head run fails',()=>assert.notEqual(executeFounderRerun({runValue:''}).status,0));
-test('founder rerun: provider rerun rejection fails',()=>assert.notEqual(executeFounderRerun({rerunStatus:'1'}).status,0));
-test('founder rerun: malformed current head fails',()=>assert.notEqual(executeFounderRerun({headValue:'invalid'}).status,0));
-test('founder rerun: malformed run ID fails',()=>assert.notEqual(executeFounderRerun({runValue:'invalid'}).status,0));
-test('founder rerun: failed PR read fails',()=>assert.notEqual(executeFounderRerun({apiStatus:'1'}).status,0));
-test('founder rerun: accepted rerun succeeds without claiming review passed',()=>{const r=executeFounderRerun();assert.equal(r.status,0);assert.match(r.stdout,/outcome pending/);});
-
- 
-// Re-read the exact head immediately before dispatch. Only fixture files and stub
-// responses are used; the approval event and native review policy are unchanged.
-import {mkdtempSync as mkRerunTemp,existsSync as rerunExists,rmSync as rmRerunTemp} from 'node:fs';
-import {tmpdir as rerunTmpdir} from 'node:os';
-import {join as rerunJoin} from 'node:path';
-function executeRerunRace({secondHead='a'.repeat(40),runId='123',secondStatus='0'}={}) {
-  const dir=mkRerunTemp(rerunJoin(rerunTmpdir(),'founder-rerun-'));
-  const state=rerunJoin(dir,'state'),dispatched=rerunJoin(dir,'dispatch');
-  const stub=[
-    'gh() {',
-    '  if [[ "$1" == api ]]; then',
-    '    if [[ "$2" == */pulls/7 ]]; then',
-    '      if [[ -f "$STATE" ]]; then printf "%s\\n" "$SECOND_HEAD"; return "$SECOND_STATUS"; fi',
-    '      touch "$STATE"; printf "%s\\n" "$FIRST_HEAD"; return 0',
-    '    fi',
-    '    printf "%s\\n" "$RUN_ID"; return 0',
-    '  fi',
-    '  if [[ "$1" == run && "$2" == rerun ]]; then touch "$DISPATCH"; return 0; fi',
-    '  return 99',
-    '}',
-    ''
-  ].join('\n');
-  try {
-    const r=spawnFounderRerun('bash',['-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',STATE:state,DISPATCH:dispatched,FIRST_HEAD:'a'.repeat(40),SECOND_HEAD:secondHead,SECOND_STATUS:secondStatus,RUN_ID:runId,APPROVAL_COMMENT:'/approve '+'a'.repeat(40)}});
-    return {status:r.status,dispatched:rerunExists(dispatched)};
-  } finally {rmRerunTemp(dir,{recursive:true,force:true});}
-}
-for (const [name,fixture,allowed] of [
-  ['stable head',{},true],
-  ['moved head',{secondHead:'b'.repeat(40)},false],
-  ['invalid second head',{secondHead:'invalid'},false],
-  ['failed second read',{secondStatus:'1'},false],
-  ['zero run ID',{runId:'0'},false],
-  ['missing run ID',{runId:''},false],
-]) {
-  test('founder rerun race: '+name,()=>{
-    const result=executeRerunRace(fixture);
-    assert.equal(result.status===0,allowed);
-    assert.equal(result.dispatched,allowed);
-  });
-}
-
-test('founder rerun: only current-head approval commands can request a rerun',()=>{
-  for (const [approvalComment,allowed] of [
-    ['/approve '+'a'.repeat(40),true],
-    ['/approve aaaaaaa',true],
-    ['/APPROVE AAAAAAA',true],
-    ['/approve bbbbbbb',false],
-    ['/approvejunk aaaaaaa',false],
-    ['/approve',false],
-    ['/approve '+'a'.repeat(41),false],
-    ['/approve aaaaaaaZ',false],
-    ['/approve aaaaaaa\nreview note',true],
-  ]) {
-    const result=executeFounderRerun({approvalComment});
-    assert.equal(result.status===0,allowed);
-    assert.equal(result.stdout.includes('outcome pending'),allowed);
-  }
+test('ruleset readback prefers Administration-read PAT, falls back fail-closed',()=>{
+  assert.equal(rulesToken({RULESET_READ_TOKEN:'pat',GITHUB_TOKEN:'gha'}),'pat');
+  assert.equal(rulesToken({GITHUB_TOKEN:'gha'}),'gha');
+  assert.equal(rulesToken({RULESET_READ_TOKEN:'',GITHUB_TOKEN:'gha'}),'gha');
+  assert.equal(rulesToken({}),null);
 });
-
- 
-// Run the actual jq selector against synthetic provider responses.
-function executeRerunBinding(runs) {
-  const stub = [
-    'gh() {',
-    '  if [[ "$1" == api ]]; then',
-    '    if [[ "$2" == */pulls/7 ]]; then printf "%s\\n" "$HEAD_VALUE"; return 0; fi',
-    '    printf "%s\\n" "$RUNS_JSON" | jq -r "$4"; return $?;',
-    '  fi',
-    '  if [[ "$1" == run && "$2" == rerun ]]; then printf "dispatched:%s\\n" "$3"; return 0; fi',
-    '  return 99;',
-    '}',
-    ''
-  ].join('\n');
-  return spawnFounderRerun('bash',['-c',stub+founderRerunShell],{encoding:'utf8',env:{...process.env,REPO:'fixture/repo',PR:'7',HEAD_VALUE:'a'.repeat(40),APPROVAL_COMMENT:'/approve '+'a'.repeat(40),RUNS_JSON:JSON.stringify({workflow_runs:runs})}});
-}
-const boundRun=(id,number=7,head='a'.repeat(40),event='pull_request')=>({id,event,head_sha:head,pull_requests:[{number,head:{sha:head}}]});
-test('founder rerun binding: skips another PR with identical SHA',()=>{const r=executeRerunBinding([boundRun(456,8),boundRun(123)]);assert.equal(r.status,0);assert.match(r.stdout,/dispatched:123\b/);assert.doesNotMatch(r.stdout,/dispatched:456\b/);});
-test('founder rerun binding: rejects only foreign PRs or missing associations',()=>{for(const runs of [[boundRun(456,8)],[{...boundRun(456),pull_requests:[]}],[{...boundRun(456),pull_requests:undefined}]]){const r=executeRerunBinding(runs);assert.notEqual(r.status,0);assert.doesNotMatch(r.stdout,/dispatched:/);}});
-test('founder rerun binding: rejects wrong event or mismatched head',()=>{for(const runs of [[boundRun(456,7,'b'.repeat(40))],[boundRun(456,7,'a'.repeat(40),'push')],[{...boundRun(456),pull_requests:[{number:7,head:{sha:'b'.repeat(40)}}]}]]){const r=executeRerunBinding(runs);assert.notEqual(r.status,0);assert.doesNotMatch(r.stdout,/dispatched:/);}});
-test('founder rerun binding: accepts matching PR and head',()=>{const r=executeRerunBinding([boundRun(123)]);assert.equal(r.status,0);assert.match(r.stdout,/dispatched:123\b/);});
