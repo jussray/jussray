@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-29T19:30:00Z",
+  "generatedAt": "2026-12-16T04:18:13.886Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -40,7 +40,7 @@
       "name": "Founder Control Room",
       "repo": "jussray/founder-control-room",
       "st": "building",
-      "label": "Building",
+      "label": "Production behind source · release blocked",
       "link": {
         "text": "Visit Founder Control Room",
         "url": "https://foundercontrolroom.org"
@@ -689,7 +689,7 @@
       "name": "JussPay",
       "repo": "jussray/JussPay",
       "st": "progress",
-      "label": "Design preview · payments unverified",
+      "label": "Backend deployed · payments disabled",
       "link": {
         "text": "Open the JussPay preview",
         "url": "https://jusspay.jussco.company/"
