@@ -870,11 +870,11 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await page.emulateMedia({reducedMotion:'reduce'});
   say(await canvas.isHidden(),'waterfront respects reduced motion');
   const stamp=page.locator('#ecoTrack [data-name="JussPay"] small');
-  say(await stamp.getAttribute('data-audit-date')==='2026-12-14'&&await stamp.innerText()==='Sandbox sender merged · checkout unverified'&&await stamp.getAttribute('data-declared-status')==='Backend deployed · payments disabled','dated JussPay audit separates merged sandbox sender, disabled payments and unverified checkout');
+  say(await stamp.getAttribute('data-audit-date')==='2026-12-16'&&await stamp.innerText()==='Catalog mapping merged · checkout unverified'&&await stamp.getAttribute('data-declared-status')==='Backend deployed · payments disabled','dated JussPay audit separates merged catalog, disabled payments and unverified checkout');
   const thinkStamp=page.locator('#ecoTrack [data-name="Think Tank"] small');
   say(await thinkStamp.getAttribute('data-audit-date')==='2026-12-13'&&await thinkStamp.innerText()==='Payment service bound · release blocked','dated Think Tank audit distinguishes payment service binding from blocked release');
   const storyStamp=page.locator('#ecoTrack [data-name="StoryEngine"] small');
-  say(await storyStamp.getAttribute('data-audit-date')==='2026-12-13'&&await storyStamp.innerText()==='Welcome live · signup and billing unavailable'&&await storyStamp.getAttribute('data-declared-status')==='Public welcome · billing in development','StoryEngine audit preserves public welcome with unavailable signup and billing');
+  say(await storyStamp.getAttribute('data-audit-date')==='2026-12-16'&&await storyStamp.innerText()==='Entry and catalog merged · production proof failed'&&await storyStamp.getAttribute('data-declared-status')==='Public welcome · billing in development','StoryEngine audit separates merged entry and catalog from failed production proof');
   await ctx.close();
 }
 

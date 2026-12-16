@@ -20,7 +20,7 @@ const root = document.documentElement;
 
 // Dated public-safe observations; never a live release or activation signal.
 const ECOSYSTEM_AUDIT=Object.freeze({
-  "JussPay": "Sandbox sender merged · checkout unverified",
+  "JussPay": "Catalog mapping merged · checkout unverified",
   "AI Field Notes": "Code verified · deployment blocked",
   "Sync Party": "Authority and core proof passed",
   "Truth Weaver Counsel": "Source checks passed · runtime unverified",
@@ -30,7 +30,7 @@ const ECOSYSTEM_AUDIT=Object.freeze({
   "Founder Control Room": "Automation partial · release blocked",
   "Chief AI": "Production proof not complete",
   "Juss Beautiful Hair": "Storefront deployed · checkout unverified",
-  "StoryEngine": "Welcome live · signup and billing unavailable",
+  "StoryEngine": "Entry and catalog merged · production proof failed",
   "PromptOS": "Provider freeze reported · activation unverified",
   "SolContinuity": "Source checks passed · runtime unverified",
   "Think Tank": "Payment service bound · release blocked",
@@ -44,7 +44,7 @@ const ECOSYSTEM_AUDIT=Object.freeze({
 });
 const ECOSYSTEM_AUDIT_DEFAULT_DATE='2026-12-13';
 // Only JussPay and FCR have December 14 observations; preserve other tile dates.
-const ECOSYSTEM_AUDIT_DATE=Object.freeze({JussPay:'2026-12-14','Founder Control Room':'2026-12-15',"Se'kret Bip":'2026-12-15'});
+const ECOSYSTEM_AUDIT_DATE=Object.freeze({JussPay:'2026-12-16','StoryEngine':'2026-12-16','Founder Control Room':'2026-12-15',"Se'kret Bip":'2026-12-15'});
 const BADGE = { 'Mood Board': 'MB', 'Visual Makeover': 'VM', "Se'kret Bip": 'SK', "SolContinuity": 'SOL', "Juss Beautiful Hair": 'JBH' }; // reference presentation labels
 const TILE_LABELS={'Sync Party':'SYNC','SolContinuity':'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
 const BADGE_ART = { "Se'kret Bip": "bip", "Founder Control Room": "fcr", "Chief AI": "chief", "Juss Beautiful Hair": "jbh", "StoryEngine": "story", "Sync Party": "sync" };

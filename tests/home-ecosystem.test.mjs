@@ -152,18 +152,18 @@ test('dated audit badges distinguish catalog candidates, frontend deployment and
   const audit=source.split('const ECOSYSTEM_AUDIT=Object.freeze({')[1]?.split('});')[0];
   assert.ok(audit);
   const badges=JSON.parse('{'+audit+'}');
-  assert.equal(badges["JussPay"],"Sandbox sender merged · checkout unverified");
+  assert.equal(badges["JussPay"],"Catalog mapping merged · checkout unverified");
   assert.equal(badges["Se'kret Bip"],"Source checks partial · release blocked");
   assert.equal(badges["Founder Control Room"],"Automation partial · release blocked");
   assert.equal(badges["Juss Beautiful Hair"],"Storefront deployed · checkout unverified");
   assert.equal(badges["Medusa / Athena"],"Catalog mapped · billing unavailable");
   assert.equal(badges["GRIDPROOF"],"Offline demonstration verified · release pending");
   assert.equal(badges["WaterTruth"],"Catalog mapping deployed · release pending");
-  assert.equal(badges["StoryEngine"],"Welcome live · signup and billing unavailable");
+  assert.equal(badges["StoryEngine"],"Entry and catalog merged · production proof failed");
   assert.equal(badges["PromptOS"],"Provider freeze reported · activation unverified");
   assert.equal(badges["Think Tank"],"Payment service bound · release blocked");
   assert.match(source,/ECOSYSTEM_AUDIT_DEFAULT_DATE='2026-12-13'/);
-  assert.match(source,/ECOSYSTEM_AUDIT_DATE=Object\.freeze\(\{JussPay:'2026-12-14','Founder Control Room':'2026-12-15',"Se'kret Bip":'2026-12-15'\}\)/);
+  assert.match(source,/ECOSYSTEM_AUDIT_DATE=Object\.freeze\(\{JussPay:'2026-12-16','StoryEngine':'2026-12-16','Founder Control Room':'2026-12-15',"Se'kret Bip":'2026-12-15'\}\)/);
   assert.match(source,/status\.dataset\.auditDate=date/);
   const browserProof=readFileSync(new URL('../scripts/verify-site.mjs',import.meta.url),'utf8');
   for (const [name, locator] of [['JussPay','stamp'],['StoryEngine','storyStamp']]) {
