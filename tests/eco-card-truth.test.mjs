@@ -12,11 +12,11 @@ const byName = n => worlds.find(w => w.name === n);
 const products = read('site/products.html');
 
 test('eco labels match verified app state, never ahead of proof', () => {
-  assert.equal(byName('JussPay').label, 'Design preview · payments unverified');
+  assert.equal(byName('JussPay').label, 'Backend deployed · payments disabled');
   assert.equal(byName('Juss Beautiful Hair').label, 'Storefront listed · orders unverified');
   assert.equal(byName("Se'kret Bip").label, 'Opening soon');
   assert.equal(byName('Chief AI').label, 'In progress');
-  assert.equal(byName('Founder Control Room').label, 'Building');
+  assert.equal(byName('Founder Control Room').label, 'Production behind source · release blocked');
   assert.equal(byName('Think Tank').label, 'Building');
   assert.equal(byName('StoryEngine').label, 'Building');
   assert.equal(byName('Sync Party').label, 'Live');
