@@ -11,7 +11,7 @@ const worlds = JSON.parse(read('site/data/worlds.json')).worlds;
 const byName = n => worlds.find(w => w.name === n);
 const products = read('site/products.html');
 
-test('eco labels match verified app state, never ahead of proof', () => {
+test('all public eco labels match verified app state, never ahead of proof', () => {
   assert.equal(byName('JussPay').label, 'Backend deployed · payments disabled');
   assert.equal(byName('Juss Beautiful Hair').label, 'Storefront listed · orders unverified');
   assert.equal(byName("Se'kret Bip").label, 'Opening soon');
@@ -20,6 +20,17 @@ test('eco labels match verified app state, never ahead of proof', () => {
   assert.equal(byName('Think Tank').label, 'Building');
   assert.equal(byName('StoryEngine').label, 'Building');
   assert.equal(byName('Sync Party').label, 'Live');
+  assert.equal(byName('Bip Jr').label, 'Private build');
+  assert.equal(byName('PromptOS').label, 'Building');
+  assert.equal(byName('SolContinuity').label, 'Building');
+  assert.equal(byName('Untold Stories').label, 'Private build');
+  assert.equal(byName('SWEATS').label, 'Private build');
+  assert.equal(byName('SleepWealth Agent').label, 'Building');
+  assert.equal(byName('Solwealth').label, 'Building');
+  assert.equal(byName('Alexa Commerce Engine').label, 'Private build');
+  assert.equal(byName('Ayure').label, 'Private build');
+  assert.equal(byName('Mood Board').label, 'Opening soon');
+  assert.equal(byName('Visual Makeover').label, 'Opening soon');
 });
 
 test('product cards state gated/verified truth in copy', () => {
