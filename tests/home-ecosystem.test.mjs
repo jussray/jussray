@@ -54,7 +54,7 @@ test('the JussPay project has one public preview tile, not a live checkout claim
   const {worlds}=read('worlds'), {projects,featuredWorldOverlays}=read('portfolio');
   const found=ecosystemEntries(worlds,projects).filter(item=>item.name==='JussPay');
   assert.equal(found.length,1);
-  assert.equal(found[0].label,'Design preview · payments unverified');
+  assert.equal(found[0].label,'Backend deployed · payments disabled');
   assert.equal(ecosystemDestination(found[0]).url,'https://jusspay.jussco.company/');
   assert.equal(ecosystemDestination({...found[0],link:{url:'https://checkout.jussco.company/'}}).url,'/portfolio.html#map-title');
   assert.ok(featuredWorldOverlays.some(item=>item.slug==='jusspay'&&item.canonicalIdentity===false));
@@ -64,7 +64,7 @@ test('an unverified link or a live-looking preview cannot jump the published pro
  const worlds=[
   {name:'Sync Party',st:'live',label:'Live',link:{url:'https://wrong.example/'}},
   {name:'Other Preview',st:'live',label:'Live preview',link:{url:'https://other.example/'}},
-  {name:'JussPay',st:'progress',label:'Design preview · payments unverified'},
+  {name:'JussPay',st:'progress',label:'Backend deployed · payments disabled'},
  ];
  const projects=[{slug:'published',name:'Published project',publicLabel:'Published build'}];
  assert.deepEqual(ecosystemEntries(worlds,projects).map(x=>x.name),
