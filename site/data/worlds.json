@@ -702,7 +702,7 @@
       "display": {
         "group": "Ideas & systems",
         "img": "assets/w-jusspay.svg",
-        "desc": "The shared checkout and billing platform for Juss & Co projects."
+        "desc": "The shared checkout backend is deployed. Payment processing and paid entitlements remain disabled; no live checkout or payout availability is claimed."
       }
     },
     {
