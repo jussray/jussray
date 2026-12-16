@@ -8,8 +8,11 @@ const DESTINATION = STORYENGINE_ORIGIN + '/';
 const SHA = /^[0-9a-f]{40}$/;
 const PERSISTENCE_WITNESS = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function blocked() {
-  throw new Error('PUBLIC_STORYENGINE_PROOF_BLOCKED');
+function blocked(reason = 'proof_boundary') {
+  // Bounded diagnostic category only. Never include provider bodies, URLs, tokens or state witnesses.
+  const error = new Error('PUBLIC_STORYENGINE_PROOF_BLOCKED');
+  error.reason = reason;
+  throw error;
 }
 
 export function loadStoryEngineReleasePin(raw = readFileSync(
@@ -75,7 +78,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
 }
 
 export function inspectPublicStoryEngine(health, runtime, { expectedReleaseSha } = {}) {
-  if (expectedReleaseSha !== undefined && (typeof expectedReleaseSha !== 'string' || !SHA.test(expectedReleaseSha) || health?.release_sha !== expectedReleaseSha)) blocked();
+  if (expectedReleaseSha !== undefined && (typeof expectedReleaseSha !== 'string' || !SHA.test(expectedReleaseSha) || health?.release_sha !== expectedReleaseSha)) blocked('release_mismatch');
   if (!health || !runtime || health.status !== 'ok' ||
       health.service !== 'l99-story-engine' || runtime.service !== 'l99-story-engine' ||
       typeof health.release_sha !== 'string' || !SHA.test(health.release_sha) ||
@@ -84,7 +87,7 @@ export function inspectPublicStoryEngine(health, runtime, { expectedReleaseSha }
       runtime.state_backend !== 'sqlite' ||
       runtime.persistence_contract !== 'explicit-mounted-path' ||
       typeof runtime.persistence_witness !== 'string' ||
-      !PERSISTENCE_WITNESS.test(runtime.persistence_witness)) blocked();
+      !PERSISTENCE_WITNESS.test(runtime.persistence_witness)) blocked('runtime_identity');
   // Do not return the persistence witness, provider configuration, or identity details.
   return {
     state: 'PUBLIC_RUNTIME_READBACK',
@@ -107,15 +110,15 @@ async function publicJson(path, fetchImpl, timeoutMs) {
       cache: 'no-store', headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(timeoutMs)
     });
-  } catch { blocked(); }
-  if (!response || response.status !== 200 || response.redirected === true ||
-      (response.url && response.url !== url) ||
-      !/^application\/json(?:\s*;|$)/i.test(response.headers?.get?.('content-type') || '')) blocked();
-  try { return await response.json(); } catch { blocked(); }
+  } catch { blocked('network'); }
+  if (!response || response.status !== 200) blocked('http_status');
+  if (response.redirected === true || (response.url && response.url !== url)) blocked('redirect');
+  if (!/^application\/json(?:\s*;|$)/i.test(response.headers?.get?.('content-type') || '')) blocked('content_type');
+  try { return await response.json(); } catch { blocked('invalid_json'); }
 }
 
 export async function probePublicStoryEngine({ fetchImpl = globalThis.fetch, timeoutMs = 12000, expectedReleaseSha } = {}) {
-  if (typeof fetchImpl !== 'function' || !Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) blocked();
+  if (typeof fetchImpl !== 'function' || !Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) blocked('invalid_probe_options');
   const [health, runtime] = await Promise.all([
     publicJson('/healthz', fetchImpl, timeoutMs),
     publicJson('/runtime-identity', fetchImpl, timeoutMs)
@@ -130,5 +133,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   });
   probePublicStoryEngine({ expectedReleaseSha })
     .then(result => console.log(JSON.stringify(result)))
-    .catch(() => { console.error('PUBLIC_STORYENGINE_PROOF_BLOCKED'); process.exitCode = 1; });
+    .catch(error => {
+      const reason = typeof error?.reason === 'string' && /^[a-z_]+$/.test(error.reason)
+        ? error.reason : 'proof_boundary';
+      console.error(`PUBLIC_STORYENGINE_PROOF_BLOCKED reason=${reason}`);
+      process.exitCode = 1;
+    });
 }
