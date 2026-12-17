@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-verified-limited",
         "verifiedAt": "2026-12-17",
-        "basis": "production equals main cec3cbb0; public auth fail-closed"
+        "basis": "production equals main bb58b328; public auth fail-closed"
       },
       "display": {
         "group": "Stories & play"

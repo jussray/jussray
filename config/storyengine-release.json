@@ -2,10 +2,10 @@
   "schema_version": 1,
   "source_repository": "jussray/StoryEngine",
   "origin": "https://storyengine.jussco.company",
-  "expected_release_sha": "832f9b7e9bcde21619459ad5c3d9ae05799661e8",
+  "expected_release_sha": "bb58b328277220de665affeadcbda2069e8a1efe",
   "verification": {
     "workflow": "runtime-identity readback",
-    "observed_at": "2026-12-17T09:16:14Z"
+    "observed_at": "2026-12-17T21:21:32Z"
   },
   "claims": {
     "public_runtime_exact_release_verified": true,
