@@ -119,7 +119,7 @@ export function ecosystemDestination(world) {
     const game = GAME_CARDS.find(g => g.name === world.name && g.url === requested.href);
     if (game) return {url:game.url,text:game.st === 'live' ? 'Visit public site' : game.st === 'preview' ? 'Open game preview' : 'View game details'};
     if (CLOUDFLARE_FRONT_DOORS.get(world.name) === requested.href) {
-      return {url:requested.href,text:'Visit public site'};
+      return {url:requested.href,text:world.name === 'JussPay' ? 'Open the JussPay preview' : 'Visit public site'};
     }
   } catch {
     // Relative, malformed or unverified URLs are not app front doors.
