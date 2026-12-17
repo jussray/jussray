@@ -55,7 +55,8 @@ test('the JussPay project has one public preview tile, not a live checkout claim
   const found=ecosystemEntries(worlds,projects).filter(item=>item.name==='JussPay');
   assert.equal(found.length,1);
   assert.equal(found[0].label,'Backend deployed · payments disabled');
-  assert.equal(ecosystemDestination(found[0]).url,'https://jusspay.jussco.company/');
+  assert.deepEqual(ecosystemDestination(found[0]), {url:'https://jusspay.jussco.company/',text:'Open the JussPay preview'});
+  assert.deepEqual(ecosystemDestination({...found[0],link:{url:'https://jusspay.jussco.company/?checkout=1'}}), {url:'/portfolio.html#map-title',text:'View portfolio listing'});
   assert.equal(ecosystemDestination({...found[0],link:{url:'https://checkout.jussco.company/'}}).url,'/portfolio.html#map-title');
   assert.ok(featuredWorldOverlays.some(item=>item.slug==='jusspay'&&item.canonicalIdentity===false));
 });
