@@ -824,13 +824,13 @@ a.eco-item:hover,a.eco-item:focus-visible{transform:translateY(-4px);border-colo
 
   /* ---------- worlds: documented records, not an uptime/launch guarantee ---------- */
   var WORLDS = [
-    {name:"Se'kret Bip", group:"People & belonging", st:"soon", label:"Welcome available · opening soon", w:"#B86BFF", img:"assets/w-bip.jpg",
+    {name:"Se'kret Bip", group:"People & belonging", st:"soon", label:"Opening soon", w:"#B86BFF", img:"assets/w-bip.jpg",
      alt:"A teen girl in a purple hoodie lies on her bed at night, smiling at her phone while a soft cloud companion floats beside her",
      desc:"A safe and kind space to feel, share, and grow, for teens, parents and kids.", tags:["Community","Wellness","AI"],
      tag:"Teen emotional culture.", blurb:"A softer, more honest corner of the internet, with companions who get the 3am brain.",
      facts:[["Public site","sekretbip.net"],["Member journeys","Not independently verified by portfolio"]],
      link:["Visit Se’kret Bip","https://sekretbip.net"]},
-    {name:"Founder Control Room", group:"Ideas & systems", st:"building", label:"Public site · building", w:"#3D6BFF", img:"assets/w-fcr.jpg",
+    {name:"Founder Control Room", group:"Ideas & systems", st:"building", label:"Building", w:"#3D6BFF", img:"assets/w-fcr.jpg",
      alt:"A founder seen from behind at a desk of glowing monitors, a sunset over mountains and a city beyond the window",
      desc:"A system to turn ideas into products, proof and long-term impact.", tags:["Productivity","AI","Founder tools"],
      tag:"The founder operating environment.", blurb:"Agents propose, the founder approves, and every change leaves a receipt. Same truth, higher outcomes.",
@@ -842,13 +842,13 @@ a.eco-item:hover,a.eco-item:focus-visible{transform:translateY(-4px);border-colo
      tag:"Intent → bounded execution → evidence.", blurb:"The intelligence partner that starts with one question: what are you trying to move forward?",
      facts:[["Runtime","Deployed on Cloudflare Workers"],["Merged #142","MCP identity surface and credential membrane"],["Role","Defines intent; Control Room governs the doing"]],
      link:["Open Chief public welcome","https://chief.jussco.company/"]},
-    {name:"Juss Beautiful Hair", group:"People & belonging", st:"progress", label:"Storefront deployed · checkout unverified", w:"#FF4FB8", img:"assets/w-jbh.jpg",
+    {name:"Juss Beautiful Hair", group:"People & belonging", st:"progress", label:"Storefront listed · orders unverified", w:"#FF4FB8", img:"assets/w-jbh.jpg",
      alt:"A woman with long curly hair in warm light, hand at her cheek, confident and relaxed",
      desc:"Premium hair for real people. Confidence, culture and care.", tags:["Beauty","Commerce","Community"],
      tag:"Beauty commerce, built to convert.", blurb:"Curated human hair bundles, closures and frontals, shipped to your door.",
      facts:[["Store","jussbeautifulhair.com"],["Orders","Unverified by Juss & Co"],["Checkout","Live purchase-path evidence required"]],
      link:["Shop the store","https://jussbeautifulhair.com"]},
-    {name:"StoryEngine", group:"Stories & play", st:"building", label:"Public welcome · billing in development", w:"#F5C14B", img:"assets/w-story.jpg",
+    {name:"StoryEngine", group:"Stories & play", st:"building", label:"Building", w:"#F5C14B", img:"assets/w-story.jpg",
      alt:"Silhouette of a filmmaker behind a camera rig against a violet sunset city",
      desc:"A media engine for real stories. Ideas to impact through content.", tags:["Media","Storytelling","Education"],
      tag:"Narrative, media and cinematic creation.", blurb:"Tools that turn ideas into stories you can watch, read and share.",
@@ -880,7 +880,7 @@ a.eco-item:hover,a.eco-item:focus-visible{transform:translateY(-4px);border-colo
     if(!box||!ul)return;
     ul.replaceChildren();
     (worlds||[]).forEach(function(w){
-      var c=w.contact||{}, email=c.email||c.support||"support@jussco.company";
+      var c=w.contact||{}, email=c.email||c.support;
       if(!validContactEmail(email))return;
       var li=document.createElement("li"), label=document.createElement("strong"), a=document.createElement("a");
       label.textContent=w.name; a.href="mailto:"+email; a.textContent=email;

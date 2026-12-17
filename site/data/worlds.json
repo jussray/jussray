@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-10-29T19:30:00Z",
+  "generatedAt": "2026-12-16T04:18:13.886Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
       "name": "Se'kret Bip",
       "repo": "jussray/Sekret-Bip",
       "st": "soon",
-      "label": "Welcome available · opening soon",
+      "label": "Opening soon",
       "contact": {
         "site": "https://sekretbip.net",
         "github": "https://github.com/jussray/Sekret-Bip",
@@ -40,7 +40,7 @@
       "name": "Founder Control Room",
       "repo": "jussray/founder-control-room",
       "st": "building",
-      "label": "Public site · building",
+      "label": "Production behind source · release blocked",
       "link": {
         "text": "Visit Founder Control Room",
         "url": "https://foundercontrolroom.org"
@@ -96,7 +96,7 @@
       "name": "Juss Beautiful Hair",
       "repo": "jussray/jussbeautifulhair-site",
       "st": "progress",
-      "label": "Storefront deployed · checkout unverified",
+      "label": "Storefront listed · orders unverified",
       "link": {
         "text": "Shop the store",
         "url": "https://jussbeautifulhair.com"
@@ -145,7 +145,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "building",
-      "label": "Public welcome · billing in development",
+      "label": "Building",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -246,10 +246,10 @@
       "name": "PromptOS",
       "repo": "jussray/promptos",
       "st": "building",
-      "label": "Public welcome live · guest-only",
+      "label": "Building",
       "link": {
         "text": "Visit PromptOS",
-        "url": "https://promptos.jussco.company"
+        "url": "https://www.promptos.jussco.company"
       },
       "contact": {
         "github": "https://github.com/jussray/promptos",
@@ -297,7 +297,7 @@
       "name": "SolContinuity",
       "repo": "jussray/solcontinuity",
       "st": "building",
-      "label": "Public welcome · building",
+      "label": "Building",
       "link": {
         "text": "Visit SolContinuity",
         "url": "https://sol.jussco.company"
@@ -544,7 +544,7 @@
       "name": "Think Tank",
       "repo": "jussray/THINK-TANK",
       "st": "building",
-      "label": "Public welcome · building",
+      "label": "Building",
       "link": {
         "text": "Explore Think Tank",
         "url": "https://thinktank.jussco.company/"
@@ -642,8 +642,8 @@
       "name": "Ayure",
       "repo": "jussray/Ayure-",
       "st": "building",
-      "label": "Infrastructure deployed · access unverified",
-      "held": "Production Worker deployed; customer access and release readiness unverified",
+      "label": "Private build",
+      "held": "Private product build · tracked internally",
       "contact": {
         "email": "support@jussco.company"
       },
@@ -661,14 +661,14 @@
         "accent": "#C98BFF",
         "img": "assets/w-fcr.jpg",
         "alt": "Founder systems command-center artwork",
-        "desc": "Deployed infrastructure for an emerging property-network product; customer access is not verified.",
+        "desc": "An active private product build moving through its architecture and data layer.",
         "tags": [
           "Product",
           "Data",
           "Architecture"
         ],
-        "tag": "Infrastructure deployed; product release not established.",
-        "blurb": "Ayure has deployed infrastructure while its customer workflows and release readiness remain unverified.",
+        "tag": "A private product under active construction.",
+        "blurb": "Ayure is tracked as an active company project while its product and runtime state continue to mature.",
         "facts": [
           [
             "Source",
@@ -676,11 +676,11 @@
           ],
           [
             "Stage",
-            "Infrastructure deployed"
+            "Active architecture build"
           ],
           [
             "Public state",
-            "Customer access unverified"
+            "No public front door declared"
           ]
         ]
       }
@@ -702,7 +702,7 @@
       "display": {
         "group": "Ideas & systems",
         "img": "assets/w-jusspay.svg",
-        "desc": "The shared checkout backend is deployed. Payment processing and paid entitlements remain disabled; no live checkout or payout availability is claimed."
+        "desc": "The shared checkout and billing platform for Juss & Co projects."
       }
     },
     {
@@ -768,174 +768,6 @@
         "email": "support@jussco.company"
       },
       "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
-    },
-    {
-      "name": "GRIDPROOF",
-      "st": "building",
-      "label": "Research prototype · release pending",
-      "evidence": {},
-      "display": {
-        "group": "Ideas & systems",
-        "accent": "#F5C14B",
-        "desc": "Review simulated grid commitments and evidence integrity. No live infrastructure control, compliance certification or payment availability.",
-        "tags": [
-          "Grid evidence",
-          "Research",
-          "Verification"
-        ],
-        "tag": "Electrical-grid evidence review",
-        "blurb": "Review simulated grid commitments and evidence integrity. No live infrastructure control, compliance certification or payment availability.",
-        "facts": [
-          [
-            "Focus",
-            "Electrical-grid evidence review"
-          ],
-          [
-            "Public state",
-            "Research prototype · release pending"
-          ]
-        ]
-      }
-    },
-    {
-      "name": "WaterTruth",
-      "st": "building",
-      "label": "Research prototype · release pending",
-      "evidence": {},
-      "display": {
-        "group": "Ideas & systems",
-        "accent": "#3BE3FF",
-        "desc": "A software-only shadow review of water-system evidence. No physical actuation, water-safety certification or payment availability.",
-        "tags": [
-          "Water evidence",
-          "Research",
-          "Verification"
-        ],
-        "tag": "Water-system evidence review",
-        "blurb": "A software-only shadow review of water-system evidence. No physical actuation, water-safety certification or payment availability.",
-        "facts": [
-          [
-            "Focus",
-            "Water-system evidence review"
-          ],
-          [
-            "Public state",
-            "Research prototype · release pending"
-          ]
-        ]
-      }
-    },
-    {
-      "name": "Medusa / Athena",
-      "st": "building",
-      "label": "Offline CLI tested · release pending",
-      "evidence": {},
-      "display": {
-        "group": "Ideas & systems",
-        "accent": "#8B5CF6",
-        "desc": "Medusa records offline assessments and defensive controls; Athena checks controls and recovery evidence. The standalone CLI passed main-branch checks; customer access, billing and production release remain unverified.",
-        "tags": [
-          "Evidence",
-          "Assurance",
-          "Decision review"
-        ],
-        "tag": "Decision scrutiny and assurance",
-        "blurb": "Medusa records offline assessments and defensive controls; Athena checks controls and recovery evidence. The standalone CLI passed main-branch checks; customer access, billing and production release remain unverified.",
-        "facts": [
-          [
-            "Focus",
-            "Decision scrutiny and assurance"
-          ],
-          [
-            "Public state",
-            "Offline CLI tested · release pending"
-          ]
-        ]
-      }
-    },
-    {
-      "name": "Juss Protect Me — Model One",
-      "st": "building",
-      "label": "Checkup preview · enrollment closed",
-      "evidence": {},
-      "display": {
-        "group": "Ideas & systems",
-        "accent": "#F5C14B",
-        "desc": "A guided educational safety checkup. No device scanning, threat blocking or paid enrollment is claimed.",
-        "tags": [
-          "Digital safety",
-          "Evidence",
-          "Education"
-        ],
-        "tag": "Guided digital safety checkup",
-        "blurb": "A guided educational safety checkup. No device scanning, threat blocking or paid enrollment is claimed.",
-        "facts": [
-          [
-            "Focus",
-            "Guided digital safety checkup"
-          ],
-          [
-            "Public state",
-            "Checkup preview · enrollment closed"
-          ]
-        ]
-      }
-    },
-    {
-      "name": "Juss Protect Me — Model Two",
-      "st": "building",
-      "label": "Gateway preview · enrollment closed",
-      "evidence": {},
-      "display": {
-        "group": "Ideas & systems",
-        "accent": "#8B5CF6",
-        "desc": "A gateway for configured agent boundaries and action review. Paid enrollment and production release verification remain outstanding.",
-        "tags": [
-          "Digital safety",
-          "Evidence",
-          "Education"
-        ],
-        "tag": "Policy-based agent gateway",
-        "blurb": "A gateway for configured agent boundaries and action review. Paid enrollment and production release verification remain outstanding.",
-        "facts": [
-          [
-            "Focus",
-            "Policy-based agent gateway"
-          ],
-          [
-            "Public state",
-            "Gateway preview · enrollment closed"
-          ]
-        ]
-      }
-    },
-    {
-      "name": "AI Field Notes",
-      "st": "building",
-      "label": "Code verified · deployment blocked",
-      "evidence": {},
-      "display": {
-        "group": "Ideas & systems",
-        "accent": "#C7B8F8",
-        "desc": "Juss & Co AI Field Notes studio source passed exact-main verification, but the production deployment is blocked. No production deployment or checkout availability is verified.",
-        "tags": [
-          "Editorial",
-          "AI workbench",
-          "Deployment pending"
-        ],
-        "tag": "Founder-controlled AI publishing studio",
-        "blurb": "Juss & Co AI Field Notes studio source passed exact-main verification, but the production deployment is blocked. No production deployment or checkout availability is verified.",
-        "facts": [
-          [
-            "Source state",
-            "Verified main source"
-          ],
-          [
-            "Public state",
-            "Code verified · deployment blocked"
-          ]
-        ]
-      }
     }
   ],
   "company": {

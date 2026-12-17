@@ -3,11 +3,10 @@
 // Runs from trusted main checkout, never from an unreviewed PR branch.
 import { pathToFileURL } from 'node:url';
 
-// Founder review (Juss, 2026-11-09): Juss is the independent reviewer. GitHub forbids a PR
-// author approving her own PR, and every PR here is opened from her account, so her signal is
-// read from actions only a person in the GitHub UI can make on the exact head:
-//   - a PR comment "/approve <head sha, 7+ chars>", or
-//   - enabling auto-merge after the head was pushed (disabling it later withdraws that).
+// Founder review (Juss, 2026-11-09; /approve comment path removed 2026-12-15 by her ruling
+// "me pressing auto merge should be enough"): Juss is the independent reviewer. GitHub forbids
+// a PR author approving her own PR, and every PR here is opened from her account, so her signal
+// is enabling auto-merge in the GitHub UI after the head was pushed (disabling it withdraws that).
 // Actions made through an app (Claude, Codex, bots) carry performed_via_github_app and never count.
 export const FOUNDER='jussray';
 export const GITHUB_ACTIONS_APP_ID = 15368;
@@ -25,21 +24,18 @@ function missingStrictCheckContexts(rules) {
   return REQUIRED_CONTEXTS.filter(context =>
     !strict.some(check => check?.context === context && check.integration_id === GITHUB_ACTIONS_APP_ID));
 }
-const APPROVE=/^\s*\/approve\s+([0-9a-f]{7,40})\b/i;
 export function founderDecision({signals, expectedHead, headPushedAt, owner=FOUNDER}) {
   const pushed=Date.parse(headPushedAt||'');
   if (!Array.isArray(signals) || !Number.isFinite(pushed)) return {ok:false,via:null,reason:'Missing founder review evidence or head push time'};
   const human=signals.filter(x=>String(x?.login||'').toLowerCase()===owner && x?.viaApp===null && Number.isFinite(Date.parse(x?.at||'')))
     .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
-  const comment=human.find(x=>x.kind==='comment' && Date.parse(x.at)>=pushed && (()=>{const m=APPROVE.exec(String(x.body||''));return m && expectedHead.startsWith(m[1].toLowerCase());})());
-  if (comment) return {ok:true,via:'founder-approve-comment',at:comment.at};
   let auto=null;
   for (const x of human) {
     if (x.kind==='auto_merge_enabled') auto=Date.parse(x.at)>=pushed ? x : null;
     if (x.kind==='auto_merge_disabled') auto=null;
   }
   if (auto) return {ok:true,via:'founder-auto-merge',at:auto.at};
-  return {ok:false,via:null,reason:'Missing founder review on exact head (comment /approve '+expectedHead.slice(0,7)+' or enable auto-merge in GitHub)'};
+  return {ok:false,via:null,reason:'Missing founder review on exact head (enable auto-merge in GitHub)'};
 }
 
 export function reviewDecision({pull, reviews, expectedHead, founder}) {
@@ -290,6 +286,14 @@ export function assertReviewGates(review, governance) {
   throw new Error('GitHub merge authority not verified: '+describe('FOUNDER_REVIEW',review)+'; '+describe('NATIVE_GOVERNANCE',governance));
 }
 
+// GitHub redacts bypass_actors from ruleset reads unless the token carries
+// repository Administration read, which the Actions GITHUB_TOKEN cannot hold.
+// A dedicated fine-grained PAT secret (Administration: read, this repo only)
+// supplies that readback; without it the gate stays fail-closed UNKNOWN.
+export function rulesToken(env) {
+  return env?.RULESET_READ_TOKEN || env?.GITHUB_TOKEN || null;
+}
+
 export async function runReviewGate(env=process.env,request=fetch){
   const repo=env.GITHUB_REPOSITORY;
   const number=Number(env.PR_NUMBER);
@@ -301,7 +305,7 @@ export async function runReviewGate(env=process.env,request=fetch){
     throw new Error('PR base repository differs from authorized target repository');
   const founder=await getFounderEvidence({repo,number,sha,token:env.GITHUB_TOKEN,request});
   const result=reviewDecision({pull:evidence.pull,reviews:evidence.reviews,expectedHead:sha,founder});
-  const rules=rulesetDecision(await getRulesEvidence({repo,token:env.GITHUB_TOKEN,request}));
+  const rules=rulesetDecision(await getRulesEvidence({repo,token:rulesToken(env),request}));
   // Guard against concurrent pushes between first PR readback and final witness.
   const latest=await apiGet('https://api.github.com/repos/'+repo+'/pulls/'+number,env.GITHUB_TOKEN,request);
   if (latest?.head?.sha!==sha || latest?.state!=='open' || latest?.base?.ref!=='main' || (latest?.base?.repo?.full_name && latest.base.repo.full_name!==repo)) {

@@ -52,17 +52,14 @@ test('newer portfolio identity map and founder declared homepage agree on storef
   const world=worlds.find(w=>w.name==='Juss Beautiful Hair');
   const project=portfolio.find(p=>p.slug==='juss-beautiful-hair');
   assert.ok(world&&project);
-  assert.equal(world.label,'Storefront deployed · checkout unverified');
+  assert.equal(world.label,'Storefront listed · orders unverified');
   assert.equal(project.publicLabel,world.label);
   assert.doesNotMatch(JSON.stringify({world,project}),/awaiting first order/i);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="juss-beautiful-hair"');
   assert.ok(start>0);
   const card=html.slice(start,html.indexOf('</article>',start));
-  assert.ok(card.includes('Storefront deployed · checkout unverified'));
-  const universe=read('site/universe.html');
-  assert.match(universe,/Juss Beautiful Hair[^\n]+Storefront deployed · checkout unverified/);
-  assert.doesNotMatch(card,/checkout available|orders verified|payments live/i);
+  assert.ok(card.includes('Storefront listed · orders unverified'));
 });
 
 test('public source observations do not overwrite founder status or runtime claims',()=>{
@@ -196,84 +193,4 @@ test('Chief public welcome is linked consistently without promoting readiness',(
   assert.ok(start>0);
   const card=html.slice(start,html.indexOf('</article>',start));
   assert.ok(card.includes('href="https://chief.jussco.company/"'));
-});
-
-
-test('PromptOS public surfaces use the Cloudflare canonical hostname and bounded live status', () => {
-  const worlds = JSON.parse(read('site/data/worlds.json')).worlds;
-  const portfolio = JSON.parse(read('site/data/portfolio.json')).projects;
-  const sites = read('site/sites.html');
-  const games = read('site/games/index.html');
-  const world = worlds.find(item => item.name === 'PromptOS');
-  const project = portfolio.find(item => item.name === 'PromptOS');
-  assert.ok(world && project, 'both public registries must include PromptOS');
-  assert.equal(world.st, 'building');
-  assert.equal(world.label, 'Public welcome live · guest-only');
-  assert.equal(project.publicLabel, world.label);
-  assert.equal(world.link?.url, 'https://promptos.jussco.company');
-  assert.equal(project.link, 'https://promptos.jussco.company');
-  assert.match(sites, /href="https:\/\/promptos\.jussco\.company"[^>]*><strong>PromptOS<\/strong><span>Public welcome live · guest-only<\/span>/);
-  assert.match(games, /tile-promptos" href="https:\/\/promptos\.jussco\.company"/);
-  assert.match(games, /<strong>PromptOS<\/strong><small>Public welcome live · guest-only<\/small>/);
-  assert.doesNotMatch(JSON.stringify({world, project, sites, games}), /https:\/\/www\.promptos\.jussco\.company/);
-});
-
-
-test('observed public card labels match portfolio data and static fallback without upgrading readiness', () => {
-  const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
-  const portfolio=JSON.parse(read('site/data/portfolio.json'));
-  const html=read('site/portfolio.html');
-  for (const [slug,name] of Object.entries({"sekret-bip":"Se'kret Bip","founder-control-room":"Founder Control Room","storyengine":"StoryEngine","solcontinuity":"SolContinuity","think-tank":"Think Tank","jusspay":"JussPay"})) {
-    const world=worlds.find(w=>w.name===name);
-    const project=[...portfolio.projects,...portfolio.featuredWorldOverlays].find(p=>p.slug===slug);
-    assert.ok(world&&project,slug);
-    assert.equal(project.publicLabel,world.label,slug);
-    assert.notEqual(world.st,'live',slug);
-    const start=html.indexOf('data-slug="'+slug+'"');
-    assert.ok(start>=0,slug);
-    assert.ok(html.slice(start,html.indexOf('</article>',start)).includes('<span class="state">'+world.label+'</span>'),slug);
-  }
-});
-
-test('JussPay public source activity is observed without promoting payment readiness', async () => {
-  const requested=[];
-  const result=await observePublicSources(async (url, options)=>{
-    requested.push(url);
-    assert.equal(options.headers.Authorization,undefined);
-    if(url!=='https://api.github.com/repos/jussray/JussPay/commits?per_page=1')return {ok:false};
-    return {ok:true,async json(){return [{sha,commit:{committer:{date:'2026-12-14T12:00:00Z'}}}];}};
-  },new Date('2026-12-14T13:00:00Z'));
-  assert.deepEqual(result.sources,[{name:'JussPay',repo:'jussray/JussPay',sha,committedAt:'2026-12-14T12:00:00Z',kind:'public_source_commit_only'}]);
-  assert.equal(requested.some(url=>url.includes('/jbh-private/')),false);
-  assert.match(result.limitation,/Not deployment, availability, purchase, or launch verification/);
-  const world=JSON.parse(read('site/data/worlds.json')).worlds.find(w=>w.name==='JussPay');
-  assert.equal(world.repo,'jussray/JussPay');
-  assert.notEqual(world.st,'live');
-});
-
-test('public evidence rejects coerced commit identities and noncanonical dates',async()=>{
-  const date='2026-12-14T12:00:00Z';
-  const observe=(id,committedAt)=>observePublicSources(async url=>({
-    ok:url.includes('/jussray/JussPay/'),
-    async json(){return [{sha:id,commit:{committer:{date:committedAt}}}];}
-  }));
-  for(const id of [[sha],{toString:()=>sha}])assert.deepEqual((await observe(id,date)).sources,[]);
-  for(const invalid of ['1','2026-02-30T12:00:00Z','2026-12-14'])assert.deepEqual((await observe(sha,invalid)).sources,[]);
-  for(const valid of [date,'2026-12-14T12:00:00.123Z']){
-    assert.deepEqual((await observe(sha,valid)).sources,[{name:'JussPay',repo:'jussray/JussPay',sha,committedAt:valid,kind:'public_source_commit_only'}]);
-  }
-});
-
-
-test('Ayure deployment evidence does not imply verified customer access',()=>{
-  const world=JSON.parse(read('site/data/worlds.json')).worlds.find(w=>w.name==='Ayure');
-  const project=JSON.parse(read('site/data/portfolio.json')).projects.find(p=>p.slug==='ayure');
-  const card=read('site/portfolio.html').match(/<article class="project" data-slug="ayure"[\s\S]*?<\/article>/)?.[0];
-  assert.equal(world.label,'Infrastructure deployed · access unverified');
-  assert.equal(project.publicLabel,world.label);
-  assert.ok(card?.includes(world.label));
-  assert.notEqual(world.st,'live');
-  assert.equal(world.link,undefined);
-  assert.equal(project.link,undefined);
-  assert.doesNotMatch(card,/<a\s[^>]*href=/);
 });

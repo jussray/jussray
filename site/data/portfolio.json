@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T23:46:00Z",
+  "generatedAt": "2026-12-16T04:21:00.951Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -28,13 +28,7 @@
     "ayure",
     "solwealth",
     "moodboard",
-    "visual-makeover",
-    "gridproof",
-    "watertruth",
-    "medusa",
-    "protect-model-one",
-    "protect-model-two",
-    "ai-field-notes"
+    "visual-makeover"
   ],
   "featuredWorldOverlays": [
     {
@@ -42,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · payments disabled",
       "role": "Shared checkout and billing platform",
-      "description": "The shared checkout backend is deployed, but payment processing and paid entitlements remain disabled. No live checkout or payout availability is claimed.",
+      "description": "The public design preview for the shared checkout platform. This listing does not establish checkout or payout availability.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
@@ -74,60 +68,6 @@
       "description": "Explore website redesigns from real page evidence and create reviewable makeover proposals.",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
-    },
-    {
-      "slug": "gridproof",
-      "name": "GRIDPROOF",
-      "publicLabel": "Research prototype · release pending",
-      "role": "Electrical-grid evidence review",
-      "description": "Review simulated grid commitments and evidence integrity. No live infrastructure control, compliance certification or payment availability.",
-      "source": "site/data/worlds.json",
-      "canonicalIdentity": false
-    },
-    {
-      "slug": "watertruth",
-      "name": "WaterTruth",
-      "publicLabel": "Research prototype · release pending",
-      "role": "Water-system evidence review",
-      "description": "A software-only shadow review of water-system evidence. No physical actuation, water-safety certification or payment availability.",
-      "source": "site/data/worlds.json",
-      "canonicalIdentity": false
-    },
-    {
-      "slug": "medusa",
-      "name": "Medusa / Athena",
-      "publicLabel": "Offline CLI tested · release pending",
-      "role": "Decision scrutiny and assurance",
-      "description": "Medusa records offline assessments and defensive controls; Athena checks controls and recovery evidence. The standalone CLI passed main-branch checks; customer access, billing and production release remain unverified.",
-      "source": "site/data/worlds.json",
-      "canonicalIdentity": false
-    },
-    {
-      "slug": "protect-model-one",
-      "name": "Juss Protect Me — Model One",
-      "publicLabel": "Checkup preview · enrollment closed",
-      "role": "Guided digital safety checkup",
-      "description": "A guided educational safety checkup. No device scanning, threat blocking or paid enrollment is claimed.",
-      "source": "site/data/worlds.json",
-      "canonicalIdentity": false
-    },
-    {
-      "slug": "protect-model-two",
-      "name": "Juss Protect Me — Model Two",
-      "publicLabel": "Gateway preview · enrollment closed",
-      "role": "Policy-based agent gateway",
-      "description": "A gateway for configured agent boundaries and action review. Paid enrollment and production release verification remain outstanding.",
-      "source": "site/data/worlds.json",
-      "canonicalIdentity": false
-    },
-    {
-      "slug": "ai-field-notes",
-      "name": "AI Field Notes",
-      "publicLabel": "Code verified · deployment blocked",
-      "role": "AI-assisted editorial workbench",
-      "description": "Juss & Co AI Field Notes studio source passed exact-main verification, but the production deployment is blocked. No production deployment or checkout availability is verified.",
-      "source": "site/data/worlds.json",
-      "canonicalIdentity": false
     }
   ],
   "projects": [
@@ -137,7 +77,7 @@
       "category": "Founder software",
       "role": "Core software company",
       "portfolioStatus": "active",
-      "publicLabel": "Public site · building",
+      "publicLabel": "Production behind source · release blocked",
       "featured": true,
       "description": "A governed founder operating environment for intent, authority, execution, evidence, continuity and next gates.",
       "link": "https://foundercontrolroom.org"
@@ -159,10 +99,10 @@
       "category": "Founder software",
       "role": "Supporting system",
       "portfolioStatus": "active",
-      "publicLabel": "Public welcome live · guest-only",
+      "publicLabel": "Building",
       "featured": true,
       "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence.",
-      "link": "https://promptos.jussco.company"
+      "link": "https://www.promptos.jussco.company"
     },
     {
       "slug": "truth-compass",
@@ -231,7 +171,7 @@
       "category": "Founder software",
       "role": "Acquisition wedge",
       "portfolioStatus": "external",
-      "publicLabel": "Public welcome · building",
+      "publicLabel": "Building",
       "featured": true,
       "description": "Turns rough ideas into challenged, scored and portable idea records.",
       "link": "https://thinktank.jussco.company/"
@@ -242,7 +182,7 @@
       "category": "Founder software",
       "role": "Continuity system",
       "portfolioStatus": "external",
-      "publicLabel": "Public welcome · building",
+      "publicLabel": "Building",
       "featured": true,
       "description": "Continuity, evidence history and resilience infrastructure.",
       "link": "https://sol.jussco.company"
@@ -267,7 +207,7 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Public welcome · billing in development",
+      "publicLabel": "Building",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
       "description": "Carries creative work from idea through controlled release preparation while preserving provenance and creator authority."
@@ -278,7 +218,7 @@
       "category": "Family product",
       "role": "Core family product",
       "portfolioStatus": "active",
-      "publicLabel": "Welcome available · opening soon",
+      "publicLabel": "Opening soon",
       "featured": true,
       "description": "A private emotional-growth and self-expression world designed around teen trust and relationship-aware family boundaries.",
       "link": "https://sekretbip.net"
@@ -303,7 +243,7 @@
       "category": "Commerce",
       "role": "Core commerce business",
       "portfolioStatus": "active",
-      "publicLabel": "Storefront deployed · checkout unverified",
+      "publicLabel": "Storefront listed · orders unverified",
       "featured": true,
       "description": "A real hair-commerce brand with its own catalog, storefront, customer economics and fulfillment truth.",
       "link": "https://jussbeautifulhair.com"
@@ -359,7 +299,7 @@
       "category": "Networks",
       "role": "Emerging network product",
       "portfolioStatus": "continuity-only",
-      "publicLabel": "Infrastructure deployed · access unverified",
+      "publicLabel": "Private build",
       "featured": true,
       "description": "An intent-first property network connecting search, matching, evidence, people, services and outcome proof."
     }

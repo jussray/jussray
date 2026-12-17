@@ -8,11 +8,8 @@ const DESTINATION = STORYENGINE_ORIGIN + '/';
 const SHA = /^[0-9a-f]{40}$/;
 const PERSISTENCE_WITNESS = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function blocked(reason = 'proof_boundary') {
-  // Bounded diagnostic category only. Never include provider bodies, URLs, tokens or state witnesses.
-  const error = new Error('PUBLIC_STORYENGINE_PROOF_BLOCKED');
-  error.reason = reason;
-  throw error;
+function blocked() {
+  throw new Error('PUBLIC_STORYENGINE_PROOF_BLOCKED');
 }
 
 export function loadStoryEngineReleasePin(raw = readFileSync(
@@ -53,17 +50,17 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'building' ||
-      world.label !== 'Public welcome · billing in development' || world.link?.url !== DESTINATION ||
+      world.label !== 'Building' || world.link?.url !== DESTINATION ||
       !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
-      project.publicLabel !== 'Public welcome · billing in development') blocked();
+      project.publicLabel !== 'Building') blocked();
 
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
       !/Creator software[^<]*Limited access/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
-      !listing.includes('<span class="state">Public welcome · billing in development</span>')) blocked();
+      !listing.includes('<span class="state">Building</span>')) blocked();
   if (typeof sites !== 'string') blocked();
   const directoryIndex = sites.indexOf('<strong>StoryEngine</strong>');
   if (directoryIndex < 0 || sites.indexOf('<strong>StoryEngine</strong>', directoryIndex + 1) >= 0) blocked();
@@ -78,7 +75,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
 }
 
 export function inspectPublicStoryEngine(health, runtime, { expectedReleaseSha } = {}) {
-  if (expectedReleaseSha !== undefined && (typeof expectedReleaseSha !== 'string' || !SHA.test(expectedReleaseSha) || health?.release_sha !== expectedReleaseSha)) blocked('release_mismatch');
+  if (expectedReleaseSha !== undefined && (typeof expectedReleaseSha !== 'string' || !SHA.test(expectedReleaseSha) || health?.release_sha !== expectedReleaseSha)) blocked();
   if (!health || !runtime || health.status !== 'ok' ||
       health.service !== 'l99-story-engine' || runtime.service !== 'l99-story-engine' ||
       typeof health.release_sha !== 'string' || !SHA.test(health.release_sha) ||
@@ -87,7 +84,7 @@ export function inspectPublicStoryEngine(health, runtime, { expectedReleaseSha }
       runtime.state_backend !== 'sqlite' ||
       runtime.persistence_contract !== 'explicit-mounted-path' ||
       typeof runtime.persistence_witness !== 'string' ||
-      !PERSISTENCE_WITNESS.test(runtime.persistence_witness)) blocked('runtime_identity');
+      !PERSISTENCE_WITNESS.test(runtime.persistence_witness)) blocked();
   // Do not return the persistence witness, provider configuration, or identity details.
   return {
     state: 'PUBLIC_RUNTIME_READBACK',
@@ -110,15 +107,15 @@ async function publicJson(path, fetchImpl, timeoutMs) {
       cache: 'no-store', headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(timeoutMs)
     });
-  } catch { blocked('network'); }
-  if (!response || response.status !== 200) blocked('http_status');
-  if (response.redirected === true || (response.url && response.url !== url)) blocked('redirect');
-  if (!/^application\/json(?:\s*;|$)/i.test(response.headers?.get?.('content-type') || '')) blocked('content_type');
-  try { return await response.json(); } catch { blocked('invalid_json'); }
+  } catch { blocked(); }
+  if (!response || response.status !== 200 || response.redirected === true ||
+      (response.url && response.url !== url) ||
+      !/^application\/json(?:\s*;|$)/i.test(response.headers?.get?.('content-type') || '')) blocked();
+  try { return await response.json(); } catch { blocked(); }
 }
 
 export async function probePublicStoryEngine({ fetchImpl = globalThis.fetch, timeoutMs = 12000, expectedReleaseSha } = {}) {
-  if (typeof fetchImpl !== 'function' || !Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) blocked('invalid_probe_options');
+  if (typeof fetchImpl !== 'function' || !Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) blocked();
   const [health, runtime] = await Promise.all([
     publicJson('/healthz', fetchImpl, timeoutMs),
     publicJson('/runtime-identity', fetchImpl, timeoutMs)
@@ -133,10 +130,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   });
   probePublicStoryEngine({ expectedReleaseSha })
     .then(result => console.log(JSON.stringify(result)))
-    .catch(error => {
-      const reason = typeof error?.reason === 'string' && /^[a-z_]+$/.test(error.reason)
-        ? error.reason : 'proof_boundary';
-      console.error(`PUBLIC_STORYENGINE_PROOF_BLOCKED reason=${reason}`);
-      process.exitCode = 1;
-    });
+    .catch(() => { console.error('PUBLIC_STORYENGINE_PROOF_BLOCKED'); process.exitCode = 1; });
 }

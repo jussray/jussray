@@ -4,7 +4,7 @@
 
 - target: the default branch (`main`) only, so feature branches such as `claude/*` stay pushable;
 - no bypass actors;
-- 0 native approvals: the founder review is enforced by the required **Independent Review Evidence** check, which reads a `/approve <sha>` comment made in the GitHub UI;
+- 0 native approvals: the founder review is enforced by the required **Independent Review Evidence** check, which reads Juss enabling auto-merge in the GitHub UI (the `/approve <sha>` comment path was removed 2026-12-15);
 - four strict required checks: Independent Review Evidence, Review Gate Unit Tests, Juss & Co Site Browser Proof, Repo Reality / exact-head;
 - review threads resolved before merge;
 - force pushes and deletion of `main` blocked.

@@ -23,28 +23,6 @@ export function summarizeHistory(expectedHead, commits, runs, gaps = []) {
   });
   return {contract:'juss/ci-history-observation@v1',head:expectedHead,coverage:issues.length?'INCOMPLETE':'OBSERVED_SCOPE_ONLY',gaps:[...new Set(issues)],commits:byCommit,historicalNonSuccess:observations.filter(x=>x.status==='completed'&&x.conclusion!=='success'),authorizesMerge:false,authorizesDeployment:false,productionReadinessProven:false};
 }
-const SAFE_COLLECTION_FAILURES=new Set([
-  'invalid_observation_scope','head_mismatch','unknown_commit_count','commit_budget_exceeded',
-  'incomplete_commit_list','commit_list_mismatch','request_budget_exceeded','head_moved'
-]);
-export function collectionFailureReceipt(head,error){
-  const message=error instanceof Error?error.message:'';
-  const collectionFailureCode=SAFE_COLLECTION_FAILURES.has(message)||
-    /^github_http_(?:400|401|403|404|409|422|429|5\d\d)$/.test(message)
-      ?message:'collection_error';
-  return {
-    contract:'juss/ci-history-observation@v1',
-    head,
-    coverage:'INCOMPLETE',
-    gaps:['collection_failed'],
-    collectionFailureCode,
-    commits:[],
-    historicalNonSuccess:[],
-    authorizesMerge:false,
-    authorizesDeployment:false,
-    productionReadinessProven:false
-  };
-}
 export async function collectHistory({repo,pr,head,get,maxRequests=160,maxCommits=100}) {
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!Number.isSafeInteger(pr)||pr<1||!/^[a-f0-9]{40}$/.test(head))throw new Error('invalid_observation_scope');
   let calls=0;
@@ -108,9 +86,8 @@ async function main(){
      if(!response.ok)throw new Error('github_http_'+response.status);
      return response.json();
    }});
- }catch(error){
-   receipt=collectionFailureReceipt(head,error);
-   console.error('CI_HISTORY_COLLECTION_BLOCKED:'+receipt.collectionFailureCode);
+ }catch{
+   receipt={contract:'juss/ci-history-observation@v1',head,coverage:'INCOMPLETE',gaps:['collection_failed'],authorizesMerge:false,authorizesDeployment:false,productionReadinessProven:false};
    process.exitCode=1;
  }
  mkdirSync('artifacts',{recursive:true});writeFileSync(out,JSON.stringify(receipt,null,2)+'\n');

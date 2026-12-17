@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summarizeHistory,collectHistory,collectionFailureReceipt} from './observe.mjs';
+import {summarizeHistory,collectHistory} from './observe.mjs';
 async function exercise(assert, summarizeHistory, collectHistory) {
   const old='a'.repeat(40),head='b'.repeat(40);
   const fail={id:1,run_attempt:1,head_sha:old,name:'CI',status:'completed',conclusion:'failure'};
@@ -59,18 +59,4 @@ test('stable unique pages preserve observed scope',async()=>{
  assert.equal(result.coverage,'OBSERVED_SCOPE_ONLY');
  assert.equal(result.commits[0].runAttempts.length,101);
  assert.equal(result.authorizesMerge,false);
-});
-
-
-test('collection failure receipt preserves only a safe reason and complete fail-closed shape',()=>{
- const h='c'.repeat(40);
- const blocked=collectionFailureReceipt(h,new Error('github_http_403'));
- assert.deepEqual(blocked.gaps,['collection_failed']);
- assert.equal(blocked.collectionFailureCode,'github_http_403');
- assert.deepEqual(blocked.commits,[]);
- assert.deepEqual(blocked.historicalNonSuccess,[]);
- assert.equal(blocked.authorizesMerge,false);
- const unknown=collectionFailureReceipt(h,new Error('credential=do-not-echo'));
- assert.equal(unknown.collectionFailureCode,'collection_error');
- assert.equal(JSON.stringify(unknown).includes('do-not-echo'),false);
 });

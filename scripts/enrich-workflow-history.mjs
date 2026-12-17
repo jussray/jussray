@@ -3,9 +3,7 @@ export async function enrichHistoricalFailures({receipt,repository,pr,read,obser
  const sha=x=>typeof x==="string"&&/^[0-9a-f]{40}$/.test(x)&&x!=="0".repeat(40),pos=x=>Number.isSafeInteger(x)&&x>0;
  const fail=new Set(["failure","startup_failure","timed_out","cancelled","action_required","stale"]);
  const out={contract:"control-room/job-attempt-enrichment@v1",coverage:"INCOMPLETE",head:receipt?.head??null,observations:[],held:[],requests:0,authority:{merge:false,deploy:false,issueClosure:false}};
- if(typeof repository!=="string"||!/^jussray\/[a-z0-9_.-]+$/i.test(repository)||/\/\.{1,2}$/.test(repository)||!pos(pr)||!pos(maxRuns)||maxRuns>8||!pos(maxRequests)||maxRequests>96||typeof read!=="function"||typeof observe!=="function"||receipt?.contract!=="juss/ci-history-observation@v1"||!sha(receipt.head)){out.held.push("INVALID_SCOPE");return out;}
- if(receipt.coverage==="INCOMPLETE"&&Array.isArray(receipt.gaps)&&receipt.gaps.includes("collection_failed")){out.held.push("BASE_COLLECTION_FAILED");return out;}
- if(!Array.isArray(receipt.commits)||!Array.isArray(receipt.historicalNonSuccess)){out.held.push("INVALID_SCOPE");return out;}
+ if(typeof repository!=="string"||!/^jussray\/[a-z0-9_.-]+$/i.test(repository)||/\/\.{1,2}$/.test(repository)||!pos(pr)||!pos(maxRuns)||maxRuns>8||!pos(maxRequests)||maxRequests>96||typeof read!=="function"||typeof observe!=="function"||receipt?.contract!=="juss/ci-history-observation@v1"||!sha(receipt.head)||!Array.isArray(receipt.commits)||!Array.isArray(receipt.historicalNonSuccess)){out.held.push("INVALID_SCOPE");return out;}
  const prefix="/repos/"+repository,prPath=prefix+"/pulls/"+pr;
  async function bounded(path){if(out.requests>=maxRequests)throw Error("BUDGET");out.requests++;return read(path);}
  const scope=new Set(receipt.commits.map(c=>c?.sha));

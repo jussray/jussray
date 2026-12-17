@@ -35,7 +35,7 @@ try {
     assert.equal(await page.locator('#featured .featured-tile').count(),10,'six game worlds plus Se’kret Bip, StoryEngine, Founder Control Room and PromptOS (founder: actual games and apps)');
     assert.deepEqual(await page.locator('#featured .featured-tile').evaluateAll(els=>els.slice(0,3).map(el=>el.querySelector('strong')?.textContent?.trim())),['SYNC','LUMORA','ChatQuest'],'first three cards match the founder Game Hub mockups');
     assert.equal(await page.locator('#featured .featured-icon svg').count(),10,'every featured world has its glowing art (founder v3 mockups)');
-    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','Playable preview · Open world','Playable preview','In development','In development','Private prototype','Opening soon','Building','Building','Public welcome live · guest-only'],'featured statuses match the current playable previews');
+    assert.deepEqual(await page.locator('#featured .featured-tile small').allTextContents(),['Group play · Live','Playable preview · Open world','Playable preview','In development','In development','Private prototype','Opening soon','Building','Building','Building'],'featured statuses match the current playable previews');
     assert.equal(await page.locator('#games article.card').count(),6,'existing game detail cards preserved');
     assert.equal(await page.locator('#games article.card:has(.tag.wait) a').count(),0,'unreleased game cards have no public play links');
     assert.equal(await page.locator('#chatquest-world a.action').getAttribute('href'),'https://games.jussco.company/chatquest/','ChatQuest opens on the Games Hub domain');
@@ -49,7 +49,7 @@ try {
     assert.deepEqual(await page.locator('#game-hub-center a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['#games','#sync-world'],'Game Hub Center links only to real destinations');
     assert.equal(await page.locator('#game-hub-center button.soon').count(),4,'Tournaments, Events, Creator Zone and Rewards are shown as coming soon, not as live features');
     assert.equal(await page.locator('#featured .tile-storyengine a, a.tile-storyengine').count(),0,'StoryEngine has no public product link until its front door is live');
-    assert.deepEqual(await page.locator('a.tile-fcr, a.tile-promptos').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['https://foundercontrolroom.org','https://promptos.jussco.company'],'FCR and PromptOS use their founder-declared links from worlds.json');
+    assert.deepEqual(await page.locator('a.tile-fcr, a.tile-promptos').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['https://foundercontrolroom.org','https://www.promptos.jussco.company'],'FCR and PromptOS use their founder-declared links from worlds.json');
     await page.waitForFunction(()=>document.documentElement.dataset.renderedTod==='day');
     assert.equal(await page.locator('#current-season').textContent(),'Daylight','standalone hub opens on visitor-local daylight');
     await page.locator('#library-btn').click();
@@ -88,7 +88,7 @@ try {
     assert.match(await page.locator('#search-status').innerText(),/1 game found/,'Lumora is a game result, never also an app result');
     assert.equal(await page.locator('#search-view').isVisible(),true,'search provides a jump to visible matches');
     await page.locator('#game-search').fill('promptos');
-    assert.equal(await page.locator('#search-apps a[href="https://promptos.jussco.company"]').count(),1,'search also finds Juss & Co apps on the featured row');
+    assert.equal(await page.locator('#search-apps a[href="https://www.promptos.jussco.company"]').count(),1,'search also finds Juss & Co apps on the featured row');
     await page.locator('#game-search').fill('storyengine');
     assert.equal(await page.locator('#search-apps a').count(),0,'StoryEngine shows in search without a link');
     assert.equal(await page.locator('#search-apps span').count(),1,'StoryEngine is listed as text only');

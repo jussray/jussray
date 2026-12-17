@@ -71,12 +71,6 @@ const worldSlugByName = new Map([
   ['Solwealth', 'solwealth'],
   ['Mood Board', 'moodboard'],
   ['Visual Makeover', 'visual-makeover'],
-  ['GRIDPROOF', 'gridproof'],
-  ['WaterTruth', 'watertruth'],
-  ['Medusa / Athena', 'medusa'],
-  ['AI Field Notes', 'ai-field-notes'],
-  ['Juss Protect Me — Model One', 'protect-model-one'],
-  ['Juss Protect Me — Model Two', 'protect-model-two'],
 ]);
 const forbiddenProjectionTokens = ['jussray/jbh-private', 'jussray/exact-match-engine-', 'jussray/juss-protect-me', '6a9213ad92e06cfad8756b2b', '6a93e49bb1804a2648534bdf'];
 const projectionText = JSON.stringify(portfolio);
@@ -137,26 +131,25 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     const sky = document.querySelector('.studio-sky');
     const frame = sky.getBoundingClientRect();
     const near = (a, b) => Math.abs(a - b) <= 1;
-    if (getComputedStyle(document.body, '::before').backgroundSize !== '100% 100%' ||
-        getComputedStyle(sky, '::before').backgroundImage !== 'none' ||
-        !near(frame.width, innerWidth) || !near(frame.height, innerHeight)) return false;
+    if (getComputedStyle(document.body, '::before').backgroundSize !== 'contain') return false;
     const plates = await Promise.all([...sky.querySelectorAll('.studio-sky-layer')].map(async (layer) => {
       const styles = getComputedStyle(layer);
       const source = /^url\("(.*)"\)$/.exec(styles.backgroundImage);
-      if (!source || !source[1].includes('/assets/home-waterfront-') || styles.backgroundSize !== '100% 100%') return false;
+      if (!source || styles.backgroundSize !== 'contain') return false;
       const asset = new Image();
       asset.src = source[1];
       await asset.decode();
       const plate = layer.getBoundingClientRect();
       const motion = layer.querySelector('.scene-motion-plate').getBoundingClientRect();
-      return asset.naturalWidth > 0 && asset.naturalHeight > 0 &&
-        near(plate.width, frame.width) && near(plate.height, frame.height) &&
-        near(plate.top, frame.top) && near(plate.left, frame.left) &&
+      const scale = Math.min(frame.width / asset.naturalWidth, frame.height / asset.naturalHeight);
+      return near(plate.width, asset.naturalWidth * scale) &&
+        near(plate.height, asset.naturalHeight * scale) && near(plate.top, frame.top + (frame.height - plate.height) / 2) &&
+        near(plate.left, frame.left + (frame.width - plate.width) / 2) &&
         near(motion.left, plate.left) && near(motion.top, plate.top) &&
         near(motion.width, plate.width) && near(motion.height, plate.height);
     }));
     return plates.length === 4 && plates.every(Boolean);
-  }), vp.n + ': all four decoded paintings fill the viewport without clipping source edges; motion stays aligned');
+  }), vp.n + ': all four decoded paintings auto-fit without crop or distortion and motion stays aligned');
   // The fixed full viewport and scene controls must not move even after a scroll attempt.
   const scrollGeometry = () => page.evaluate(() => {
     const sky = document.querySelector('.studio-sky');
@@ -189,14 +182,10 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     originalQuoteBounds && settledQuoteBounds &&
     initialQuote==='Build what you wish existed. Then hold the door open.' &&
     (await currentQuote.innerText())===initialQuote &&
-    (await quoteWindow.locator('button').count())===2 &&
+    (await quoteWindow.locator('button').count())===0 &&
     originalQuoteBounds.height===settledQuoteBounds.height &&
     settledQuoteBounds.x>=0 && settledQuoteBounds.x+settledQuoteBounds.width<=vp.w+1,
-    `${vp.n}: one readable quote stays fixed until manually changed`);
-  await quoteWindow.locator('.waterfront-quote-next').click();
-  say((await currentQuote.innerText())!==initialQuote, `${vp.n}: next quote changes real text`);
-  await quoteWindow.locator('.waterfront-quote-prev').click();
-  say((await currentQuote.innerText())===initialQuote, `${vp.n}: previous quote restores original text`);
+    `${vp.n}: one readable quote stays fixed, with no rotation controls`);
   if (vp.n === 'mobile') await quoteToggle.click();
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   // The single foundation retains light glass without a competing moving panel.
@@ -236,7 +225,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const referenceOrder=['JussPay','Sync Party','Truth Weaver Counsel','Truth Compass','Exact Match Engine'];
   say(JSON.stringify(names.slice(0,5))===JSON.stringify(referenceOrder),`${vp.n}: JussPay leads, then the live and published projects`);
   say(names.length===expectedWorlds.length&&new Set(names).size===names.length&&expectedWorlds.every(w=>names.includes(w.name)),`${vp.n}: every approved public identity and featured world appears exactly once`);
-  const labels=await page.locator('#ecoTrack .eco-tile small').evaluateAll(nodes=>nodes.map(n=>n.dataset.declaredStatus));
+  const labels=await page.locator('#ecoTrack .eco-tile small').allTextContents();
   say(names.every((n,i)=>labels[i]===expectedWorlds.find(w=>w.name===n)?.label),`${vp.n}: band statuses equal founder-declared labels`);
   const links=await page.locator('#ecoTrack .eco-tile a').evaluateAll(a=>a.map(x=>[x.closest('.eco-tile').dataset.name,x.getAttribute('href')]));
   say(links.length === names.length && links.every(([n,h])=>{
@@ -264,18 +253,13 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
       'mobile: the compact ecosystem foundation is visible without scrolling');
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
-  say(await page.locator('.waterfront-hero').isVisible() && await page.locator('.waterfront-repo').getAttribute('href')==='https://github.com/jussray/jussray', `${vp.n}: waterfront hero and repository link are real controls`);
-  await page.locator('.waterfront-clear').click();
-  say(await page.locator('main').evaluate(e=>e.inert) && await page.locator('.waterfront-clear').getAttribute('aria-pressed')==='true',`${vp.n}: scenery mode preserves artwork and makes hidden controls inert`);
-  await page.locator('.waterfront-clear').click();
-  say(!(await page.locator('main').evaluate(e=>e.inert)),`${vp.n}: scenery mode restores the original controls`);
   const perView=await page.evaluate(()=>{const t=document.querySelector('#ecoTrack');const r=t.getBoundingClientRect();return [...t.querySelectorAll('.eco-tile')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length});
-  say(vp.n==='mobile'?perView>=2&&perView<=3:perView===5,`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
+  say(vp.n==='mobile'?perView>=2&&perView<=3:perView===9,`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
   const leadingTile=page.locator('#ecoTrack .eco-tile a').first();
   const statusText=await leadingTile.locator('small').textContent();
   say((await leadingTile.getAttribute('aria-label')).includes(statusText) &&
-    await leadingTile.locator('small').evaluate((el,mobile)=>getComputedStyle(el).opacity===(mobile?'0':'1'), vp.n==='mobile'),
-    `${vp.n}: honest status remains accessible in the responsive presentation`);
+    await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='0'),
+    `${vp.n}: honest status stays accessible without adding default text clutter`);
   await leadingTile.hover();
   say(await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='1'),
     `${vp.n}: honest status is visible when inspecting a tile`);
@@ -287,17 +271,17 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     const quote=await page.locator('.founder-quote').boundingBox();
     const nav=await page.locator('#site-navigation').boundingBox();
     const mark=await page.locator('.scene-home-mark').boundingBox();
-    say(quote && quote.x < vp.w*.25 && quote.y>vp.h*.7 && quote.x+quote.width<=vp.w+1,
-      'desktop: real quote remains in the approved waterfront ribbon');
+    say(quote && quote.x + quote.width / 2 > vp.w * .8 && quote.x+quote.width<=vp.w+1,
+      'desktop: real quote window is contained in the visible right wall');
     say(nav && Math.abs(nav.x+nav.width/2-vp.w/2)<=2 && mark && mark.x<vp.w*.1,
       'desktop: center navigation and left home marker stay in their assigned positions');
-    say(bandBox&&bandBox.x+bandBox.width/2<vp.w/2,'desktop: waterfront carousel leaves room for the mermaid');
+    say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,'desktop: ecosystem platform centered');
     say(await page.evaluate(()=>{
       const layer=document.querySelector('.sky-'+document.documentElement.dataset.renderedTod).getBoundingClientRect();
       const base=document.querySelector('.scene-ecosystem').getBoundingClientRect();
-      return Math.abs(base.width/layer.width-.68)<.018 &&
-        Math.abs((base.top-layer.top)/layer.height-.567)<.018 &&
-        (base.bottom-layer.top)/layer.height<.83;
+      return Math.abs(base.width/layer.width-.67)<.018 &&
+        Math.abs((base.top-layer.top)/layer.height-.681)<.018 &&
+        Math.abs((base.bottom-layer.top)/layer.height-.916)<.032;
     }),'desktop: plinth sits below the fountain with bottom margin within the fitted painting');
     const home=page.locator('#site-navigation a[aria-current="page"]');
     say(await home.count()===1 && await home.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')),
@@ -316,7 +300,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   await page.waitForFunction(()=>document.querySelectorAll('#home-search-results a').length>0,null,{timeout:5000});
   say((await page.locator('#ecoTrack .eco-tile:not([hidden])').count())===1&&/1 in Our Ecosystem/.test(await page.textContent('#home-search-status')),`${vp.n}: header search filters Our Ecosystem`);
   const promptOSLink = worldsData.find(w => w.name === 'PromptOS')?.link?.url;
-  say(promptOSLink === 'https://promptos.jussco.company', `${vp.n}: world registry keeps the verified public PromptOS destination`);
+  say(promptOSLink === 'https://www.promptos.jussco.company', `${vp.n}: world registry keeps the verified public PromptOS destination`);
   say((await page.locator('#home-search-results a',{hasText:'PromptOS'}).getAttribute('href'))===new URL(promptOSLink).href,`${vp.n}: PromptOS search result uses the worlds.json link`);
   const hrefFor=async(q,name)=>{await page.fill('#home-search-input',q);await page.waitForFunction(n=>[...document.querySelectorAll('#home-search-results a strong')].some(s=>s.textContent===n),name,{timeout:5000});return page.locator('#home-search-results a',{has:page.locator('strong',{hasText:new RegExp('^'+name+'$')})}).first().getAttribute('href');};
   say((await hrefFor('truth compass','Truth Compass'))==='/portfolio.html',`${vp.n}: portfolio-only projects open the portfolio, never a guessed link`);
@@ -354,7 +338,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.locator('.feature-card').filter({has: page.getByRole('heading', {name:'StoryEngine'})}).locator('a.action').getAttribute('href'))==='https://storyengine.jussco.company/',`${vp.n}: StoryEngine product card opens the declared limited-access front door`);
    say((await page.locator('.feature-card a[href="/opportunity-engine.html"]').count())===1,`${vp.n}: Opportunity Engine is a discoverable product route`);
   await page.goto(url+'sites.html',{waitUntil:'load'});
-  const expectedDestinations=["https://github.com/jussray","https://www.jussco.company/","https://chief.jussco.company/","https://sync.jussco.company/","https://compass.jussco.company/","https://exactmatch.jussco.company/","https://jussbeautifulhair.com/","https://games.jussco.company/","https://protect.jussco.company/","https://protect2.jussco.company/","https://makevideo.jussco.company/","https://junglejinx.jussco.company/","https://lumora.jussco.company/","https://aegis.foundercontrolroom.org/","https://sarissa.jussco.company/","https://foundercontrolroom.org","https://promptos.jussco.company","https://sol.jussco.company","https://truthweaver.jussco.company","https://thinktank.jussco.company/","https://storyengine.jussco.company/","https://sekretbip.net","https://jusspay.jussco.company/"];
+  const expectedDestinations=["https://github.com/jussray","https://www.jussco.company/","https://chief.jussco.company/","https://sync.jussco.company/","https://compass.jussco.company/","https://exactmatch.jussco.company/","https://jussbeautifulhair.com/","https://games.jussco.company/","https://protect.jussco.company/","https://protect2.jussco.company/","https://makevideo.jussco.company/","https://junglejinx.jussco.company/","https://lumora.jussco.company/","https://aegis.foundercontrolroom.org/","https://sarissa.jussco.company/","https://foundercontrolroom.org","https://www.promptos.jussco.company","https://sol.jussco.company","https://truthweaver.jussco.company","https://thinktank.jussco.company/","https://storyengine.jussco.company/","https://sekretbip.net","https://jusspay.jussco.company/"];
   const actualDestinations=await page.locator('.directory-card').evaluateAll(cards=>cards.map(a=>a.getAttribute('href')));
   say(JSON.stringify(actualDestinations.sort())===JSON.stringify(expectedDestinations.sort()),`${vp.n}: all twenty-three exact public destinations, including GitHub and the canonical company site`);
   const domainNotes=page.locator("#domain-notes");
@@ -539,9 +523,6 @@ for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'tablet', w: 834, h: 1
   const routes=await page.locator('#projectContactList li').evaluateAll(nodes=>nodes.map(li=>({name:li.querySelector('strong')?.textContent,href:li.querySelector('a')?.getAttribute('href'),text:li.querySelector('a')?.textContent,shared:li.querySelector('small')?.textContent||''})));
   const byName=Object.fromEntries(routes.map(r=>[r.name,r]));
   say(routes.length===EXPECTED_WORLDS.length, `${vp.n}: every world has a discoverable project contact`);
-  for (const name of ['GRIDPROOF','WaterTruth','Medusa / Athena','Juss Protect Me — Model One','Juss Protect Me — Model Two']) {
-    say(byName[name]?.href==='mailto:support@jussco.company' && byName[name]?.shared.includes('Shared'), `${vp.n}: ${name} uses shared company support`);
-  }
   say(byName['Founder Control Room']?.href==='mailto:support@foundercontrolroom.org' && byName['Juss Beautiful Hair']?.href==='mailto:hello@jussbeautifulhair.com' && byName["Se'kret Bip"]?.href==='mailto:founder@sekretbip.net' && byName['Bip Jr']?.href==='mailto:support@sekretbip.net', `${vp.n}: domain-specific FCR, hair and Bip routing preserved`);
   say(routes.every(r=>r.href==='mailto:'+r.text && !r.href.includes('[')) && !routes.some(r=>r.name!=='Juss Beautiful Hair' && r.href.endsWith('@jussbeautifulhair.com')), `${vp.n}: project emails have matching mailto and no hair-store leakage`);
   say(byName['StoryEngine']?.href==='mailto:support@jussco.company' && byName['StoryEngine']?.shared.includes('Shared'), `${vp.n}: projects without proven mailboxes show shared company support`);
@@ -848,36 +829,6 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await ctx.close();
 }
 
-// Independent local animation is input-safe, fixed and pausable.
-{
-  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
-  const page=await ctx.newPage();
-  await page.goto(url,{waitUntil:'load'});
-  await page.waitForFunction(()=>Number(document.querySelector('.waterfront-motion')?.dataset.frame)>2);
-  const canvas=page.locator('.waterfront-motion');
-  const frame=Number(await canvas.getAttribute('data-frame'));
-  await page.waitForFunction(n=>Number(document.querySelector('.waterfront-motion')?.dataset.frame)>n,frame);
-  say(await canvas.evaluate(el=>getComputedStyle(el).pointerEvents==='none'&&el.getAttribute('aria-hidden')==='true'),'waterfront motion does not intercept interaction');
-  const bg=await page.locator('body > .studio-sky').boundingBox();
-  await page.evaluate(()=>window.scrollTo(0,100));
-  const next=await page.locator('body > .studio-sky').boundingBox();
-  say(bg.x===next.x&&bg.y===next.y&&bg.width===next.width&&bg.height===next.height,'waterfront scene remains fixed during scrolling');
-  await page.locator('.scene-tools > summary').click();
-  await page.locator('[data-waterfront-motion]').uncheck();
-  say(await canvas.isHidden(),'waterfront animation can be paused');
-  await page.locator('[data-waterfront-motion]').check();
-  await page.waitForFunction(()=>document.querySelector('.waterfront-motion')?.hidden===false);
-  await page.emulateMedia({reducedMotion:'reduce'});
-  say(await canvas.isHidden(),'waterfront respects reduced motion');
-  const stamp=page.locator('#ecoTrack [data-name="JussPay"] small');
-  say(await stamp.getAttribute('data-audit-date')==='2026-12-16'&&await stamp.innerText()==='Catalog mapping merged · checkout unverified'&&await stamp.getAttribute('data-declared-status')==='Backend deployed · payments disabled','dated JussPay audit separates merged catalog, disabled payments and unverified checkout');
-  const thinkStamp=page.locator('#ecoTrack [data-name="Think Tank"] small');
-  say(await thinkStamp.getAttribute('data-audit-date')==='2026-12-13'&&await thinkStamp.innerText()==='Payment service bound · release blocked','dated Think Tank audit distinguishes payment service binding from blocked release');
-  const storyStamp=page.locator('#ecoTrack [data-name="StoryEngine"] small');
-  say(await storyStamp.getAttribute('data-audit-date')==='2026-12-16'&&await storyStamp.innerText()==='Entry and catalog merged · production proof failed'&&await storyStamp.getAttribute('data-declared-status')==='Public welcome · billing in development','StoryEngine audit separates merged entry and catalog from failed production proof');
-  await ctx.close();
-}
-
 // Real local time changes while the page stays open, even with reduced motion.
 for (const timezoneId of ['America/New_York','Asia/Tokyo']) {
   const ctx = await browser.newContext({timezoneId, reducedMotion:'reduce'});
@@ -942,11 +893,9 @@ for(const locale of ['ja-JP','ar','es-ES']){
     await page.locator('[data-atmo-settings]').first().click();
     for(const season of ['spring','summer','autumn','winter']){
       await page.locator('.atmo-panel [data-k=season]').selectOption(season);
-      const rendered=await page.evaluate(()=>{const root=document.documentElement,sky=document.querySelector('.studio-sky'),layer=sky.querySelector('.sky-'+root.dataset.renderedTod),style=getComputedStyle(layer);return {season:root.dataset.season,art:getComputedStyle(sky,'::before').backgroundImage,phase:root.dataset.renderedTod,plate:style.backgroundImage,hue:style.getPropertyValue('--season-hue').trim(),saturation:style.getPropertyValue('--season-saturation').trim()};});
-      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : null;
-      const expectedGrade={spring:['7deg','1.12'],summer:['0deg','1.14'],autumn:['-13deg','1.15'],winter:['-8deg','.72']}[season];
-      const correctArt=route?rendered.art.includes(expectedSeasonArt):rendered.art==='none'&&rendered.plate.includes('/assets/home-waterfront-day.webp')&&rendered.hue===expectedGrade[0]&&Number(rendered.saturation)===Number(expectedGrade[1]);
-      say(rendered.season===season && correctArt && rendered.phase==='day',
+      const rendered=await page.evaluate(()=>({season:document.documentElement.dataset.season,art:getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage,phase:document.documentElement.dataset.renderedTod}));
+      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : 'juss-home-window-';
+      say(rendered.season===season && rendered.art.includes(expectedSeasonArt) && rendered.phase==='day',
         tag+': '+season+' preference preserves daylight and the route’s own composition');
     }
     await page.locator('.atmo-panel [data-k=season]').selectOption('auto');
@@ -971,11 +920,8 @@ for(const locale of ['ja-JP','ar','es-ES']){
       const phase=document.documentElement.dataset.renderedTod;
       const layer=sky.querySelector('.sky-'+phase);
       const art=getComputedStyle(layer).backgroundImage;
-      const rect=layer.getBoundingClientRect();
-      return art.includes('/assets/home-waterfront-'+phase+'.webp') &&
-        getComputedStyle(layer).backgroundSize==='100% 100%' &&
-        getComputedStyle(sky,'::before').backgroundImage==='none' &&
-        Math.abs(rect.width-innerWidth)<=1 && Math.abs(rect.height-innerHeight)<=1 && Math.abs(rect.left)<=1 && Math.abs(rect.top)<=1;
+      return art.includes('juss-home-window-') && art.includes('-sm.webp')===mobileArt &&
+        getComputedStyle(layer).backgroundSize==='contain';
     },{need:gameArt,isGame:!!route,mobileArt});
     say(await retainsScene('scene-art-winter-portrait.svg',false),tag+': portrait tablet retains route artwork');
     await page.setViewportSize({width:1024,height:1024});
@@ -1000,7 +946,7 @@ for(const locale of ['ja-JP','ar','es-ES']){
   const ctx=await browser.newContext({timezoneId:'America/New_York',reducedMotion:'reduce'});
   const page=await ctx.newPage();
   let release; const blocked=new Promise(resolve=>{release=resolve;});
-  await page.route(/\/assets\/(?:ideas-night|juss-home-window-night|home-waterfront-night)[^/]*\.webp$/,async route=>{await blocked;await route.continue();});
+  await page.route(/\/assets\/(?:ideas-night|juss-home-window-night)[^/]*\.webp$/,async route=>{await blocked;await route.continue();});
   await page.clock.install({time:new Date('2026-11-25T20:00:00Z')});
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.renderedTod==='day');
