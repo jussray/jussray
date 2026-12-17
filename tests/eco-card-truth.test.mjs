@@ -18,7 +18,8 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'In progress');
   assert.equal(byName('Founder Control Room').label, 'Production behind source · release blocked');
   assert.equal(byName('Think Tank').label, 'Building');
-  assert.equal(byName('StoryEngine').label, 'Building');
+  assert.equal(byName('StoryEngine').label, 'Production verified · limited access');
+  assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build');
   assert.equal(byName('PromptOS').label, 'Building');
@@ -35,7 +36,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
 
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
-  assert.match(products, /Production verified; access remains limited/);
+  assert.match(products, /Animated storybook front door and private EPUB export are live in production; access remains limited/);
   assert.match(products, /In development — production verification pending/);
 });
 
@@ -43,4 +44,9 @@ test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are enabled through this site/);
   assert.match(products, /payments unverified until entitlement and checkout proof pass/);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
+  // Preview link only: the sole JussPay destination is the design preview,
+  // and no card/world entry carries a checkout or charge endpoint.
+  assert.equal(byName('JussPay').link.text, 'Open the JussPay preview');
+  assert.equal(byName('JussPay').link.url, 'https://jusspay.jussco.company/');
+  assert.doesNotMatch(JSON.stringify(worlds), /https?:[^\" ]*\/checkout|stripe\.com|api\/charge/i);
 });

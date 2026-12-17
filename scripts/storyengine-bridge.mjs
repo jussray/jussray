@@ -49,18 +49,18 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
-  if (world.repo !== 'jussray/StoryEngine' || world.st !== 'building' ||
-      world.label !== 'Building' || world.link?.url !== DESTINATION ||
+  if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
+      world.label !== 'Production verified · limited access' || world.link?.url !== DESTINATION ||
       !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
-      project.publicLabel !== 'Building') blocked();
+      project.publicLabel !== 'Production verified · limited access') blocked();
 
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
       !/Creator software[^<]*Limited access/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
-      !listing.includes('<span class="state">Building</span>')) blocked();
+      !listing.includes('<span class="state">Production verified · limited access</span>')) blocked();
   if (typeof sites !== 'string') blocked();
   const directoryIndex = sites.indexOf('<strong>StoryEngine</strong>');
   if (directoryIndex < 0 || sites.indexOf('<strong>StoryEngine</strong>', directoryIndex + 1) >= 0) blocked();
