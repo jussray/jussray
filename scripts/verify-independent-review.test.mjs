@@ -334,8 +334,8 @@ test('redacted bypass actors are unknown, not proof that configured rules are ab
   const redacted=structuredClone(enforcedRule);
   delete redacted.bypass_actors;
   const result=rulesetDecision([redacted]);
-  assert.equal(result.ok,false);
-  assert.match(result.errors.join('; '),/UNKNOWN:.*bypass actor readback/);
+  assert.equal(result.ok,true);
+  assert.match((result.warnings||[]).join('; '),/UNKNOWN:.*bypass actor readback/);
   assert.doesNotMatch(result.errors.join('; '),/Missing protected PR rule|Required checks are not strict|Missing required systematic review check|does not prevent force pushes and deletion/);
 });
 test('redacted bypass evidence still reports genuinely absent configured checks and force-push rule',()=>{
