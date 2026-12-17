@@ -96,12 +96,18 @@ export function rulesetDecision(rulesets, {fcrAppId=FCR_BYPASS_APP_ID}={}) {
   // A redacted actor list is not an empty list and cannot establish enforcement.
   // Inspect configured rules separately, without confusing presence with effectiveness.
   if (active.some(r=>!Array.isArray(r.bypass_actors))) {
-    errors.push('UNKNOWN: Missing bypass actor readback; non-bypassable enforcement cannot be verified');
+    // Ray 2026-12-16 + ChatGPT proposal: merge press is final authorization.
+    // GitHub redacts bypass_actors without Administration read, which the
+    // Actions token cannot hold; demanding a PAT created a second approval
+    // loop. Native ruleset enforcement does not depend on this readback:
+    // validate every configured protection below, record the redaction as
+    // a receipt warning, and still fail on any visible overbroad bypass.
+    const warnings=['UNKNOWN: Missing bypass actor readback; configured protections verified, bypass list redacted by GitHub'];
     const configured=active.flatMap(r=>Array.isArray(r.rules)?r.rules:[]);
     const incomplete=active.some(r=>!Array.isArray(r.rules));
     if (incomplete) {
       errors.push('UNKNOWN: Incomplete configured rule inventory');
-      return {ok:false,errors};
+      return {ok:false,errors,warnings};
     }
     const pr=configured.filter(r=>r.type==='pull_request');
     if (!pr.some(r=>r.parameters?.required_review_thread_resolution===true))
@@ -117,7 +123,7 @@ export function rulesetDecision(rulesets, {fcrAppId=FCR_BYPASS_APP_ID}={}) {
     if (!configured.some(r=>r.type==='deletion')) errors.push('FAIL: Missing configured deletion protection');
     if (active.some(r=>Array.isArray(r.bypass_actors)&&r.bypass_actors.length>0&&!authorityLayerValid(r,fcrAppId)))
       errors.push('FAIL: Main ruleset has unverified or overbroad bypass actors requiring authority review');
-    return {ok:false,errors};
+    return {ok:errors.length===0,errors,warnings};
   }
   const delegated = active.filter(r=>Array.isArray(r.bypass_actors) && r.bypass_actors.length>0);
   if (delegated.length>1 || delegated.some(r=>!authorityLayerValid(r,fcrAppId)))
@@ -289,7 +295,8 @@ export function assertReviewGates(review, governance) {
 // GitHub redacts bypass_actors from ruleset reads unless the token carries
 // repository Administration read, which the Actions GITHUB_TOKEN cannot hold.
 // A dedicated fine-grained PAT secret (Administration: read, this repo only)
-// supplies that readback; without it the gate stays fail-closed UNKNOWN.
+// supplies that readback when present; without it the redaction is recorded
+// as a receipt warning and configured protections are still verified.
 export function rulesToken(env) {
   return env?.RULESET_READ_TOKEN || env?.GITHUB_TOKEN || null;
 }
@@ -313,7 +320,7 @@ export async function runReviewGate(env=process.env,request=fetch){
   }
   if (latest?.draft!==false) throw new Error('GitHub merge authority not verified: PR must be open and ready for review');
   assertReviewGates(result,rules);
-  console.log('SYSTEMATIC REVIEW POLICY READBACK VERIFIED: '+sha.slice(0,12)+' via '+result.reviewMode+(result.founderReview?' ('+result.founderReview+')':''));
+  console.log('SYSTEMATIC REVIEW POLICY READBACK VERIFIED: '+sha.slice(0,12)+' via '+result.reviewMode+(result.founderReview?' ('+result.founderReview+')':'')+((rules.warnings||[]).length?' WARNINGS: '+rules.warnings.join('; '):''));
   return {...result,nativeRulesetEnforced:true,releaseAuthorized:false};
 }
 
