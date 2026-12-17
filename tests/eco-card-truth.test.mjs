@@ -50,3 +50,11 @@ test('JussPay integration is fail-closed on this site', () => {
   assert.equal(byName('JussPay').link.url, 'https://jusspay.jussco.company/');
   assert.doesNotMatch(JSON.stringify(worlds), /https?:[^\" ]*\/checkout|stripe\.com|api\/charge/i);
 });
+
+test('six approved records carry dated verified evidence, never readiness', () => {
+  for (const n of ['JussPay','Juss Beautiful Hair',"Se'kret Bip",'Chief AI','Founder Control Room','StoryEngine']) {
+    assert.equal(byName(n).evidence.verifiedAt, '2026-12-17', n);
+    assert.ok(byName(n).evidence.status && byName(n).evidence.basis, n);
+    assert.doesNotMatch(byName(n).evidence.status, /ready|live-charges|open-orders/);
+  }
+});
