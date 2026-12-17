@@ -13,7 +13,11 @@
         "email": "founder@sekretbip.net",
         "support": "support@sekretbip.net"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "opening-soon",
+        "verifiedAt": "2026-12-17",
+        "basis": "production SHA proof open; blank Cloudflare secrets"
+      },
       "display": {
         "group": "People & belonging"
       },
@@ -52,7 +56,11 @@
         "linkedin": "https://www.linkedin.com/in/juss-rayy-13ba691a1",
         "founder": "founder@foundercontrolroom.org"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "release-blocked",
+        "verifiedAt": "2026-12-17",
+        "basis": "production gitSha null; deploy blocked Supabase URL"
+      },
       "display": {
         "group": "Ideas & systems"
       },
@@ -79,7 +87,11 @@
         "github": "https://github.com/jussray/chief-ai-machine",
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "in-progress",
+        "verifiedAt": "2026-12-17",
+        "basis": "ProofMode token-gated; live runtime unverified"
+      },
       "display": {
         "group": "Ideas & systems"
       },
@@ -109,7 +121,11 @@
         "facebook": "[JBH FACEBOOK PAGE URL]",
         "hello": "hello@jussbeautifulhair.com"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "ordering-gated",
+        "verifiedAt": "2026-12-17",
+        "basis": "zero live products; checkout gated"
+      },
       "display": {
         "group": "People & belonging"
       },
@@ -155,7 +171,11 @@
         "email": "support@jussco.company"
       },
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
-      "evidence": {},
+      "evidence": {
+        "status": "production-verified-limited",
+        "verifiedAt": "2026-12-17",
+        "basis": "production equals main cec3cbb0; public auth fail-closed"
+      },
       "display": {
         "group": "Stories & play"
       },
@@ -698,7 +718,11 @@
         "site": "https://jusspay.jussco.company/",
         "support": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "payments-disabled",
+        "verifiedAt": "2026-12-17",
+        "basis": "checkout disabled fail-closed; sandbox contract missing"
+      },
       "display": {
         "group": "Ideas & systems",
         "img": "assets/w-jusspay.svg",
