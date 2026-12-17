@@ -58,3 +58,18 @@ test('six approved records carry dated verified evidence, never readiness', () =
     assert.doesNotMatch(byName(n).evidence.status, /ready|live-charges|open-orders/);
   }
 });
+
+import {emblemFor, emblemSvg} from '../site/assets/emblems.mjs';
+test('every eco app card carries its canon emblem, never initials-only', () => {
+  const portfolio = JSON.parse(read('site/data/portfolio.json')).projects;
+  const systems = JSON.parse(read('site/data/systems.json')).systems.filter(s=>s.public);
+  for (const w of worlds) assert.ok(emblemFor(w.name), w.name);
+  for (const p of portfolio) assert.ok(emblemFor(p.name) || emblemFor(p.name.replace(' Machine','')) || p.name==='SYNC Party', p.name);
+  for (const s of systems) assert.ok(emblemFor(s.name), s.name);
+  assert.match(emblemSvg('Chief AI'), /lion mane/);
+  assert.match(emblemSvg('StoryEngine'), /neon book crown/);
+  assert.match(emblemSvg('PromptOS'), /emerald cube/);
+  assert.match(emblemSvg('Think Tank'), /purple portal/);
+  assert.match(read('site/assets/home-world.mjs'), /emblemSvg\(w\.name\)/);
+  assert.match(read('site/universe.html'), /data-emblem/);
+});
