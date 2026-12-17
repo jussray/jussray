@@ -23,6 +23,10 @@ My work sits where product judgment meets engineering: **human-centered products
 
 **Review the work:** [Selected product case studies](PORTFOLIO_CASE_STUDIES.md) · [AI evaluation evidence packet](AI_EVALUATION_PORTFOLIO_PACKET.md) — judgment → evidence → safe-share boundary.
 
+## Juss & Co source and runtime authority
+
+This repository is the canonical public identity and portfolio source. [Runtime binding contract](JUSS_AND_CO.md) · [Machine-readable binding](juss-and-co.runtime.json). Founder Control Room remains operational authority, and each product retains its own source authority. Exact deployment equivalence requires separate proof.
+
 ## Selected public work
 
 | Product | What it is | Current public state |

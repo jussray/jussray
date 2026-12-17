@@ -1,0 +1,35 @@
+{
+  "bindingSchema": "juss/juss-and-co-runtime@v1",
+  "surface": "Juss & Co",
+  "canonicalRepository": "jussray/jussray",
+  "canonicalBranch": "main",
+  "repositoryRole": "public identity and portfolio source",
+  "runtime": {
+    "provider": "Cloudflare Workers static assets",
+    "url": "https://www.jussco.company/",
+    "aliases": [
+      "https://jussco.company/"
+    ],
+    "sourceDirectory": "site",
+    "deploymentConfig": "wrangler.jsonc",
+    "role": "public presentation surface",
+    "verification": "PARTIAL",
+    "note": "Both public hosts served the Juss & Co homepage with the www canonical tag on 2026-12-13. Exact deployed commit equivalence is not established by this observation."
+  },
+  "historicalRuntimes": [
+    {
+      "provider": "ChatGPT Sites",
+      "url": "https://juss-and-co.p9s5nbwqyt.chatgpt.site/",
+      "status": "NOT_FOUND",
+      "observedOn": "2026-12-13",
+      "role": "historical reference only; never redirect production here without renewed proof"
+    }
+  ],
+  "operationalAuthority": {
+    "repository": "jussray/founder-control-room",
+    "role": "governance, evidence, approvals, verification, and guarded execution",
+    "isIdentitySource": false
+  },
+  "productAuthorityRule": "Each product repository remains authoritative for its own source truth; Juss & Co presents the portfolio and does not replace product repositories.",
+  "lastBound": "2026-12-13"
+}
