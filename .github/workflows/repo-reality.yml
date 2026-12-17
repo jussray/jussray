@@ -77,7 +77,7 @@ jobs:
         run: python3 -m scripts.repo_reality_receipt
       - name: Preserve scoped Repo Reality receipt
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: repo-reality-receipt-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/repo-reality-receipt.json
@@ -121,7 +121,7 @@ jobs:
           exit "$status"
       - name: Preserve non-authorizing scoped observation
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ci-history-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/ci-history-observation.json
