@@ -144,8 +144,8 @@
     {
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
-      "st": "building",
-      "label": "Building",
+      "st": "progress",
+      "label": "Production verified · limited access",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
