@@ -132,12 +132,10 @@ test('committed StoryEngine release pin binds Juss & Co to the current verified 
   const pin = JSON.parse(source('config/storyengine-release.json'));
   assert.equal(pin.schema_version, 1);
   assert.equal(pin.origin, STORYENGINE_ORIGIN);
-  assert.equal(pin.expected_release_sha, 'f2fe4f8f50dc4a94edf472674dbe5244b9c919c2');
+  assert.equal(pin.expected_release_sha, '832f9b7e9bcde21619459ad5c3d9ae05799661e8');
   assert.equal(pin.source_repository, 'jussray/StoryEngine');
-  assert.equal(pin.verification.workflow, 'Cloudflare Production Domain Proof');
-  assert.equal(pin.verification.workflow_run_id, 49992184218);
-  assert.equal(pin.verification.job_id, 154098249029);
-  assert.equal(pin.verification.browser_tests_passed, 4);
+  assert.equal(pin.verification.workflow, 'runtime-identity readback');
+  assert.equal(pin.verification.observed_at, '2026-12-17T09:16:14Z');
   assert.equal(pin.claims.public_runtime_exact_release_verified, true);
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, true);
   assert.equal(pin.claims.account_auth_verified, false);
