@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T16:29:10.934Z",
+  "generatedAt": "2026-12-18T16:41:43.986Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -108,7 +108,7 @@
       "name": "Juss Beautiful Hair",
       "repo": "jussray/jussbeautifulhair-site",
       "st": "progress",
-      "label": "Storefront deployed · JussPay gated",
+      "label": "Storefront deployed · Shopify access blocked",
       "link": {
         "text": "Shop the store",
         "url": "https://jussbeautifulhair.com"
@@ -122,9 +122,9 @@
         "hello": "hello@jussbeautifulhair.com"
       },
       "evidence": {
-        "status": "ordering-gated",
+        "status": "shopify-access-blocked",
         "verifiedAt": "2026-12-18",
-        "basis": "Cloudflare storefront Worker is deployed; JussPay is the configured provider, but both live and sandbox storefront switches are off and legacy Stripe checkout is off."
+        "basis": "Shopify reports the connected JBH store cannot be used because of a billing or plan issue; the Cloudflare storefront Worker is deployed, JussPay is selected, but both live and sandbox storefront switches are off."
       },
       "display": {
         "group": "People & belonging"
