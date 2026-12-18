@@ -32,11 +32,18 @@ function tile(w) {
   if (/^https:/.test(destination.url)) inner.rel = 'noopener noreferrer';
   inner.setAttribute('aria-label', `${w.name}: ${w.label || 'Status pending'}. ${destination.text}`);
   const badge = document.createElement('span'); badge.className = 'eco-badge'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = initials(w.name);
-  const emblem = emblemSvg(w.name);
-  if (emblem) { badge.classList.add('eco-emblem'); badge.innerHTML = emblem; }
-  else { const game = GAME_CARDS.find(g => g.name === w.name);
-    const art = game?.art ? `/assets/game-${game.art}.svg` : BADGE_ART[w.name] ? `/assets/w-${BADGE_ART[w.name]}.jpg` : null;
-    if (art) { const img = document.createElement("img"); img.src = art; img.alt = ""; img.loading = "lazy"; badge.replaceChildren(img); } }
+  const game = GAME_CARDS.find(g => g.name === w.name);
+  const gameArt = game?.art ? `/assets/game-${game.art}.svg` : null;
+  if (gameArt) {
+    const img = document.createElement("img"); img.src = gameArt; img.alt = ""; img.loading = "lazy"; badge.replaceChildren(img);
+  } else {
+    const emblem = emblemSvg(w.name);
+    if (emblem) { badge.classList.add('eco-emblem'); badge.innerHTML = emblem; }
+    else {
+      const art = BADGE_ART[w.name] ? `/assets/w-${BADGE_ART[w.name]}.jpg` : null;
+      if (art) { const img = document.createElement("img"); img.src = art; img.alt = ""; img.loading = "lazy"; badge.replaceChildren(img); }
+    }
+  }
   const name = document.createElement('strong'); name.textContent = TILE_LABELS[w.name] || w.name;
   const status = document.createElement('small'); status.textContent = w.label || 'Status pending';
   inner.append(badge, name, status); li.append(inner); return li;
