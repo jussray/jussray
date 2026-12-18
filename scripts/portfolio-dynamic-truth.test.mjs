@@ -53,7 +53,7 @@ test('newer portfolio identity map and founder declared homepage agree on storef
   const project=portfolio.find(p=>p.slug==='juss-beautiful-hair');
   assert.ok(world&&project);
   assert.equal(world.label,'Storefront deployed · JussPay gated');
-  assert.equal(project.publicLabel,world.label);
+  assert.equal(project.publicLabel,'Storefront deployed · JussPay gated');
   assert.doesNotMatch(JSON.stringify({world,project}),/awaiting first order/i);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="juss-beautiful-hair"');
