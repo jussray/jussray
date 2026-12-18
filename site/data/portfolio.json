@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T04:21:00.951Z",
+  "generatedAt": "2026-12-18T16:29:18.055Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -34,9 +34,9 @@
     {
       "slug": "jusspay",
       "name": "JussPay",
-      "publicLabel": "Backend deployed · payments disabled",
+      "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "The public design preview for the shared checkout platform. This listing does not establish checkout or payout availability.",
+      "description": "The production backend matches current source, but the approved plan catalog is empty and merchant checkout remains gated. This listing does not establish checkout or payout availability.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
@@ -243,7 +243,7 @@
       "category": "Commerce",
       "role": "Core commerce business",
       "portfolioStatus": "active",
-      "publicLabel": "Storefront listed · orders unverified",
+      "publicLabel": "Storefront deployed · JussPay gated",
       "featured": true,
       "description": "A real hair-commerce brand with its own catalog, storefront, customer economics and fulfillment truth.",
       "link": "https://jussbeautifulhair.com"
