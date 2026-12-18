@@ -41,6 +41,10 @@ try {
     if (await page.locator('#jc-chat-panel').isVisible()) bad++;
     if (errors.length) { console.error(errors.join('\n')); bad++; }
     console.log('support-chat '+viewport.label+': '+(bad?'CHECK':'OK'));
+    for (const path of ['/products.html','/services.html','/contact.html','/portfolio.html','/founder.html','/universe.html']) {
+      await page.goto(origin+path,{waitUntil:'load'});
+      await page.locator('#jc-chat-launcher').waitFor({state:'visible'});
+    }
     await page.close();
   }
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }
