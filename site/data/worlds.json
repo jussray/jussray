@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T04:18:13.886Z",
+  "generatedAt": "2026-12-18T16:29:10.934Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -15,8 +15,8 @@
       },
       "evidence": {
         "status": "opening-soon",
-        "verifiedAt": "2026-12-17",
-        "basis": "production SHA proof open; blank Cloudflare secrets"
+        "verifiedAt": "2026-12-18",
+        "basis": "Cloudflare confirms the public backend and app Workers are deployed; guardian and clean-migration release proof remain unresolved, and runtime source SHA parity is not attested."
       },
       "display": {
         "group": "People & belonging"
@@ -58,8 +58,8 @@
       },
       "evidence": {
         "status": "release-blocked",
-        "verifiedAt": "2026-12-17",
-        "basis": "production gitSha null; deploy blocked Supabase URL"
+        "verifiedAt": "2026-12-18",
+        "basis": "Cloudflare expected release SHA does not match current GitHub main; production release parity remains blocked."
       },
       "display": {
         "group": "Ideas & systems"
@@ -89,8 +89,8 @@
       },
       "evidence": {
         "status": "in-progress",
-        "verifiedAt": "2026-12-17",
-        "basis": "ProofMode token-gated; live runtime unverified"
+        "verifiedAt": "2026-12-18",
+        "basis": "Cloudflare Worker is deployed and bound to Founder Control Room; no runtime release SHA is exposed, so exact source parity remains unverified."
       },
       "display": {
         "group": "Ideas & systems"
@@ -108,7 +108,7 @@
       "name": "Juss Beautiful Hair",
       "repo": "jussray/jussbeautifulhair-site",
       "st": "progress",
-      "label": "Storefront listed · orders unverified",
+      "label": "Storefront deployed · JussPay gated",
       "link": {
         "text": "Shop the store",
         "url": "https://jussbeautifulhair.com"
@@ -123,8 +123,8 @@
       },
       "evidence": {
         "status": "ordering-gated",
-        "verifiedAt": "2026-12-17",
-        "basis": "zero live products; checkout gated"
+        "verifiedAt": "2026-12-18",
+        "basis": "Cloudflare storefront Worker is deployed; JussPay is the configured provider, but both live and sandbox storefront switches are off and legacy Stripe checkout is off."
       },
       "display": {
         "group": "People & belonging"
@@ -173,8 +173,8 @@
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
         "status": "production-verified-limited",
-        "verifiedAt": "2026-12-17",
-        "basis": "production equals main b56cab0c; public auth fail-closed"
+        "verifiedAt": "2026-12-18",
+        "basis": "Cloudflare Worker is deployed; runtime does not expose a RELEASE_SHA, and public access remains limited."
       },
       "display": {
         "group": "Stories & play"
@@ -198,7 +198,11 @@
         "email": "support@jussco.company"
       },
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
-      "evidence": {},
+      "evidence": {
+        "status": "production-main-match",
+        "verifiedAt": "2026-12-18",
+        "basis": "Cloudflare DEPLOY_SHA exactly matches current sync-party-game main and the production route is active."
+      },
       "display": {
         "group": "Stories & play"
       },
@@ -709,7 +713,7 @@
       "name": "JussPay",
       "repo": "jussray/JussPay",
       "st": "progress",
-      "label": "Backend deployed · payments disabled",
+      "label": "Backend deployed · checkout gated",
       "link": {
         "text": "Open the JussPay preview",
         "url": "https://jusspay.jussco.company/"
@@ -719,9 +723,9 @@
         "support": "support@jussco.company"
       },
       "evidence": {
-        "status": "payments-disabled",
-        "verifiedAt": "2026-12-17",
-        "basis": "checkout disabled fail-closed; sandbox contract missing"
+        "status": "checkout-gated",
+        "verifiedAt": "2026-12-18",
+        "basis": "Cloudflare RELEASE_SHA exactly matches current JussPay main; the approved plan catalog is empty and JBH live-charge approval remains off."
       },
       "display": {
         "group": "Ideas & systems",
