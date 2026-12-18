@@ -518,3 +518,6 @@ if (typeof document !== 'undefined') {
   const start = () => { startLocalTime(); startAtmosphere(); import('./ambience.mjs').then((m) => m.mountAmbienceControl()).catch(() => {}); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true}); else start();
 }
+
+// Shared public support chat; no founder-only context is imported into the visitor runtime.
+import './support-chat.mjs';
