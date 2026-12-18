@@ -12,8 +12,8 @@ const byName = n => worlds.find(w => w.name === n);
 const products = read('site/products.html');
 
 test('all public eco labels match verified app state, never ahead of proof', () => {
-  assert.equal(byName('JussPay').label, 'Backend deployed · payments disabled');
-  assert.equal(byName('Juss Beautiful Hair').label, 'Storefront listed · orders unverified');
+  assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
+  assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
   assert.equal(byName("Se'kret Bip").label, 'Opening soon');
   assert.equal(byName('Chief AI').label, 'In progress');
   assert.equal(byName('Founder Control Room').label, 'Production behind source · release blocked');
@@ -51,12 +51,15 @@ test('JussPay integration is fail-closed on this site', () => {
   assert.doesNotMatch(JSON.stringify(worlds), /https?:[^\" ]*\/checkout|stripe\.com|api\/charge/i);
 });
 
-test('six approved records carry dated verified evidence, never readiness', () => {
-  for (const n of ['JussPay','Juss Beautiful Hair',"Se'kret Bip",'Chief AI','Founder Control Room','StoryEngine']) {
-    assert.equal(byName(n).evidence.verifiedAt, '2026-12-17', n);
+test('seven approved records carry dated verified evidence, never readiness', () => {
+  for (const n of ['JussPay','Juss Beautiful Hair',"Se'kret Bip",'Chief AI','Founder Control Room','StoryEngine','Sync Party']) {
+    assert.equal(byName(n).evidence.verifiedAt, '2026-12-18', n);
     assert.ok(byName(n).evidence.status && byName(n).evidence.basis, n);
     assert.doesNotMatch(byName(n).evidence.status, /ready|live-charges|open-orders/);
   }
+  assert.match(byName('JussPay').evidence.basis,/approved plan catalog is empty/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/live and sandbox storefront switches are off/i);
+  assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
 import {emblemFor, emblemSvg} from '../site/assets/emblems.mjs';
