@@ -12,7 +12,7 @@ const byName = n => worlds.find(w => w.name === n);
 const products = read('site/products.html');
 
 test('all public eco labels match verified app state, never ahead of proof', () => {
-  assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated · config drift');
+  assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
   assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
   assert.equal(byName("Se'kret Bip").label, 'Opening soon');
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
@@ -55,7 +55,7 @@ test('product cards state gated/verified truth in copy', () => {
 
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are enabled through this site/);
-  assert.match(products, /production backend is deployed, but its payment and introductory-offer settings are under reconciliation; no approved plans are published/);
+  assert.match(products, /Live payment, introductory-offer and PromptOS billing flags are now disabled; no approved plans are published/);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   // Preview link only: the sole JussPay destination is the design preview,
   // and no card/world entry carries a checkout or charge endpoint.
@@ -84,8 +84,8 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS=\{\}/);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
-  assert.equal(byName('JussPay').evidence.status,'config-drift-checkout-gated');
-  assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
+  assert.equal(byName('JussPay').evidence.status,'config-aligned-checkout-gated');
+  assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);\n  assert.match(byName('JussPay').evidence.basis,/INTRODUCTORY_OFFERS_ENABLED=false/);\n  assert.match(byName('JussPay').evidence.basis,/PROMPTOS_SITE_BILLING_ENABLED=false/);\n  assert.match(byName('JussPay').evidence.basis,/All 10 existing secret bindings were preserved/);\n  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* remains behind current JussPay main/);\n  assert.match(byName('PromptOS').evidence.basis,/PROMPTOS_JUSSPAY service binding/);\n  assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);\n  assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);\n  assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);\n  assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-verified');
   assert.match(byName('StoryEngine').evidence.basis,/production Playwright passed 4\/4 checks/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
