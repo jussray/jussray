@@ -118,6 +118,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   {
     const links=page.locator('.scene-links'); const cta=links.locator('.work-cta');
     say(!(await cta.isVisible()), `${vp.n}: secondary links do not cover the scenery`);
+    await links.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.jc-chat')?.classList.contains('jc-chat--footer-visible'));
     await links.locator('summary').click();
     say(await cta.isVisible() && (await cta.boundingBox()).height>=44 &&
       await cta.getAttribute('href')==='/services.html',`${vp.n}: Work with Juss remains reachable in Links`);
