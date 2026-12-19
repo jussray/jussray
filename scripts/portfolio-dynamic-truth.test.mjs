@@ -68,11 +68,11 @@ test('StoryEngine public status reflects the current runtime/source drift',()=>{
   const world=worlds.find(w=>w.name==='StoryEngine');
   const project=portfolio.find(p=>p.slug==='storyengine');
   assert.ok(world&&project);
-  assert.equal(world.label,'Production deployed · runtime behind source');
+  assert.equal(world.label,'Production deployed · source matches main');
   assert.equal(project.publicLabel,world.label);
-  assert.equal(world.evidence.status,'production-runtime-drift');
+  assert.equal(world.evidence.status,'production-main-match');
   assert.match(world.evidence.basis,/9389fbf1b5636a124ef433a41e8631a7f9141171/);
-  assert.match(world.evidence.basis,/c431ab96c175e52501b1ab184b281e6b9cdee671/);
+  assert.match(world.evidence.basis,/latest SUCCESS deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 runs exact GitHub main 9389fbf1b5636a124ef433a41e8631a7f9141171/);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="storyengine"');
   assert.ok(start>0);
