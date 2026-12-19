@@ -23,7 +23,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
   assert.equal(byName('PromptOS').label, 'Building · access gate blocked');
-  assert.equal(byName('SolContinuity').label, 'Building · JussPay adapter source-only');
+  assert.equal(byName('SolContinuity').label, 'Building · JussPay integration in development');
   assert.equal(byName('Untold Stories').label, 'Private build · runtime unverified');
   assert.equal(byName('SWEATS').label, 'Private build · runtime unverified');
   assert.equal(byName('SleepWealth Agent').label, 'Private build · runtime unverified');
@@ -87,7 +87,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.equal(byName('JussPay').evidence.status,'config-aligned-checkout-gated');
   assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
   assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/i);
-  assert.match(byName('JussPay').evidence.basis,/Founder policy does not authorize a \\$1 first-month trial/i);
+  assert.match(byName('JussPay').evidence.basis,/Founder policy does not authorize a \$1 first-month trial/i);
   
   assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/);
   assert.match(byName('PromptOS').evidence.basis,/JussPay integration for sandbox and Apple-candidate environments/);
