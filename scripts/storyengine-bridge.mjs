@@ -51,7 +51,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const world = worldItems[0], project = portfolioItems[0];
   const currentStatus = 'Production deployed · service sleeping';
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
-      world.label !== currentStatus || world.evidence?.status !== 'production-runtime-observed' ||
+      world.label !== currentStatus || world.evidence?.status !== 'production-runtime-sleeping' ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
       project.publicLabel !== currentStatus) blocked();
