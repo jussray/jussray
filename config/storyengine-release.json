@@ -2,10 +2,10 @@
   "schema_version": 1,
   "source_repository": "jussray/StoryEngine",
   "origin": "https://storyengine.jussco.company",
-  "expected_release_sha": "b56cab0c8fc6c7026f67135cc7b60025dac663a9",
+  "expected_release_sha": "9079ad18c7e0df6320cbdae3c6cf37822204143c",
   "verification": {
-    "workflow": "runtime-identity readback",
-    "observed_at": "2026-12-17T21:26:15Z"
+    "workflow": "Railway deployment metadata plus production-domain Playwright; exact runtime SHA matched",
+    "observed_at": "2026-12-19"
   },
   "claims": {
     "public_runtime_exact_release_verified": true,
