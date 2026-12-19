@@ -763,9 +763,9 @@
         "support": "support@jussco.company"
       },
       "evidence": {
-        "status": "config-aligned-checkout-gated",
+        "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare production Worker is deployed at 100%. Live payment, Stripe, introductory-offer and PromptOS billing switches are now off; the approved plan catalog is empty and JBH live-charge approval is false. Provider secret bindings remain present after the configuration update. The deployed source marker remains two commits behind current JussPay main, so exact source parity is unverified. Founder policy does not authorize a $1 first-month trial. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
+        "basis": "Cloudflare production Worker version 148 is deployed to 100% traffic. Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core approved plan catalog is empty. The separate JBH lane selects live Stripe mode and its order switch is on, but the required founder-approval credentials are not bound, so source-level live authorization fails closed. The deployed release marker 5652b9a825aec1923373b914ff57675fdcff13e9 is two commits behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc, so exact source parity is unverified. No live checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
