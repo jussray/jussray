@@ -47,10 +47,10 @@ test('FCR directory projects the founder-declared label without changing its rel
 
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
-  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest Railway deployment is current main SHA 9079ad18c7e0df6320cbdae3c6cf37822204143c and the service is online with one running replica. The public domain DNS target has propagated and its certificate is valid; production browser proof passed 4\/4 checks. Private workspace sign-in and paid entitlements remain unverified, so access stays limited./);
+  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest Railway deployment is current main SHA 9079ad18c7e0df6320cbdae3c6cf37822204143c and is online with one running replica. The public domain DNS target has propagated and its certificate is valid; production browser proof passed 4\/4 checks. Private workspace sign-in and paid entitlements remain unverified, so access stays limited./);
   assert.match(products, /No introductory offer is advertised through this site\./);
   assert.doesNotMatch(products, /\$1\s+(?:trial|first month)/i);
-  assert.match(products, /In development — production verification pending/);
+  assert.match(products, /Worker deployed; production ProofMode Playwright skipped\. Paid access remains gated\./);
 });
 
 test('JussPay integration is fail-closed on this site', () => {
