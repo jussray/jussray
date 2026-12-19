@@ -71,7 +71,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const directory = sites.slice(directoryStart, directoryEnd + 4);
   if (directoryStart < 0 || directoryEnd < 0 ||
       !directory.includes('href="' + DESTINATION + '"') ||
-      !directory.includes('<span>Production runtime verified · limited access</span>')) blocked();
+      !directory.includes('<span>Production service sleeping · access limited</span>')) blocked();
 
   return { state: 'SOURCE_LINK_PRESENT_LIMITED_ACCESS', origin: STORYENGINE_ORIGIN, releaseVerified: false };
 }
