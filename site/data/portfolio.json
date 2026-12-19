@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T11:09:52Z",
+  "generatedAt": "2026-12-19T11:20:00Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -126,9 +126,9 @@
       "role": "Legal knowledge and decision-support module",
       "technicalForm": "standalone_os",
       "portfolioStatus": "active",
-      "publicLabel": "Published build",
+      "publicLabel": "Published build · paid reports gated",
       "featured": false,
-      "description": "Free legal notice explainer after sign-in, with paid guides, templates and courses being prepared. Case Prep helps you organize a timeline, documents and questions for a lawyer you choose. Lawyer listings, session requests and checkout stay on hold until a partner lawyer and the founder approve. Educational, not legal advice.",
+      "description": "Legal notice explainer and decision-support tools. Paid reports and checkout remain gated until the production JussPay integration, schema, authorization and delivery proof are verified.",
       "link": "https://truthweaver.jussco.company"
     },
     {
