@@ -50,7 +50,7 @@ test('product cards state gated/verified truth in copy', () => {
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
   assert.match(storyCard, /December 19 public runtime check matched release [0-9a-f]{40}/i);
-  assert.match(storyCard, /and its production-domain browser proof passed/i);
+  assert.match(storyCard, /Production-domain browser proof passed for that release/i);
   assert.match(storyCard, /current availability and private workspace sign-in remain unverified\. JussPay catalog observation is read-only; paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
