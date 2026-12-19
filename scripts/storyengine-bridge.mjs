@@ -59,7 +59,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
-      !/Creator software[^<]*Limited access/i.test(product) ||
+      !/Creator software[^<]*Limited access[^<]*runtime behind source/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
       !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
   if (typeof sites !== 'string') blocked();
@@ -70,7 +70,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const directory = sites.slice(directoryStart, directoryEnd + 4);
   if (directoryStart < 0 || directoryEnd < 0 ||
       !directory.includes('href="' + DESTINATION + '"') ||
-      !directory.includes('<span>Limited access</span>')) blocked();
+      !directory.includes('<span>Runtime behind source · limited access</span>')) blocked();
 
   return { state: 'SOURCE_LINK_PRESENT_LIMITED_ACCESS', origin: STORYENGINE_ORIGIN, releaseVerified: false };
 }
