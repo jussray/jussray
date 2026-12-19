@@ -36,7 +36,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
 
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
-  assert.match(products, /Animated storybook front door and private EPUB export are live in production; access remains limited/);
+  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The deployed runtime is behind current source while release parity is restored./);
   assert.match(products, /In development — production verification pending/);
 });
 
