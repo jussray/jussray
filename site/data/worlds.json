@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T16:41:43.986Z",
+  "generatedAt": "2026-12-19T09:53:53.778Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -58,8 +58,8 @@
       },
       "evidence": {
         "status": "release-blocked",
-        "verifiedAt": "2026-12-18",
-        "basis": "Cloudflare expected release SHA does not match current GitHub main; production release parity remains blocked."
+        "verifiedAt": "2026-12-19",
+        "basis": "Cloudflare Worker is deployed at 100%, but production settings expose no RELEASE_SHA matching current GitHub main 895c9fd3a33aa4457f62a07adb5bf30db6670637. The current PR #1382 production-authority Gate 0 still lacks its exact-base provider authority receipt."
       },
       "display": {
         "group": "Ideas & systems"
@@ -89,8 +89,8 @@
       },
       "evidence": {
         "status": "in-progress",
-        "verifiedAt": "2026-12-18",
-        "basis": "Cloudflare Worker is deployed and bound to Founder Control Room; no runtime release SHA is exposed, so exact source parity remains unverified."
+        "verifiedAt": "2026-12-19",
+        "basis": "Cloudflare chief-ai Worker is deployed at 100% and bound to Founder Control Room. Current main 6d8c15bc16a620c6d9d8e81f40e05659fee75189 passed Security Gates Playwright, Required Quality Checks, and Control Room Test Ledger; ProofMode Production Playwright was skipped, and runtime source SHA is not exposed."
       },
       "display": {
         "group": "Ideas & systems"
@@ -122,9 +122,9 @@
         "hello": "hello@jussbeautifulhair.com"
       },
       "evidence": {
-        "status": "shopify-access-blocked",
-        "verifiedAt": "2026-12-18",
-        "basis": "Shopify reports the connected JBH store cannot be used because of a billing or plan issue; the Cloudflare storefront Worker is deployed, JussPay is selected, but both live and sandbox storefront switches are off."
+        "status": "checkout-gated",
+        "verifiedAt": "2026-12-19",
+        "basis": "Cloudflare storefront Worker is deployed at 100%; JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, and ENABLE_LEGACY_STRIPE_CHECKOUT=false. JussPay production readback also shows PAYMENTS_ENABLED=false, STRIPE_LIVE=false, and an empty approved plan catalog."
       },
       "display": {
         "group": "People & belonging"
@@ -161,7 +161,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "progress",
-      "label": "Production verified · limited access",
+      "label": "Production deployed · runtime behind source",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -172,9 +172,9 @@
       },
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
-        "status": "production-verified-limited",
-        "verifiedAt": "2026-12-18",
-        "basis": "Cloudflare Worker is deployed; runtime does not expose a RELEASE_SHA, and public access remains limited."
+        "status": "production-runtime-drift",
+        "verifiedAt": "2026-12-19",
+        "basis": "Cloudflare front-door Worker is deployed at 100%, but current main 9389fbf1b5636a124ef433a41e8631a7f9141171 is ahead of the Railway runtime at c431ab96c175e52501b1ab184b281e6b9cdee671 for front_door.html, storybook-entry.css, and server.js. Production domain proof also fails homepage parity on an injected Cloudflare WebMCP bridge script."
       },
       "display": {
         "group": "Stories & play"
@@ -724,8 +724,8 @@
       },
       "evidence": {
         "status": "checkout-gated",
-        "verifiedAt": "2026-12-18",
-        "basis": "Cloudflare RELEASE_SHA exactly matches current JussPay main; the approved plan catalog is empty and JBH live-charge approval remains off."
+        "verifiedAt": "2026-12-19",
+        "basis": "Cloudflare production readback: RELEASE_SHA matches JussPay main 5652b9a825aec1923373b914ff57675fdcff13e9; PAYMENTS_ENABLED=false, STRIPE_LIVE=false, APPROVED_PLANS is empty, and JBH_LIVE_CHARGES_APPROVED=false. Cloudflare Logs and Traces are enabled at 10% sampling with query-string redaction; invocation logs are off."
       },
       "display": {
         "group": "Ideas & systems",
