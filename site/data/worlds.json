@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare storefront Worker is deployed at 100%; JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, and ENABLE_LEGACY_STRIPE_CHECKOUT=false. The storefront and private payment-control Worker have production JussPay service bindings, but current JussPay flags are STRIPE_LIVE=false and PAYMENTS_ENABLED=false, APPROVED_PLANS={}, and JBH_LIVE_CHARGES_APPROVED=false. Storefront checkout and live charges remain gated. No customer order, successful charge, payout, or fulfillment is proven."
+        "basis": "Storefront is deployed and connected to the JussPay payment service, but customer checkout and live charges remain gated pending approved products, pricing and fulfillment verification. No customer order, successful charge, payout or fulfillment is claimed."
       },
       "display": {
         "group": "People & belonging"
