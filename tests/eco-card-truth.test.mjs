@@ -16,7 +16,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
   assert.equal(byName("Se'kret Bip").label, 'Safety gate blocked · guardian verification');
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
-  assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
+  assert.equal(byName('Founder Control Room').label, 'Production runtime stale · release blocked');
   assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
   assert.equal(byName('StoryEngine').label, 'Production deployed · sleep-on-idle');
   assert.equal(byName('StoryEngine').st, 'progress');
@@ -38,6 +38,8 @@ test('FCR directory projects the founder-declared label without changing its rel
   const project = JSON.parse(read('site/data/portfolio.json')).projects.find(p => p.slug === 'founder-control-room');
   const label = byName('Founder Control Room').label;
   assert.equal(project.publicLabel, label);
+  assert.match(label, /Production runtime stale/);
+  assert.match(project.description, /active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment/i);
   const directory = read('site/portfolio.html');
   const start = directory.indexOf('data-slug="founder-control-room"');
   assert.ok(start >= 0);
