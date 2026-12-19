@@ -14,8 +14,8 @@ test('all approved public projects appear once, with JussPay then the strongest 
     ['JussPay','Sync Party','Truth Compass','Exact Match Engine','Founder Control Room']);
   assert.ok(out.findIndex(x=>x.name==='Truth Weaver Counsel') > out.findIndex(x=>x.name==='Exact Match Engine'),
     'paid-report gating keeps Truth Weaver below fully published projects');
-  assert.ok(out.findIndex(x=>x.name==='Truth Weaver Counsel') < out.findIndex(x=>x.name==='Truth Compass'),
-    'a published public explainer remains ranked as a published product while paid reports stay gated');
+  assert.ok(out.findIndex(x=>x.name==='Truth Weaver Counsel') > out.findIndex(x=>x.name==='Truth Compass'),
+    'the public explainer remains listed after fully published products while paid reports stay gated');
   for(const name of ['Truth Compass','Exact Match Engine','Living Truth','Proof Core']) {
     const entry = out.find(x=>x.name===name);
     assert.equal(entry?.link?.url, '/portfolio.html#map-title', name);
