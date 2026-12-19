@@ -138,5 +138,5 @@ test('portfolio cards disclose current runtime and JussPay integration boundarie
   assert.match(bySlug('sekret-bip').description, /Production onboarding and guardian verification remain blocked/);
   assert.match(bySlug('juss-beautiful-hair').description, /live and sandbox checkout are disabled/);
   const story = worlds.find(world => world.name === 'StoryEngine');
-  assert.match(story.evidence.basis, /Railway production environment readback .* state SLEEPING/);
+  assert.match(story.evidence.basis, /Railway production environment readback .* state ONLINE/);
 });
