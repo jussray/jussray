@@ -161,7 +161,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "progress",
-      "label": "Public runtime verified · access limited",
+      "label": "Runtime sleeping · last public proof is historical",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-observed",
         "verifiedAt": "2026-12-19",
-        "basis": "On 2026-12-19 the public StoryEngine runtime matched current main 9079ad18c7e0df6320cbdae3c6cf37822204143c; exact-main production-domain Playwright passed in https://github.com/jussray/StoryEngine/actions/runs/50480947605. This is a point-in-time public readback, not proof of private workspace sign-in, paid entitlements or production JussPay delivery. Latest Railway production readback on 2026-12-19 reports the story-engine service as SLEEPING, with no recent failures, active warnings, or pending work; current availability and wake behavior remain unverified."
+        "basis": "Railway production readback on 2026-12-19: service story-engine deployment b24826dd-c4ff-4760-9883-c1845f418188 is SLEEPING on main commit 9079ad18c7e0df6320cbdae3c6cf37822204143c; no current public URL was returned by Railway. Historical exact-main public-domain Playwright passed on 2026-12-19 (run 50480947605), but that point-in-time proof does not establish current availability, wake behavior, private workspace sign-in, paid entitlements, or production JussPay delivery."
       },
       "display": {
         "group": "Stories & play"
