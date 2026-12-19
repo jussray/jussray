@@ -55,7 +55,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   const dates = new Map([
     ['JussPay','2026-12-19'],
     ['Juss Beautiful Hair','2026-12-19'],
-    ["Se'kret Bip",'2026-12-18'],
+    ["Se'kret Bip",'2026-12-19'],
     ['Chief AI','2026-12-19'],
     ['Founder Control Room','2026-12-19'],
     ['StoryEngine','2026-12-19'],
