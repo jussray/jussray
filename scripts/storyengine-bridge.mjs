@@ -61,9 +61,9 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
       !product.includes('public runtime check matched release ' + pinnedSha + '.') ||
-      !world.evidence?.basis?.includes('current main ' + pinnedSha + ';') ||
+      !world.evidence?.basis?.includes('main commit ' + pinnedSha + ';') ||
       !/Creator software[^<]*Access limited[^<]*runtime sleeping/i.test(product) ||
-      !/December 19 public runtime check matched release [0-9a-f]{40}\. Production-domain browser proof passed for that release\. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
+      !/December 19 public runtime check matched release [0-9a-f]{40} and its production-domain browser proof passed\. Railway currently reports SLEEPING; current availability, private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
       !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
   if (typeof sites !== 'string') blocked();
