@@ -725,7 +725,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare production readback: RELEASE_SHA matches JussPay main 5652b9a825aec1923373b914ff57675fdcff13e9; PAYMENTS_ENABLED=false, STRIPE_LIVE=false, APPROVED_PLANS is empty, and JBH_LIVE_CHARGES_APPROVED=false. Cloudflare Logs and Traces are enabled at 10% sampling with query-string redaction; invocation logs are off."
+        "basis": "Cloudflare production readback: RELEASE_SHA matches JussPay main 5652b9a825aec1923373b914ff57675fdcff13e9; PAYMENTS_ENABLED=false, STRIPE_LIVE=false, the approved plan catalog is empty (APPROVED_PLANS={}), and JBH_LIVE_CHARGES_APPROVED=false. Cloudflare Logs and Traces are enabled at 10% sampling with query-string redaction; invocation logs are off."
       },
       "display": {
         "group": "Ideas & systems",
