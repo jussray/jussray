@@ -50,7 +50,7 @@ test('product cards state gated/verified truth in copy', () => {
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
   assert.match(storyCard, /December 19 public runtime check matched release [0-9a-f]{40}/i);
-  assert.match(storyCard, /Production-domain browser proof passed for that release/i);
+  assert.match(storyCard, /and its production-domain browser proof passed/i);
   assert.match(storyCard, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
@@ -134,7 +134,7 @@ test('portfolio cards disclose current runtime and JussPay integration boundarie
   assert.match(bySlug('founder-control-room').description, /release provenance is blocked; JussPay entitlement delivery is not verified/);
   assert.match(bySlug('chief-ai-machine').description, /no JussPay binding/);
   assert.match(bySlug('storyengine').description, /Railway currently reports SLEEPING/);
-  assert.match(bySlug('storyengine').description, /JussPay catalog observation is read-only/);
+  assert.match(bySlug('storyengine').description, /production JussPay delivery remain unverified/i);
   assert.match(bySlug('sekret-bip').description, /Production onboarding and guardian verification remain blocked/);
   assert.match(bySlug('juss-beautiful-hair').description, /live and sandbox checkout are disabled/);
   const story = worlds.find(world => world.name === 'StoryEngine');
