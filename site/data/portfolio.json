@@ -77,7 +77,7 @@
       "category": "Founder software",
       "role": "Core software company",
       "portfolioStatus": "active",
-      "publicLabel": "Production deployed · release proof pending",
+      "publicLabel": "Production runtime stale · release blocked",
       "featured": true,
       "description": "Production app remains deployed. FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44; security PR #1387 and guarded Fastlane integration PR #1388 are merged. Exact-main CI, Playwright E2E, Control Room Test Ledger, Repo Reality and Verification Core passed. Main Release Provenance failed after its complete historical sweep found 556 blockers (93 historical CI passes without trusted provenance, 123 failed runs, 340 missing records); the sweep granted no merge or deploy authority. Cloudflare production still serves active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment; candidate version 102 was uploaded on 2026-12-19 but is not active. Current-main production parity is unverified. Fastlane is merged but advisory-only and provider readiness is Codex-only: the FCR Worker has OPENAI_API_KEY but no ANTHROPIC_API_KEY or MODEL_API_KEY. Current release provenance remains unverified; JussPay entitlement delivery is not verified.",
       "link": "https://foundercontrolroom.org"
