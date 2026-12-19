@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:13:00.000Z",
+  "generatedAt": "2026-12-19T18:10:00.000Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-observed",
         "verifiedAt": "2026-12-19",
-        "basis": "On 2026-12-19 the public StoryEngine runtime matched current main 9079ad18c7e0df6320cbdae3c6cf37822204143c; exact-main production-domain Playwright passed in https://github.com/jussray/StoryEngine/actions/runs/50480947605. This is a point-in-time public readback, not proof of private workspace sign-in, paid entitlements or production JussPay delivery."
+        "basis": "On 2026-12-19 the public StoryEngine runtime matched current main 9079ad18c7e0df6320cbdae3c6cf37822204143c; exact-main production-domain Playwright passed in https://github.com/jussray/StoryEngine/actions/runs/50480947605. This is a point-in-time public readback, not proof of private workspace sign-in, paid entitlements or production JussPay delivery. Latest Railway production readback on 2026-12-19 reports the story-engine service as SLEEPING, with no recent failures, active warnings, or pending work; current availability and wake behavior remain unverified."
       },
       "display": {
         "group": "Stories & play"
