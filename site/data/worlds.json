@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Production app is deployed; release verification and founder-controlled integrations remain in progress. No production promotion or paid access is claimed."
+        "basis": "PR #841 is merged into current main. Current main CI, Playwright E2E and Control Room Test Ledger pass; Main Release Provenance remains failed, with 556 historical blockers inventoried (93 historical CI passes with provenance unproven, 123 historical CI failures, 340 missing historical CI records). Production remains deployed, but release promotion and founder-controlled integrations are still blocked. No paid access is claimed."
       },
       "display": {
         "group": "Ideas & systems"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Production runtime matches current source and basic health/browser checks passed. Private workspace access and paid entitlements remain limited."
+        "basis": "Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on exact current-main SHA 9079ad18c7e0df6320cbdae3c6cf37822204143c; the production service is online with one running replica and zero warnings or critical issues. storyengine.jussco.company DNS is propagated and its certificate is valid. Exact-main production-domain Playwright passed 4/4 checks. Private workspace sign-in and paid entitlements remain unverified, so access stays limited."
       },
       "display": {
         "group": "Stories & play"
@@ -596,7 +596,7 @@
       "name": "Think Tank",
       "repo": "jussray/THINK-TANK",
       "st": "building",
-      "label": "Building · production access verification pending",
+      "label": "Building · access gate blocked",
       "link": {
         "text": "Explore Think Tank",
         "url": "https://thinktank.jussco.company/"
