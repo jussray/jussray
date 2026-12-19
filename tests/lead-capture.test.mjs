@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import worker,{validateLead,outreachDraft,CONTACT_CONFIG} from '../workers/lead-receiver.mjs';
-import {mailtoFallback,WHATSAPP_NUMBER} from '../site/assets/lead-capture.mjs';
+import {hasLeadReceipt,mailtoFallback,WHATSAPP_NUMBER} from '../site/assets/lead-capture.mjs';
 import {readFileSync} from 'node:fs';
 const good={name:'Ada Lovelace',contact:'ada@example.com',intent:'quick-audit-49',message:'site down',adultAttestation:true,privacyAcknowledged:true};
 const headers={'Content-Type':'application/json','Origin':'https://www.jussco.company','CF-Connecting-IP':'203.0.113.9'};
@@ -27,7 +27,7 @@ test('lead lands pending_review draft_only, raw IP is not persisted',async()=>{
   let bound,rateKey;
   const env={
     LEAD_RATE_LIMITER:{limit:async({key})=>{rateKey=key;return{success:true};}},
-    DB:{prepare:()=>({bind:(...a)=>{bound=a;return{run:async()=>({})};}})}
+    DB:{prepare:()=>({bind:(...a)=>{bound=a;return{run:async()=>({success:true,meta:{changes:1}})};}})}
   };
   const r=await worker.fetch(request(),env);
   assert.equal(r.status,202);
@@ -63,4 +63,27 @@ test('whatsapp number remains unfilled; business doors only',()=>{
 });
 test('mailto fallback carries the inquiry',()=>{
   assert.match(mailtoFallback(validateLead(good)),/^mailto:founder@jussco\.company/);
+});
+
+test('a rejected or unconfirmed D1 insert never returns a pending-review receipt', async () => {
+  for (const result of [undefined, {}, {success:false,meta:{changes:1}}, {success:true,meta:{changes:0}}, {success:true,meta:{changes:2}}]) {
+    const env={LEAD_RATE_LIMITER:limiter,DB:{prepare:()=>({bind:()=>({run:async()=>result})})}};
+    const receipt=await worker.fetch(request(),env);
+    assert.equal(receipt.status,503);
+    assert.equal((await receipt.json()).error,'lead_queue_unavailable');
+  }
+});
+
+test('confirmation accepts only the queue receipt, not a generic or malformed 202', async () => {
+  const ok = Response.json({status:'pending_review'},{status:202});
+  assert.equal(await hasLeadReceipt(ok),true);
+  const redirected = Response.json({status:'pending_review'},{status:202});
+  Object.defineProperty(redirected,'redirected',{value:true});
+  for(const r of [
+    new Response('<html>Accepted</html>',{status:202,headers:{'Content-Type':'text/html'}}),
+    new Response('not JSON',{status:202,headers:{'Content-Type':'application/json'}}),
+    Response.json({status:'booked'},{status:202}),
+    Response.json({status:'pending_review'},{status:200}),
+    redirected,
+  ]) assert.equal(await hasLeadReceipt(r),false);
 });
