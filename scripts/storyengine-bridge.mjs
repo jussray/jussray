@@ -49,7 +49,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
-  const currentStatus = 'Runtime sleeping · last public proof is historical';
+  const currentStatus = 'Runtime online · private access unverified';
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
       world.label !== currentStatus || world.evidence?.status !== 'production-runtime-observed' ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
@@ -60,10 +60,10 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const pinnedSha = loadStoryEngineReleasePin().expected_release_sha;
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
-      !product.includes('public runtime check matched release ' + pinnedSha + '. Production-domain browser proof passed for that release.') ||
+      !product.includes('StoryEngine is online on main release ' + pinnedSha + ', with one running replica and no recent failures. Exact-main production-domain Playwright passed for that release.') ||
       !world.evidence?.basis?.includes('main commit ' + pinnedSha + ';') ||
-      !/Creator software[^<]*Access limited[^<]*runtime sleeping/i.test(product) ||
-      !/December 19 public runtime check matched release [0-9a-f]{40}\. Production-domain browser proof passed for that release\. Railway currently reports SLEEPING; current availability and private workspace sign-in remain unverified\. JussPay catalog observation is read-only; paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
+      !/Creator software[^<]*Access limited[^<]*runtime online/i.test(product) ||
+      !/Railway production readback on December 19 confirms StoryEngine is online on main release [0-9a-f]{40}, with one running replica and no recent failures\. Exact-main production-domain Playwright passed for that release\. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
       !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
   if (typeof sites !== 'string') blocked();
