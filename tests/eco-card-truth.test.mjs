@@ -15,15 +15,15 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
   assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
   assert.equal(byName("Se'kret Bip").label, 'Opening soon');
-  assert.equal(byName('Chief AI').label, 'In progress');
+  assert.equal(byName('Chief AI').label, 'Worker deployed · production Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
-  assert.equal(byName('Think Tank').label, 'Building');
-  assert.equal(byName('StoryEngine').label, 'Production deployed · source matches main');
+  assert.equal(byName('Think Tank').label, 'Building · access gate blocked');
+  assert.equal(byName('StoryEngine').label, 'Source merged · runtime update unverified');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build');
-  assert.equal(byName('PromptOS').label, 'Building');
-  assert.equal(byName('SolContinuity').label, 'Building');
+  assert.equal(byName('PromptOS').label, 'Building · paid access gated');
+  assert.equal(byName('SolContinuity').label, 'Building · JussPay adapter source-only');
   assert.equal(byName('Untold Stories').label, 'Private build');
   assert.equal(byName('SWEATS').label, 'Private build');
   assert.equal(byName('SleepWealth Agent').label, 'Building');
@@ -47,7 +47,7 @@ test('FCR directory projects the founder-declared label without changing its rel
 
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
-  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest Railway deployment points to current main, but the service is sleeping; public runtime, sign-in, and account access remain unverified./);
+  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest confirmed Railway deployment is on the previous main release and the service is sleeping; the new source update is merged, but public runtime, sign-in, and account access remain unverified./);
   assert.match(products, /No trial or introductory offer is currently published\./);
   assert.doesNotMatch(products, /\$1\s+(?:trial|first month)/i);
   assert.match(products, /In development — production verification pending/);
