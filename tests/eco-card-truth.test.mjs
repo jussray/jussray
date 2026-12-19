@@ -91,7 +91,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   }
   assert.match(byName('JussPay').evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
   assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS is empty/i);
-  assert.match(byName('JussPay').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false/i);
+  assert.match(byName('JussPay').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, (?:but|while) JBH_LIVE_CHARGES_APPROVED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
   assert.match(byName('JussPay').evidence.basis,/JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false/i);
