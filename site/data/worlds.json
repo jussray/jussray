@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T10:27:25.495Z",
+  "generatedAt": "2026-12-19T10:28:36.186Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-main-match",
         "verifiedAt": "2026-12-19",
-        "basis": "Railway production is Online with 1/1 replica, zero current warnings/criticals, and zero recent failures. Latest SUCCESS deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 runs exact GitHub main 9389fbf1b5636a124ef433a41e8631a7f9141171. The custom domain is ownership-verified and its TLS certificate is valid. Cloudflare has the expected proxied CNAME to Railway; Railway's DNS readback returns an empty currentValue for that proxied record, and this session did not independently verify the public HTTP response. This proves runtime SHA parity, not visitor-path parity or release approval."
+        "basis": "Railway production service is configured with sleepApplication=true. Latest deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 is SLEEPING and its commit hash matches current GitHub main 9389fbf1b5636a124ef433a41e8631a7f9141171. The service and custom domains are configured, but a public HTTP request from this session could not be completed, so visitor-path availability is not independently verified. This proves source SHA parity, not continuous instance availability, browser parity, or release approval."
       },
       "display": {
         "group": "Stories & play"
