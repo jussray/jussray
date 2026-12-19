@@ -143,7 +143,7 @@ test('Chief welcome opens directly without upgrading readiness or trusting other
   const chief='https://chief.jussco.company/';
   assert.deepEqual(ecosystemDestination(entry),{url:chief,text:'Visit public site'});
   assert.equal(entry.st,'progress');
-  assert.equal(entry.label,'Worker deployed · production Playwright skipped');
+  assert.equal(entry.label,'Worker deployed · production ProofMode Playwright skipped');
   for(const [name,url] of [['Chief AI','https://chief.foundercontrolroom.org/'],['Chief AI','https://github.com/jussray/chief-ai-machine'],['Chief AI',chief+'?override=1'],['Chief AI','http://chief.jussco.company/'],['Chief AI',chief+'private'],['Founder Control Room',chief]]) {
     assert.equal(ecosystemDestination({name,link:{url}}).url,'/portfolio.html#map-title');
   }
