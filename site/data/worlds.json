@@ -16,7 +16,7 @@
       "evidence": {
         "status": "opening-soon",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare Pages/Workers are deployed, but production safety and release gates remain open. PR #1357 candidate 903c6e912cf19f54599172e25eeb67e16f3fde7b passes repository truth, PR continuity, migration integrity and deployability checks; Control Room Test Ledger timed out observing a stable exact-head terminal state (33 passed, 0 failed, 1 queued, 4 skipped), and NeuraLegion remains queued. Production Supabase safety_alerts parent-read policy still lacks verified-guardian enforcement; the referenced has_verified_guardian_link helper is absent from production."
+        "basis": "Cloudflare Pages/Workers are deployed, but production safety and release gates remain open. PR #1357 candidate 903c6e912cf19f54599172e25eeb67e16f3fde7b passes repository truth, PR continuity, migration integrity and deployability checks; Control Room Test Ledger timed out observing a stable exact-head terminal state (33 passed, 0 failed, 1 queued, 4 skipped), and NeuraLegion remains queued. PR #1361 is merged in source, but production Supabase still has no public.has_verified_guardian_link(uuid,uuid) function and the canonical safety_alerts parent-read policy does not enforce verified guardian status; production migration history ends at 20261207121252. The pending 20261219040600 migration calls the missing helper. Replaying the older 20260808220000 migration on the already-canonical production schema is unsafe because its canonical branch revokes authenticated table privileges. A forward-only helper-plus-policy migration is still required; no production migration was applied."
       },
       "display": {
         "group": "People & belonging"
@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare production Worker remains deployed, but production release authority is not proven. Existing PR #1384 candidate c29e1946ff7db6162f319aba2287e36b6125b6e8 repairs immutable event-SHA scheduling and live PR-body evidence preflight; its Repo Reality, CI, Playwright, and remaining exact-head checks are still running after the evidence headings were corrected. No independent human approval, merge, or production deployment is recorded."
+        "basis": "Cloudflare Worker version 97 is deployed through the policy-approved non-promoting Wrangler upload path; its one-minute cron exists. FCR_DISTRIBUTION_EXPECTED_SHA=751236e5b2ab4449af50fd4b91cc2b85867be091 is a feature-specific founder-distribution pin, not the Worker release SHA; FCR_DISTRIBUTION_READ_TOKEN is absent, so that endpoint remains intentionally blocked. The Worker has GITHUB_APP_ID but no GITHUB_PRIVATE_KEY binding; the existing one-time activation workflow verifies the App issuer and repository installation before adding it and requires founder confirmation. The read-only Cloudflare Worker Git Authority Audit still has no exact-main workflow_dispatch receipt for main 895c9fd3a33aa4457f62a07adb5bf30db6670637. PR #1384 candidate c29e1946ff7db6162f319aba2287e36b6125b6e8 passed Main Release Provenance, Repo Reality, PR Continuity, Playwright E2E, and Control Room Test Ledger; CI is blocked only by the missing Gate 0 receipt, and no independent human approval exists. FCR main package-lock also contains versions below the patched releases in Dependabot alerts, including Vite 8.1.4, sharp 0.34.5, undici 7.28.0, and axios 1.19.0; no open Dependabot PR is available. No merge or production release is claimed."
       },
       "display": {
         "group": "Ideas & systems"
@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare storefront Worker is deployed at 100%; JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, and ENABLE_LEGACY_STRIPE_CHECKOUT=false. JussPay production readback also shows PAYMENTS_ENABLED=false, STRIPE_LIVE=false, and an empty approved plan catalog."
+        "basis": "Cloudflare storefront Worker is deployed at 100%; JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, and ENABLE_LEGACY_STRIPE_CHECKOUT=false. JussPay production readback shows PAYMENTS_ENABLED=false, STRIPE_LIVE=false, APPROVED_PLANS={}, and JBH_LIVE_CHARGES_APPROVED=false. JBH_STRIPE_LIVE=true is configured, but the explicit live-charge approval gate remains false, so customer charges are not authorized."
       },
       "display": {
         "group": "People & belonging"
@@ -279,7 +279,11 @@
         "github": "https://github.com/jussray/promptos",
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "checkout-gated",
+        "verifiedAt": "2026-12-19",
+        "basis": "JussPay production readback confirms PROMPTOS_SITE_BILLING_ENABLED=false, PAYMENTS_ENABLED=false, and an empty approved plan catalog. PromptOS billing, checkout, and paid entitlement activation are not verified."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -330,7 +334,11 @@
         "github": "https://github.com/jussray/solcontinuity",
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "in-progress",
+        "verifiedAt": "2026-12-19",
+        "basis": "Current SolContinuity main verification passed on 3caf13fa5c5e4e59490ddcdd1b6fcdd104204c31. The JussPay commerce observer remains source-only: no live authenticated adapter, receipt endpoint, durable entitlement persistence, or scheduled runtime is verified. The README's $1 first-month copy conflicts with the no-$1 rule."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -577,7 +585,11 @@
         "github": "https://github.com/jussray/THINK-TANK",
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "in-progress",
+        "verifiedAt": "2026-12-19",
+        "basis": "Cloudflare architecture readback confirms a production JussPay service connection, but JussPay global payments are disabled and the approved plan catalog is empty. A paid entitlement or customer checkout outcome is not verified."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -725,7 +737,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare production readback: RELEASE_SHA matches JussPay main 5652b9a825aec1923373b914ff57675fdcff13e9; PAYMENTS_ENABLED=false, STRIPE_LIVE=false, the approved plan catalog is empty (APPROVED_PLANS={}), and JBH_LIVE_CHARGES_APPROVED=false. Cloudflare Logs and Traces are enabled at 10% sampling with query-string redaction; invocation logs are off."
+        "basis": "Cloudflare production Worker is deployed at 100% and the main-repository CI run reports 578 passing tests. PAYMENTS_ENABLED=false, STRIPE_LIVE=false, APPROVED_PLANS={}, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false, and JBH_LIVE_CHARGES_APPROVED=false. JBH_STRIPE_LIVE=true is configured but cannot authorize charges while the global and JBH approval gates remain false. No $1 trial is active; the JussPay README still advertises a $1 first month and conflicts with the founder's no-$1 rule. No current open JussPay PR exists; available integration branches are materially behind main and are not safe merge candidates."
       },
       "display": {
         "group": "Ideas & systems",
