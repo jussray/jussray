@@ -31,3 +31,6 @@
 .jc-chat__footer a{color:#f4d8a8}
 @media(max-width:480px){.jc-chat{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.jc-chat__panel{max-height:calc(100dvh - 88px);width:calc(100vw - 24px)}.jc-chat__launch{padding:12px 15px}.jc-chat__history{max-height:32dvh}}
 @media(prefers-reduced-motion:reduce){.jc-chat *{scroll-behavior:auto!important;transition:none!important}}
+/* The fixed launcher must not cover the site's footer links or contact actions. */
+.jc-chat.jc-chat--footer-visible{top:max(16px,env(safe-area-inset-top));bottom:auto}
+.jc-chat--footer-visible .jc-chat__panel{top:calc(100% + 12px);bottom:auto}
