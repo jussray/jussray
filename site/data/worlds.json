@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T18:10:00.000Z",
+  "generatedAt": "2026-12-19T21:10:21.874Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "PR #1386 merged into main at 276cf06ebc0a4175152cb037a42f2577625ee22d on 2026-12-19. Exact-main CI, Repo Reality, Verification Core, Direct Push Detector, PR Continuity, Documentation Truth, Sauce Guard/Source Guard, Agent Contract, Capability Contract, and Test Catalog passed. Main Playwright E2E, Founder Repo Cycle, Control Room Test Ledger, and Main Release Provenance remain in progress; no production promotion is confirmed. The deployed Worker has not yet been proven to match this main release."
+        "basis": "FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44 after security PR #1387 and Fastlane PR #1388 merged. Exact-main CI, Playwright E2E, Control Room Test Ledger, Repo Reality and Verification Core passed. Main Release Provenance failed after the complete historical sweep found 556 blockers: 93 historical CI passes without trusted provenance, 123 failed runs and 340 missing records. The sweep granted no merge or deploy authority. Cloudflare founder-control-room still serves active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment; candidate version 102 was uploaded at 2026-12-19T20:12Z but is not deployed. Current-main production parity and JussPay entitlement delivery are unverified."
       },
       "display": {
         "group": "Ideas & systems"
@@ -765,7 +765,7 @@
       "evidence": {
         "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-19",
-        "basis": "Current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc passes Verify JussPay. The production Worker is deployed at 100%, but RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 is two commits behind current main. Core Stripe acceptance, introductory offers and PromptOS site billing are off (PAYMENTS_ENABLED=false, STRIPE_LIVE=false, INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false); APPROVED_PLANS is empty, so the approved plan catalog is empty. JBH_ORDERS_ENABLED is true, but this only exposes the separate order lane; it does not prove a customer order or vendor purchase. Cloudflare production runtime confirms JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false; the required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. Storefront runtime confirms JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false. No live checkout, charge, payout, fulfillment or paid entitlement is proven; source-level live authorization fails closed. Read-only Stripe audit confirms 47 active prices and four enabled webhook endpoints on the JBH account, but zero subscriptions; the separate Juss&Co Stripe account has zero active prices, zero webhook endpoints and zero subscriptions. Those JBH price records are not approved JussPay plans."
+        "basis": "Current JussPay main 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f (PR #106 merged) passes Verify JussPay. Cloudflare production Worker version e69378b7-605b-4ebb-a7fe-b891a1d6d942 serves 100% traffic with RELEASE_SHA 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f exactly matching current main. Core Stripe acceptance, introductory offers and PromptOS site billing remain off (PAYMENTS_ENABLED=false, STRIPE_LIVE=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false); APPROVED_PLANS is empty. The separate JBH lane has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false and required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. No live checkout, charge, payout, fulfillment or paid entitlement is proven. Code deployment does not mean checkout is open."
       },
       "display": {
         "group": "Ideas & systems",

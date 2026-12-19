@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T18:10:00.000Z",
+  "generatedAt": "2026-12-19T21:10:21.874Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -36,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "Cloudflare production Worker version 148 is deployed to 100% traffic. Core PAYMENTS_ENABLED and STRIPE_LIVE are false, introductory offers and PromptOS billing are off, and APPROVED_PLANS is empty. Runtime separately reports JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false and the required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. JBH storefront live and sandbox checkout plus legacy Stripe checkout are all disabled. RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 is two commits behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
+      "description": "Cloudflare production Worker version e69378b7-605b-4ebb-a7fe-b891a1d6d942 serves 100% traffic, and RELEASE_SHA 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f matches current JussPay main after PR #106 merged. Core PAYMENTS_ENABLED=false, STRIPE_LIVE=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false, and APPROVED_PLANS={}. The separate JBH lane has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false; required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. No customer checkout, charge, payout, fulfillment or paid entitlement is proven.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
@@ -79,7 +79,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Production deployed · release proof pending",
       "featured": true,
-      "description": "Production app remains deployed. PR #1386 merged to main at 276cf06ebc0a4175152cb037a42f2577625ee22d. Exact-main CI, Repo Reality and Verification Core passed; Main Playwright, Founder Repo Cycle, Control Room Test Ledger and Main Release Provenance remain in progress. Current release provenance remains unverified; JussPay entitlement delivery is not verified. Production parity with this main release is not yet proven.",
+      "description": "Production app remains deployed. FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44; security PR #1387 and guarded Fastlane integration PR #1388 are merged. Exact-main CI, Playwright E2E, Control Room Test Ledger, Repo Reality and Verification Core passed. Main Release Provenance failed after its complete historical sweep found 556 blockers (93 historical CI passes without trusted provenance, 123 failed runs, 340 missing records); the sweep granted no merge or deploy authority. Cloudflare production still serves active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment; candidate version 102 was uploaded on 2026-12-19 but is not active. Current-main production parity is unverified. Fastlane is merged but advisory-only and provider readiness is Codex-only: the FCR Worker has OPENAI_API_KEY but no ANTHROPIC_API_KEY or MODEL_API_KEY. Current release provenance remains unverified; JussPay entitlement delivery is not verified.",
       "link": "https://foundercontrolroom.org"
     },
     {

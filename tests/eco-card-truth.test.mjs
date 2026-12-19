@@ -98,15 +98,15 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH order-lane flag being enabled is not proof of a customer order, vendor purchase, charge, payout, or fulfillment/i);
   assert.equal(byName('JussPay').evidence.status,'checkout-gated-live-approval-missing');
   assert.match(byName('JussPay').evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
-  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* is two commits behind current main/i);
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f exactly matching current main/i);
   assert.match(byName('JussPay').evidence.basis,/source-level live authorization fails closed/i);
   
-  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* is two commits behind current main/);
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f exactly matching current main/);\n  assert.match(byName('JussPay').evidence.basis,/Worker version e69378b7-605b-4ebb-a7fe-b891a1d6d942 serves 100% traffic/);
   assert.match(byName('PromptOS').evidence.basis,/JussPay integration for sandbox and Apple-candidate environments/);
   assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
-  assert.match(byName('Founder Control Room').evidence.basis,/PR #1386 merged into main at 276cf06ebc0a4175152cb037a42f2577625ee22d/);
+  assert.match(byName('Founder Control Room').evidence.basis,/FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44/);\n  assert.match(byName('Founder Control Room').evidence.basis,/556 blockers/);\n  assert.match(byName('Founder Control Room').evidence.basis,/Fastlane PR #1388/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-sleeping');
   assert.match(byName('StoryEngine').evidence.basis,/last exact-main production-domain Playwright proof passed for this deployment on 2026-12-19 \(run 50480947605\)/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
