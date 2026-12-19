@@ -36,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "Cloudflare production Worker version 148 is deployed to 100% traffic. Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core approved plan catalog is empty. The separate JBH lane selects live Stripe mode and its order switch is on, but the required founder-approval credentials are not bound, so source-level live authorization fails closed. The deployed release marker 5652b9a825aec1923373b914ff57675fdcff13e9 is two commits behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc, so exact source parity is unverified. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
+      "description": "Cloudflare production Worker version 148 is deployed to 100% traffic. Core PAYMENTS_ENABLED and STRIPE_LIVE are false, introductory offers and PromptOS billing are off, and APPROVED_PLANS is empty. Runtime separately reports JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false and the required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. JBH storefront live and sandbox checkout plus legacy Stripe checkout are all disabled. RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 is two commits behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
