@@ -62,6 +62,24 @@ test('newer portfolio identity map and founder declared homepage agree on storef
   assert.ok(card.includes('Storefront deployed · JussPay gated'));
 });
 
+test('StoryEngine public status reflects the current runtime/source drift',()=>{
+  const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
+  const portfolio=JSON.parse(read('site/data/portfolio.json')).projects;
+  const world=worlds.find(w=>w.name==='StoryEngine');
+  const project=portfolio.find(p=>p.slug==='storyengine');
+  assert.ok(world&&project);
+  assert.equal(world.label,'Production deployed · runtime behind source');
+  assert.equal(project.publicLabel,world.label);
+  assert.equal(world.evidence.status,'production-runtime-drift');
+  assert.match(world.evidence.basis,/9389fbf1b5636a124ef433a41e8631a7f9141171/);
+  assert.match(world.evidence.basis,/c431ab96c175e52501b1ab184b281e6b9cdee671/);
+  const html=read('site/portfolio.html');
+  const start=html.indexOf('data-slug="storyengine"');
+  assert.ok(start>0);
+  const card=html.slice(start,html.indexOf('</article>',start));
+  assert.ok(card.includes('Production deployed · runtime behind source'));
+});
+
 test('public source observations do not overwrite founder status or runtime claims',()=>{
   const home=read('site/assets/home-world.mjs');
   assert.match(home,/api\/public-evidence/);
