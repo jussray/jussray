@@ -25,13 +25,13 @@ function startSupportChat() {
     '</section>' +
     '<button class="jc-chat__launch" id="jc-chat-launcher" type="button" aria-controls="jc-chat-panel" aria-expanded="false"><span class="jc-chat__spark" aria-hidden="true">✦</span> Ask Juss &amp; Co</button>';
   document.body.append(root);
-  // Keep the floating launcher clear of footer navigation when the footer enters view.
-  const footer = document.querySelector('.page-footer');
-  if (footer && typeof IntersectionObserver !== 'undefined') {
+  // Yield only to the homepage's interactive footer disclosure, not ordinary page footers.
+  const footerControl = document.querySelector('.scene-links');
+  if (footerControl && typeof IntersectionObserver !== 'undefined') {
     const footerObserver = new IntersectionObserver(([entry]) => {
       root.classList.toggle('jc-chat--footer-visible', Boolean(entry?.isIntersecting));
     }, { threshold: 0 });
-    footerObserver.observe(footer);
+    footerObserver.observe(footerControl);
   }
   const panel = root.querySelector('#jc-chat-panel');
   const launch = root.querySelector('#jc-chat-launcher');
