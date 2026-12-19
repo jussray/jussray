@@ -47,7 +47,12 @@ test('FCR directory projects the founder-declared label without changing its rel
 
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
-  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest Railway deployment is current main SHA 9079ad18c7e0df6320cbdae3c6cf37822204143c and the service is live at the latest provider readback; replica count was not returned. The public domain DNS target has propagated and its certificate is valid; exact-main production-domain Playwright matched the deployed runtime SHA and passed 4\/4 checks. Private workspace sign-in and paid entitlements remain unverified, so access stays limited./);
+  const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
+  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-sleeping');
+  assert.match(storyCard, /production service sleeping/i);
+  assert.match(storyCard, /historical result does not prove current availability/i);
+  assert.match(storyCard, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
+  assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
   assert.doesNotMatch(products, /\$1\s+(?:trial|first month)/i);
   assert.match(products, /Worker deployed; production ProofMode Playwright skipped\. Paid access remains gated\./);
