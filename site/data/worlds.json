@@ -596,7 +596,7 @@
       "name": "Think Tank",
       "repo": "jussray/THINK-TANK",
       "st": "building",
-      "label": "Building · access gate blocked",
+      "label": "Production service sleeping · paid access gated",
       "link": {
         "text": "Explore Think Tank",
         "url": "https://thinktank.jussco.company/"
@@ -606,9 +606,9 @@
         "email": "support@jussco.company"
       },
       "evidence": {
-        "status": "in-progress",
+        "status": "sleeping-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare think-tank-public-front-door has a production JussPay service path. Current JussPay payment and introductory-offer switches are false, the approved plan catalog is empty, and JBH live-charge approval is false. The integration path exists, but no approved plan, checkout, paid entitlement, or customer charge is verified."
+        "basis": "Production service is deployed but currently sleeping. No public runtime availability or paid entitlement is claimed."
       },
       "carriers": [
         {
