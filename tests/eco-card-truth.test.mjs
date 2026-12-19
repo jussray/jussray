@@ -61,12 +61,12 @@ test('product cards state gated/verified truth in copy', () => {
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are authorized through this site/);
   assert.match(products, /Core Stripe acceptance, payments, introductory offers and PromptOS production billing are off/i);
-  assert.match(products, /Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
+  assert.match(byName('JussPay').evidence.basis, /Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
   assert.match(products, /APPROVED_PLANS is empty/i);
   assert.match(products, /JussPay's JBH_STRIPE_LIVE flag is on/i);
   assert.match(products, /JBH_LIVE_CHARGES_APPROVED is false/i);
   assert.match(products, /JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
-  assert.match(products, /Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
+  assert.match(byName('JussPay').evidence.basis, /PromptOS Apple sandbox front door binds only to the JussPay candidate Worker/i);
   assert.doesNotMatch(products, /JussPay's JBH_STRIPE_LIVE flag is false/i);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   // Preview link only: the sole JussPay destination is the design preview,
@@ -107,7 +107,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('JussPay').evidence.basis,/Worker version e69378b7-605b-4ebb-a7fe-b891a1d6d942 serves 100% traffic/);
   assert.match(byName('JussPay').evidence.basis,/Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
   assert.match(byName('JussPay').evidence.basis,/FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding/i);
-  assert.match(byName('PromptOS').evidence.basis,/PromptOS Apple sandbox front door binds only to the JussPay candidate Worker/);
+  assert.match(byName('PromptOS').evidence.basis,/PromptOS Apple sandbox front door binds to the JussPay Apple candidate Worker only/);
   assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
