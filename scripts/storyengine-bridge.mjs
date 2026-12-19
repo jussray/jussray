@@ -49,11 +49,12 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
+  const currentStatus = 'Production deployed · runtime behind source';
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
-      world.label !== 'Production verified · limited access' || world.link?.url !== DESTINATION ||
-      !/limited access/i.test(world.link?.text || '') ||
+      world.label !== currentStatus || world.evidence?.status !== 'production-runtime-drift' ||
+      world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
-      project.publicLabel !== 'Production verified · limited access') blocked();
+      project.publicLabel !== currentStatus) blocked();
 
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
