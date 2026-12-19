@@ -18,7 +18,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
-  assert.equal(byName('StoryEngine').label, 'Runtime sleeping · last public proof is historical');
+  assert.equal(byName('StoryEngine').label, 'Runtime online · private access unverified');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
@@ -51,7 +51,7 @@ test('product cards state gated/verified truth in copy', () => {
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
   assert.match(storyCard, /December 19 public runtime check matched release [0-9a-f]{40}/i);
   assert.match(storyCard, /Production-domain browser proof passed for that release/i);
-  assert.match(storyCard, /current availability and private workspace sign-in remain unverified\. JussPay catalog observation is read-only; paid entitlements and production JussPay delivery remain unverified/i);
+  assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
   assert.doesNotMatch(products, /\$1\s+(?:trial|first month)/i);
@@ -108,7 +108,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-observed');
-  assert.match(byName('StoryEngine').evidence.basis,/Historical exact-main public-domain Playwright passed on 2026-12-19 \(run 50480947605\)/i);
+  assert.match(byName('StoryEngine').evidence.basis,/Exact-main production-domain Playwright passed on 2026-12-19 \(run 50480947605\)/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
@@ -133,7 +133,7 @@ test('portfolio cards disclose current runtime and JussPay integration boundarie
   const bySlug = slug => projects.find(project => project.slug === slug);
   assert.match(bySlug('founder-control-room').description, /release provenance is blocked; JussPay entitlement delivery is not verified/);
   assert.match(bySlug('chief-ai-machine').description, /no JussPay binding/);
-  assert.match(bySlug('storyengine').description, /Railway currently reports SLEEPING/);
+  assert.match(bySlug('storyengine').description, /StoryEngine is online on main release 9079ad18/);
   assert.match(bySlug('storyengine').description, /production JussPay delivery remain unverified/i);
   assert.match(bySlug('sekret-bip').description, /Production onboarding and guardian verification remain blocked/);
   assert.match(bySlug('juss-beautiful-hair').description, /live and sandbox checkout are disabled/);
