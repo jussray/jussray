@@ -60,7 +60,11 @@ test('product cards state gated/verified truth in copy', () => {
 
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are authorized through this site/);
-  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core APPROVED_PLANS is empty/);
+  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core approved plan catalog is empty/);
+  assert.match(products, /JussPay's JBH_STRIPE_LIVE flag is on/i);
+  assert.match(products, /JBH_LIVE_CHARGES_APPROVED is false/i);
+  assert.match(products, /JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
+  assert.doesNotMatch(products, /JussPay's JBH_STRIPE_LIVE flag is false/i);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   // Preview link only: the sole JussPay destination is the design preview,
   // and no card/world entry carries a checkout or charge endpoint.
@@ -86,8 +90,10 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   }
   assert.match(byName('JussPay').evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
   assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS is empty/i);
-  assert.match(byName('JussPay').evidence.basis,/JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE are absent/i);
-  assert.match(byName('Juss Beautiful Hair').evidence.basis,/Storefront live and sandbox checkout switches are off/i);
+  assert.match(byName('JussPay').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
+  assert.match(byName('JussPay').evidence.basis,/JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH order-lane flag being enabled is not proof of a customer order, vendor purchase, charge, payout, or fulfillment/i);
   assert.equal(byName('JussPay').evidence.status,'checkout-gated-live-approval-missing');
   assert.match(byName('JussPay').evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
