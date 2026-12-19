@@ -55,7 +55,7 @@ test('product cards state gated/verified truth in copy', () => {
 
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are enabled through this site/);
-  assert.match(products, /production backend is deployed, but live payments remain disabled and no approved plans are published/);
+  assert.match(products, /production backend is deployed, but its payment and introductory-offer settings are under reconciliation; no approved plans are published/);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   // Preview link only: the sole JussPay destination is the design preview,
   // and no card/world entry carries a checkout or charge endpoint.
@@ -79,12 +79,14 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     assert.ok(byName(name).evidence.status && byName(name).evidence.basis, name);
     assert.doesNotMatch(byName(name).evidence.status, /ready|live-charges|open-orders/);
   }
-  assert.match(byName('JussPay').evidence.basis,/PAYMENTS_ENABLED=false/i);
+  assert.match(byName('JussPay').evidence.basis,/payment and introductory-offer settings differ from reviewed source configuration/i);
   assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS=\{\}/);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
-  assert.equal(byName('StoryEngine').evidence.status,'production-main-match');
-  assert.match(byName('StoryEngine').evidence.basis,/latest deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 is SLEEPING/i);
+  assert.equal(byName('JussPay').evidence.status,'config-drift-checkout-gated');
+  assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
+  assert.equal(byName('StoryEngine').evidence.status,'source-merged-runtime-unverified');
+  assert.match(byName('StoryEngine').evidence.basis,/current provider read access is unavailable/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
