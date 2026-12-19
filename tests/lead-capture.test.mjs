@@ -16,7 +16,8 @@ test('valid lead requires adult attestation and privacy acknowledgement',()=>{
 test('accepts numeric phone contacts without accepting short digit strings',()=>{
   assert.ok(validateLead({...good,contact:'+1 (814) 555-0123'}));
   assert.equal(validateLead({...good,contact:'12345'}),null);
-});\ntest('fail-closed without rate limiter: 503, no fake success',async()=>{
+});
+test('fail-closed without rate limiter: 503, no fake success',async()=>{
   const r=await worker.fetch(request(),{});
   assert.equal(r.status,503);
 });
