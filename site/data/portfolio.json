@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T11:20:00Z",
+  "generatedAt": "2026-12-19T11:23:22.167Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -36,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "The production Worker is deployed and payment switches are on, but the approved plan catalog is empty and the JBH live-charge approval gate is false. Introductory-offer flags are on despite the founder's no-$1-trial rule. This listing does not establish checkout, payout, or fulfillment availability.",
+      "description": "The production Worker is present, but its release marker and runtime settings do not match the reviewed source configuration. The approved plan catalog is empty and the separate JBH live-charge gate remains off. No customer checkout, charge, payout or fulfillment is proven. Introductory-offer settings also conflict with the founder's no-$1-trial policy.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
@@ -88,7 +88,7 @@
       "category": "Founder software",
       "role": "Supporting system",
       "portfolioStatus": "active",
-      "publicLabel": "In progress",
+      "publicLabel": "Worker deployed · production Playwright skipped",
       "featured": true,
       "description": "Provider-neutral company intelligence and structured executive reasoning inside the founder software world.",
       "link": "https://chief.jussco.company/"
@@ -99,7 +99,7 @@
       "category": "Founder software",
       "role": "Supporting system",
       "portfolioStatus": "active",
-      "publicLabel": "Building",
+      "publicLabel": "Building · paid access gated",
       "featured": true,
       "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence.",
       "link": "https://www.promptos.jussco.company"
@@ -171,7 +171,7 @@
       "category": "Founder software",
       "role": "Acquisition wedge",
       "portfolioStatus": "external",
-      "publicLabel": "Building",
+      "publicLabel": "Building · access gate blocked",
       "featured": true,
       "description": "Turns rough ideas into challenged, scored and portable idea records.",
       "link": "https://thinktank.jussco.company/"
@@ -182,7 +182,7 @@
       "category": "Founder software",
       "role": "Continuity system",
       "portfolioStatus": "external",
-      "publicLabel": "Building",
+      "publicLabel": "Building · JussPay adapter source-only",
       "featured": true,
       "description": "Continuity, evidence history and resilience infrastructure.",
       "link": "https://sol.jussco.company"
@@ -207,7 +207,7 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Production deployed · source matches main",
+      "publicLabel": "Source merged · runtime update unverified",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
       "description": "Carries creative work from idea through controlled release preparation while preserving provenance and creator authority."
