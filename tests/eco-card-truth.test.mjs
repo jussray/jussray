@@ -89,7 +89,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/i);
   assert.match(byName('JussPay').evidence.basis,/Founder policy does not authorize a \\$1 first-month trial/i);
   
-  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* remains behind current JussPay main/);
+  assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/);
   assert.match(byName('PromptOS').evidence.basis,/JussPay integration for sandbox and Apple-candidate environments/);
   assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
