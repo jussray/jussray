@@ -5,6 +5,10 @@ class EvidenceTests(unittest.TestCase):
     def test_original_failure(self):
         self.assertEqual(missing_sections("Documentation only."), ["Scope", "Verification", "Evidence", "Limits", "Rollback"])
 
+    def test_level_two_sections_are_accepted(self):
+        body = "\\n\\n".join("## " + label + "\\nSubstantive scope-specific explanation." for label in ("Scope", "Verification", "Evidence", "Limits", "Rollback"))
+        self.assertEqual(missing_sections(body), [])
+
     def test_complete_body(self):
         body = "\n\n".join("### " + label + "\nSubstantive scope-specific explanation." for label in ("Scope", "Verification", "Evidence", "Limits", "Rollback"))
         self.assertEqual(missing_sections(body), [])
