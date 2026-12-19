@@ -34,6 +34,17 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Visual Makeover').label, 'Opening soon');
 });
 
+test('FCR directory projects the founder-declared label without changing its release status', () => {
+  const project = JSON.parse(read('site/data/portfolio.json')).projects.find(p => p.slug === 'founder-control-room');
+  const label = byName('Founder Control Room').label;
+  assert.equal(project.publicLabel, label);
+  const directory = read('site/portfolio.html');
+  const start = directory.indexOf('data-slug="founder-control-room"');
+  assert.ok(start >= 0);
+  const card = directory.slice(start, directory.indexOf('</article>', start));
+  assert.ok(card.includes('<span class="state">' + label + '</span>'));
+});
+
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest Railway deployment points to current main, but the service is sleeping; public runtime, sign-in, and account access remain unverified./);
