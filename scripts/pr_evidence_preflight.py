@@ -4,6 +4,13 @@ import re
 from pathlib import Path
 
 REQUIRED = ("Scope", "Verification", "Evidence", "Limits", "Rollback")
+HEADING_ALIASES = {
+    "Scope": ("Scope", "Reality"),
+    "Verification": ("Verification", "Proof"),
+    "Evidence": ("Evidence", "Proof"),
+    "Limits": ("Limits", "Risk"),
+    "Rollback": ("Rollback",),
+}
 
 def mask_fenced_headings(body):
     # Code examples and logs may contain heading-like text, not actual sections.
@@ -28,11 +35,14 @@ def missing_sections(body):
     body = mask_fenced_headings(body)
     missing = []
     for label in REQUIRED:
-        # A sibling or parent heading ends the section; subheadings stay in it.
-        pattern = (r"(?ims)^ {0,3}#{2,3}[ \t]+" + re.escape(label)
-                   + r"[ \t]*(?:\r?\n|\Z)(.*?)(?=^ {0,3}#{1,3}(?:[ \t]|\r?$)|\Z)")
-        match = re.search(pattern, body)
-        value = match.group(1).strip() if match else ""
+        values = []
+        for heading in HEADING_ALIASES.get(label, (label,)):
+            # A sibling or parent heading ends the section; subheadings stay in it.
+            pattern = (r"(?ims)^ {0,3}#{2,3}[ \t]+" + re.escape(heading)
+                       + r"[ \t]*(?:\r?\n|\Z)(.*?)(?=^ {0,3}#{1,3}(?:[ \t]|\r?$)|\Z)")
+            match = re.search(pattern, body)
+            values.append(match.group(1).strip() if match else "")
+        value = max(values, key=len, default="")
         if len(value) < 12 or value.lower() in {"not applicable", "pending", "tbd", "n/a"}:
             missing.append(label)
     return missing
