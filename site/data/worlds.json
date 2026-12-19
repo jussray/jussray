@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T11:18:04Z",
+  "generatedAt": "2026-12-19T11:20:00Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -282,7 +282,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "JussPay production readback at 2026-12-19T11:09:52Z shows PROMPTOS_SITE_BILLING_ENABLED=true and PAYMENTS_ENABLED=true, but APPROVED_PLANS={} so PromptOS checkout and paid entitlement activation are not proven. The live introductory-offer flags are also enabled and conflict with the founder's no-$1-trial rule; no offer, charge, or paid entitlement is claimed."
+        "basis": "JussPay production readback at 2026-12-19T11:09:52Z shows PROMPTOS_SITE_BILLING_ENABLED=true and PAYMENTS_ENABLED=true, but APPROVED_PLANS={} so PromptOS checkout and paid entitlement activation are not proven. The live introductory-offer flags are also enabled and conflict with the founder's no-$1-trial rule; no offer, charge, or paid entitlement is claimed. Cloudflare inventory has no live promptos-provider Worker, although source wrangler.provider.jsonc declares PROMPTOS_JUSSPAY -> jusspay; the provider Worker and its JussPay binding are therefore not deployed or runtime-verified."
       },
       "carriers": [
         {
@@ -337,7 +337,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current SolContinuity main verification passed on 3caf13fa5c5e4e59490ddcdd1b6fcdd104204c31. The JussPay commerce observer remains source-only: no live authenticated adapter, receipt endpoint, durable entitlement persistence, or scheduled runtime is verified. The README's $1 first-month copy conflicts with the no-$1 rule."
+        "basis": "Current SolContinuity main verification passed on 3caf13fa5c5e4e59490ddcdd1b6fcdd104204c31. The JussPay commerce observer remains source-only: no live authenticated adapter, receipt endpoint, durable entitlement persistence, or scheduled runtime is verified. The README's $1 first-month copy conflicts with the no-$1 rule. Cloudflare production readback shows solcontinuity-public-site has no JussPay service binding; the commerce observer remains source-only and no live authenticated receipt/entitlement adapter is verified."
       },
       "carriers": [
         {
@@ -588,7 +588,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare architecture readback confirms a production JussPay service connection, but JussPay global payments are disabled and the approved plan catalog is empty. A paid entitlement or customer checkout outcome is not verified."
+        "basis": "Cloudflare production readback confirms think-tank-public-front-door has APP -> think-tank and JUSSPAY -> jusspay service bindings. JussPay production switches are now true, but APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false; no checkout, paid entitlement, or customer charge is verified."
       },
       "carriers": [
         {
