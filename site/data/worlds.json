@@ -6,7 +6,7 @@
       "name": "Se'kret Bip",
       "repo": "jussray/Sekret-Bip",
       "st": "soon",
-      "label": "Opening soon",
+      "label": "Safety gate blocked · guardian verification",
       "contact": {
         "site": "https://sekretbip.net",
         "github": "https://github.com/jussray/Sekret-Bip",
@@ -14,9 +14,9 @@
         "support": "support@sekretbip.net"
       },
       "evidence": {
-        "status": "opening-soon",
+        "status": "guardian-policy-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Public release remains gated while safety, guardian authorization and migration verification are completed. No public launch is claimed."
+        "basis": "Read-only production inspection confirms the verified-guardian helper is absent and the parent-read policy does not yet require verified guardian status. The pending guardian fix depends on that helper; migration ordering must be resolved before it can be applied safely. No production migration was applied. Public release remains gated."
       },
       "display": {
         "group": "People & belonging"
