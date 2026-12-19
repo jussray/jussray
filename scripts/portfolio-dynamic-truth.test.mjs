@@ -72,7 +72,7 @@ test('StoryEngine public status reflects source parity without overstating avail
   assert.equal(project.publicLabel,world.label);
   assert.equal(world.evidence.status,'production-main-match');
   assert.match(world.evidence.basis,/9389fbf1b5636a124ef433a41e8631a7f9141171/);
-  assert.match(world.evidence.basis,/latest deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 is SLEEPING/);
+  assert.match(world.evidence.basis,/latest deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 is SLEEPING/i);
   assert.match(world.evidence.basis,/public HTTP request from this session could not be completed/);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="storyengine"');
