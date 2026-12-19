@@ -48,7 +48,7 @@ test('FCR directory projects the founder-declared label without changing its rel
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
-  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
+  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-sleeping');
   assert.match(storyCard, /Railway production currently reports StoryEngine as sleeping, with the active deployment on main release [0-9a-f]{40}/i);
   assert.match(storyCard, /Exact-main production-domain Playwright passed for that release/i);
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
@@ -107,7 +107,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('Founder Control Room').evidence.basis,/PR #1386 merged into main at 276cf06ebc0a4175152cb037a42f2577625ee22d/);
-  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-observed');
+  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-sleeping');
   assert.match(byName('StoryEngine').evidence.basis,/Exact-main production-domain Playwright passed on 2026-12-19 \(run 50480947605\)/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
