@@ -16,7 +16,7 @@
       "evidence": {
         "status": "opening-soon",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare sekret-backend is deployed at 100% with deployment annotation git:92a995936ee88c00cac0051bb355265749d9d3e8, matching current GitHub main. Read-only production Supabase inspection confirms verified-guardian authorization is not yet enforced by the parent-read policy, and the verified-guardian helper is absent. Migration history ends at 20261207121252; safety_alerts RLS is enabled, but the linked-parent SELECT policy checks only an active parent_links row and does not require verified guardian status. The pending guardian fix depends on that helper; migration ordering must be resolved before it can be applied safely. Source migration 20261219040600 calls the missing helper; replaying older 20260808220000 is unsafe because its canonical branch revokes authenticated table privileges. A forward-only helper-plus-policy migration and exact production runtime proof are still required. No production migration was applied, and no JussPay service binding or paid-entitlement delivery is verified."
+        "basis": "Cloudflare sekret-backend is deployed at 100% with deployment annotation git:92a995936ee88c00cac0051bb355265749d9d3e8, matching current GitHub main. Read-only production Supabase inspection confirms verified-guardian authorization is not yet enforced by the parent-read policy, and public.has_verified_guardian_link(uuid,uuid) is absent (the verified-guardian helper is absent). Migration history ends at 20261207121252; safety_alerts RLS is enabled, but the linked-parent SELECT policy checks only an active parent_links row and does not require verified guardian status. The pending guardian fix depends on that helper; migration ordering must be resolved before it can be applied safely. Source migration 20261219040600 calls the missing helper; replaying older 20260808220000 is unsafe because its canonical branch revokes authenticated table privileges. A forward-only helper-plus-policy migration and exact production runtime proof are still required. No production migration was applied, and no JussPay service binding or paid-entitlement delivery is verified."
       },
       "display": {
         "group": "People & belonging"
@@ -77,7 +77,7 @@
       "name": "Chief AI",
       "repo": "jussray/chief-ai-machine",
       "st": "progress",
-      "label": "Worker deployed · production verification pending",
+      "label": "Worker deployed · production ProofMode Playwright skipped",
       "link": {
         "text": "Open Chief public welcome",
         "url": "https://chief.jussco.company/"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Current StoryEngine main is 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 uses that exact commit and is SLEEPING at rest. The exact-main production-domain Playwright run 50480947605 passed 4/4 checks: health through the real Worker, runtime identity against direct Railway and expected SHA, homepage through the Worker, and unauthenticated API rate-limit/auth denial. The service is sleeping between requests; private workspace sign-in and paid entitlements remain unverified. No production JussPay service binding or paid-entitlement adapter is present."
+        "basis": "Current StoryEngine main is 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SLEEPING at rest on the exact current-main SHA. Production Playwright passed 4/4 checks on exact-main run 50480947605: health through the real Worker, runtime identity against direct Railway and expected SHA, homepage through the Worker, and unauthenticated API rate-limit/auth denial. The service is sleeping between requests; private workspace sign-in and paid entitlements remain unverified. No production JussPay service binding or paid-entitlement adapter is present."
       },
       "display": {
         "group": "Stories & play"
@@ -765,7 +765,7 @@
       "evidence": {
         "status": "config-aligned-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare config-only deployment c2019483-fbc6-42f1-93e1-3e1c8aa646a4 promoted version bef19b67-4782-4703-8ecc-4bfbf151f530 to 100% traffic on 2026-12-19. Live STRIPE_LIVE=false, PAYMENTS_ENABLED=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, and PROMPTOS_SITE_BILLING_ENABLED=false; APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false. All 10 existing secret bindings were preserved. Runtime RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 remains behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc, so the latest source has not been released. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
+        "basis": "Cloudflare config-only deployment c2019483-fbc6-42f1-93e1-3e1c8aa646a4 promoted version bef19b67-4782-4703-8ecc-4bfbf151f530 to 100% traffic on 2026-12-19. Live STRIPE_LIVE=false, PAYMENTS_ENABLED=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, and PROMPTOS_SITE_BILLING_ENABLED=false; APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false. All 10 existing secret bindings were preserved. Founder policy does not authorize a $1 first-month trial. Runtime RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 remains behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc, so the latest source has not been released. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
