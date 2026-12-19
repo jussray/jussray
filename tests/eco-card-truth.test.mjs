@@ -36,7 +36,9 @@ test('all public eco labels match verified app state, never ahead of proof', () 
 
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
-  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The deployed runtime is behind current source while release parity is restored./);
+  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest Railway deployment points to current main, but the service is sleeping; public runtime, sign-in, and account access remain unverified./);
+  assert.match(products, /No trial or introductory offer is currently published\./);
+  assert.doesNotMatch(products, /\$1\s+(?:trial|first month)/i);
   assert.match(products, /In development — production verification pending/);
 });
 
