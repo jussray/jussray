@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:07:00.000Z",
+  "generatedAt": "2026-12-19T12:12:00.000Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -16,7 +16,7 @@
       "evidence": {
         "status": "opening-soon",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare sekret-backend is deployed at 100% with deployment annotation git:92a995936ee88c00cac0051bb355265749d9d3e8, matching current GitHub main. Read-only production Supabase inspection confirms verified-guardian authorization is not yet enforced by the parent-read policy, and public.has_verified_guardian_link(uuid,uuid) is absent (the verified-guardian helper is absent). Migration history ends at 20261207121252; safety_alerts RLS is enabled, but the linked-parent SELECT policy checks only an active parent_links row and does not require verified guardian status. The pending guardian fix depends on that helper; migration ordering must be resolved before it can be applied safely. Source migration 20261219040600 calls the missing helper; replaying older 20260808220000 is unsafe because its canonical branch revokes authenticated table privileges. A forward-only helper-plus-policy migration and exact production runtime proof are still required. No production migration was applied, and no JussPay service binding or paid-entitlement delivery is verified."
+        "basis": "Public release remains gated while safety, guardian authorization and migration verification are completed. No public launch is claimed."
       },
       "display": {
         "group": "People & belonging"
@@ -765,7 +765,7 @@
       "evidence": {
         "status": "config-aligned-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare config-only deployment c2019483-fbc6-42f1-93e1-3e1c8aa646a4 promoted version bef19b67-4782-4703-8ecc-4bfbf151f530 to 100% traffic on 2026-12-19. Live STRIPE_LIVE=false, PAYMENTS_ENABLED=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, and PROMPTOS_SITE_BILLING_ENABLED=false; APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false. All 10 existing secret bindings were preserved. Founder policy does not authorize a $1 first-month trial. Runtime RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 remains behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc, so the latest source has not been released. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
+        "basis": "Payment backend is deployed. Customer checkout and app entitlements remain gated while approved recurring pricing and product delivery are finalized. No customer charges, payouts, fulfillment or paid entitlements are claimed."
       },
       "display": {
         "group": "Ideas & systems",
