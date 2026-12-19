@@ -236,10 +236,10 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(jpay.evidence.basis,/deployed source marker remains two commits behind current JussPay main/i);
   assert.match(jpay.evidence.basis,/approved plan catalog is empty/i);
   assert.match(jpay.evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
-  assert.match(jpay.evidence.basis,/Founder policy does not authorize a \\$1 first-month trial/i);
+  assert.match(jpay.evidence.basis,/Founder policy does not authorize a \$1 first-month trial/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH live-charge approval is false/i);
   assert.equal(byName('PromptOS').evidence.status,'checkout-gated');
   assert.match(byName('PromptOS').evidence.basis,/no production provider Worker is deployed/i);
   assert.match(byName('SolContinuity').evidence.basis,/JussPay commerce observer remains a source-only classifier over synthetic fixtures/i);
-  assert.equal(byName('Think Tank').evidence.status,'in-progress');
+  assert.equal(byName('Think Tank').evidence.status,'sleeping-gated');
 });
