@@ -128,15 +128,17 @@ test('a pinned release mismatch fails the live bridge even when both endpoints a
 });
 
 
-test('committed StoryEngine release pin binds Juss & Co to the current verified release', () => {
+test('committed StoryEngine release pin tracks exact production runtime while keeping account access unverified', () => {
   const pin = JSON.parse(source('config/storyengine-release.json'));
   assert.equal(pin.schema_version, 1);
   assert.equal(pin.origin, STORYENGINE_ORIGIN);
-  assert.equal(pin.expected_release_sha, 'b56cab0c8fc6c7026f67135cc7b60025dac663a9');
+  assert.equal(pin.expected_release_sha, '9079ad18c7e0df6320cbdae3c6cf37822204143c');
   assert.equal(pin.source_repository, 'jussray/StoryEngine');
-  assert.equal(pin.verification.workflow, 'runtime-identity readback');
-  assert.equal(pin.verification.observed_at, '2026-12-17T21:26:15Z');
   assert.equal(pin.claims.public_runtime_exact_release_verified, true);
+  assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, true);
+  assert.equal(pin.verification.workflow, 'Railway deployment metadata plus production-domain Playwright; exact runtime SHA matched');
+  assert.equal(pin.verification.observed_at, '2026-12-19');
+  // Exact production runtime SHA is verified; account authentication remains unverified.
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, true);
   assert.equal(pin.claims.account_auth_verified, false);
   assert.equal(pin.claims.provider_deployment_attested_by_jussco, false);

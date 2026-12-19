@@ -185,7 +185,7 @@ test('Chief public welcome is linked consistently without promoting readiness',(
   assert.equal(world.contact.site,world.link.url);
   assert.equal(world.contact.github,'https://github.com/jussray/chief-ai-machine');
   assert.equal(world.st,'progress');
-  assert.equal(world.label,'In progress');
+  assert.equal(world.label,'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(project.publicLabel,world.label);
   assert.equal(project.link,world.link.url);
   const html=read('site/portfolio.html');
@@ -193,4 +193,37 @@ test('Chief public welcome is linked consistently without promoting readiness',(
   assert.ok(start>0);
   const card=html.slice(start,html.indexOf('</article>',start));
   assert.ok(card.includes('href="https://chief.jussco.company/"'));
+});
+
+test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=>{
+  const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
+  const byName=name=>worlds.find(w=>w.name===name);
+  const fcr=byName('Founder Control Room');
+  assert.equal(fcr.evidence.status,'release-blocked');
+  assert.match(fcr.evidence.basis,/Main Release Provenance remains failed/i);
+  assert.match(fcr.evidence.basis,/556 historical blockers/i);
+  assert.match(fcr.evidence.basis,/PR #841 merged into main/i);
+  assert.match(fcr.evidence.basis,/93 historical CI passes with provenance unproven/i);
+  assert.match(fcr.evidence.basis,/340 missing historical CI records/i);
+  assert.match(fcr.evidence.basis,/release promotion and founder-controlled integrations are not verified/i);
+  const bip=byName("Se'kret Bip");
+  assert.match(bip.evidence.basis,/verified-guardian helper is absent/i);
+  assert.match(bip.evidence.basis,/parent-read policy does not require verified guardian status/i);
+  assert.match(bip.evidence.basis,/forward-only helper-plus-policy migration and production runtime proof are still required/i);
+  const jpay=byName('JussPay');
+  assert.equal(jpay.evidence.status,'checkout-gated-live-approval-missing');
+  assert.match(jpay.evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
+  assert.match(jpay.evidence.basis,/JBH_ORDERS_ENABLED is true/i);
+  assert.match(jpay.evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
+  assert.match(jpay.evidence.basis,/source-level live authorization fails closed/i);
+  assert.match(jpay.evidence.basis,/RELEASE_SHA .* is two commits behind current main/i);
+  assert.match(jpay.evidence.basis,/APPROVED_PLANS is empty/i);
+  assert.match(jpay.evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
+  assert.match(jpay.evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
+  assert.equal(byName('PromptOS').evidence.status,'checkout-gated');
+  assert.match(byName('PromptOS').evidence.basis,/no production provider Worker is deployed/i);
+  assert.match(byName('SolContinuity').evidence.basis,/JussPay commerce observer remains a source-only classifier over synthetic fixtures/i);
+  assert.equal(byName('Think Tank').evidence.status,'sleeping-gated');
 });

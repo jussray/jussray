@@ -1,6 +1,6 @@
 // Recurrence guard (2026-12-15): eco/product cards must carry honest app
 // state. A card may only upgrade its claim when the underlying proof exists;
-// JussPay stays fail-closed (preview only, no checkout) until entitlement
+// JussPay stays checkout-gated (preview only, no approved plans) until entitlement
 // and checkout proof pass.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,37 +12,60 @@ const byName = n => worlds.find(w => w.name === n);
 const products = read('site/products.html');
 
 test('all public eco labels match verified app state, never ahead of proof', () => {
-  assert.equal(byName('JussPay').label, 'Backend deployed · payments disabled');
-  assert.equal(byName('Juss Beautiful Hair').label, 'Storefront listed · orders unverified');
-  assert.equal(byName("Se'kret Bip").label, 'Opening soon');
-  assert.equal(byName('Chief AI').label, 'In progress');
-  assert.equal(byName('Founder Control Room').label, 'Production behind source · release blocked');
-  assert.equal(byName('Think Tank').label, 'Building');
-  assert.equal(byName('StoryEngine').label, 'Production verified · limited access');
+  assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
+  assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
+  assert.equal(byName("Se'kret Bip").label, 'Safety gate blocked · guardian verification');
+  assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
+  assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
+  assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
+  assert.equal(byName('StoryEngine').label, 'Public runtime verified · access limited');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
-  assert.equal(byName('Bip Jr').label, 'Private build');
-  assert.equal(byName('PromptOS').label, 'Building');
-  assert.equal(byName('SolContinuity').label, 'Building');
-  assert.equal(byName('Untold Stories').label, 'Private build');
-  assert.equal(byName('SWEATS').label, 'Private build');
-  assert.equal(byName('SleepWealth Agent').label, 'Building');
-  assert.equal(byName('Solwealth').label, 'Building');
-  assert.equal(byName('Alexa Commerce Engine').label, 'Private build');
-  assert.equal(byName('Ayure').label, 'Private build');
+  assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
+  assert.equal(byName('PromptOS').label, 'Building · access gate blocked');
+  assert.equal(byName('SolContinuity').label, 'Building · JussPay adapter source-only');
+  assert.equal(byName('Untold Stories').label, 'Private build · runtime unverified');
+  assert.equal(byName('SWEATS').label, 'Private build · runtime unverified');
+  assert.equal(byName('SleepWealth Agent').label, 'Private build · runtime unverified');
+  assert.equal(byName('Solwealth').label, 'Private build · runtime unverified');
+  assert.equal(byName('Alexa Commerce Engine').label, 'Private build · runtime unverified');
+  assert.equal(byName('Ayure').label, 'In development · runtime unverified');
   assert.equal(byName('Mood Board').label, 'Opening soon');
   assert.equal(byName('Visual Makeover').label, 'Opening soon');
 });
 
+test('FCR directory projects the founder-declared label without changing its release status', () => {
+  const project = JSON.parse(read('site/data/portfolio.json')).projects.find(p => p.slug === 'founder-control-room');
+  const label = byName('Founder Control Room').label;
+  assert.equal(project.publicLabel, label);
+  const directory = read('site/portfolio.html');
+  const start = directory.indexOf('data-slug="founder-control-room"');
+  assert.ok(start >= 0);
+  const card = directory.slice(start, directory.indexOf('</article>', start));
+  assert.ok(card.includes('<span class="state">' + label + '</span>'));
+});
+
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
-  assert.match(products, /Animated storybook front door and private EPUB export are live in production; access remains limited/);
-  assert.match(products, /In development — production verification pending/);
+  const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
+  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
+  assert.match(storyCard, /December 19 public runtime check matched release [0-9a-f]{40}/i);
+  assert.match(storyCard, /Production-domain browser proof passed for that release/i);
+  assert.match(storyCard, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
+  assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
+  assert.match(products, /No introductory offer is advertised through this site\./);
+  assert.doesNotMatch(products, /\$1\s+(?:trial|first month)/i);
+  assert.match(products, /Worker deployed; production ProofMode Playwright skipped\. Paid access remains gated\./);
 });
 
 test('JussPay integration is fail-closed on this site', () => {
-  assert.match(products, /No live charges are enabled through this site/);
-  assert.match(products, /payments unverified until entitlement and checkout proof pass/);
+  assert.match(products, /No live charges are authorized through this site/);
+  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
+  assert.match(products, /APPROVED_PLANS is empty/i);
+  assert.match(products, /JussPay's JBH_STRIPE_LIVE flag is on/i);
+  assert.match(products, /JBH_LIVE_CHARGES_APPROVED is false/i);
+  assert.match(products, /JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
+  assert.doesNotMatch(products, /JussPay's JBH_STRIPE_LIVE flag is false/i);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   // Preview link only: the sole JussPay destination is the design preview,
   // and no card/world entry carries a checkout or charge endpoint.
@@ -51,10 +74,55 @@ test('JussPay integration is fail-closed on this site', () => {
   assert.doesNotMatch(JSON.stringify(worlds), /https?:[^\" ]*\/checkout|stripe\.com|api\/charge/i);
 });
 
-test('six approved records carry dated verified evidence, never readiness', () => {
-  for (const n of ['JussPay','Juss Beautiful Hair',"Se'kret Bip",'Chief AI','Founder Control Room','StoryEngine']) {
-    assert.equal(byName(n).evidence.verifiedAt, '2026-12-17', n);
-    assert.ok(byName(n).evidence.status && byName(n).evidence.basis, n);
-    assert.doesNotMatch(byName(n).evidence.status, /ready|live-charges|open-orders/);
+test('seven approved records carry dated verified evidence, never readiness', () => {
+  const dates = new Map([
+    ['JussPay','2026-12-19'],
+    ['Juss Beautiful Hair','2026-12-19'],
+    ["Se'kret Bip",'2026-12-19'],
+    ['Chief AI','2026-12-19'],
+    ['Founder Control Room','2026-12-19'],
+    ['StoryEngine','2026-12-19'],
+    ['Sync Party','2026-12-19'],
+  ]);
+  for (const [name,date] of dates) {
+    assert.equal(byName(name).evidence.verifiedAt, date, name);
+    assert.ok(byName(name).evidence.status && byName(name).evidence.basis, name);
+    assert.doesNotMatch(byName(name).evidence.status, /ready|live-charges|open-orders/);
   }
+  assert.match(byName('JussPay').evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
+  assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS is empty/i);
+  assert.match(byName('JussPay').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
+  assert.match(byName('JussPay').evidence.basis,/JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH order-lane flag being enabled is not proof of a customer order, vendor purchase, charge, payout, or fulfillment/i);
+  assert.equal(byName('JussPay').evidence.status,'checkout-gated-live-approval-missing');
+  assert.match(byName('JussPay').evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* is two commits behind current main/i);
+  assert.match(byName('JussPay').evidence.basis,/source-level live authorization fails closed/i);
+  
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* is two commits behind current main/);
+  assert.match(byName('PromptOS').evidence.basis,/JussPay integration for sandbox and Apple-candidate environments/);
+  assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
+  assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
+  assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
+  assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
+  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-observed');
+  assert.match(byName('StoryEngine').evidence.basis,/exact-main production-domain Playwright passed in https:\/\/github\.com\/jussray\/StoryEngine\/actions\/runs\/50480947605/i);
+  assert.equal(byName('Sync Party').evidence.status,'production-main-match');
+});
+
+import {emblemFor, emblemSvg} from '../site/assets/emblems.mjs';
+test('every eco app card carries its canon emblem, never initials-only', () => {
+  const portfolio = JSON.parse(read('site/data/portfolio.json')).projects;
+  const systems = JSON.parse(read('site/data/systems.json')).systems.filter(s=>s.public);
+  for (const w of worlds) assert.ok(emblemFor(w.name), w.name);
+  for (const p of portfolio) assert.ok(emblemFor(p.name) || emblemFor(p.name.replace(' Machine','')) || p.name==='SYNC Party', p.name);
+  for (const s of systems) assert.ok(emblemFor(s.name), s.name);
+  assert.match(emblemSvg('Chief AI'), /lion mane/);
+  assert.match(emblemSvg('StoryEngine'), /neon book crown/);
+  assert.match(emblemSvg('PromptOS'), /emerald cube/);
+  assert.match(emblemSvg('Think Tank'), /purple portal/);
+  assert.match(read('site/assets/home-world.mjs'), /emblemSvg\(w\.name\)/);
+  assert.match(read('site/universe.html'), /data-emblem/);
 });

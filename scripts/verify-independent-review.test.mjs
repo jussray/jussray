@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate,rulesToken} from './verify-independent-review.mjs';
 
 const H='a'.repeat(40),OLD='b'.repeat(40);
-const pr=()=>({state:'open',draft:false,user:{login:'jussray'},head:{sha:H},base:{ref:'main'}});
+const pr=()=>({state:'open',draft:false,user:{login:'jussray'},head:{sha:H},base:{ref:'main'},auto_merge:{enabled_by:{login:'jussray'}}});
 const approval=(login,sha=H,date='2026-10-15T23:00:00Z')=>({
   user:{login,type:'User'},state:'APPROVED',commit_id:sha,submitted_at:date,
 });
@@ -203,48 +203,54 @@ test('missing resolved-conversation requirement is blocked even with required hu
 // Founder review (Juss, 2026-11-09)
 const PUSH='2026-11-09T12:00:00Z';
 const sig=(kind,at,extra={})=>({kind,login:'jussray',viaApp:null,at,body:'',...extra});
-const founder=(signals)=>({signals,headPushedAt:PUSH});
+const founder=(signals)=>({signals,autoMergeEnabled:true});
 test('founder /approve comment no longer passes the gate (removed 2026-12-15; auto-merge press is the signal)',()=>{
   const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:founder([sig('comment','2026-11-09T12:05:00Z',{body:'/approve '+H.slice(0,7)})])});
   assert.equal(r.ok,false);
   assert.equal(r.founderReview,null);
 });
-test('founder enabling auto-merge after the head push passes; disabling withdraws it',()=>{
-  assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T12:05:00Z')],expectedHead:H,headPushedAt:PUSH}).via,'founder-auto-merge');
-  assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T12:05:00Z'),sig('auto_merge_disabled','2026-11-09T12:06:00Z')],expectedHead:H,headPushedAt:PUSH}).ok,false);
+test('founder Auto-merge is durable across later head pushes; disabling withdraws it',()=>{
+  assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T11:00:00Z')],expectedHead:H,autoMergeEnabled:true}).via,'founder-auto-merge');
+  assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T11:00:00Z'),sig('auto_merge_disabled','2026-11-09T12:06:00Z')],expectedHead:H,autoMergeEnabled:false}).ok,false);
+  assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T11:00:00Z'),sig('auto_merge_disabled','2026-11-09T12:06:00Z'),sig('auto_merge_enabled','2026-11-09T12:07:00Z')],expectedHead:H,autoMergeEnabled:true}).ok,true);
 });
-test('auto-merge or approval given before the head was pushed does not carry to the new head',()=>{
-  assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T11:00:00Z')],expectedHead:H,headPushedAt:PUSH}).ok,false);
-  assert.equal(founderDecision({signals:[sig('comment','2026-11-09T11:00:00Z',{body:'/approve '+H.slice(0,7)})],expectedHead:H,headPushedAt:PUSH}).ok,false);
+test('a stale approval comment does not carry to a new head; only Auto-merge is durable',()=>{
+  assert.equal(founderDecision({signals:[sig('comment','2026-11-09T11:00:00Z',{body:'/approve '+H.slice(0,7)})],expectedHead:H,autoMergeEnabled:true}).ok,false);
+});
+test('a later app disable withdraws the founder signal even if an app re-enables auto-merge',()=>{
+  const signals=[sig('auto_merge_enabled','2026-11-09T11:00:00Z'),sig('auto_merge_disabled','2026-11-09T11:30:00Z',{viaApp:'github-actions'}),sig('auto_merge_enabled','2026-11-09T11:45:00Z',{viaApp:'github-actions'})];
+  assert.equal(founderDecision({signals,expectedHead:H,autoMergeEnabled:true}).ok,false);
 });
 test('agent or app actions never count as the founder review, even from the founder account',()=>{
   for (const viaApp of ['claude','chatgpt-codex-connector',undefined]) {
-    assert.equal(founderDecision({signals:[sig('comment','2026-11-09T12:05:00Z',{viaApp,body:'/approve '+H.slice(0,7)})],expectedHead:H,headPushedAt:PUSH}).ok,false);
-    assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T12:05:00Z',{viaApp})],expectedHead:H,headPushedAt:PUSH}).ok,false);
+    assert.equal(founderDecision({signals:[sig('comment','2026-11-09T12:05:00Z',{viaApp,body:'/approve '+H.slice(0,7)})],expectedHead:H,autoMergeEnabled:true}).ok,false);
+    assert.equal(founderDecision({signals:[sig('auto_merge_enabled','2026-11-09T12:05:00Z',{viaApp})],expectedHead:H,autoMergeEnabled:true}).ok,false);
   }
 });
-test('wrong sha, wrong person, short sha or missing push time fail closed',()=>{
+test('wrong head, wrong actor, app attribution and disabled auto-merge fail closed',()=>{
   const at='2026-11-09T12:05:00Z';
-  assert.equal(founderDecision({signals:[sig('comment',at,{body:'/approve '+OLD.slice(0,7)})],expectedHead:H,headPushedAt:PUSH}).ok,false);
-  assert.equal(founderDecision({signals:[sig('comment',at,{login:'someone',body:'/approve '+H.slice(0,7)})],expectedHead:H,headPushedAt:PUSH}).ok,false);
-  assert.equal(founderDecision({signals:[sig('comment',at,{body:'/approve '+H.slice(0,6)})],expectedHead:H,headPushedAt:PUSH}).ok,false);
-  assert.equal(founderDecision({signals:[sig('comment',at,{body:'/approve '+H.slice(0,7)})],expectedHead:H,headPushedAt:null}).ok,false);
+  assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at)],expectedHead:'short',autoMergeEnabled:true}).ok,false);
+  assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at,{login:'someone'})],expectedHead:H,autoMergeEnabled:true}).ok,false);
+  assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at,{viaApp:'claude'})],expectedHead:H,autoMergeEnabled:true}).ok,false);
+  assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at)],expectedHead:H,autoMergeEnabled:false}).ok,false);
 });
 test('requested changes from another reviewer still block a founder review',()=>{
   const r=reviewDecision({pull:pr(),reviews:[{...approval('two'),state:'CHANGES_REQUESTED'}],expectedHead:H,founder:founder([sig('auto_merge_enabled','2026-11-09T12:05:00Z')])});
   assert.equal(r.ok,false);
 });
-test('timeline reader keeps app attribution and takes the head push time from its first PR run',async()=>{
-  const api=async url=>({ok:true,json:async()=>url.includes('/timeline?')?[
+test('timeline reader preserves UI attribution without an extra Actions API read',async()=>{
+  const requests=[];
+  const api=async url=>{requests.push(url);return {ok:true,json:async()=>[
     {event:'commented',user:{login:'jussray'},performed_via_github_app:null,created_at:'2026-11-09T12:05:00Z',body:'/approve aaaaaaa'},
     {event:'commented',user:{login:'jussray'},performed_via_github_app:{slug:'claude'},created_at:'2026-11-09T12:06:00Z',body:'/approve aaaaaaa'},
-    {event:'auto_merge_enabled',actor:{login:'jussray'},created_at:'2026-11-09T12:07:00Z'},
+    {event:'auto_merge_enabled',actor:{login:'jussray'},performed_via_github_app:null,created_at:'2026-11-09T12:07:00Z'},
     {event:'labeled',actor:{login:'jussray'},created_at:'2026-11-09T12:08:00Z'},
-  ]:{workflow_runs:[{created_at:'2026-11-09T12:01:00Z'},{created_at:PUSH}]}});
-  const e=await getFounderEvidence({repo:'jussray/jussray',number:9,sha:H,token:'t',request:api});
-  assert.deepEqual(e.signals.map(x=>[x.kind,x.viaApp]),[['comment',null],['comment','claude'],['auto_merge_enabled',undefined]]);
-  assert.equal(e.headPushedAt,'2026-11-09T12:00:00.000Z');
+  ]};};
+  const e=await getFounderEvidence({repo:'jussray/jussray',number:9,token:'t',request:api});
+  assert.deepEqual(e.signals.map(x=>[x.kind,x.viaApp]),[['comment',null],['comment','claude'],['auto_merge_enabled',null]]);
   assert.ok(e.unknownEvents.includes('labeled'));
+  assert.equal(requests.length,1);
+  assert.match(requests[0],/\/issues\/9\/timeline\?/);
 });
 
 test('squash and rebase auto-merge events count as enabling auto-merge (observed on PR #74)',async()=>{
@@ -254,14 +260,14 @@ test('squash and rebase auto-merge events count as enabling auto-merge (observed
   ]:{workflow_runs:[{created_at:PUSH}]}});
   const e=await getFounderEvidence({repo:'jussray/jussray',number:74,sha:H,token:'t',request:api});
   assert.deepEqual(e.signals.map(x=>x.kind),['auto_merge_enabled','auto_merge_enabled']);
-  assert.equal(founderDecision({...e,expectedHead:H}).via,'founder-auto-merge');
+  assert.equal(founderDecision({...e,expectedHead:H,autoMergeEnabled:true}).via,'founder-auto-merge');
   const disabled=async url=>({ok:true,json:async()=>url.includes('/timeline?')?[
     {event:'AUTO_SQUASH_ENABLED',actor:{login:'jussray'},performed_via_github_app:null,created_at:'2026-11-09T12:05:00Z'},
     {event:'AUTO_REBASE_DISABLED',actor:{login:'jussray'},performed_via_github_app:null,created_at:'2026-11-09T12:06:00Z'},
   ]:{workflow_runs:[{created_at:PUSH}]}});
   const withdrawn=await getFounderEvidence({repo:'jussray/jussray',number:74,sha:H,token:'t',request:disabled});
   assert.deepEqual(withdrawn.signals.map(x=>x.kind),['auto_merge_enabled','auto_merge_disabled']);
-  assert.equal(founderDecision({...withdrawn,expectedHead:H}).ok,false);
+  assert.equal(founderDecision({...withdrawn,expectedHead:H,autoMergeEnabled:false}).ok,false);
 });
 
 // docs/rulesets/main-contract.json is the importable ruleset that matches CLAUDE.md's
