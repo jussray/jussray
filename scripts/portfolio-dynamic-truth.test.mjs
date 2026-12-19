@@ -215,8 +215,9 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(jpay.evidence.basis,/Core Stripe acceptance, payments, introductory offers and PromptOS production billing are off/i);
   assert.match(jpay.evidence.basis,/APPROVED_PLANS is empty/i);
   assert.match(jpay.evidence.basis,/RELEASE_SHA .* exactly matching current main/i);
-  assert.match(jpay.evidence.basis,/five inactive products, no prices and no subscriptions/i);
-  assert.match(jpay.evidence.basis,/16 active products and 45 active prices/i);
+  assert.match(jpay.evidence.basis,/Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
+  assert.match(jpay.evidence.basis,/FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding/i);
+  assert.match(jpay.evidence.basis,/Source-level live authorization fails closed under these gates/i);
   assert.match(jpay.evidence.basis,/Think Tank public front door/i);
   assert.match(jpay.evidence.basis,/PromptOS Apple sandbox front door binds only to the JussPay candidate Worker/i);
   assert.match(jpay.evidence.basis,/JBH_LIVE_CHARGES_APPROVED=false/i);
@@ -225,7 +226,7 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.equal(jbh.evidence.status,'checkout-gated-live-approval-missing');
   assert.match(jbh.evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(jbh.evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
-  assert.match(jbh.evidence.basis,/16 active products and 45 active prices/i);
+  assert.match(jbh.evidence.basis,/JBH subscription list returned zero/i);
   assert.match(jbh.evidence.basis,/Cloudflare 403 challenge/i);
   assert.match(jbh.evidence.basis,/No customer checkout, order, charge, payout, fulfillment or paid entitlement is proven/i);
   const prompt=byName('PromptOS');
