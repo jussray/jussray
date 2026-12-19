@@ -30,8 +30,8 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Solwealth').label, 'Private build · runtime unverified');
   assert.equal(byName('Alexa Commerce Engine').label, 'Private build · runtime unverified');
   assert.equal(byName('Ayure').label, 'In development · runtime unverified');
-  assert.equal(byName('Mood Board').label, 'Opening soon · repository/runtime evidence not linked');
-  assert.equal(byName('Visual Makeover').label, 'Opening soon · repository/runtime evidence not linked');
+  assert.equal(byName('Mood Board').label, 'Opening soon');
+  assert.equal(byName('Visual Makeover').label, 'Opening soon');
 });
 
 test('FCR directory projects the founder-declared label without changing its release status', () => {
