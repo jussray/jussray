@@ -18,12 +18,12 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
-  assert.equal(byName('StoryEngine').label, 'Production runtime verified · limited access');
+  assert.equal(byName('StoryEngine').label, 'Production service sleeping · access limited');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
   assert.equal(byName('PromptOS').label, 'Building · access gate blocked');
-  assert.equal(byName('SolContinuity').label, 'Building · JussPay integration in development');
+  assert.equal(byName('SolContinuity').label, 'Building · JussPay adapter source-only');
   assert.equal(byName('Untold Stories').label, 'Private build · runtime unverified');
   assert.equal(byName('SWEATS').label, 'Private build · runtime unverified');
   assert.equal(byName('SleepWealth Agent').label, 'Private build · runtime unverified');
@@ -95,7 +95,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
-  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-verified');
+  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-sleeping');
   assert.match(byName('StoryEngine').evidence.basis,/exact-main production-domain Playwright passed 4\/4 checks/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
