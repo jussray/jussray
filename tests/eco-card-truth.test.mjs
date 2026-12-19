@@ -60,7 +60,7 @@ test('product cards state gated/verified truth in copy', () => {
 
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are authorized through this site/);
-  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core approved plan catalog is empty/);
+  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core APPROVED_PLANS is empty/i);
   assert.match(products, /JussPay's JBH_STRIPE_LIVE flag is on/i);
   assert.match(products, /JBH_LIVE_CHARGES_APPROVED is false/i);
   assert.match(products, /JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
