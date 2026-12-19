@@ -36,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "The production JussPay Worker is deployed, but live payment and introductory-offer switches are off and the approved plan catalog is empty. Its deployed source marker remains behind current main, so exact source parity is unverified. Checkout, charges, payouts, fulfillment and paid entitlements remain gated.",
+      "description": "Cloudflare production Worker version 148 is deployed to 100% traffic. Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core approved plan catalog is empty. The separate JBH lane selects live Stripe mode and its order switch is on, but the required founder-approval credentials are not bound, so source-level live authorization fails closed. The deployed release marker 5652b9a825aec1923373b914ff57675fdcff13e9 is two commits behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc, so exact source parity is unverified. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
