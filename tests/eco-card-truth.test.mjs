@@ -126,3 +126,17 @@ test('every eco app card carries its canon emblem, never initials-only', () => {
   assert.match(read('site/assets/home-world.mjs'), /emblemSvg\(w\.name\)/);
   assert.match(read('site/universe.html'), /data-emblem/);
 });
+
+
+test('portfolio cards disclose current runtime and JussPay integration boundaries', () => {
+  const projects = JSON.parse(read('site/data/portfolio.json')).projects;
+  const bySlug = slug => projects.find(project => project.slug === slug);
+  assert.match(bySlug('founder-control-room').description, /release provenance is blocked; JussPay entitlement delivery is not verified/);
+  assert.match(bySlug('chief-ai-machine').description, /no JussPay binding/);
+  assert.match(bySlug('storyengine').description, /Railway production service currently reports SLEEPING/);
+  assert.match(bySlug('storyengine').description, /JussPay catalog observation is read-only/);
+  assert.match(bySlug('sekret-bip').description, /Production onboarding and guardian verification remain blocked/);
+  assert.match(bySlug('juss-beautiful-hair').description, /live and sandbox checkout are disabled/);
+  const story = worlds.find(world => world.name === 'StoryEngine');
+  assert.match(story.evidence.basis, /Railway production readback .* SLEEPING/);
+});
