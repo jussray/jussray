@@ -225,7 +225,7 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   const bip=byName("Se'kret Bip");
   assert.match(bip.evidence.basis,/verified-guardian helper is absent/i);
   assert.match(bip.evidence.basis,/pending guardian fix/i);
-  assert.match(bip.evidence.basis,/forward-only helper-plus-policy repair is required/i);
+  assert.match(bip.evidence.basis,/migration ordering must be resolved before it can be applied safely/i);
   const jpay=byName('JussPay');
   assert.equal(jpay.evidence.status,'config-drift-checkout-gated');
   assert.match(jpay.evidence.basis,/payment and introductory-offer settings differ from reviewed source configuration/i);
