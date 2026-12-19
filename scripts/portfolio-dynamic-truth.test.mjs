@@ -221,11 +221,16 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(jpay.evidence.basis,/RELEASE_SHA .* is two commits behind current main/i);
   assert.match(jpay.evidence.basis,/APPROVED_PLANS is empty/i);
   assert.match(jpay.evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
+  assert.match(jpay.evidence.basis,/47 active prices and four enabled webhook endpoints on the JBH account/i);
+  assert.match(jpay.evidence.basis,/zero subscriptions/i);
   assert.match(jpay.evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
   assert.equal(byName('PromptOS').evidence.status,'checkout-gated');
-  assert.match(byName('PromptOS').evidence.basis,/no production provider Worker is deployed/i);
+  assert.match(byName('PromptOS').evidence.basis,/promptos-public-front-door exists but has no bindings/i);
+  assert.match(byName('PromptOS').evidence.basis,/no production JussPay provider binding is present/i);
   assert.match(byName('SolContinuity').evidence.basis,/JussPay commerce observer remains a source-only classifier over synthetic fixtures/i);
   assert.equal(byName('Think Tank').evidence.status,'sleeping-gated');
+  assert.match(byName('Think Tank').evidence.basis,/CLOUDFLARE_API_TOKEN was empty in the job environment/i);
+  assert.match(byName('Think Tank').evidence.basis,/HTTP 401 for \/app\/contracts\/runtime-contracts\.js/i);
 });
