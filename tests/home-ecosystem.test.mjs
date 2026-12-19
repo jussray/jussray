@@ -11,7 +11,11 @@ test('all approved public projects appear once, with JussPay then the strongest 
   assert.equal(out.length,projects.length+featuredWorldOverlays.length);
   assert.equal(new Set(out.map(x=>x.name)).size,out.length);
   assert.deepEqual(out.slice(0,5).map(x=>x.name),
-    ['JussPay','Sync Party','Truth Weaver Counsel','Truth Compass','Exact Match Engine']);
+    ['JussPay','Sync Party','Truth Compass','Exact Match Engine','Founder Control Room']);
+  assert.ok(out.findIndex(x=>x.name==='Truth Weaver Counsel') > out.findIndex(x=>x.name==='Exact Match Engine'),
+    'paid-report gating keeps Truth Weaver below fully published projects');
+  assert.ok(out.findIndex(x=>x.name==='Truth Weaver Counsel') > out.findIndex(x=>x.name==='Truth Compass'),
+    'the public explainer remains listed after fully published products while paid reports stay gated');
   for(const name of ['Truth Compass','Exact Match Engine','Living Truth','Proof Core']) {
     const entry = out.find(x=>x.name===name);
     assert.equal(entry?.link?.url, '/portfolio.html#map-title', name);
@@ -54,7 +58,7 @@ test('the JussPay project has one public preview tile, not a live checkout claim
   const {worlds}=read('worlds'), {projects,featuredWorldOverlays}=read('portfolio');
   const found=ecosystemEntries(worlds,projects).filter(item=>item.name==='JussPay');
   assert.equal(found.length,1);
-  assert.equal(found[0].label,'Backend deployed · payments disabled');
+  assert.equal(found[0].label,'Backend deployed · checkout gated');
   assert.deepEqual(ecosystemDestination(found[0]), {url:'https://jusspay.jussco.company/',text:'Open the JussPay preview'});
   assert.deepEqual(ecosystemDestination({...found[0],link:{url:'https://jusspay.jussco.company/?checkout=1'}}), {url:'/portfolio.html#map-title',text:'View portfolio listing'});
   assert.equal(ecosystemDestination({...found[0],link:{url:'https://checkout.jussco.company/'}}).url,'/portfolio.html#map-title');
@@ -65,7 +69,7 @@ test('an unverified link or a live-looking preview cannot jump the published pro
  const worlds=[
   {name:'Sync Party',st:'live',label:'Live',link:{url:'https://wrong.example/'}},
   {name:'Other Preview',st:'live',label:'Live preview',link:{url:'https://other.example/'}},
-  {name:'JussPay',st:'progress',label:'Backend deployed · payments disabled'},
+  {name:'JussPay',st:'progress',label:'Backend deployed · checkout gated'},
  ];
  const projects=[{slug:'published',name:'Published project',publicLabel:'Published build'}];
  assert.deepEqual(ecosystemEntries(worlds,projects).map(x=>x.name),
@@ -139,7 +143,7 @@ test('Chief welcome opens directly without upgrading readiness or trusting other
   const chief='https://chief.jussco.company/';
   assert.deepEqual(ecosystemDestination(entry),{url:chief,text:'Visit public site'});
   assert.equal(entry.st,'progress');
-  assert.equal(entry.label,'In progress');
+  assert.equal(entry.label,'Worker deployed · production ProofMode Playwright skipped');
   for(const [name,url] of [['Chief AI','https://chief.foundercontrolroom.org/'],['Chief AI','https://github.com/jussray/chief-ai-machine'],['Chief AI',chief+'?override=1'],['Chief AI','http://chief.jussco.company/'],['Chief AI',chief+'private'],['Founder Control Room',chief]]) {
     assert.equal(ecosystemDestination({name,link:{url}}).url,'/portfolio.html#map-title');
   }

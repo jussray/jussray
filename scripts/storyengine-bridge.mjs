@@ -49,18 +49,39 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
+  const runtimeStates = {
+    'production-runtime-online': {
+      label: 'Production deployed · sleep-on-idle',
+      word: 'sleep-on-idle',
+      basis: 'state ONLINE, one running replica',
+      productEvidence: (sha) => 'Railway production reports StoryEngine deployed on main release ' + sha + ' with sleep-on-idle enabled; latest Railway state is ONLINE with one running replica. Exact-main production-domain Playwright passed for this deployment (run 50480947605). Current private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
+    },
+    'production-runtime-sleeping': {
+      label: 'Production deployed · sleep-on-idle',
+      word: 'sleep-on-idle',
+      basis: 'state SLEEPING',
+      productEvidence: (sha) => 'Railway production reports StoryEngine deployed on main release ' + sha + ' with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling, not a reported deployment failure. Exact-main production-domain Playwright passed earlier for this deployment (run 50480947605). Current wake/availability, private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
+    },
+  };
+  const runtime = runtimeStates[world.evidence?.status];
+  if (!runtime) blocked();
+  const currentStatus = runtime.label;
+  const pinnedSha = loadStoryEngineReleasePin().expected_release_sha;
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
-      world.label !== 'Production verified · limited access' || world.link?.url !== DESTINATION ||
-      !/limited access/i.test(world.link?.text || '') ||
+      world.label !== currentStatus || !world.evidence?.basis?.includes(runtime.basis) ||
+      !world.evidence?.basis?.includes('main commit ' + pinnedSha) ||
+      world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
-      project.publicLabel !== 'Production verified · limited access') blocked();
+      project.publicLabel !== currentStatus) blocked();
 
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
-      !/Creator software[^<]*Limited access/i.test(product) ||
+      !product.includes(runtime.productEvidence(pinnedSha)) ||
+      !new RegExp('Creator software[^<]*Access limited[^<]*' + runtime.word, 'i').test(product) ||
+      !/Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
-      !listing.includes('<span class="state">Production verified · limited access</span>')) blocked();
+      !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
   if (typeof sites !== 'string') blocked();
   const directoryIndex = sites.indexOf('<strong>StoryEngine</strong>');
   if (directoryIndex < 0 || sites.indexOf('<strong>StoryEngine</strong>', directoryIndex + 1) >= 0) blocked();
@@ -69,11 +90,10 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const directory = sites.slice(directoryStart, directoryEnd + 4);
   if (directoryStart < 0 || directoryEnd < 0 ||
       !directory.includes('href="' + DESTINATION + '"') ||
-      !directory.includes('<span>Limited access</span>')) blocked();
+      !directory.includes('<span>' + currentStatus + '</span>')) blocked();
 
   return { state: 'SOURCE_LINK_PRESENT_LIMITED_ACCESS', origin: STORYENGINE_ORIGIN, releaseVerified: false };
 }
-
 export function inspectPublicStoryEngine(health, runtime, { expectedReleaseSha } = {}) {
   if (expectedReleaseSha !== undefined && (typeof expectedReleaseSha !== 'string' || !SHA.test(expectedReleaseSha) || health?.release_sha !== expectedReleaseSha)) blocked();
   if (!health || !runtime || health.status !== 'ok' ||

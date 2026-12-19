@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T04:21:00.951Z",
+  "generatedAt": "2026-12-19T21:10:21.874Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -34,9 +34,9 @@
     {
       "slug": "jusspay",
       "name": "JussPay",
-      "publicLabel": "Backend deployed · payments disabled",
+      "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "The public design preview for the shared checkout platform. This listing does not establish checkout or payout availability.",
+      "description": "Cloudflare production Worker version 3b6e5dc8-b3b2-43c6-b745-d0ffb21c94f0 serves 100% traffic, and RELEASE_SHA c716cb19cac7354d69f17e9def71318343c806e3 matches current JussPay main after PR #107 merged. Core payment, Stripe acceptance, introductory-offer and PromptOS production-billing switches are off in the serving version, matching checked-in defaults; APPROVED_PLANS is empty. The separate JBH lane has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false and required founder approval/emergency bindings are absent. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. PromptOS Apple sandbox binds only to the JussPay candidate Worker; its public front door has no binding. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
@@ -44,7 +44,7 @@
     {
       "slug": "solwealth",
       "name": "Solwealth",
-      "publicLabel": "Building",
+      "publicLabel": "Private build · runtime unverified",
       "role": "Independent learning-agent experiment",
       "description": "A standalone experimental learning-agent world. It is visible on the homepage but is not promoted into the canonical 20-project identity map.",
       "repository": "jussray/SolWealth-Meteora-",
@@ -77,9 +77,9 @@
       "category": "Founder software",
       "role": "Core software company",
       "portfolioStatus": "active",
-      "publicLabel": "Production behind source · release blocked",
+      "publicLabel": "Production runtime stale · release blocked",
       "featured": true,
-      "description": "A governed founder operating environment for intent, authority, execution, evidence, continuity and next gates.",
+      "description": "Production app remains deployed. FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44; security PR #1387 and guarded Fastlane integration PR #1388 are merged. Exact-main CI, Playwright E2E, Control Room Test Ledger, Repo Reality and Verification Core passed. Main Release Provenance failed after its complete historical sweep found 556 blockers (93 historical CI passes without trusted provenance, 123 failed runs, 340 missing records); the sweep granted no merge or deploy authority. Cloudflare production still serves active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment; candidate version 102 was uploaded on 2026-12-19 but is not active. Current-main production parity is unverified. Fastlane is merged but advisory-only and provider readiness is Codex-only: the FCR Worker has OPENAI_API_KEY but no ANTHROPIC_API_KEY or MODEL_API_KEY. Current release provenance remains unverified; JussPay entitlement delivery is not verified.",
       "link": "https://foundercontrolroom.org"
     },
     {
@@ -88,9 +88,9 @@
       "category": "Founder software",
       "role": "Supporting system",
       "portfolioStatus": "active",
-      "publicLabel": "In progress",
+      "publicLabel": "Worker deployed · production ProofMode Playwright skipped",
       "featured": true,
-      "description": "Provider-neutral company intelligence and structured executive reasoning inside the founder software world.",
+      "description": "Provider-neutral company intelligence and structured executive reasoning inside the founder software world. The deployed Worker has no JussPay binding, so paid access remains gated.",
       "link": "https://chief.jussco.company/"
     },
     {
@@ -99,9 +99,9 @@
       "category": "Founder software",
       "role": "Supporting system",
       "portfolioStatus": "active",
-      "publicLabel": "Building",
+      "publicLabel": "Building · access gate blocked",
       "featured": true,
-      "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence.",
+      "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence. The public production front door has no bindings; only the separate Apple candidate sandbox front door connects to the JussPay candidate Worker. The $1 first-invoice policy conflict remains, and paid access stays gated.",
       "link": "https://www.promptos.jussco.company"
     },
     {
@@ -126,9 +126,9 @@
       "role": "Legal knowledge and decision-support module",
       "technicalForm": "standalone_os",
       "portfolioStatus": "active",
-      "publicLabel": "Published build",
+      "publicLabel": "Published build · paid reports gated",
       "featured": false,
-      "description": "Free legal notice explainer after sign-in, with paid guides, templates and courses being prepared. Case Prep helps you organize a timeline, documents and questions for a lawyer you choose. Lawyer listings, session requests and checkout stay on hold until a partner lawyer and the founder approve. Educational, not legal advice.",
+      "description": "Legal notice explainer and decision-support tools. Paid reports and checkout remain gated until production JussPay receipt delivery, schema, authorization and entitlement proof are verified.",
       "link": "https://truthweaver.jussco.company"
     },
     {
@@ -171,9 +171,9 @@
       "category": "Founder software",
       "role": "Acquisition wedge",
       "portfolioStatus": "external",
-      "publicLabel": "Building",
+      "publicLabel": "Production service sleeping · paid access gated",
       "featured": true,
-      "description": "Turns rough ideas into challenged, scored and portable idea records.",
+      "description": "Think Tank turns rough ideas into challenged, scored and portable idea records. Its production service is deployed but sleeping. The public front door has a JussPay service binding, but Firecrawl and Exa are disabled and the FIRECRAWL_RESEARCH_BUDGET Durable Object binding is missing. The approved plan catalog is empty; no paid entitlement is claimed.",
       "link": "https://thinktank.jussco.company/"
     },
     {
@@ -182,9 +182,9 @@
       "category": "Founder software",
       "role": "Continuity system",
       "portfolioStatus": "external",
-      "publicLabel": "Building",
+      "publicLabel": "Building · JussPay adapter source-only",
       "featured": true,
-      "description": "Continuity, evidence history and resilience infrastructure.",
+      "description": "Continuity, evidence history and resilience infrastructure. Current main CI passes, but the production Worker is stale and has no JussPay service binding. The JussPay observer is source-only, with no authenticated adapter or durable entitlement path; the $1 first-month copy remains a policy conflict.",
       "link": "https://sol.jussco.company"
     },
     {
@@ -193,7 +193,7 @@
       "category": "Research",
       "role": "Research lane",
       "portfolioStatus": "external",
-      "publicLabel": "Building",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "description": "A governed consequential-agent research lane used to test risk and control primitives.",
       "link": "https://github.com/jussray/SleepWealth-Agent"
@@ -207,10 +207,10 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Production verified · limited access",
+      "publicLabel": "Production deployed · sleep-on-idle",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
-      "description": "Carries creative work from idea through controlled release preparation while preserving provenance and creator authority."
+      "description": "Railway production reports StoryEngine deployed on main release 9079ad18c7e0df6320cbdae3c6cf37822204143c with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling, not a reported deployment failure. Exact-main production-domain Playwright passed earlier for this deployment (run 50480947605). Current wake/availability, private workspace sign-in, paid entitlements and production JussPay delivery remain unverified."
     },
     {
       "slug": "sekret-bip",
@@ -218,9 +218,9 @@
       "category": "Family product",
       "role": "Core family product",
       "portfolioStatus": "active",
-      "publicLabel": "Opening soon",
+      "publicLabel": "Safety gate blocked · guardian verification",
       "featured": true,
-      "description": "A private emotional-growth and self-expression world designed around teen trust and relationship-aware family boundaries.",
+      "description": "A private emotional-growth and self-expression world designed around teen trust and relationship-aware family boundaries. Production onboarding and guardian verification remain blocked; JussPay paid-entitlement delivery is not verified.",
       "link": "https://sekretbip.net"
     },
     {
@@ -229,7 +229,7 @@
       "category": "Family product",
       "role": "Family module",
       "portfolioStatus": "continuity-only",
-      "publicLabel": "Private build",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "parent": "sekret-bip",
       "description": "A younger-family experience inside the Se’kret Bip world rather than a separate company."
@@ -243,9 +243,9 @@
       "category": "Commerce",
       "role": "Core commerce business",
       "portfolioStatus": "active",
-      "publicLabel": "Storefront listed · orders unverified",
+      "publicLabel": "Storefront deployed · JussPay gated",
       "featured": true,
-      "description": "A real hair-commerce brand with its own catalog, storefront, customer economics and fulfillment truth.",
+      "description": "A real hair-commerce brand with its own catalog, storefront, customer economics and fulfillment truth. A JussPay service binding is present, but live and sandbox checkout are disabled; no order, charge or fulfillment is proven.",
       "link": "https://jussbeautifulhair.com"
     },
     {
@@ -254,7 +254,7 @@
       "category": "Commerce",
       "role": "Commerce brand",
       "portfolioStatus": "active",
-      "publicLabel": "Private build",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "description": "Story-led commerce with its own storefront identity and economics."
     },
@@ -268,7 +268,7 @@
       "category": "Commerce",
       "role": "Commerce brand",
       "portfolioStatus": "external",
-      "publicLabel": "Private build",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "description": "A soft-luxury athleisure brand whose catalog and fulfillment truth remain separate from its visual identity."
     },
@@ -278,7 +278,7 @@
       "category": "Commerce",
       "role": "Supporting system",
       "portfolioStatus": "external",
-      "publicLabel": "Private build",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "description": "Commerce-agent infrastructure that supports portfolio commerce without becoming the brand itself."
     },
@@ -299,7 +299,7 @@
       "category": "Networks",
       "role": "Emerging network product",
       "portfolioStatus": "continuity-only",
-      "publicLabel": "Private build",
+      "publicLabel": "In development · runtime unverified",
       "featured": true,
       "description": "An intent-first property network connecting search, matching, evidence, people, services and outcome proof."
     }

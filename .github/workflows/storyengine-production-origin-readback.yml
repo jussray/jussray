@@ -1,0 +1,41 @@
+name: Juss & Co StoryEngine production origin readback
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/storyengine-bridge.mjs'
+      - 'scripts/storyengine-bridge.test.mjs'
+      - 'config/storyengine-release.json'
+      - 'site/data/worlds.json'
+      - 'site/data/portfolio.json'
+      - 'site/products.html'
+      - 'site/sites.html'
+      - 'site/portfolio.html'
+      - '.github/workflows/storyengine-production-origin-readback.yml'
+  workflow_dispatch:
+    inputs:
+      expected_storyengine_sha:
+        description: Optional exact StoryEngine release SHA override; defaults to committed config/storyengine-release.json pin
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: storyengine-production-origin-readback-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public:
+    name: Independent anonymous StoryEngine origin readback
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Read only public health and release identity (not login proof)
+        env:
+          EXPECTED_STORYENGINE_SHA: ${{ inputs.expected_storyengine_sha || '' }}
+        run: node scripts/storyengine-bridge.mjs --live

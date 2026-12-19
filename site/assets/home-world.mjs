@@ -1,6 +1,7 @@
 /* Homepage world stage: atmosphere by local time, opt-in ambient sound, and the
    "Our Ecosystem" band uses the approved worlds and public portfolio catalogs. */
 import {ecosystemEntries,ecosystemDestination,GAME_CARDS} from "./home-ecosystem.mjs";
+import {emblemSvg} from "./emblems.mjs";
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 
@@ -32,8 +33,21 @@ function tile(w) {
   inner.setAttribute('aria-label', `${w.name}: ${w.label || 'Status pending'}. ${destination.text}`);
   const badge = document.createElement('span'); badge.className = 'eco-badge'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = initials(w.name);
   const game = GAME_CARDS.find(g => g.name === w.name);
-  const art = game?.art ? `/assets/game-${game.art}.svg` : BADGE_ART[w.name] ? `/assets/w-${BADGE_ART[w.name]}.jpg` : null;
-  if (art) { const img = document.createElement("img"); img.src = art; img.alt = ""; img.loading = "lazy"; badge.replaceChildren(img); }
+  const gameArt = game?.art ? `/assets/game-${game.art}.svg` : null;
+  const emblem = emblemSvg(w.name);
+  badge.textContent = '';
+  if (gameArt) {
+    const img = document.createElement("img"); img.src = gameArt; img.alt = ""; img.loading = "lazy"; badge.append(img);
+  }
+  if (emblem) {
+    badge.classList.add('eco-emblem');
+    badge.insertAdjacentHTML('beforeend', emblem);
+  }
+  if (!gameArt && !emblem) {
+    const art = BADGE_ART[w.name] ? `/assets/w-${BADGE_ART[w.name]}.jpg` : null;
+    if (art) { const img = document.createElement("img"); img.src = art; img.alt = ""; img.loading = "lazy"; badge.append(img); }
+    else badge.textContent = initials(w.name);
+  }
   const name = document.createElement('strong'); name.textContent = TILE_LABELS[w.name] || w.name;
   const status = document.createElement('small'); status.textContent = w.label || 'Status pending';
   inner.append(badge, name, status); li.append(inner); return li;
