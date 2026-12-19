@@ -87,7 +87,8 @@ export function ecosystemEntries(worlds = [], projects = [], includeGames = fals
     if (homeIdentity(world.name) === 'jusspay') return 0;
     if (world.st === 'live' && world.label === 'Live' &&
         ecosystemDestination(world).text === 'Visit public site') return 1;
-    if (world.label === 'Published build') return 2;
+    if (typeof world.label === 'string' && world.label.startsWith('Published build') &&
+        !/paid reports gated/i.test(world.label)) return 2;
     return 3;
   };
   return [...entries.values()].sort((a, b) => tier(a) - tier(b) || rank(a.name) - rank(b.name));

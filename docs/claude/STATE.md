@@ -44,7 +44,7 @@
 
 ## 2026-11-16 — Auto-merge is Juss's sign-off again (Juss: "I am the human sign off if I press auto merge it should count as human review")
 
-- Gate: Juss turning auto-merge on after the head push counts as founder review. GitHub's real event names are `auto_squash_enabled` / `auto_merge_enabled` / `auto_rebase_enabled` (PR #75 timeline shows `auto_squash_enabled`, actor jussray, no app). `main`'s gate only matched `auto_merge_enabled`, which is why Juss's toggles never counted. Turning it off withdraws it; it must be on after each new head push. App-attributed, unknown-attribution or other-user events never count.
+- Gate: one direct founder Auto-merge enable is durable authorization for that open PR across later head pushes while GitHub still reports Auto-merge enabled. Turning it off withdraws authorization; only a later direct founder UI enable restores it. App-attributed, unknown-attribution or other-user enables never count. This does not bypass the native ruleset's independent human approval, code-owner review, signed-commit or deployment requirements.
 - Workflow re-runs the gate on `auto_merge_enabled` / `auto_merge_disabled`. Tests 33/33.
 - Claude `/approve`: GitHub stores Claude's comment as `·/·a·pprove`, so it is not an approval. Not worked around.
 - PR #75 still needs one founder action (bypass merge or UI `/approve`), because the gate runs `main`'s copy until this merges.

@@ -2,8 +2,26 @@ import unittest
 from scripts.pr_evidence_preflight import missing_sections
 
 class EvidenceTests(unittest.TestCase):
+    def test_goalfix_headings_satisfy_the_evidence_contract(self):
+        body = "\n\n".join((
+            "## REALITY\nCurrent repository scope and observed state.",
+            "## FIX\nThe focused source repair is recorded here.",
+            "## PROOF\nExact-head tests and supporting evidence are recorded here.",
+            "## RISK\nOutstanding runtime and approval risks remain explicit.",
+            "## ROLLBACK\nThe focused changes can be reverted safely.",
+        ))
+        self.assertEqual(missing_sections(body), [])
+
+    def test_goalfix_requires_proof_for_verification_and_evidence(self):
+        body = "## REALITY\nCurrent repository scope and observed state.\n## FIX\nThe focused source repair is recorded here.\n## RISK\nOutstanding risks remain explicit.\n## ROLLBACK\nThe focused changes can be reverted safely."
+        self.assertEqual(missing_sections(body), ["Verification", "Evidence"])
+
     def test_original_failure(self):
         self.assertEqual(missing_sections("Documentation only."), ["Scope", "Verification", "Evidence", "Limits", "Rollback"])
+
+    def test_level_two_sections_are_accepted(self):
+        body = "\n\n".join("## " + label + "\nSubstantive scope-specific explanation." for label in ("Scope", "Verification", "Evidence", "Limits", "Rollback"))
+        self.assertEqual(missing_sections(body), [])
 
     def test_complete_body(self):
         body = "\n\n".join("### " + label + "\nSubstantive scope-specific explanation." for label in ("Scope", "Verification", "Evidence", "Limits", "Rollback"))

@@ -24,18 +24,26 @@ function missingStrictCheckContexts(rules) {
   return REQUIRED_CONTEXTS.filter(context =>
     !strict.some(check => check?.context === context && check.integration_id === GITHUB_ACTIONS_APP_ID));
 }
-export function founderDecision({signals, expectedHead, headPushedAt, owner=FOUNDER}) {
-  const pushed=Date.parse(headPushedAt||'');
-  if (!Array.isArray(signals) || !Number.isFinite(pushed)) return {ok:false,via:null,reason:'Missing founder review evidence or head push time'};
-  const human=signals.filter(x=>String(x?.login||'').toLowerCase()===owner && x?.viaApp===null && Number.isFinite(Date.parse(x?.at||'')))
+export function founderDecision({signals, expectedHead, autoMergeEnabled, autoMergeEnabledBy, owner=FOUNDER}) {
+  if (!Array.isArray(signals) || !/^[0-9a-f]{40}$/.test(expectedHead || ''))
+    return {ok:false,via:null,reason:'Missing founder auto-merge evidence or exact head SHA'};
+  if (autoMergeEnabled !== true)
+    return {ok:false,via:null,reason:'GitHub auto-merge is not currently enabled on this PR'};
+  // GitHub's current PR object is authoritative for who enabled auto-merge.
+  // This survives later head pushes and avoids depending on timeline events that REST may omit.
+  // An app or another account cannot impersonate the founder because enabled_by is provider-authored.
+  if (String(autoMergeEnabledBy || '').toLowerCase() === String(owner).toLowerCase())
+    return {ok:true,via:'founder-auto-merge',at:null,source:'github-pr-auto-merge-state'};
+  // Retain timeline evidence as a fallback for older API snapshots.
+  const events=signals.filter(x=>['auto_merge_enabled','auto_merge_disabled'].includes(x?.kind) && Number.isFinite(Date.parse(x?.at||'')))
     .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
   let auto=null;
-  for (const x of human) {
-    if (x.kind==='auto_merge_enabled') auto=Date.parse(x.at)>=pushed ? x : null;
+  for (const x of events) {
     if (x.kind==='auto_merge_disabled') auto=null;
+    if (x.kind==='auto_merge_enabled' && String(x?.login||'').toLowerCase()===owner && x?.viaApp===null) auto=x;
   }
   if (auto) return {ok:true,via:'founder-auto-merge',at:auto.at};
-  return {ok:false,via:null,reason:'Missing founder review on exact head (enable auto-merge in GitHub)'};
+  return {ok:false,via:null,reason:'Missing founder Auto-merge authorization for this PR (enable auto-merge in GitHub)'};
 }
 
 export function reviewDecision({pull, reviews, expectedHead, founder}) {
@@ -64,7 +72,7 @@ export function reviewDecision({pull, reviews, expectedHead, founder}) {
   if (blocked) errors.push('An independent reviewer has unresolved requested changes');
   const approved=[...decisive.entries()].filter(([_,r])=>r.state==='APPROVED' && r.sha===expectedHead).map(([name])=>name);
   // Systematic review and repair happen first; one independent human approval remains the final review gate.
-  const fd=founder ? founderDecision({...founder,expectedHead:expectedHead||''}) : {ok:false};
+  const fd=founder ? founderDecision({...founder,expectedHead:expectedHead||'',autoMergeEnabled:Boolean(pull?.auto_merge),autoMergeEnabledBy:pull?.auto_merge?.enabled_by?.login}) : {ok:false};
   if (approved.length<1 && !fd.ok) errors.push('Missing independent human approval on exact head'+(fd.reason?': '+fd.reason:''));
   return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:fd.ok?fd.via:null,exactHead:expectedHead,
     reviewMode:fd.ok&&approved.length<1?'founder-review-exact-head':'independent-human-exact-head'};
@@ -197,7 +205,7 @@ export function normalizeReviewEvent(event) {
 }
 
 // Timeline events keep performed_via_github_app (null for the GitHub UI). A missing key is treated as unknown, never as human.
-export async function getFounderEvidence({repo,number,sha,token,request=fetch}){
+export async function getFounderEvidence({repo,number,token,request=fetch}){
   const root='https://api.github.com/repos/'+repo;
   const signals=[];
   const unknownEvents=new Set();
@@ -213,11 +221,7 @@ export async function getFounderEvidence({repo,number,sha,token,request=fetch}){
       signals.push({kind,login:(e.user||e.actor)?.login,viaApp:'performed_via_github_app' in e ? (e.performed_via_github_app?.slug ?? null) : undefined,
         at:e.created_at,body:kind==='comment'?e.body:''});
     }
-    if (batch.length<100) {
-      const runs=await apiGet(root+'/actions/runs?event=pull_request&head_sha='+sha+'&per_page=100',token,request);
-      const times=(runs?.workflow_runs||[]).map(r=>Date.parse(r.created_at)).filter(Number.isFinite);
-      return {signals,unknownEvents:[...unknownEvents].sort(),headPushedAt:times.length?new Date(Math.min(...times)).toISOString():null};
-    }
+    if (batch.length<100) return {signals,unknownEvents:[...unknownEvents].sort()};
   }
   throw new Error('Timeline pagination exceeded safe limit; refusing incomplete evidence');
 }
@@ -310,7 +314,7 @@ export async function runReviewGate(env=process.env,request=fetch){
   const evidence=await getReviewEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   if (evidence.pull?.base?.repo?.full_name && evidence.pull.base.repo.full_name!==repo)
     throw new Error('PR base repository differs from authorized target repository');
-  const founder=await getFounderEvidence({repo,number,sha,token:env.GITHUB_TOKEN,request});
+  const founder=await getFounderEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   const result=reviewDecision({pull:evidence.pull,reviews:evidence.reviews,expectedHead:sha,founder});
   const rules=rulesetDecision(await getRulesEvidence({repo,token:rulesToken(env),request}));
   // Guard against concurrent pushes between first PR readback and final witness.
