@@ -60,7 +60,7 @@ test('product cards state gated/verified truth in copy', () => {
 
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are authorized through this site/);
-  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core approved plan catalog is empty/);
+  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core APPROVED_PLANS is empty/);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   // Preview link only: the sole JussPay destination is the design preview,
   // and no card/world entry carries a checkout or charge endpoint.
@@ -85,16 +85,16 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     assert.doesNotMatch(byName(name).evidence.status, /ready|live-charges|open-orders/);
   }
   assert.match(byName('JussPay').evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
-  assert.match(byName('JussPay').evidence.basis,/approved plan catalog is empty/i);
-  assert.match(byName('JussPay').evidence.basis,/required founder-approval credentials are not bound/i);
+  assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS is empty/i);
+  assert.match(byName('JussPay').evidence.basis,/JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE are absent/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/Storefront live and sandbox checkout switches are off/i);
-  assert.match(byName('Juss Beautiful Hair').evidence.basis,/separate JBH lane selects live Stripe mode and its order switch is on/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH order-lane flag being enabled is not proof of a customer order, vendor purchase, charge, payout, or fulfillment/i);
   assert.equal(byName('JussPay').evidence.status,'checkout-gated-live-approval-missing');
   assert.match(byName('JussPay').evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
-  assert.match(byName('JussPay').evidence.basis,/deployed release marker .* is two commits behind current JussPay main/i);
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* is two commits behind current main/i);
   assert.match(byName('JussPay').evidence.basis,/source-level live authorization fails closed/i);
   
-  assert.match(byName('JussPay').evidence.basis,/deployed release marker .* is two commits behind current JussPay main/);
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* is two commits behind current main/);
   assert.match(byName('PromptOS').evidence.basis,/JussPay integration for sandbox and Apple-candidate environments/);
   assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
