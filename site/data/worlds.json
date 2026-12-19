@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Production Worker is deployed; release provenance and exact runtime verification remain in progress. No production promotion is claimed."
+        "basis": "FCR PR #841 merged into main as 970569b35eb536c457903338b0c3affd5cd60caa. Post-merge CI, test-ledger and release-provenance checks are still running; production runtime promotion is not confirmed. The production Worker is present, but exact source identity and GitHub App authority remain unverified."
       },
       "display": {
         "group": "Ideas & systems"
@@ -286,7 +286,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Building; paid access remains gated pending approved plans and production provider verification."
+        "basis": "Current main 6fc2e514e9b5f16ceaefe214903fd42dfeb9f41e passed its 10 current workflows. PromptOS declares a private PROMPTOS_JUSSPAY service binding and server-side identity/entitlement checks, but its provider config keeps intro checkout and paid catalog disabled; production paid-entitlement delivery is unverified. README and sandbox billing code still encode a $1 first invoice, conflicting with the founder no-$1-trial policy. No approved plans exist; paid access remains gated."
       },
       "carriers": [
         {
@@ -341,7 +341,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Building; JussPay integration remains in development. No paid entitlement is enabled."
+        "basis": "Current main 64664be60a4d9ca8f47c7d029991dfe3de76f3e passed verification and operational-proof workflows. JussPay commerce observation is a source-only classifier over synthetic fixtures: no HTTP route, scheduled job, provider credential, persistence, outbound call or checkout activation. The README still contains a $1-first-month statement that conflicts with the founder no-$1-trial policy. No paid entitlement or live adapter is verified."
       },
       "carriers": [
         {
@@ -749,7 +749,7 @@
       "name": "JussPay",
       "repo": "jussray/JussPay",
       "st": "progress",
-      "label": "Backend deployed · checkout gated · config drift",
+      "label": "Backend deployed · checkout gated",
       "link": {
         "text": "Open the JussPay preview",
         "url": "https://jusspay.jussco.company/"
@@ -759,9 +759,9 @@
         "support": "support@jussco.company"
       },
       "evidence": {
-        "status": "config-drift-checkout-gated",
+        "status": "config-aligned-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Versioned JussPay source config sets PAYMENTS_ENABLED=false, APPROVED_PLANS={} and both introductory-offer flags false. Production provider configuration has not been read back against this source revision and remains subject to reconciliation. Founder policy does not authorize a $1 first-month trial. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
+        "basis": "Cloudflare config-only deployment c2019483-fbc6-42f1-93e1-3e1c8aa646a4 promoted version bef19b67-4782-4703-8ecc-4bfbf151f530 to 100% traffic on 2026-12-19. Live STRIPE_LIVE=false, PAYMENTS_ENABLED=false, both introductory-offer flags false, and PROMPTOS_SITE_BILLING_ENABLED=false; APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false. All 10 existing secret bindings were preserved. Runtime RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 remains behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc, so the latest source has not been released. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
