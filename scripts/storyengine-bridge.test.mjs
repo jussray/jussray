@@ -25,7 +25,7 @@ test('Juss & Co cross-links StoryEngine at the single canonical destination with
   assert.equal(storyEngine.evidence.status, 'production-runtime-sleeping');
   assert.match(storyEngine.evidence.basis, /state SLEEPING/);
   assert.match(storyEngine.evidence.basis, /sleep-on-idle enabled, no pending work or reported deployment failure/);
-  assert.match(storyEngine.evidence.basis, /Playwright passed for this deployment \(run 50480947605\)/);
+  assert.match(storyEngine.evidence.basis, /last exact-main production-domain Playwright proof passed for this deployment on 2026-12-19 \(run 50480947605\)/);
   const result = verifyCompanyStoryEngineSource({
     worlds,
     portfolio: JSON.parse(source('site/data/portfolio.json')),

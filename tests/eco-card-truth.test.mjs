@@ -108,7 +108,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('Founder Control Room').evidence.basis,/PR #1386 merged into main at 276cf06ebc0a4175152cb037a42f2577625ee22d/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-sleeping');
-  assert.match(byName('StoryEngine').evidence.basis,/Exact-main production-domain Playwright passed for this deployment \(run 50480947605\)/i);
+  assert.match(byName('StoryEngine').evidence.basis,/last exact-main production-domain Playwright proof passed for this deployment on 2026-12-19 \(run 50480947605\)/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
