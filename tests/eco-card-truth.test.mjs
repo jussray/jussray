@@ -70,8 +70,8 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('JussPay').evidence.basis,/approved plan catalog is empty/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
-  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-drift');
-  assert.match(byName('StoryEngine').evidence.basis,/Railway runtime at c431ab96/i);
+  assert.equal(byName('StoryEngine').evidence.status,'production-main-match');
+  assert.match(byName('StoryEngine').evidence.basis,/latest SUCCESS deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
