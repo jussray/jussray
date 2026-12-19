@@ -172,7 +172,7 @@
       },
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
-        "status": "production-runtime-observed",
+        "status": "production-runtime-sleeping",
         "verifiedAt": "2026-12-19",
         "basis": "Railway production environment readback on 2026-12-19 reports story-engine state SLEEPING, active deployment b24826dd-c4ff-4760-9883-c1845f418188 on main commit 9079ad18c7e0df6320cbdae3c6cf37822204143c, zero warnings, zero critical issues, and zero recent failures. Exact-main production-domain Playwright passed earlier for this deployment (run 50480947605); current runtime state is sleeping. Private workspace sign-in, paid entitlements, and production JussPay delivery remain unverified."
       },
