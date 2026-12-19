@@ -59,7 +59,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
-      !/Creator software[^<]*Limited access[^<]*production runtime verified/i.test(product) || !/current main SHA[^<]*service is online[^<]*CNAME target has propagated[^<]*certificate is valid[^<]*browser proof passed 4\/4[^<]*sign-in and paid entitlements remain unverified/i.test(product) ||
+      !/Creator software[^<]*Limited access[^<]*production runtime verified/i.test(product) || !/current main SHA[^<]*sleeping at rest[^<]*public domain DNS target has propagated[^<]*certificate is valid[^<]*Playwright matched the deployed runtime SHA and passed 4\/4 checks[^<]*Private workspace sign-in and paid entitlements remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
       !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
   if (typeof sites !== 'string') blocked();
