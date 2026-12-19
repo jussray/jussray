@@ -18,7 +18,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
-  assert.equal(byName('StoryEngine').label, 'Production service sleeping · access limited');
+  assert.equal(byName('StoryEngine').label, 'Public runtime verified · access limited');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
@@ -48,9 +48,9 @@ test('FCR directory projects the founder-declared label without changing its rel
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
-  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-sleeping');
-  assert.match(storyCard, /production service sleeping/i);
-  assert.match(storyCard, /historical result does not prove current availability/i);
+  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
+  assert.match(storyCard, /December 19 public runtime check matched release [0-9a-f]{40}/i);
+  assert.match(storyCard, /Production-domain browser proof passed for that release/i);
   assert.match(storyCard, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
@@ -100,8 +100,8 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
-  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-sleeping');
-  assert.match(byName('StoryEngine').evidence.basis,/exact-main production-domain Playwright passed 4\/4 checks/i);
+  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-observed');
+  assert.match(byName('StoryEngine').evidence.basis,/exact-main production-domain Playwright passed in https:\/\/github\.com\/jussray\/StoryEngine\/actions\/runs\/50480947605/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
