@@ -29,7 +29,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('SleepWealth Agent').label, 'Private build · runtime unverified');
   assert.equal(byName('Solwealth').label, 'Private build · runtime unverified');
   assert.equal(byName('Alexa Commerce Engine').label, 'Private build · runtime unverified');
-  assert.equal(byName('Ayure').label, 'Private build');
+  assert.equal(byName('Ayure').label, 'In development · runtime unverified');
   assert.equal(byName('Mood Board').label, 'Opening soon · repository/runtime evidence not linked');
   assert.equal(byName('Visual Makeover').label, 'Opening soon · repository/runtime evidence not linked');
 });
@@ -96,7 +96,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-verified');
-  assert.match(byName('StoryEngine').evidence.basis,/production Playwright passed 4\/4 checks/i);
+  assert.match(byName('StoryEngine').evidence.basis,/exact-main production-domain Playwright passed 4\/4 checks/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
