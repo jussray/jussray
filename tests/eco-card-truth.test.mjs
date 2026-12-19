@@ -85,7 +85,16 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
   assert.equal(byName('JussPay').evidence.status,'config-aligned-checkout-gated');
-  assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);\n  assert.match(byName('JussPay').evidence.basis,/INTRODUCTORY_OFFERS_ENABLED=false/);\n  assert.match(byName('JussPay').evidence.basis,/PROMPTOS_SITE_BILLING_ENABLED=false/);\n  assert.match(byName('JussPay').evidence.basis,/All 10 existing secret bindings were preserved/);\n  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* remains behind current JussPay main/);\n  assert.match(byName('PromptOS').evidence.basis,/PROMPTOS_JUSSPAY service binding/);\n  assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);\n  assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);\n  assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);\n  assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
+  assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
+  assert.match(byName('JussPay').evidence.basis,/INTRODUCTORY_OFFERS_ENABLED=false/);
+  assert.match(byName('JussPay').evidence.basis,/PROMPTOS_SITE_BILLING_ENABLED=false/);
+  assert.match(byName('JussPay').evidence.basis,/All 10 existing secret bindings were preserved/);
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* remains behind current JussPay main/);
+  assert.match(byName('PromptOS').evidence.basis,/PROMPTOS_JUSSPAY service binding/);
+  assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
+  assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
+  assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
+  assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-verified');
   assert.match(byName('StoryEngine').evidence.basis,/production Playwright passed 4\/4 checks/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
