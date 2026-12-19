@@ -83,7 +83,7 @@ test('Mood Board and Visual Makeover have distinct public cards without unverifi
   for (const [name,slug] of [['Mood Board','moodboard'],['Visual Makeover','visual-makeover']]) {
     const matches=entries.filter(item=>item.name===name);
     assert.equal(matches.length,1,name);
-    assert.equal(matches[0].label,'Opening soon · repository/runtime evidence not linked');
+    assert.equal(matches[0].label,'Opening soon');
     assert.equal(ecosystemDestination(matches[0]).url,'/portfolio.html#map-title');
     assert.equal(matches[0].link,undefined);
     assert.equal(matches[0].repo,undefined);
