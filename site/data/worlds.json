@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T09:53:53.778Z",
+  "generatedAt": "2026-12-19T10:27:25.495Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -161,7 +161,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "progress",
-      "label": "Production deployed · runtime behind source",
+      "label": "Production deployed · source matches main",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -172,9 +172,9 @@
       },
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
-        "status": "production-runtime-drift",
+        "status": "production-main-match",
         "verifiedAt": "2026-12-19",
-        "basis": "Production remains on the previously observed Railway runtime and is not yet updated. Existing repair PR #236 candidate fe9d770a2ac12a3191a2eceadfb3fa80b2513e09 has passing exact-head L99 CI, CodeQL, Cloudflare front-door homepage-parity proof, and Guardrails Playwright; PR Continuity has a fresh run in progress. No independent human approval or merge is recorded, so production parity is not claimed. Source baseline main SHA: 9389fbf1b5636a124ef433a41e8631a7f9141171; previously observed Railway runtime SHA: c431ab96c175e52501b1ab184b281e6b9cdee671."
+        "basis": "Railway production is Online with 1/1 replica, zero current warnings/criticals, and zero recent failures. Latest SUCCESS deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 runs exact GitHub main 9389fbf1b5636a124ef433a41e8631a7f9141171. The custom domain is ownership-verified and its TLS certificate is valid. Cloudflare has the expected proxied CNAME to Railway; Railway's DNS readback returns an empty currentValue for that proxied record, and this session did not independently verify the public HTTP response. This proves runtime SHA parity, not visitor-path parity or release approval."
       },
       "display": {
         "group": "Stories & play"
