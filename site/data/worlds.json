@@ -761,7 +761,7 @@
       "evidence": {
         "status": "config-drift-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Payment backend is deployed; production runtime and configuration require reconciliation before approved customer checkout. No customer charges, payouts or paid entitlements are claimed."
+        "basis": "Versioned JussPay source config sets PAYMENTS_ENABLED=false, APPROVED_PLANS={} and both introductory-offer flags false. Production provider configuration has not been read back against this source revision and remains subject to reconciliation. Founder policy does not authorize a $1 first-month trial. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
