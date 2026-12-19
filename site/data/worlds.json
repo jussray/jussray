@@ -341,7 +341,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current SolContinuity main verification passed on 64664be60a4d9ca8f47c7d029991dfe3de76f3e3. The JussPay commerce observer remains a source-only classifier over synthetic fixtures: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime, or production service path is verified. The README's $1 first-month copy conflicts with the founder no-$1-trial policy. No paid access or commerce outcome is claimed."
+        "basis": "Current SolContinuity main verification passed on 64664be60a4d9ca8f47c7d029991dfe3de76f3e3. The JussPay commerce observer remains a source-only classifier over synthetic fixtures: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime, or production service path is verified. The README's $1 first-month copy conflicts with the founder no-$1-trial policy. No paid access or commerce outcome is claimed. The public README still describes a $1 first month, conflicting with the founder no-$1 policy; the production SolContinuity public-site Worker has no JussPay service binding."
       },
       "carriers": [
         {

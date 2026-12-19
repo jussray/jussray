@@ -230,6 +230,8 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(byName('PromptOS').evidence.basis,/promptos-public-front-door exists but has no bindings/i);
   assert.match(byName('PromptOS').evidence.basis,/no production JussPay provider binding is present/i);
   assert.match(byName('SolContinuity').evidence.basis,/JussPay commerce observer remains a source-only classifier over synthetic fixtures/i);
+  assert.match(byName('SolContinuity').evidence.basis,/public README still describes a \$1 first month/i);
+  assert.match(byName('SolContinuity').evidence.basis,/no JussPay service binding/i);
   assert.equal(byName('Think Tank').evidence.status,'sleeping-gated');
   assert.match(byName('Think Tank').evidence.basis,/CLOUDFLARE_API_TOKEN was empty in the job environment/i);
   assert.match(byName('Think Tank').evidence.basis,/HTTP 401 for \/app\/contracts\/runtime-contracts\.js/i);
