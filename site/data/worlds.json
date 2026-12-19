@@ -122,9 +122,9 @@
         "hello": "hello@jussbeautifulhair.com"
       },
       "evidence": {
-        "status": "checkout-gated",
+        "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare storefront is deployed and has a production JussPay service path through the private payment controller. Storefront live and sandbox checkout switches are off. The separate JBH lane selects live Stripe mode and its order switch is on, but required founder-approval credentials are not bound and JBH live-charge approval is false. The approved plan catalog is empty, so source-level authorization remains fail-closed. No customer order, successful charge, payout, or fulfillment is proven."
+        "basis": "Current JBH main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a passed code and security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and front-door deployment was skipped. Cloudflare storefront version 928 is deployed at 100% and has a production JussPay service binding. Storefront live and sandbox checkout switches are off. JussPay core payment switches are off and the core approved plan catalog is empty. The separate JBH lane selects live Stripe mode and its order switch is on, but required founder-approval credentials are not bound, so source-level live authorization fails closed. No live checkout, charge, payout, customer order or fulfillment is proven."
       },
       "display": {
         "group": "People & belonging"
