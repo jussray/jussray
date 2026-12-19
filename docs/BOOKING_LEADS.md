@@ -6,7 +6,7 @@ FIX: form -> POST /api/leads -> D1 `leads` queue, status `pending_review`, `outr
 
 RATE LIMIT: `LEAD_RATE_LIMITER` is configured for 10 requests per 60 seconds per hashed edge address. The raw address is not written into the lead row. Cloudflare's Worker Rate Limiting API is approximate and scoped per Cloudflare location by default; it is an abuse-reduction layer, not a strict global quota. The example namespace ID was checked against the account's 78 existing Worker script settings, none of which exposed a rate-limit binding at the time of this change.
 
-PROOF+GUARD: `node --test tests/lead-capture.test.mjs` covers adult/privacy acknowledgement, honeypot, exact-origin rejection, missing binding/IP/database fail-closed behavior, 429 rate limiting, draft-only queue, and no raw IP persistence. Live proof still requires a dedicated D1, a deployed Worker with the configured rate-limit binding, a real 202, and a private queue-row readback. No live lead intake is claimed.
+PROOF+GUARD: `node --test tests/lead-capture.test.mjs` covers adult/privacy acknowledgement, valid email and numeric phone contacts, rejection of short numeric strings, honeypot, exact-origin rejection, missing binding/IP/database fail-closed behavior, 429 rate limiting, draft-only queue, and no raw IP persistence. Live proof still requires a dedicated D1, a deployed Worker with the configured rate-limit binding, a real 202, and a private queue-row readback. No live lead intake is claimed.
 
 ## Founder taps to go live
 1. Review and approve the privacy notice and retention wording.
