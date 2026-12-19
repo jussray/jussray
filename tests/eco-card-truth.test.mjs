@@ -12,26 +12,26 @@ const byName = n => worlds.find(w => w.name === n);
 const products = read('site/products.html');
 
 test('all public eco labels match verified app state, never ahead of proof', () => {
-  assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
+  assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated · config drift');
   assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
   assert.equal(byName("Se'kret Bip").label, 'Opening soon');
-  assert.equal(byName('Chief AI').label, 'Worker deployed · production Playwright skipped');
+  assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Building · access gate blocked');
   assert.equal(byName('StoryEngine').label, 'Production runtime verified · limited access');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
-  assert.equal(byName('Bip Jr').label, 'Private build');
+  assert.equal(byName('Bip Jr').label, 'Private build · source present, runtime unverified');
   assert.equal(byName('PromptOS').label, 'Building · paid access gated');
   assert.equal(byName('SolContinuity').label, 'Building · JussPay adapter source-only');
-  assert.equal(byName('Untold Stories').label, 'Private build');
-  assert.equal(byName('SWEATS').label, 'Private build');
-  assert.equal(byName('SleepWealth Agent').label, 'Building');
-  assert.equal(byName('Solwealth').label, 'Building');
-  assert.equal(byName('Alexa Commerce Engine').label, 'Private build');
+  assert.equal(byName('Untold Stories').label, 'Private build · source present, runtime unverified');
+  assert.equal(byName('SWEATS').label, 'Private build · source present, runtime unverified');
+  assert.equal(byName('SleepWealth Agent').label, 'Private build · source present, runtime unverified');
+  assert.equal(byName('Solwealth').label, 'Private build · source present, runtime unverified');
+  assert.equal(byName('Alexa Commerce Engine').label, 'Private build · source present, runtime unverified');
   assert.equal(byName('Ayure').label, 'Private build');
-  assert.equal(byName('Mood Board').label, 'Opening soon');
-  assert.equal(byName('Visual Makeover').label, 'Opening soon');
+  assert.equal(byName('Mood Board').label, 'Opening soon · repository/runtime evidence not linked');
+  assert.equal(byName('Visual Makeover').label, 'Opening soon · repository/runtime evidence not linked');
 });
 
 test('FCR directory projects the founder-declared label without changing its release status', () => {
