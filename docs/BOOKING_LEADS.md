@@ -1,27 +1,19 @@
 # Booking + leads + contact (Juss & Co)
 
-REALITY: /services.html lists Quick Audit $49 / Fix Sprint $149 / Build Sprint $399
-(mailto inquiry). /contact.html now carries the lead form + business contact doors.
-FIX: form -> POST /api/leads -> D1 `leads` queue, status `pending_review`,
-`outreach_mode='draft_only'` with a stored draft. Nothing auto-sends, nothing is
-booked or charged by the form; scope is confirmed in writing, then payment (where
-applicable) goes through JussPay under its standing fail-closed rules.
-PROOF+GUARD: `node --test tests/lead-capture.test.mjs` (validation, 18+ attestation,
-honeypot, 503 fail-closed, draft-only queue, no personal handles, no invented
-WhatsApp number). Live proof requires the D1 + Worker deploy below, then a real
-202 + queue row readback; until then the form honestly falls back to email.
+REALITY: /services.html lists Quick Audit $49 / Fix Sprint $149 / Build Sprint $399. /contact.html carries the reviewed inquiry form and business contact doors. /privacy.html describes the data collected and how it is used.
+
+FIX: form -> POST /api/leads -> D1 `leads` queue, status `pending_review`, `outreach_mode='draft_only'`. Nothing auto-sends, books, or charges. The server requires adult/guardian attestation and explicit privacy acknowledgement. It also requires a Cloudflare Rate Limiting binding; missing binding, missing edge address, rate-limiter error, or missing D1 all fail closed.
+
+RATE LIMIT: `LEAD_RATE_LIMITER` is configured for 10 requests per 60 seconds per hashed edge address. The raw address is not written into the lead row. Cloudflare's Worker Rate Limiting API is approximate and scoped per Cloudflare location by default; it is an abuse-reduction layer, not a strict global quota. The example namespace ID was checked against the account's 78 existing Worker script settings, none of which exposed a rate-limit binding at the time of this change.
+
+PROOF+GUARD: `node --test tests/lead-capture.test.mjs` covers adult/privacy acknowledgement, honeypot, exact-origin rejection, missing binding/IP/database fail-closed behavior, 429 rate limiting, draft-only queue, and no raw IP persistence. Live proof still requires a dedicated D1, a deployed Worker with the configured rate-limit binding, a real 202, and a private queue-row readback. No live lead intake is claimed.
 
 ## Founder taps to go live
-1. Confirm the business WhatsApp number -> set `WHATSAPP_NUMBER`
-   (site/assets/lead-capture.mjs) + `CONTACT_CONFIG.whatsappNumber`
-   (workers/lead-receiver.mjs) and add the wa.me door to contact.html.
-2. Provision D1 `jussco-leads`, apply workers/lead-schema.sql, copy
-   wrangler.leads.example.jsonc with the real database_id, deploy the Worker.
+1. Review and approve the privacy notice and retention wording.
+2. Provision the dedicated D1 `jussco-leads`, apply `workers/lead-schema.sql`, and copy `wrangler.leads.example.jsonc` with the real database ID.
+3. Deploy the Worker with the configured `LEAD_RATE_LIMITER` binding, then prove a real 202 and private row readback before enabling public intake.
+4. Confirm the business WhatsApp number before adding a WhatsApp door; the current placeholder stays null.
 
-## Outreach queue (agent drafts, Ray taps)
-Review: `SELECT id,created_at,name,contact,intent,message,outreach_draft FROM leads
-WHERE status='pending_review' ORDER BY created_at;`
-Approve/edit the draft, send it herself or approve the exact text, then set
-`status='contacted'`. Anti-grooming absolute: no private 1:1 outreach to anyone
-under 18 or appearing so; the form requires an adult/guardian attestation and
-under-18 inquiries route to a parent/guardian or a public channel only.
+## Outreach queue (agent drafts, founder approves)
+Review: `SELECT id,created_at,name,contact,intent,message,outreach_draft FROM leads WHERE status='pending_review' ORDER BY created_at;`
+Review/edit the draft and approve the exact outreach before sending. Keep private one-to-one outreach away from anyone under 18; a parent/guardian should handle family-related inquiries.
