@@ -234,6 +234,18 @@ test('wrong head, wrong actor, app attribution and disabled auto-merge fail clos
   assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at,{viaApp:'claude'})],expectedHead:H,autoMergeEnabled:true}).ok,false);
   assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at)],expectedHead:H,autoMergeEnabled:false}).ok,false);
 });
+test('current GitHub auto-merge enabled_by is founder authorization even when timeline omits enable event',()=>{
+  const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:{signals:[]}});
+  assert.equal(r.ok,true);
+  assert.equal(r.founderReview,'founder-auto-merge');
+});
+test('auto-merge enabled by another actor or disabled does not count as founder authorization',()=>{
+  const other={...pr(),auto_merge:{enabled_by:{login:'automation[bot]'}}};
+  const disabled={...pr(),auto_merge:null};
+  assert.equal(reviewDecision({pull:other,reviews:[],expectedHead:H,founder:{signals:[]}}).ok,false);
+  assert.equal(reviewDecision({pull:disabled,reviews:[],expectedHead:H,founder:{signals:[]}}).ok,false);
+});
+
 test('requested changes from another reviewer still block a founder review',()=>{
   const r=reviewDecision({pull:pr(),reviews:[{...approval('two'),state:'CHANGES_REQUESTED'}],expectedHead:H,founder:founder([sig('auto_merge_enabled','2026-11-09T12:05:00Z')])});
   assert.equal(r.ok,false);
