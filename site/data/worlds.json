@@ -16,7 +16,7 @@
       "evidence": {
         "status": "guardian-policy-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare sekret-backend is deployed at 100% with source annotation matching current main 92a995936ee88c00cac0051bb355265749d9d3e8. Read-only production Supabase inspection confirms the verified-guardian helper is absent and the parent-read policy does not require verified guardian status; it checks only an active parent relationship. Migration history is behind the required safety fix, and the older migration cannot be replayed safely because it changes authenticated table privileges. A forward-only helper-plus-policy migration and production runtime proof are still required. No production migration was applied; no JussPay paid-entitlement delivery is verified."
+        "basis": "Se’kret Bip main 58f55b1c718c93ec58eb379f710ba84d259a2b27 is deployed to Cloudflare Pages and sekret-backend at 100%. Production Smoke, Product Design Playwright, Mobile Store Readiness, Supabase Migration Version Integrity, PR Preview and core code/security checks passed. Exact-main Cloudflare Worker/Pages branch-authority and Zone Access checks fail because the Pages-read token is not configured and FCR proof-relay Access service credentials are missing; the test-ledger publisher fails closed for the same missing Access client credentials. The new canonical guardian-policy migration 20261219040600 is present in source but is not in the applied Supabase migration list; guardian policy verification remains blocked and no production migration was applied. Supabase project is ACTIVE_HEALTHY. No JussPay paid-entitlement delivery is verified."
       },
       "display": {
         "group": "People & belonging"
@@ -90,7 +90,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare chief-ai Worker is deployed at 100% and bound to Founder Control Room. Current main 6468679dd322a6547ecd0028b87b097092188252 passed Deploy to Cloudflare Workers, Security Gates Playwright, Required Quality Checks, Control Room Test Ledger, and Chief AI Control Room Contracts; ProofMode Production Playwright was skipped on push and requires a founder-authorized manual dispatch with the exact SHA and authority receipt. Runtime source SHA is not exposed. The live Worker has no JussPay service binding. Paid access remains governed through FCR, whose production entitlement bridge bindings are missing."
+        "basis": "Chief AI main e069fa25a1324f4e1d065c123512eabe5f44f2c2 is deployed to Cloudflare. Security Gates Playwright, Required Quality Checks, Control Room Test Ledger and Chief AI Control Room Contracts passed. Production ProofMode Playwright was skipped on push and still needs an authorized exact-SHA run. The Worker has no JUSSPAY service binding; paid access remains gated."
       },
       "display": {
         "group": "Ideas & systems"
@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-19",
-        "basis": "Current JBH main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a passed code and security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and front-door deployment was skipped. Cloudflare storefront is deployed and has a production JussPay service path through the private payment controller. Storefront runtime reports JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false; its commerce provider is JussPay. JussPay core payment switches are off and the approved core plan catalog is empty. The JussPay Worker reports JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false and the required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. The JBH order-lane flag being enabled is not proof of a customer order, vendor purchase, charge, payout, or fulfillment; source-level live authorization fails closed."
+        "basis": "Current JBH main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a passed code and security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and front-door deployment was skipped. Cloudflare storefront is deployed with a production JUSSPAY service path through the private payment controller. Storefront runtime reports JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false. The JBH Stripe catalog has 16 active products and 45 active prices; its subscription list returned zero. The live browser proof is blocked by a Cloudflare 403 challenge. No customer checkout, order, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "People & belonging"
@@ -286,7 +286,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current PromptOS main 6fc2e514e9b5f16ceaefe214903fd42dfeb9f41e passed its 10 current workflows. Source defines a JussPay integration for sandbox and Apple-candidate environments, but the production public-front-door Worker promptos-public-front-door exists but has no bindings; no production JussPay provider binding is present. Production paid-entitlement delivery is unverified. README and sandbox billing code still encode a $1 first invoice, conflicting with the founder no-$1-trial policy. No approved plans exist; paid access remains gated."
+        "basis": "Current PromptOS main 6fc2e514e9b5f16ceaefe214903fd42dfeb9f41e passed its 10 current workflows. The public promptos-public-front-door Worker has no bindings and no production JUSSPAY service. The separate promptos-apple-front-door-sandbox binds to the JussPay Apple candidate Worker only; this is not production checkout. Source and README still encode a $1 first invoice, conflicting with the founder no-$1-trial policy. No approved plans exist; paid access remains gated."
       },
       "carriers": [
         {
@@ -341,7 +341,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current SolContinuity main verification passed on 64664be60a4d9ca8f47c7d029991dfe3de76f3e3. The JussPay commerce observer remains a source-only classifier over synthetic fixtures: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime, or production service path is verified. The README's $1 first-month copy conflicts with the founder no-$1-trial policy. No paid access or commerce outcome is claimed. The public README still describes a $1 first month, conflicting with the founder no-$1 policy; the production SolContinuity public-site Worker has no JussPay service binding."
+        "basis": "Current SolContinuity main 780d489e373b68b37733e31cc6e5161d023ef923 passed current-main CI 7/7. The production sol-jussco-site Worker deployment is stale (last observed Dec 1) and has no JUSSPAY service binding. The JussPay commerce observer remains a source-only classifier over synthetic fixtures: no live authenticated adapter, receipt endpoint, durable entitlement persistence or production service path is verified. The README still describes a $1 first month, conflicting with the founder no-$1-trial policy. No paid access or commerce outcome is claimed."
       },
       "carriers": [
         {
@@ -608,7 +608,7 @@
       "evidence": {
         "status": "sleeping-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current Think Tank main 33e4289bb9448bb897b3fe149128aacedba958a7 passed CodeQL and Playwright, but the Access Boundary workflow failed because FIRECRAWL_RESEARCH_BUDGET is missing. The Cloudflare public front door has TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false, with no budget binding; its JUSSPAY service binding points to jusspay, but the approved plan catalog is empty. The Railway production service is deployed but currently sleeping. No public runtime availability or paid entitlement is claimed. The production front-door Worker think-tank-public-front-door has a JUSSPAY service binding, but TT_FIRECRAWL_ENABLED=false, TT_EXA_ENABLED=false and FIRECRAWL_RESEARCH_BUDGET is not bound. Deploy-worker run 50332129186 failed because CLOUDFLARE_API_TOKEN was empty in the job environment; verify-live run 50332808680 returned HTTP 401 for /app/contracts/runtime-contracts.js."
+        "basis": "Current Think Tank main 33e4289bb9448bb897b3fe149128aacedba958a7 passed CodeQL and Playwright, but the Access Boundary workflow failed because the FIRECRAWL_RESEARCH_BUDGET Durable Object binding is missing. Cloudflare think-tank-public-front-door has a production JUSSPAY service binding to jusspay, while TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false; the approved plan catalog is empty. Railway production is deployed but currently sleeping. No public runtime availability or paid entitlement is claimed."
       },
       "carriers": [
         {
@@ -765,7 +765,7 @@
       "evidence": {
         "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-19",
-        "basis": "Current JussPay main 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f (PR #106 merged) passes Verify JussPay. Cloudflare production Worker version e69378b7-605b-4ebb-a7fe-b891a1d6d942 serves 100% traffic with RELEASE_SHA 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f exactly matching current main. Core Stripe acceptance, introductory offers and PromptOS site billing are off (PAYMENTS_ENABLED=false, STRIPE_LIVE=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false); APPROVED_PLANS is empty. The separate JBH lane has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false and required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. No live checkout, charge, payout, fulfillment or paid entitlement is proven; source-level live authorization fails closed. Code deployment does not mean checkout is open."
+        "basis": "Current JussPay main 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f (PR #106 merged) passes Verify JussPay. Cloudflare production Worker version e69378b7-605b-4ebb-a7fe-b891a1d6d942 serves 100% traffic with RELEASE_SHA 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f exactly matching current main. Core Stripe acceptance, payments, introductory offers and PromptOS production billing are off; APPROVED_PLANS is empty. The JussPay Stripe software catalog has five inactive products, no prices and no subscriptions. The separate JBH Stripe account has 16 active products and 45 active prices; its subscription list returned zero. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. PromptOS Apple sandbox front door binds only to the JussPay candidate Worker; the public PromptOS front door has no binding. FCR, Se’kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding. JBH_LIVE_CHARGES_APPROVED=false and required founder approval/emergency bindings are absent. No live checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
