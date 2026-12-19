@@ -62,7 +62,7 @@ test('newer portfolio identity map and founder declared homepage agree on storef
   assert.ok(card.includes('Storefront deployed · JussPay gated'));
 });
 
-test('StoryEngine public status reflects the current runtime/source drift',()=>{
+test('StoryEngine public status reflects source parity without overstating availability',()=>{
   const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
   const portfolio=JSON.parse(read('site/data/portfolio.json')).projects;
   const world=worlds.find(w=>w.name==='StoryEngine');
@@ -72,12 +72,13 @@ test('StoryEngine public status reflects the current runtime/source drift',()=>{
   assert.equal(project.publicLabel,world.label);
   assert.equal(world.evidence.status,'production-main-match');
   assert.match(world.evidence.basis,/9389fbf1b5636a124ef433a41e8631a7f9141171/);
-  assert.match(world.evidence.basis,/latest SUCCESS deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 runs exact GitHub main 9389fbf1b5636a124ef433a41e8631a7f9141171/);
+  assert.match(world.evidence.basis,/latest deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 is SLEEPING/);
+  assert.match(world.evidence.basis,/public HTTP request from this session could not be completed/);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="storyengine"');
   assert.ok(start>0);
   const card=html.slice(start,html.indexOf('</article>',start));
-  assert.ok(card.includes('Production deployed · runtime behind source'));
+  assert.ok(card.includes('Production deployed · source matches main'));
 });
 
 test('public source observations do not overwrite founder status or runtime claims',()=>{
