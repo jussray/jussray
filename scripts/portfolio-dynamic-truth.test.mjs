@@ -233,12 +233,12 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.equal(jpay.evidence.status,'checkout-gated-live-approval-missing');
   assert.match(jpay.evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
   assert.match(jpay.evidence.basis,/JBH_ORDERS_ENABLED is true/i);
-  assert.match(jpay.evidence.basis,/JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE are absent/i);
+  assert.match(jpay.evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
   assert.match(jpay.evidence.basis,/source-level live authorization fails closed/i);
   assert.match(jpay.evidence.basis,/RELEASE_SHA .* is two commits behind current main/i);
   assert.match(jpay.evidence.basis,/APPROVED_PLANS is empty/i);
   assert.match(jpay.evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
-  assert.match(jpay.evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE are absent/i);
+  assert.match(jpay.evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE are absent/i);
   assert.equal(byName('PromptOS').evidence.status,'checkout-gated');
   assert.match(byName('PromptOS').evidence.basis,/no production provider Worker is deployed/i);
