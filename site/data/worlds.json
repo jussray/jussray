@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a has passing code/security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and the approved front-door deploy was skipped. The storefront Worker is deployed; its JussPay live and sandbox switches and legacy checkout remain off. The JussPay approved plan catalog is empty and JBH live-charge approval is false. No checkout or paid order is proven."
+        "basis": "Current main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a has passing code/security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and the approved front-door deploy was skipped. The storefront Worker is deployed; its JussPay live and sandbox switches and legacy checkout remain off. The JussPay approved plan catalog is empty and JBH live-charge approval is false. No checkout or paid order is proven. Exact storefront readback: JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, ENABLE_LEGACY_STRIPE_CHECKOUT=false."
       },
       "display": {
         "group": "People & belonging"
@@ -737,7 +737,7 @@
       "evidence": {
         "status": "config-drift-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 50f6edb031238a991a84e9779c342511f321e0fc passed Verify JussPay. The production Worker release marker does not match current main. Production payment and introductory-offer settings differ from reviewed source configuration; the approved plan catalog is empty and JBH live-charge approval remains false. No customer checkout, charge, payout, fulfillment or paid entitlement is proven. JussPay README and payment-safety documentation still describe a $1 first month, conflicting with the founder's no-$1-trial policy."
+        "basis": "Current main 50f6edb031238a991a84e9779c342511f321e0fc passed Verify JussPay. The production Worker release marker does not match current main. Production payment and introductory-offer settings differ from reviewed source configuration; the approved plan catalog is empty and JBH live-charge approval remains false. No customer checkout, charge, payout, fulfillment or paid entitlement is proven. JussPay README and payment-safety documentation still describe a $1 first month, conflicting with the founder's no-$1-trial policy. Production configuration readback (2026-12-19T11:09:52Z): STRIPE_LIVE=true, PAYMENTS_ENABLED=true, INTRODUCTORY_OFFERS_ENABLED=true, LIVE_INTRODUCTORY_OFFERS_ENABLED=true, PROMPTOS_SITE_BILLING_ENABLED=true, APPROVED_PLANS={}, JBH_LIVE_CHARGES_APPROVED=false."
       },
       "display": {
         "group": "Ideas & systems",

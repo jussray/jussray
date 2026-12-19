@@ -11,7 +11,9 @@ test('all approved public projects appear once, with JussPay then the strongest 
   assert.equal(out.length,projects.length+featuredWorldOverlays.length);
   assert.equal(new Set(out.map(x=>x.name)).size,out.length);
   assert.deepEqual(out.slice(0,5).map(x=>x.name),
-    ['JussPay','Sync Party','Truth Weaver Counsel','Truth Compass','Exact Match Engine']);
+    ['JussPay','Sync Party','Truth Compass','Exact Match Engine','Founder Control Room']);
+  assert.ok(out.findIndex(x=>x.name==='Truth Weaver Counsel') > out.findIndex(x=>x.name==='Exact Match Engine'),
+    'paid-report gating keeps Truth Weaver below fully published projects');
   for(const name of ['Truth Compass','Exact Match Engine','Living Truth','Proof Core']) {
     const entry = out.find(x=>x.name===name);
     assert.equal(entry?.link?.url, '/portfolio.html#map-title', name);
@@ -139,7 +141,7 @@ test('Chief welcome opens directly without upgrading readiness or trusting other
   const chief='https://chief.jussco.company/';
   assert.deepEqual(ecosystemDestination(entry),{url:chief,text:'Visit public site'});
   assert.equal(entry.st,'progress');
-  assert.equal(entry.label,'In progress');
+  assert.equal(entry.label,'Worker deployed · production Playwright skipped');
   for(const [name,url] of [['Chief AI','https://chief.foundercontrolroom.org/'],['Chief AI','https://github.com/jussray/chief-ai-machine'],['Chief AI',chief+'?override=1'],['Chief AI','http://chief.jussco.company/'],['Chief AI',chief+'private'],['Founder Control Room',chief]]) {
     assert.equal(ecosystemDestination({name,link:{url}}).url,'/portfolio.html#map-title');
   }
