@@ -61,7 +61,7 @@ for (const agent of ['Googlebot', 'Bingbot']) {
 for (const agent of ['OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bytespider', 'Meta-ExternalAgent', 'meta-externalfetcher', 'Amazonbot', 'Amzn-SearchBot', 'Amzn-User', 'MistralAI-Training', 'MistralAI-Index', 'MistralAI-User', 'DuckAssistBot', 'Google-Agent', 'Google-CloudVertexBot', '__usage_ai-training']) {
   say(/^\s*Disallow:\s*\//mi.test(robotsGroup(agent)), `seo: ${agent} is denied`);
 }
-say(/Content-Signal:\s*search=yes,\s*ai-input=no,\s*ai-train=no,\s*use=reference/i.test(robotsGroup('*')), 'seo: shared content signal preserves search while denying AI input and training');
+say(/Content-Signal:\s*search=yes,\s*ai-input=no,\s*ai-train=no,\s*use=reference/i.test(robotsGroup('*')), 'seo: shared content signal permits search only and denies AI input and training');
 say(['https://www.jussco.company/','https://www.jussco.company/services.html','https://www.jussco.company/work.html','https://www.jussco.company/creative-history.html','https://www.jussco.company/games/'].every((x) => sitemap.includes(`<loc>${x}</loc>`)), 'seo: sitemap lists canonical public pages');
 const expectedOS = ['Truth Weaver', 'Truth Compass', 'Exact Match Engine', 'Living Truth', 'Proof Core'];
 
