@@ -15,8 +15,8 @@
       },
       "evidence": {
         "status": "opening-soon",
-        "verifiedAt": "2026-12-18",
-        "basis": "Cloudflare confirms the public backend and app Workers are deployed; guardian and clean-migration release proof remain unresolved, and runtime source SHA parity is not attested."
+        "verifiedAt": "2026-12-19",
+        "basis": "Cloudflare Pages/Workers are deployed, but production safety and release gates remain open. PR #1357 candidate 903c6e912cf19f54599172e25eeb67e16f3fde7b passes repository truth, PR continuity, migration integrity and deployability checks; Control Room Test Ledger timed out observing a stable exact-head terminal state (33 passed, 0 failed, 1 queued, 4 skipped), and NeuraLegion remains queued. Production Supabase safety_alerts parent-read policy still lacks verified-guardian enforcement; the referenced has_verified_guardian_link helper is absent from production."
       },
       "display": {
         "group": "People & belonging"
@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare Worker is deployed at 100%, but production settings expose no RELEASE_SHA matching current GitHub main 895c9fd3a33aa4457f62a07adb5bf30db6670637. The current PR #1382 production-authority Gate 0 still lacks its exact-base provider authority receipt."
+        "basis": "Cloudflare production Worker remains deployed, but production release authority is not proven. Existing PR #1384 candidate c29e1946ff7db6162f319aba2287e36b6125b6e8 repairs immutable event-SHA scheduling and live PR-body evidence preflight; its Repo Reality, CI, Playwright, and remaining exact-head checks are still running after the evidence headings were corrected. No independent human approval, merge, or production deployment is recorded."
       },
       "display": {
         "group": "Ideas & systems"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-drift",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare front-door Worker is deployed at 100%, but current main 9389fbf1b5636a124ef433a41e8631a7f9141171 is ahead of the Railway runtime at c431ab96c175e52501b1ab184b281e6b9cdee671 for front_door.html, storybook-entry.css, and server.js. Production domain proof also fails homepage parity on an injected Cloudflare WebMCP bridge script."
+        "basis": "Production remains on the previously observed Railway runtime and is not yet updated. Existing repair PR #236 candidate fe9d770a2ac12a3191a2eceadfb3fa80b2513e09 has passing exact-head L99 CI, CodeQL, Cloudflare front-door homepage-parity proof, and Guardrails Playwright; PR Continuity has a fresh run in progress. No independent human approval or merge is recorded, so production parity is not claimed."
       },
       "display": {
         "group": "Stories & play"
