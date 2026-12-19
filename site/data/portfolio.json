@@ -36,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "The live Cloudflare JussPay Worker is deployed. Customer checkout and app entitlements remain gated pending an approved recurring catalog, verified product delivery, and a current-source release. No customer checkout, charge, payout, fulfillment or paid entitlement is claimed.",
+      "description": "The production JussPay Worker is deployed, but live payment and introductory-offer switches are off and the approved plan catalog is empty. Its deployed source marker remains behind current main, so exact source parity is unverified. Checkout, charges, payouts, fulfillment and paid entitlements remain gated.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
@@ -99,7 +99,7 @@
       "category": "Founder software",
       "role": "Supporting system",
       "portfolioStatus": "active",
-      "publicLabel": "Building · paid access gated",
+      "publicLabel": "Building · access gate blocked",
       "featured": true,
       "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence.",
       "link": "https://www.promptos.jussco.company"
