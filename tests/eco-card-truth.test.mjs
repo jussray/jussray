@@ -18,7 +18,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
-  assert.equal(byName('StoryEngine').label, 'Runtime online · private access unverified');
+  assert.equal(byName('StoryEngine').label, 'Production deployed · service sleeping');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
@@ -49,7 +49,7 @@ test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
-  assert.match(storyCard, /Railway production readback on December 19 confirms StoryEngine is online on main release [0-9a-f]{40}/i);
+  assert.match(storyCard, /Railway production currently reports StoryEngine as sleeping, with the active deployment on main release [0-9a-f]{40}/i);
   assert.match(storyCard, /Exact-main production-domain Playwright passed for that release/i);
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
@@ -133,10 +133,10 @@ test('portfolio cards disclose current runtime and JussPay integration boundarie
   const bySlug = slug => projects.find(project => project.slug === slug);
   assert.match(bySlug('founder-control-room').description, /Current release provenance remains unverified; JussPay entitlement delivery is not verified/);
   assert.match(bySlug('chief-ai-machine').description, /no JussPay binding/);
-  assert.match(bySlug('storyengine').description, /StoryEngine is online on main release 9079ad18/);
+  assert.match(bySlug('storyengine').description, /StoryEngine as sleeping, with the active deployment on main release 9079ad18/);
   assert.match(bySlug('storyengine').description, /production JussPay delivery remain unverified/i);
   assert.match(bySlug('sekret-bip').description, /Production onboarding and guardian verification remain blocked/);
   assert.match(bySlug('juss-beautiful-hair').description, /live and sandbox checkout are disabled/);
   const story = worlds.find(world => world.name === 'StoryEngine');
-  assert.match(story.evidence.basis, /Railway production readback .* is SUCCESS and ONLINE/);
+  assert.match(story.evidence.basis, /Railway production environment readback .* state SLEEPING/);
 });
