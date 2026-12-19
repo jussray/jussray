@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T11:23:22.167Z",
+  "generatedAt": "2026-12-19T18:10:00.000Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -79,7 +79,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Production deployed · release proof pending",
       "featured": true,
-      "description": "A governed founder operating environment for intent, authority, execution, evidence, continuity and next gates.",
+      "description": "A governed founder operating environment for intent, authority, execution, evidence, continuity and next gates. Current-main production release provenance is blocked; JussPay entitlement delivery is not verified.",
       "link": "https://foundercontrolroom.org"
     },
     {
@@ -90,7 +90,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Worker deployed · production ProofMode Playwright skipped",
       "featured": true,
-      "description": "Provider-neutral company intelligence and structured executive reasoning inside the founder software world.",
+      "description": "Provider-neutral company intelligence and structured executive reasoning inside the founder software world. The deployed Worker has no JussPay binding, so paid access remains gated.",
       "link": "https://chief.jussco.company/"
     },
     {
@@ -210,7 +210,7 @@
       "publicLabel": "Public runtime verified · access limited",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
-      "description": "The public StoryEngine site matched its production release on December 19, 2026. Private workspace sign-in and paid entitlements remain unverified."
+      "description": "Public release identity matched by a December 19 production-domain browser proof; the Railway production service currently reports SLEEPING, so current availability and private workspace sign-in remain unverified. JussPay catalog observation is read-only; paid entitlement delivery is not verified."
     },
     {
       "slug": "sekret-bip",
@@ -220,7 +220,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Safety gate blocked · guardian verification",
       "featured": true,
-      "description": "A private emotional-growth and self-expression world designed around teen trust and relationship-aware family boundaries.",
+      "description": "A private emotional-growth and self-expression world designed around teen trust and relationship-aware family boundaries. Production onboarding and guardian verification remain blocked; JussPay paid-entitlement delivery is not verified.",
       "link": "https://sekretbip.net"
     },
     {
@@ -245,7 +245,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Storefront deployed · JussPay gated",
       "featured": true,
-      "description": "A real hair-commerce brand with its own catalog, storefront, customer economics and fulfillment truth.",
+      "description": "A real hair-commerce brand with its own catalog, storefront, customer economics and fulfillment truth. A JussPay service binding is present, but live and sandbox checkout are disabled; no order, charge or fulfillment is proven.",
       "link": "https://jussbeautifulhair.com"
     },
     {
