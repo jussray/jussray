@@ -22,7 +22,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build · source present, runtime unverified');
-  assert.equal(byName('PromptOS').label, 'Building · paid access gated');
+  assert.equal(byName('PromptOS').label, 'Building · access gate blocked');
   assert.equal(byName('SolContinuity').label, 'Building · JussPay adapter source-only');
   assert.equal(byName('Untold Stories').label, 'Private build · source present, runtime unverified');
   assert.equal(byName('SWEATS').label, 'Private build · source present, runtime unverified');
@@ -79,18 +79,18 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     assert.ok(byName(name).evidence.status && byName(name).evidence.basis, name);
     assert.doesNotMatch(byName(name).evidence.status, /ready|live-charges|open-orders/);
   }
-  assert.match(byName('JussPay').evidence.basis,/PAYMENTS_ENABLED=false/);
-  assert.match(byName('JussPay').evidence.basis,/both introductory-offer flags false/i);
-  assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS=\{\}/);
+  assert.match(byName('JussPay').evidence.basis,/live payment, Stripe, introductory-offer and PromptOS billing switches are now off/i);
+  assert.match(byName('JussPay').evidence.basis,/approved plan catalog is empty/i);
+  assert.match(byName('JussPay').evidence.basis,/provider secret bindings remain present after the configuration update/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
   assert.equal(byName('JussPay').evidence.status,'config-aligned-checkout-gated');
   assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
-  assert.match(byName('JussPay').evidence.basis,/INTRODUCTORY_OFFERS_ENABLED=false/);
-  assert.match(byName('JussPay').evidence.basis,/PROMPTOS_SITE_BILLING_ENABLED=false/);
-  assert.match(byName('JussPay').evidence.basis,/All 10 existing secret bindings were preserved/);
+  assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/i);
+  assert.match(byName('JussPay').evidence.basis,/Founder policy does not authorize a \\$1 first-month trial/i);
+  
   assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA .* remains behind current JussPay main/);
-  assert.match(byName('PromptOS').evidence.basis,/PROMPTOS_JUSSPAY service binding/);
+  assert.match(byName('PromptOS').evidence.basis,/JussPay integration for sandbox and Apple-candidate environments/);
   assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
