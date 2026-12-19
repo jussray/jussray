@@ -79,7 +79,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Production deployed · release proof pending",
       "featured": true,
-      "description": "A governed founder operating environment for intent, authority, execution, evidence, continuity and next gates. Current-main production release provenance is blocked; JussPay entitlement delivery is not verified.",
+      "description": "Production app remains deployed. PR #1386 merged to main at 276cf06ebc0a4175152cb037a42f2577625ee22d. Exact-main CI, Repo Reality and Verification Core passed; Main Playwright, Founder Repo Cycle, Control Room Test Ledger and Main Release Provenance remain in progress. Production parity with this main release is not yet proven.",
       "link": "https://foundercontrolroom.org"
     },
     {
@@ -207,10 +207,10 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Runtime sleeping · last public proof is historical",
+      "publicLabel": "Runtime online · private access unverified",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
-      "description": "The December 19 public runtime check matched release 9079ad18c7e0df6320cbdae3c6cf37822204143c. Production-domain browser proof passed for that release. Railway currently reports SLEEPING; current availability and private workspace sign-in remain unverified. JussPay catalog observation is read-only; paid entitlements and production JussPay delivery remain unverified."
+      "description": "Railway production readback on December 19 confirms StoryEngine is online on main release 9079ad18c7e0df6320cbdae3c6cf37822204143c, with one running replica, zero recent failures and the canonical domain configured. Exact-main production-domain Playwright passed for that release. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified."
     },
     {
       "slug": "sekret-bip",
