@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "PR #841 merged into main. Current main CI, Playwright E2E and Control Room Test Ledger pass; Main Release Provenance remains failed, with 556 historical blockers inventoried (93 historical CI passes with provenance unproven, 123 historical CI failures, 340 missing historical CI records). Production remains deployed, but release promotion and founder-controlled integrations are still blocked. No paid access is claimed."
+        "basis": "PR #841 merged into main. Current main 970569b35eb536c457903338b0c3affd5cd60caa CI, Playwright E2E and Control Room Test Ledger pass; Main Release Provenance remains failed, with 556 historical blockers (93 historical CI passes with provenance unproven, 123 historical CI failures, 340 missing historical CI records). Cloudflare FCR_DISTRIBUTION_EXPECTED_SHA does not match current main, so exact production source identity is unverified. The FCR Worker exposes no JussPay service binding; paid-entitlement delivery remains unverified. Production remains deployed, but release promotion and founder-controlled integrations are not verified."
       },
       "display": {
         "group": "Ideas & systems"
@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare storefront is deployed and has a production JussPay service path through the private payment controller. Storefront live and sandbox checkout switches are off; JussPay live payment switches are off, the approved plan catalog is empty, and JBH live-charge approval is false. Checkout and live charges remain gated. No customer order, successful charge, payout, or fulfillment is proven."
+        "basis": "Current JBH main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a passed code and security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and front-door deployment was skipped. Cloudflare storefront is deployed and has a production JussPay service path through the private payment controller. Storefront live and sandbox checkout switches are off; JussPay live payment switches are off, the approved plan catalog is empty, and JBH live-charge approval is false. Checkout and live charges remain gated. No customer order, successful charge, payout, or fulfillment is proven."
       },
       "display": {
         "group": "People & belonging"
@@ -341,7 +341,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current SolContinuity main verification passed on 3caf13fa5c5e4e59490ddcdd1b6fcdd104204c31. The JussPay commerce observer remains a source-only classifier over synthetic fixtures: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime, or production service path is verified. The README's $1 first-month copy conflicts with the founder no-$1-trial policy. No paid access or commerce outcome is claimed."
+        "basis": "Current SolContinuity main verification passed on 64664be60a4d9ca8f47c7d029991dfe3de76f3e3. The JussPay commerce observer remains a source-only classifier over synthetic fixtures: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime, or production service path is verified. The README's $1 first-month copy conflicts with the founder no-$1-trial policy. No paid access or commerce outcome is claimed."
       },
       "carriers": [
         {
@@ -608,7 +608,7 @@
       "evidence": {
         "status": "sleeping-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Production service is deployed but currently sleeping. No public runtime availability or paid entitlement is claimed."
+        "basis": "Current Think Tank main 33e4289bb9448bb897b3fe149128aacedba958a7 passed CodeQL and Playwright, but the Access Boundary workflow failed because FIRECRAWL_RESEARCH_BUDGET is missing. The Cloudflare public front door has TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false, with no budget binding; its JUSSPAY service binding points to jusspay, but the approved plan catalog is empty. The Railway production service is deployed but currently sleeping. No public runtime availability or paid entitlement is claimed."
       },
       "carriers": [
         {
