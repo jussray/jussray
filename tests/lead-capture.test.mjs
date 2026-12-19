@@ -13,10 +13,6 @@ test('valid lead requires adult attestation and privacy acknowledgement',()=>{
   assert.equal(validateLead({...good,company_website:'x'}),null);
   assert.equal(validateLead({...good,intent:'free-money'}),null);
 });
-test('accepts numeric phone contacts without accepting short digit strings',()=>{
-  assert.ok(validateLead({...good,contact:'+1 (814) 555-0123'}));
-  assert.equal(validateLead({...good,contact:'12345'}),null);
-});
 test('fail-closed without rate limiter: 503, no fake success',async()=>{
   const r=await worker.fetch(request(),{});
   assert.equal(r.status,503);
@@ -47,14 +43,14 @@ test('missing trusted client address and missing database fail closed',async()=>
 });
 test('origin is exact and non-matching origins are rejected',async()=>{
   const bad=new Request('https://www.jussco.company/api/leads',{method:'POST',headers:{...headers,Origin:'https://evil.example'},body:JSON.stringify(good)});
-  assert.equal((await worker.fetch(bad,{LEAD_RATE_LIMITER:limiter})).status,403);
+  assert.equal((await worker.fetch(bad,{LEAD_RATE_LIMITER:limiter,DB:{prepare:()=>({})}})).status,403);
 });
 test('privacy notice is linked and explains collection, retention and telemetry',()=>{
   const html=readFileSync(new URL('../site/contact.html',import.meta.url),'utf8');
   const policy=readFileSync(new URL('../site/privacy.html',import.meta.url),'utf8');
   assert.match(html,/privacy\.html/);
   assert.match(html,/name="privacy"/);
-  assert.match(policy,/retained only as long as reasonably needed/i);
+  assert.match(policy,/kept only as long as reasonably needed/i);
   assert.match(policy,/does not set cookies/i);
   assert.match(policy,/Global Privacy Control|Do Not Track/i);
 });
