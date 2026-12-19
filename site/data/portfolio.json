@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T16:29:18.055Z",
+  "generatedAt": "2026-12-19T09:53:53.778Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -207,7 +207,7 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Production verified · limited access",
+      "publicLabel": "Production deployed · runtime behind source",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
       "description": "Carries creative work from idea through controlled release preparation while preserving provenance and creator authority."
