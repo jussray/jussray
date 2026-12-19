@@ -42,7 +42,7 @@ test('product cards state gated/verified truth in copy', () => {
 
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are enabled through this site/);
-  assert.match(products, /payments unverified until entitlement and checkout proof pass/);
+  assert.match(products, /production backend is deployed, but live payments remain disabled and no approved plans are published/);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   // Preview link only: the sole JussPay destination is the design preview,
   // and no card/world entry carries a checkout or charge endpoint.
