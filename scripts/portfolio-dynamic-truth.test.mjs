@@ -203,7 +203,7 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(fcr.evidence.basis,/Main Release Provenance failed after the complete historical sweep found 556 blockers: 93 historical CI passes without trusted provenance, 123 failed runs and 340 missing records/i);
   assert.match(fcr.evidence.basis,/FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44 after security PR #1387 and Fastlane PR #1388 merged/i);
   assert.match(fcr.evidence.basis,/The sweep granted no merge or deploy authority/i);
-  assert.match(fcr.evidence.basis,/Cloudflare founder-control-room still serves active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4; candidate version 102 was uploaded but is not deployed/i);
+  assert.match(fcr.evidence.basis,/Cloudflare founder-control-room still serves active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment; candidate version 102 was uploaded at 2026-12-19T20:12Z but is not deployed/i);
   const bip=byName("Se'kret Bip");
   assert.match(bip.evidence.basis,/verified-guardian helper is absent/i);
   assert.match(bip.evidence.basis,/parent-read policy does not require verified guardian status/i);
