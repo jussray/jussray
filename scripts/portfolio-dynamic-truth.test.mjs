@@ -205,6 +205,8 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(fcr.evidence.basis,/PR #841 merged into main/i);
   assert.match(fcr.evidence.basis,/93 historical CI passes with provenance unproven/i);
   assert.match(fcr.evidence.basis,/340 missing historical CI records/i);
+  assert.match(fcr.evidence.basis,/Scheduled Failure Classification run 50517459246 also failed with unsupported-subject/i);
+  assert.match(fcr.evidence.basis,/allowlist omits Main Release Provenance/i);
   assert.match(fcr.evidence.basis,/release promotion and founder-controlled integrations are not verified/i);
   const bip=byName("Se'kret Bip");
   assert.match(bip.evidence.basis,/verified-guardian helper is absent/i);

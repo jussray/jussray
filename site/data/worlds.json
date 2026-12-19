@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "PR #841 merged into main. Current main 970569b35eb536c457903338b0c3affd5cd60caa CI, Playwright E2E and Control Room Test Ledger pass; Main Release Provenance remains failed, with 556 historical blockers inventoried (93 historical CI passes with provenance unproven, 123 historical CI failures, 340 missing historical CI records). Cloudflare FCR_DISTRIBUTION_EXPECTED_SHA does not match current main, so exact production source identity is unverified. The FCR Worker exposes no JussPay service binding; paid-entitlement delivery remains unverified. Production remains deployed, but release promotion and founder-controlled integrations are not verified."
+        "basis": "PR #841 merged into main. Current main 970569b35eb536c457903338b0c3affd5cd60caa CI, Playwright E2E and Control Room Test Ledger pass; Main Release Provenance remains failed, with 556 historical blockers inventoried (93 historical CI passes with provenance unproven, 123 historical CI failures, 340 missing historical CI records). Cloudflare FCR_DISTRIBUTION_EXPECTED_SHA does not match current main, so exact production source identity is unverified. The FCR Worker exposes no JussPay service binding; paid-entitlement delivery remains unverified. Production remains deployed, but release promotion and founder-controlled integrations are not verified. Scheduled Failure Classification run 50517459246 also failed with unsupported-subject because the scheduled-workflow allowlist omits Main Release Provenance; no retry, merge, or deployment authority was granted."
       },
       "display": {
         "group": "Ideas & systems"
