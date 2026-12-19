@@ -765,7 +765,7 @@
       "evidence": {
         "status": "config-aligned-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Payment backend is deployed. Customer checkout and app entitlements remain gated while approved recurring pricing, product access and fulfillment are finalized. No customer charges, payouts or paid entitlements are claimed."
+        "basis": "Cloudflare production Worker is deployed at 100%. Live payment, Stripe, introductory-offer and PromptOS billing switches are now off; the approved plan catalog is empty and JBH live-charge approval is false. Provider secret bindings remain present after the configuration update. The deployed source marker remains two commits behind current JussPay main, so exact source parity is unverified. Founder policy does not authorize a $1 first-month trial. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
