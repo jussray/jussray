@@ -84,15 +84,15 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     assert.ok(byName(name).evidence.status && byName(name).evidence.basis, name);
     assert.doesNotMatch(byName(name).evidence.status, /ready|live-charges|open-orders/);
   }
-  assert.match(byName('JussPay').evidence.basis,/live payment, Stripe, introductory-offer and PromptOS billing switches are now off/i);
+  assert.match(byName('JussPay').evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
   assert.match(byName('JussPay').evidence.basis,/approved plan catalog is empty/i);
-  assert.match(byName('JussPay').evidence.basis,/provider secret bindings remain present after the configuration update/i);
+  assert.match(byName('JussPay').evidence.basis,/required founder-approval credentials are not bound/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/Storefront live and sandbox checkout switches are off/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JussPay live payment switches are off/i);
-  assert.equal(byName('JussPay').evidence.status,'config-aligned-checkout-gated');
+  assert.equal(byName('JussPay').evidence.status,'checkout-gated-live-approval-missing');
   assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
-  assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/i);
-  assert.match(byName('JussPay').evidence.basis,/Founder policy does not authorize a \$1 first-month trial/i);
+  assert.match(byName('JussPay').evidence.basis,/deployed release marker .* is two commits behind current JussPay main/i);
+  assert.match(byName('JussPay').evidence.basis,/source-level live authorization fails closed/i);
   
   assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/);
   assert.match(byName('PromptOS').evidence.basis,/JussPay integration for sandbox and Apple-candidate environments/);
