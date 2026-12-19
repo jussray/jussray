@@ -72,7 +72,7 @@ test('StoryEngine public status reflects source parity without overstating avail
   assert.equal(project.publicLabel,world.label);
   assert.equal(world.evidence.status,'production-runtime-verified');
   assert.match(world.evidence.basis,/9079ad18c7e0df6320cbdae3c6cf37822204143c/);
-  assert.match(world.evidence.basis,/Railway production deployment .* is SLEEPING at rest on the exact current-main SHA/i);
+  assert.match(world.evidence.basis,/Railway production deployment .* is SUCCESS on exact current-main SHA/i);
   assert.match(world.evidence.basis,/production Playwright passed 4\/4 checks/);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="storyengine"');
