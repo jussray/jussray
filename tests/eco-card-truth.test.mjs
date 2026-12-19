@@ -48,7 +48,7 @@ test('FCR directory projects the founder-declared label without changing its rel
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest confirmed Railway deployment is on the previous main release and the service is sleeping; the new source update is merged, but public runtime, sign-in, and account access remain unverified./);
-  assert.match(products, /No trial or introductory offer is currently published\./);
+  assert.match(products, /No introductory offer is advertised through this site\./);
   assert.doesNotMatch(products, /\$1\s+(?:trial|first month)/i);
   assert.match(products, /In development — production verification pending/);
 });
