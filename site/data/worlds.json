@@ -329,7 +329,7 @@
       "name": "SolContinuity",
       "repo": "jussray/solcontinuity",
       "st": "building",
-      "label": "Building · JussPay integration in development",
+      "label": "Building · JussPay adapter source-only",
       "link": {
         "text": "Visit SolContinuity",
         "url": "https://sol.jussco.company"

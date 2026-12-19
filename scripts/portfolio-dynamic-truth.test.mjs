@@ -62,23 +62,23 @@ test('newer portfolio identity map and founder declared homepage agree on storef
   assert.ok(card.includes('Storefront deployed · JussPay gated'));
 });
 
-test('StoryEngine public status reflects source parity without overstating availability',()=>{
+test('StoryEngine public status reflects the latest sleeping provider state without overstating availability',()=>{
   const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
   const portfolio=JSON.parse(read('site/data/portfolio.json')).projects;
   const world=worlds.find(w=>w.name==='StoryEngine');
   const project=portfolio.find(p=>p.slug==='storyengine');
   assert.ok(world&&project);
-  assert.equal(world.label,'Production runtime verified · limited access');
+  assert.equal(world.label,'Production service sleeping · access limited');
   assert.equal(project.publicLabel,world.label);
-  assert.equal(world.evidence.status,'production-runtime-verified');
+  assert.equal(world.evidence.status,'production-runtime-sleeping');
   assert.match(world.evidence.basis,/9079ad18c7e0df6320cbdae3c6cf37822204143c/);
-  assert.match(world.evidence.basis,/Railway production deployment .* is SUCCESS on exact current-main SHA/i);
-  assert.match(world.evidence.basis,/Playwright passed 4\/4 checks/);
+  assert.match(world.evidence.basis,/latest provider readback reports the service sleeping/i);
+  assert.match(world.evidence.basis,/prior exact-main production-domain Playwright passed 4\/4 checks/i);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="storyengine"');
   assert.ok(start>0);
   const card=html.slice(start,html.indexOf('</article>',start));
-  assert.ok(card.includes('Production runtime verified · limited access'));
+  assert.ok(card.includes('Production service sleeping · access limited'));
 });
 
 test('public source observations do not overwrite founder status or runtime claims',()=>{
