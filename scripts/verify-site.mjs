@@ -120,6 +120,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     say(!(await cta.isVisible()), `${vp.n}: secondary links do not cover the scenery`);
     await links.scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector('.jc-chat')?.classList.contains('jc-chat--footer-visible'));
+    say(!await page.locator('#jc-chat-launcher').isVisible(), `${vp.n}: support launcher yields to footer actions`);
     await links.locator('summary').click();
     say(await cta.isVisible() && (await cta.boundingBox()).height>=44 &&
       await cta.getAttribute('href')==='/services.html',`${vp.n}: Work with Juss remains reachable in Links`);
