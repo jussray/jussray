@@ -16,7 +16,7 @@
       "evidence": {
         "status": "guardian-policy-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Read-only production inspection confirms the verified-guardian helper is absent and the parent-read policy does not yet require verified guardian status. The pending guardian fix depends on that helper; migration ordering must be resolved before it can be applied safely. No production migration was applied. Public release remains gated."
+        "basis": "Cloudflare sekret-backend is deployed at 100% with source annotation matching current main 92a995936ee88c00cac0051bb355265749d9d3e8. Read-only production Supabase inspection confirms the verified-guardian helper is absent and the parent-read policy does not require verified guardian status; it checks only an active parent relationship. Migration history is behind the required safety fix, and the older migration cannot be replayed safely because it changes authenticated table privileges. A forward-only helper-plus-policy migration and production runtime proof are still required. No production migration was applied; no JussPay paid-entitlement delivery is verified."
       },
       "display": {
         "group": "People & belonging"
@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "PR #841 is merged into current main. Current main CI, Playwright E2E and Control Room Test Ledger pass; Main Release Provenance remains failed, with 556 historical blockers inventoried (93 historical CI passes with provenance unproven, 123 historical CI failures, 340 missing historical CI records). Production remains deployed, but release promotion and founder-controlled integrations are still blocked. No paid access is claimed."
+        "basis": "PR #841 and PR #1384 are merged into main; current FCR main is 970569b35eb536c457903338b0c3affd5cd60caa. The production Worker remains on a dashboard deployment without a verifiable source SHA; exact current-main production identity and post-merge CI, Playwright E2E and release-provenance workflows have not reached terminal green. GitHub App authority is not verified, and the paid-entitlement bridge is not configured. No production promotion or paid access is claimed."
       },
       "display": {
         "group": "Ideas & systems"
@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Storefront is deployed and connected to the JussPay payment service, but customer checkout and live charges remain gated pending approved products, pricing and fulfillment verification. No customer order, successful charge, payout or fulfillment is claimed."
+        "basis": "Cloudflare storefront is deployed and has a production JussPay service path through the private payment controller. Storefront live and sandbox checkout switches are off; JussPay live payment switches are off, the approved plan catalog is empty, and JBH live-charge approval is false. Checkout and live charges remain gated. No customer order, successful charge, payout, or fulfillment is proven."
       },
       "display": {
         "group": "People & belonging"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on exact current-main SHA 9079ad18c7e0df6320cbdae3c6cf37822204143c; the production service is online with one running replica and zero warnings or critical issues. storyengine.jussco.company DNS is propagated and its certificate is valid. Exact-main production-domain Playwright passed 4/4 checks. Private workspace sign-in and paid entitlements remain unverified, so access stays limited."
+        "basis": "Current StoryEngine main is 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SLEEPING at rest on the exact current-main SHA. Production Playwright passed 4/4 checks on exact-main run 50480947605: health through the real Worker, runtime identity against direct Railway and expected SHA, homepage through the Worker, and unauthenticated API rate-limit/auth denial. Private workspace sign-in and paid entitlements remain unverified; no production JussPay paid-entitlement adapter is present."
       },
       "display": {
         "group": "Stories & play"
@@ -274,7 +274,7 @@
       "name": "PromptOS",
       "repo": "jussray/promptos",
       "st": "building",
-      "label": "Building · paid access gated",
+      "label": "Building · access gate blocked",
       "link": {
         "text": "Visit PromptOS",
         "url": "https://www.promptos.jussco.company"
@@ -286,7 +286,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current PromptOS main 6fc2e514e9b5f16ceaefe214903fd42dfeb9f41e passed its 10 current workflows. Source declares a private PROMPTOS_JUSSPAY service binding and server-side identity/entitlement checks; sandbox and Apple-candidate Workers have JussPay service bindings, but production promptos-public-front-door has no service bindings and no promptos-provider Worker is deployed. Production paid-entitlement delivery is unverified. README and sandbox billing code still encode a $1 first invoice, conflicting with the founder no-$1-trial policy. No approved plans exist; paid access remains gated."
+        "basis": "Current PromptOS main 6fc2e514e9b5f16ceaefe214903fd42dfeb9f41e passed its 10 current workflows. Source defines a JussPay integration for sandbox and Apple-candidate environments, but the production public front door has no billing-provider binding and no production provider Worker is deployed. Production paid-entitlement delivery is unverified. README and sandbox billing code still encode a $1 first invoice, conflicting with the founder no-$1-trial policy. No approved plans exist; paid access remains gated."
       },
       "carriers": [
         {
@@ -341,7 +341,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current SolContinuity main verification passed on 3caf13fa5c5e4e59490ddcdd1b6fcdd104204c31. The JussPay commerce observer remains a source-only classifier over synthetic fixtures: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime, or Cloudflare JussPay service binding is verified. The README's $1 first-month copy conflicts with the founder no-$1-trial policy. No paid access or commerce outcome is claimed."
+        "basis": "Current SolContinuity main verification passed on 3caf13fa5c5e4e59490ddcdd1b6fcdd104204c31. The JussPay commerce observer remains a source-only classifier over synthetic fixtures: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime, or production service path is verified. The README's $1 first-month copy conflicts with the founder no-$1-trial policy. No paid access or commerce outcome is claimed."
       },
       "carriers": [
         {
@@ -608,7 +608,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare think-tank-public-front-door has APP -> think-tank and JUSSPAY -> jusspay production service bindings. Current JussPay production payment and introductory-offer switches are false, APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false; the binding is present, but no approved plan, checkout, paid entitlement, or customer charge is verified."
+        "basis": "Cloudflare think-tank-public-front-door has a production JussPay service path. Current JussPay payment and introductory-offer switches are false, the approved plan catalog is empty, and JBH live-charge approval is false. The integration path exists, but no approved plan, checkout, paid entitlement, or customer charge is verified."
       },
       "carriers": [
         {
@@ -765,7 +765,7 @@
       "evidence": {
         "status": "config-aligned-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Payment backend is deployed. Customer checkout and app entitlements remain gated while approved recurring pricing and product delivery are finalized. No customer charges, payouts, fulfillment or paid entitlements are claimed."
+        "basis": "Cloudflare production Worker is deployed at 100%. Live payment, Stripe, introductory-offer and PromptOS billing switches are now off; the approved plan catalog is empty and JBH live-charge approval is false. Provider secret bindings remain present after the configuration update. The deployed source marker remains two commits behind current JussPay main and the latest API deployment has no Git SHA annotation, so exact source parity is unverified. Founder policy does not authorize a $1 first-month trial. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
