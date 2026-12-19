@@ -1,6 +1,6 @@
 // Recurrence guard (2026-12-15): eco/product cards must carry honest app
 // state. A card may only upgrade its claim when the underlying proof exists;
-// JussPay stays fail-closed (preview only, no checkout) until entitlement
+// JussPay stays checkout-gated (preview only, no approved plans) until entitlement
 // and checkout proof pass.
 import test from 'node:test';
 import assert from 'node:assert/strict';
