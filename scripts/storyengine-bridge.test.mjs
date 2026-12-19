@@ -22,9 +22,9 @@ const runtime = {
 test('Juss & Co cross-links StoryEngine at the single canonical destination without claiming open signup', () => {
   const worlds = JSON.parse(source('site/data/worlds.json'));
   const storyEngine = worlds.worlds.find(item => item.name === 'StoryEngine');
-  assert.equal(storyEngine.evidence.status, 'production-runtime-online');
-  assert.match(storyEngine.evidence.basis, /state ONLINE, one running replica/);
-  assert.match(storyEngine.evidence.basis, /zero warnings, zero critical issues, and zero recent failures/);
+  assert.equal(storyEngine.evidence.status, 'production-runtime-sleeping');
+  assert.match(storyEngine.evidence.basis, /state SLEEPING/);
+  assert.match(storyEngine.evidence.basis, /sleep-on-idle enabled, no pending work or reported deployment failure/);
   assert.match(storyEngine.evidence.basis, /Playwright passed for this deployment \(run 50480947605\)/);
   const result = verifyCompanyStoryEngineSource({
     worlds,
@@ -184,4 +184,21 @@ test('public bridge rejects matching hashes without consistent Railway-native re
   ]) {
     assert.throws(() => inspectPublicStoryEngine(health, { ...runtime, ...change }, { expectedReleaseSha: release }), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
   }
+});
+
+test('sleep-on-idle keeps the public StoryEngine label stable across wake transitions', () => {
+  const worlds = JSON.parse(source('site/data/worlds.json'));
+  const portfolio = JSON.parse(source('site/data/portfolio.json'));
+  const story = worlds.worlds.find(item => item.name === 'StoryEngine');
+  const project = portfolio.projects.find(item => item.slug === 'storyengine');
+  const pinnedSha = '9079ad18c7e0df6320cbdae3c6cf37822204143c';
+  const onlineEvidence = 'Railway production reports StoryEngine deployed on main release ' + pinnedSha + ' with sleep-on-idle enabled; latest Railway state is ONLINE with one running replica. Exact-main production-domain Playwright passed for this deployment (run 50480947605). Current private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.';
+  story.evidence.status = 'production-runtime-online';
+  story.evidence.basis = 'Railway production environment readback reports state ONLINE, one running replica; main commit ' + pinnedSha + '; sleep-on-idle enabled.';
+  const products = source('site/products.html').replace("Railway production reports StoryEngine deployed on main release 9079ad18c7e0df6320cbdae3c6cf37822204143c with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling, not a reported deployment failure. Exact-main production-domain Playwright passed earlier for this deployment (run 50480947605). Current wake/availability, private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.", onlineEvidence);
+  assert.equal(story.label, 'Production deployed · sleep-on-idle');
+  assert.equal(project.publicLabel, 'Production deployed · sleep-on-idle');
+  assert.doesNotThrow(() => verifyCompanyStoryEngineSource({
+    worlds, portfolio, products, sites: source('site/sites.html'), portfolioHtml: source('site/portfolio.html')
+  }));
 });

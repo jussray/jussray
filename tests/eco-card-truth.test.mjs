@@ -18,7 +18,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
-  assert.equal(byName('StoryEngine').label, 'Production deployed · runtime online');
+  assert.equal(byName('StoryEngine').label, 'Production deployed · sleep-on-idle');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
@@ -48,8 +48,8 @@ test('FCR directory projects the founder-declared label without changing its rel
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
-  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-online');
-  assert.match(storyCard, /Railway production currently reports StoryEngine online with one running replica on main release [0-9a-f]{40}/i);
+  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-sleeping');
+  assert.match(storyCard, /Railway production reports StoryEngine deployed on main release [0-9a-f]{40} with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling/i);
   assert.match(storyCard, /Exact-main production-domain Playwright passed for this deployment/i);
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
@@ -107,7 +107,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('Founder Control Room').evidence.basis,/PR #1386 merged into main at 276cf06ebc0a4175152cb037a42f2577625ee22d/);
-  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-online');
+  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-sleeping');
   assert.match(byName('StoryEngine').evidence.basis,/Exact-main production-domain Playwright passed for this deployment \(run 50480947605\)/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
@@ -133,10 +133,10 @@ test('portfolio cards disclose current runtime and JussPay integration boundarie
   const bySlug = slug => projects.find(project => project.slug === slug);
   assert.match(bySlug('founder-control-room').description, /Current release provenance remains unverified; JussPay entitlement delivery is not verified/);
   assert.match(bySlug('chief-ai-machine').description, /no JussPay binding/);
-  assert.match(bySlug('storyengine').description, /StoryEngine online with one running replica on main release 9079ad18/);
+  assert.match(bySlug('storyengine').description, /latest Railway state is SLEEPING after idle scaling/i);
   assert.match(bySlug('storyengine').description, /production JussPay delivery remain unverified/i);
   assert.match(bySlug('sekret-bip').description, /Production onboarding and guardian verification remain blocked/);
   assert.match(bySlug('juss-beautiful-hair').description, /live and sandbox checkout are disabled/);
   const story = worlds.find(world => world.name === 'StoryEngine');
-  assert.match(story.evidence.basis, /Railway production environment readback .* state ONLINE/);
+  assert.match(story.evidence.basis, /Railway production environment readback .* state SLEEPING/);
 });

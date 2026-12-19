@@ -51,16 +51,16 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const world = worldItems[0], project = portfolioItems[0];
   const runtimeStates = {
     'production-runtime-online': {
-      label: 'Production deployed · runtime online',
-      word: 'online',
+      label: 'Production deployed · sleep-on-idle',
+      word: 'sleep-on-idle',
       basis: 'state ONLINE, one running replica',
-      productEvidence: (sha) => 'Railway production currently reports StoryEngine online with one running replica on main release ' + sha + '; zero warnings, zero critical issues and zero recent failures. Sleep-on-idle is enabled; this is a current runtime observation, not a permanent uptime guarantee. Exact-main production-domain Playwright passed for this deployment.',
+      productEvidence: (sha) => 'Railway production reports StoryEngine deployed on main release ' + sha + ' with sleep-on-idle enabled; latest Railway state is ONLINE with one running replica. Exact-main production-domain Playwright passed for this deployment (run 50480947605). Current private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
     },
     'production-runtime-sleeping': {
-      label: 'Production deployed · service sleeping',
-      word: 'sleeping',
+      label: 'Production deployed · sleep-on-idle',
+      word: 'sleep-on-idle',
       basis: 'state SLEEPING',
-      productEvidence: (sha) => 'Railway production currently reports StoryEngine as sleeping, with the active deployment on main release ' + sha + ' and no recent failures or current service issues. Exact-main production-domain Playwright passed earlier for this deployment.',
+      productEvidence: (sha) => 'Railway production reports StoryEngine deployed on main release ' + sha + ' with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling, not a reported deployment failure. Exact-main production-domain Playwright passed earlier for this deployment (run 50480947605). Current wake/availability, private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
     },
   };
   const runtime = runtimeStates[world.evidence?.status];
@@ -78,7 +78,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
       !product.includes(runtime.productEvidence(pinnedSha)) ||
-      !new RegExp('Creator software[^<]*Access limited[^<]*runtime ' + runtime.word, 'i').test(product) ||
+      !new RegExp('Creator software[^<]*Access limited[^<]*' + runtime.word, 'i').test(product) ||
       !/Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
       !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
