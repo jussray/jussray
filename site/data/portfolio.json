@@ -101,7 +101,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Building · access gate blocked",
       "featured": true,
-      "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence.",
+      "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence. The public production front door has no bindings; only the separate Apple candidate sandbox front door connects to the JussPay candidate Worker. The $1 first-invoice policy conflict remains, and paid access stays gated.",
       "link": "https://www.promptos.jussco.company"
     },
     {
@@ -173,7 +173,7 @@
       "portfolioStatus": "external",
       "publicLabel": "Production service sleeping · paid access gated",
       "featured": true,
-      "description": "Turns rough ideas into challenged, scored and portable idea records.",
+      "description": "Think Tank turns rough ideas into challenged, scored and portable idea records. Its production service is deployed but sleeping. The public front door has a JussPay service binding, but Firecrawl and Exa are disabled and the FIRECRAWL_RESEARCH_BUDGET Durable Object binding is missing. The approved plan catalog is empty; no paid entitlement is claimed.",
       "link": "https://thinktank.jussco.company/"
     },
     {
@@ -184,7 +184,7 @@
       "portfolioStatus": "external",
       "publicLabel": "Building · JussPay adapter source-only",
       "featured": true,
-      "description": "Continuity, evidence history and resilience infrastructure.",
+      "description": "Continuity, evidence history and resilience infrastructure. Current main CI passes, but the production Worker is stale and has no JussPay service binding. The JussPay observer is source-only, with no authenticated adapter or durable entitlement path; the $1 first-month copy remains a policy conflict.",
       "link": "https://sol.jussco.company"
     },
     {
