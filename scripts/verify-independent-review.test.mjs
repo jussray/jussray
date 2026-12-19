@@ -205,7 +205,7 @@ const PUSH='2026-11-09T12:00:00Z';
 const sig=(kind,at,extra={})=>({kind,login:'jussray',viaApp:null,at,body:'',...extra});
 const founder=(signals)=>({signals,autoMergeEnabled:true});
 test('founder /approve comment no longer passes the gate (removed 2026-12-15; auto-merge press is the signal)',()=>{
-  const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:founder([sig('comment','2026-11-09T12:05:00Z',{body:'/approve '+H.slice(0,7)})])});
+  const r=reviewDecision({pull:{...pr(),auto_merge:null},reviews:[],expectedHead:H,founder:founder([sig('comment','2026-11-09T12:05:00Z',{body:'/approve '+H.slice(0,7)})])});
   assert.equal(r.ok,false);
   assert.equal(r.founderReview,null);
 });
