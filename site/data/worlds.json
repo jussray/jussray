@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "PR #841 merged into main. Current main 970569b35eb536c457903338b0c3affd5cd60caa CI, Playwright E2E and Control Room Test Ledger pass; Main Release Provenance remains failed, with 556 historical blockers inventoried (93 historical CI passes with provenance unproven, 123 historical CI failures, 340 missing historical CI records). Cloudflare FCR_DISTRIBUTION_EXPECTED_SHA does not match current main, so exact production source identity is unverified. The FCR Worker exposes no JussPay service binding; paid-entitlement delivery remains unverified. Production remains deployed, but release promotion and founder-controlled integrations are not verified. Scheduled Failure Classification run 50517459246 also failed with unsupported-subject because the scheduled-workflow allowlist omits Main Release Provenance; no retry, merge, or deployment authority was granted."
+        "basis": "PR #1386 merged into main at 276cf06ebc0a4175152cb037a42f2577625ee22d on 2026-12-19. Exact-main CI, Repo Reality, Verification Core, Direct Push Detector, PR Continuity, Documentation Truth, Sauce Guard/Source Guard, Agent Contract, Capability Contract, and Test Catalog passed. Main Playwright E2E, Founder Repo Cycle, Control Room Test Ledger, and Main Release Provenance remain in progress; no production promotion is confirmed. The deployed Worker has not yet been proven to match this main release."
       },
       "display": {
         "group": "Ideas & systems"
@@ -161,7 +161,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "progress",
-      "label": "Runtime sleeping · last public proof is historical",
+      "label": "Runtime online · private access unverified",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-observed",
         "verifiedAt": "2026-12-19",
-        "basis": "Railway production readback on 2026-12-19: service story-engine deployment b24826dd-c4ff-4760-9883-c1845f418188 is SLEEPING on main commit 9079ad18c7e0df6320cbdae3c6cf37822204143c; no current public URL was returned by Railway. Historical exact-main public-domain Playwright passed on 2026-12-19 (run 50480947605), but that point-in-time proof does not establish current availability, wake behavior, private workspace sign-in, paid entitlements, or production JussPay delivery."
+        "basis": "Railway production readback on 2026-12-19: service story-engine deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS and ONLINE on main commit 9079ad18c7e0df6320cbdae3c6cf37822204143c; one replica running, zero crashed, zero recent failures, and canonical domain storyengine.jussco.company configured. Exact-main production-domain Playwright passed on 2026-12-19 (run 50480947605). Private workspace sign-in, paid entitlements, and production JussPay delivery remain unverified."
       },
       "display": {
         "group": "Stories & play"
