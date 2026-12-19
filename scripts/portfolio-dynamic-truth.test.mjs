@@ -200,14 +200,10 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   const byName=name=>worlds.find(w=>w.name===name);
   const fcr=byName('Founder Control Room');
   assert.equal(fcr.evidence.status,'release-blocked');
-  assert.match(fcr.evidence.basis,/Main Release Provenance remains failed/i);
-  assert.match(fcr.evidence.basis,/556 historical blockers/i);
-  assert.match(fcr.evidence.basis,/PR #841 merged into main/i);
-  assert.match(fcr.evidence.basis,/93 historical CI passes with provenance unproven/i);
-  assert.match(fcr.evidence.basis,/340 missing historical CI records/i);
-  assert.match(fcr.evidence.basis,/Scheduled Failure Classification run 50517459246 also failed with unsupported-subject/i);
-  assert.match(fcr.evidence.basis,/allowlist omits Main Release Provenance/i);
-  assert.match(fcr.evidence.basis,/release promotion and founder-controlled integrations are not verified/i);
+  assert.match(fcr.evidence.basis,/Main Playwright E2E, Founder Repo Cycle, Control Room Test Ledger, and Main Release Provenance remain in progress/i);
+  assert.match(fcr.evidence.basis,/PR #1386 merged into main at 276cf06ebc0a4175152cb037a42f2577625ee22d/i);
+  assert.match(fcr.evidence.basis,/no production promotion is confirmed/i);
+  assert.match(fcr.evidence.basis,/deployed Worker has not yet been proven to match this main release/i);
   const bip=byName("Se'kret Bip");
   assert.match(bip.evidence.basis,/verified-guardian helper is absent/i);
   assert.match(bip.evidence.basis,/parent-read policy does not require verified guardian status/i);
