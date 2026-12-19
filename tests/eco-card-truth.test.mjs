@@ -14,7 +14,7 @@ const products = read('site/products.html');
 test('all public eco labels match verified app state, never ahead of proof', () => {
   assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
   assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
-  assert.equal(byName("Se'kret Bip").label, 'Opening soon');
+  assert.equal(byName("Se'kret Bip").label, 'Safety gate blocked · guardian verification');
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Building · access gate blocked');
