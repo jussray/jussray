@@ -90,7 +90,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare chief-ai Worker is deployed at 100% and bound to Founder Control Room. Current main 6d8c15bc16a620c6d9d8e81f40e05659fee75189 passed Security Gates Playwright, Required Quality Checks, and Control Room Test Ledger; ProofMode Production Playwright was skipped, and runtime source SHA is not exposed. The live Worker has no JussPay service binding. Paid access remains governed through FCR, whose production entitlement bridge bindings are missing."
+        "basis": "Cloudflare chief-ai Worker is deployed at 100% and bound to Founder Control Room. Current main 6468679dd322a6547ecd0028b87b097092188252 passed Deploy to Cloudflare Workers, Security Gates Playwright, Required Quality Checks, Control Room Test Ledger, and Chief AI Control Room Contracts; ProofMode Production Playwright was skipped on push and requires a founder-authorized manual dispatch with the exact SHA and authority receipt. Runtime source SHA is not exposed. The live Worker has no JussPay service binding. Paid access remains governed through FCR, whose production entitlement bridge bindings are missing."
       },
       "display": {
         "group": "Ideas & systems"

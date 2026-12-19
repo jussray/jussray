@@ -44,7 +44,7 @@
     {
       "slug": "solwealth",
       "name": "Solwealth",
-      "publicLabel": "Building",
+      "publicLabel": "Private build · runtime unverified",
       "role": "Independent learning-agent experiment",
       "description": "A standalone experimental learning-agent world. It is visible on the homepage but is not promoted into the canonical 20-project identity map.",
       "repository": "jussray/SolWealth-Meteora-",
@@ -193,7 +193,7 @@
       "category": "Research",
       "role": "Research lane",
       "portfolioStatus": "external",
-      "publicLabel": "Building",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "description": "A governed consequential-agent research lane used to test risk and control primitives.",
       "link": "https://github.com/jussray/SleepWealth-Agent"
@@ -218,7 +218,7 @@
       "category": "Family product",
       "role": "Core family product",
       "portfolioStatus": "active",
-      "publicLabel": "Opening soon",
+      "publicLabel": "Safety gate blocked · guardian verification",
       "featured": true,
       "description": "A private emotional-growth and self-expression world designed around teen trust and relationship-aware family boundaries.",
       "link": "https://sekretbip.net"
@@ -229,7 +229,7 @@
       "category": "Family product",
       "role": "Family module",
       "portfolioStatus": "continuity-only",
-      "publicLabel": "Private build",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "parent": "sekret-bip",
       "description": "A younger-family experience inside the Se’kret Bip world rather than a separate company."
@@ -254,7 +254,7 @@
       "category": "Commerce",
       "role": "Commerce brand",
       "portfolioStatus": "active",
-      "publicLabel": "Private build",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "description": "Story-led commerce with its own storefront identity and economics."
     },
@@ -268,7 +268,7 @@
       "category": "Commerce",
       "role": "Commerce brand",
       "portfolioStatus": "external",
-      "publicLabel": "Private build",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "description": "A soft-luxury athleisure brand whose catalog and fulfillment truth remain separate from its visual identity."
     },
@@ -278,7 +278,7 @@
       "category": "Commerce",
       "role": "Supporting system",
       "portfolioStatus": "external",
-      "publicLabel": "Private build",
+      "publicLabel": "Private build · runtime unverified",
       "featured": true,
       "description": "Commerce-agent infrastructure that supports portfolio commerce without becoming the brand itself."
     },
@@ -299,7 +299,7 @@
       "category": "Networks",
       "role": "Emerging network product",
       "portfolioStatus": "continuity-only",
-      "publicLabel": "Private build",
+      "publicLabel": "In development · runtime unverified",
       "featured": true,
       "description": "An intent-first property network connecting search, matching, evidence, people, services and outcome proof."
     }
