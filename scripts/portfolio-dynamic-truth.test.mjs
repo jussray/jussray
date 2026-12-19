@@ -52,14 +52,14 @@ test('newer portfolio identity map and founder declared homepage agree on storef
   const world=worlds.find(w=>w.name==='Juss Beautiful Hair');
   const project=portfolio.find(p=>p.slug==='juss-beautiful-hair');
   assert.ok(world&&project);
-  assert.equal(world.label,'Storefront listed · orders unverified');
+  assert.equal(world.label,'Storefront deployed · JussPay gated');
   assert.equal(project.publicLabel,world.label);
   assert.doesNotMatch(JSON.stringify({world,project}),/awaiting first order/i);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="juss-beautiful-hair"');
   assert.ok(start>0);
   const card=html.slice(start,html.indexOf('</article>',start));
-  assert.ok(card.includes('Storefront listed · orders unverified'));
+  assert.ok(card.includes('Storefront deployed · JussPay gated'));
 });
 
 test('public source observations do not overwrite founder status or runtime claims',()=>{
@@ -170,7 +170,7 @@ test('FCR identity projection keeps SYNC editions nested and does not promote re
   assert.equal(data.projects.some(p=>['chat-sync','sync-playtest','lovable-sync'].includes(p.slug)),false);
   const truth=data.projects.find(p=>p.slug==='truth-weaver');
   assert.equal(truth.portfolioStatus,'active');
-  assert.equal(truth.publicLabel,'Published build');
+  assert.equal(truth.publicLabel,'Published build · paid reports gated');
   const html=read('site/portfolio.html');
   assert.match(html,/data-slug="truth-weaver"[^]*?Published build[^]*?<span class="tag">active<\/span>/);
 });
