@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main a5b4c8309655c793953cdd62d3b026ef12f4c69b includes merged PR #1384. Post-merge CI, Playwright E2E and release-provenance workflows have not reached terminal green. The production Worker is present, but its exact source identity and GitHub App authority are not verified. No production promotion is claimed."
+        "basis": "Current main a5b4c8309655c793953cdd62d3b026ef12f4c69b includes merged PR #1384. Post-merge CI, Playwright E2E and release-provenance workflows have not reached terminal green. The production Worker is present, but its exact source identity and GitHub App authority are not verified. No production promotion is claimed. Cloudflare production settings expose no direct JUSSPAY service binding; the deployed FCR Worker currently binds CHIEF_AI and FCR mail. FCR remains the identity and authority boundary rather than a verified JussPay checkout client."
       },
       "display": {
         "group": "Ideas & systems"
@@ -90,7 +90,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 6468679dd322a6547ecd0028b87b097092188252 includes the latest booking/contact work. Required quality checks, Security Gates Playwright, Control Room Test Ledger and Cloudflare Worker deployment passed. ProofMode Production Playwright was skipped. The Worker is deployed and bound to FCR, but its exact runtime source SHA is not exposed; production UI parity remains unverified."
+        "basis": "Current main 6468679dd322a6547ecd0028b87b097092188252 includes the latest booking/contact work. Required quality checks, Security Gates Playwright, Control Room Test Ledger and Cloudflare Worker deployment passed. ProofMode Production Playwright was skipped. The Worker is deployed and bound to FCR, but its exact runtime source SHA is not exposed; production UI parity remains unverified. Cloudflare production settings expose no direct JUSSPAY service binding; Chief is connected to FCR through the CHIEF_AI service binding. Paid access must remain governed by FCR until a verified entitlement adapter exists."
       },
       "display": {
         "group": "Ideas & systems"
@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a has passing code/security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and the approved front-door deploy was skipped. The storefront Worker is deployed; its JussPay live and sandbox switches and legacy checkout remain off. The JussPay approved plan catalog is empty and JBH live-charge approval is false. No checkout or paid order is proven. Exact storefront readback: JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, ENABLE_LEGACY_STRIPE_CHECKOUT=false."
+        "basis": "Current main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a has passing code/security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and the approved front-door deploy was skipped. The storefront Worker is deployed; its JussPay live and sandbox switches and legacy checkout remain off. The JussPay approved plan catalog is empty and JBH live-charge approval is false. No checkout or paid order is proven. Exact storefront readback: JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, ENABLE_LEGACY_STRIPE_CHECKOUT=false. Cloudflare confirms production service binding `JBH_JUSSPAY` to Worker `jusspay`; the separate private payment controller also calls `jusspay`. Storefront live and sandbox JussPay switches and legacy Stripe checkout are all false."
       },
       "display": {
         "group": "People & belonging"
@@ -588,7 +588,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 33e4289bb9448bb897b3fe149128aacedba958a7 passed CodeQL and Playwright, but the read-only Access boundary workflow failed. The Railway production service is sleeping. A JussPay service connection exists, but the approved plan catalog is empty; no paid checkout or entitlement is proven."
+        "basis": "Current main 33e4289bb9448bb897b3fe149128aacedba958a7 passed CodeQL and Playwright, but the read-only Access boundary workflow failed. The Railway production service is sleeping. A JussPay service connection exists, but the approved plan catalog is empty; no paid checkout or entitlement is proven. Cloudflare confirms production service binding `JUSSPAY` from `think-tank-public-front-door` to Worker `jusspay`; the approved plan catalog remains empty and no paid entitlement is proven."
       },
       "carriers": [
         {
@@ -737,7 +737,7 @@
       "evidence": {
         "status": "config-drift-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 50f6edb031238a991a84e9779c342511f321e0fc passed Verify JussPay. The production Worker release marker does not match current main. Production payment and introductory-offer settings differ from reviewed source configuration; the approved plan catalog is empty and JBH live-charge approval remains false. No customer checkout, charge, payout, fulfillment or paid entitlement is proven. JussPay README and payment-safety documentation still describe a $1 first month, conflicting with the founder's no-$1-trial policy. Production configuration readback (2026-12-19T11:09:52Z): STRIPE_LIVE=true, PAYMENTS_ENABLED=true, INTRODUCTORY_OFFERS_ENABLED=true, LIVE_INTRODUCTORY_OFFERS_ENABLED=true, PROMPTOS_SITE_BILLING_ENABLED=true, APPROVED_PLANS={}, JBH_LIVE_CHARGES_APPROVED=false."
+        "basis": "Current main 50f6edb031238a991a84e9779c342511f321e0fc passed Verify JussPay. The production Worker release marker does not match current main. Production payment and introductory-offer settings differ from reviewed source configuration; the approved plan catalog is empty and JBH live-charge approval remains false. No customer checkout, charge, payout, fulfillment or paid entitlement is proven. JussPay README and payment-safety documentation still describe a $1 first month, conflicting with the founder's no-$1-trial policy. Production configuration readback (2026-12-19T11:09:52Z): STRIPE_LIVE=true, PAYMENTS_ENABLED=true, INTRODUCTORY_OFFERS_ENABLED=true, LIVE_INTRODUCTORY_OFFERS_ENABLED=true, PROMPTOS_SITE_BILLING_ENABLED=true, APPROVED_PLANS={}, JBH_LIVE_CHARGES_APPROVED=false. Live Cloudflare Worker `jusspay` is bound to the JBH storefront (`JBH_JUSSPAY`) and private payment controller (`JUSSPAY`), and to Think Tank's public front door (`JUSSPAY`). Runtime RELEASE_SHA is `5652b9a825aec1923373b914ff57675fdcff13e9`, two commits behind current JussPay main `50f6edb031238a991a84e9779c342511f321e0fc`. Runtime flags STRIPE_LIVE=true, PAYMENTS_ENABLED=True, INTRODUCTORY_OFFERS_ENABLED=true, LIVE_INTRODUCTORY_OFFERS_ENABLED=true and PROMPTOS_SITE_BILLING_ENABLED=True conflict with current wrangler source, which sets payment and introductory-offer switches false. APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false still prevent an approved customer checkout."
       },
       "display": {
         "group": "Ideas & systems",

@@ -36,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "The production Worker is present, but its release marker and runtime settings do not match the reviewed source configuration. The approved plan catalog is empty and the separate JBH live-charge gate remains off. No customer checkout, charge, payout or fulfillment is proven. Introductory-offer settings also conflict with the founder's no-$1-trial policy.",
+      "description": "The live Cloudflare JussPay Worker is called by the JBH storefront, its private payment controller, and Think Tank's public front door. Its deployed RELEASE_SHA is two commits behind current JussPay main, and live payment/introductory-offer flags drift from the reviewed Wrangler configuration. The approved plan catalog is empty and JBH live-charge approval is false. No customer checkout, charge, payout, fulfillment or paid entitlement is proven.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
