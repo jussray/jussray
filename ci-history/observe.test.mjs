@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summarizeHistory,collectHistory} from './observe.mjs';
+import {summarizeHistory,collectHistory,classifyFailure} from './observe.mjs';
 async function exercise(assert, summarizeHistory, collectHistory) {
   const old='a'.repeat(40),head='b'.repeat(40);
   const fail={id:1,run_attempt:1,head_sha:old,name:'CI',status:'completed',conclusion:'failure'};
@@ -59,4 +59,11 @@ test('stable unique pages preserve observed scope',async()=>{
  assert.equal(result.coverage,'OBSERVED_SCOPE_ONLY');
  assert.equal(result.commits[0].runAttempts.length,101);
  assert.equal(result.authorizesMerge,false);
+});
+
+test('failure receipt classifies known causes without exposing raw error text',()=>{
+  assert.equal(classifyFailure(new Error('github_http_403')),'github_http_403');
+  assert.equal(classifyFailure(new Error('request_budget_exceeded')),'request_budget_exceeded');
+  assert.equal(classifyFailure(new Error('invalid_commit_scope')),'invalid_commit_scope');
+  assert.equal(classifyFailure(new Error('token=do-not-print')),'unclassified_error');
 });

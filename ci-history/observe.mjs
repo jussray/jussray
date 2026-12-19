@@ -23,6 +23,13 @@ export function summarizeHistory(expectedHead, commits, runs, gaps = []) {
   });
   return {contract:'juss/ci-history-observation@v1',head:expectedHead,coverage:issues.length?'INCOMPLETE':'OBSERVED_SCOPE_ONLY',gaps:[...new Set(issues)],commits:byCommit,historicalNonSuccess:observations.filter(x=>x.status==='completed'&&x.conclusion!=='success'),authorizesMerge:false,authorizesDeployment:false,productionReadinessProven:false};
 }
+export function classifyFailure(error) {
+  const message=typeof error?.message==='string'?error.message:'';
+  const allowed=new Set(['invalid_observation_scope','invalid_commit_scope','head_mismatch','unknown_commit_count','commit_budget_exceeded','request_budget_exceeded','incomplete_commit_list','commit_list_mismatch','attempt_identity_mismatch','foreign_head','invalid_run_page','head_moved','missing_read_token']);
+  const http=message.match(/^github_http_(\d{3})$/);
+  if(http&&Number(http[1])>=400&&Number(http[1])<=599)return http[0];
+  return allowed.has(message)?message:'unclassified_error';
+}
 export async function collectHistory({repo,pr,head,get,maxRequests=160,maxCommits=100}) {
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!Number.isSafeInteger(pr)||pr<1||!/^[a-f0-9]{40}$/.test(head))throw new Error('invalid_observation_scope');
   let calls=0;
@@ -91,7 +98,7 @@ async function main(){
    process.exitCode=1;
  }
  mkdirSync('artifacts',{recursive:true});writeFileSync(out,JSON.stringify(receipt,null,2)+'\n');
- globalThis.console.log(JSON.stringify({coverage:receipt.coverage,gaps:receipt.gaps,head:receipt.head,authorizesMerge:false}));
+ globalThis.console.log(JSON.stringify({coverage:receipt.coverage,gaps:receipt.gaps,failureCode:receipt.failureCode??null,head:receipt.head,authorizesMerge:false}));
  if(receipt.coverage==='INCOMPLETE')process.exitCode=1;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();
