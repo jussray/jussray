@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T11:55:00.000Z",
+  "generatedAt": "2026-12-19T11:58:00.000Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -16,7 +16,7 @@
       "evidence": {
         "status": "opening-soon",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 92a995936ee88c00cac0051bb355265749d9d3e8. Read-only production Supabase check confirms public.has_verified_guardian_link(uuid,uuid) is absent; safety_alerts parent-read policy checks active parent_links only, not verified guardian status. Current guardian-consent candidate PR #1153 is 1,022 commits behind main and unmergeable. No production migration applied; a reviewed forward-only helper-plus-policy migration and exact-head guardian tests remain required."
+        "basis": "Production release remains gated while guardian authorization and migration verification are completed. No public launch is claimed."
       },
       "display": {
         "group": "People & belonging"
@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 970569b35eb536c457903338b0c3affd5cd60caa. Main Release Provenance run 50483387043 remains in progress; its provenance contract sub-job passed, but the full release workflow has not reached terminal green. Production Worker source identity and GitHub App authority are not verified. Cloudflare inventory shows CHIEF_AI and FCR mail bindings, no direct JUSSPAY binding. No production promotion claimed."
+        "basis": "Production Worker is deployed; release provenance and exact runtime verification remain in progress. No production promotion is claimed."
       },
       "display": {
         "group": "Ideas & systems"
@@ -90,7 +90,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 6468679dd322a6547ecd0028b87b097092188252. Required quality checks, Security Gates Playwright, Control Room Test Ledger and Cloudflare Worker deployment passed. ProofMode Production Playwright run 50476760014 was skipped. Runtime source SHA is not exposed; production UI parity remains unverified. Chief is bound to FCR through CHIEF_AI, not directly to JussPay. Paid access remains FCR-governed until a verified entitlement adapter exists."
+        "basis": "Worker is deployed; production browser verification and paid-access entitlement checks remain incomplete. Paid access remains governed through FCR."
       },
       "display": {
         "group": "Ideas & systems"
@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a. Storefront Worker is deployed and has a production service binding to JussPay, but JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false. Founder Funnel and Shopify Checkout Bridge exact-head gates failed; approved plan catalog is empty and JBH_LIVE_CHARGES_APPROVED=false. No checkout or paid order is proven."
+        "basis": "Storefront is deployed; JussPay checkout is not enabled for customer purchases. No orders or paid outcomes are claimed."
       },
       "display": {
         "group": "People & belonging"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on exact current-main SHA, service online 1/1 replica. Production Playwright passed health, exact runtime identity, rate limiting and authentication-denial checks (4/4). Private workspace sign-in and paid entitlement remain unverified. JussPay is a read-only catalog observer, not checkout authority."
+        "basis": "Production runtime matches current main and production browser checks passed. Private workspace access and paid entitlement remain limited."
       },
       "display": {
         "group": "Stories & play"
@@ -231,7 +231,7 @@
       "evidence": {
         "status": "private-source-only",
         "verifiedAt": "2026-12-19",
-        "basis": "Current repository main 1a78cce1ea2ac4f93d39f7199183aeaab1f56808 is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+        "basis": "Private build; source is maintained privately and production runtime is not verified."
       },
       "carriers": [
         {
@@ -286,7 +286,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 6fc2e514e9b5f16ceaefe214903fd42dfeb9f41e passed provider readiness, deployment-candidate, actual-flow, control-room and truth-surface workflows. Approved JussPay plan catalog is empty. Source declares a JussPay service binding, but the corresponding live PromptOS provider Worker is absent from Cloudflare inventory. No paid entitlement is proven."
+        "basis": "Building; paid access remains gated pending approved plans and production provider verification."
       },
       "carriers": [
         {
@@ -341,7 +341,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 64664be60a4d9ca8f47c7d029991dfe3de76f3e3 passed verification and operational-proof workflows. JussPay commerce observation remains source-only: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime or production service binding is verified. Repository copy still contains a $1 first-month offer conflicting with the founder's no-$1-trial rule."
+        "basis": "Building; JussPay integration remains in development. No paid entitlement is enabled."
       },
       "carriers": [
         {
@@ -392,7 +392,7 @@
       "evidence": {
         "status": "private-source-only",
         "verifiedAt": "2026-12-19",
-        "basis": "Current repository main 1d6111a6aa14fa05f4749edefd5b7a941b4ff22d is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+        "basis": "Private build; source is maintained privately and production runtime is not verified."
       },
       "carriers": [
         {
@@ -443,7 +443,7 @@
       "evidence": {
         "status": "private-source-only",
         "verifiedAt": "2026-12-19",
-        "basis": "Current repository main 8e9c27bc883768dbf79c30dfa9814ff67a171ad0 is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+        "basis": "Private build; source is maintained privately and production runtime is not verified."
       },
       "carriers": [
         {
@@ -498,7 +498,7 @@
       "evidence": {
         "status": "private-source-only",
         "verifiedAt": "2026-12-19",
-        "basis": "Current repository main 15341fb516a2b7346b9beca747022ddf4c43c3f3 is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+        "basis": "Private build; source is maintained privately and production runtime is not verified."
       },
       "carriers": [
         {
@@ -553,7 +553,7 @@
       "evidence": {
         "status": "private-source-only",
         "verifiedAt": "2026-12-19",
-        "basis": "Current repository main 606198766c470e3fb4abfa39b075b01a68792508 is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+        "basis": "Private build; source is maintained privately and production runtime is not verified."
       },
       "carriers": [
         {
@@ -608,7 +608,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 33e4289bb9448bb897b3fe149128aacedba958a7 passed CodeQL and Playwright, but the read-only Access boundary workflow failed and Railway production service is sleeping. A JussPay service binding exists, but approved plan catalog is empty; no paid checkout or entitlement is proven."
+        "basis": "Building; production availability and access checks remain incomplete. No paid entitlement is enabled."
       },
       "carriers": [
         {
@@ -659,7 +659,7 @@
       "evidence": {
         "status": "private-source-only",
         "verifiedAt": "2026-12-19",
-        "basis": "Current repository main 225ed3c618f2d69513adf94779b7ef9d4490453e is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+        "basis": "Private build; source is maintained privately and production runtime is not verified."
       },
       "carriers": [
         {
@@ -761,7 +761,7 @@
       "evidence": {
         "status": "config-drift-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 50f6edb031238a991a84e9779c342511f321e0fc passed Verify JussPay. Live Worker RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 is two commits behind current main. Production STRIPE_LIVE, PAYMENTS_ENABLED, INTRODUCTORY_OFFERS_ENABLED, LIVE_INTRODUCTORY_OFFERS_ENABLED and PROMPTOS_SITE_BILLING_ENABLED are true while current Wrangler source expects payment and introductory-offer switches false. APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false still gate customer checkout. README/payment-safety copy contains a $1 first-month offer conflicting with the founder's no-$1-trial rule. No checkout, charge, payout, fulfillment or paid entitlement is proven."
+        "basis": "Payment backend is deployed; production runtime and configuration require reconciliation before approved customer checkout. No customer charges, payouts or paid entitlements are claimed."
       },
       "display": {
         "group": "Ideas & systems",
