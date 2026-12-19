@@ -60,7 +60,7 @@ test('product cards state gated/verified truth in copy', () => {
 
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are authorized through this site/);
-  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
+  assert.match(products, /PAYMENTS_ENABLED=false, STRIPE_LIVE=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false/i);
   assert.match(products, /APPROVED_PLANS is empty/i);
   assert.match(products, /JussPay's JBH_STRIPE_LIVE flag is on/i);
   assert.match(products, /JBH_LIVE_CHARGES_APPROVED is false/i);
@@ -91,7 +91,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   }
   assert.match(byName('JussPay').evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
   assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS is empty/i);
-  assert.match(byName('JussPay').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
+  assert.match(byName('JussPay').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
   assert.match(byName('JussPay').evidence.basis,/JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false/i);
