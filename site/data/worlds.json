@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T11:23:22.167Z",
+  "generatedAt": "2026-12-19T11:55:00.000Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -16,7 +16,7 @@
       "evidence": {
         "status": "opening-soon",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main f215ae2a049b4447b13b46f8c41b6f60c1f25e86 includes merged PR #1357; post-merge security, migration-integrity, browser and provider checks remain queued or in progress. Read-only production Supabase inspection confirms the verified-guardian helper is absent and the parent-read policy checks only an active relationship, not verified guardian status. Production migration history has not advanced to the pending guardian fix. The pending migration calls the missing helper and cannot be applied alone; a forward-only helper-plus-policy repair is required. No production migration was applied."
+        "basis": "Current main 92a995936ee88c00cac0051bb355265749d9d3e8. Read-only production Supabase check confirms public.has_verified_guardian_link(uuid,uuid) is absent; safety_alerts parent-read policy checks active parent_links only, not verified guardian status. Current guardian-consent candidate PR #1153 is 1,022 commits behind main and unmergeable. No production migration applied; a reviewed forward-only helper-plus-policy migration and exact-head guardian tests remain required."
       },
       "display": {
         "group": "People & belonging"
@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main a5b4c8309655c793953cdd62d3b026ef12f4c69b includes merged PR #1384. Post-merge CI, Playwright E2E and release-provenance workflows have not reached terminal green. The production Worker is present, but its exact source identity and GitHub App authority are not verified. No production promotion is claimed. Cloudflare production settings expose no direct JUSSPAY service binding; the deployed FCR Worker currently binds CHIEF_AI and FCR mail. FCR remains the identity and authority boundary rather than a verified JussPay checkout client."
+        "basis": "Current main 970569b35eb536c457903338b0c3affd5cd60caa. Main Release Provenance run 50483387043 remains in progress; its provenance contract sub-job passed, but the full release workflow has not reached terminal green. Production Worker source identity and GitHub App authority are not verified. Cloudflare inventory shows CHIEF_AI and FCR mail bindings, no direct JUSSPAY binding. No production promotion claimed."
       },
       "display": {
         "group": "Ideas & systems"
@@ -77,7 +77,7 @@
       "name": "Chief AI",
       "repo": "jussray/chief-ai-machine",
       "st": "progress",
-      "label": "Worker deployed · production Playwright skipped",
+      "label": "Worker deployed · production ProofMode Playwright skipped",
       "link": {
         "text": "Open Chief public welcome",
         "url": "https://chief.jussco.company/"
@@ -90,7 +90,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 6468679dd322a6547ecd0028b87b097092188252 includes the latest booking/contact work. Required quality checks, Security Gates Playwright, Control Room Test Ledger and Cloudflare Worker deployment passed. ProofMode Production Playwright was skipped. The Worker is deployed and bound to FCR, but its exact runtime source SHA is not exposed; production UI parity remains unverified. Cloudflare production settings expose no direct JUSSPAY service binding; Chief is connected to FCR through the CHIEF_AI service binding. Paid access must remain governed by FCR until a verified entitlement adapter exists."
+        "basis": "Current main 6468679dd322a6547ecd0028b87b097092188252. Required quality checks, Security Gates Playwright, Control Room Test Ledger and Cloudflare Worker deployment passed. ProofMode Production Playwright run 50476760014 was skipped. Runtime source SHA is not exposed; production UI parity remains unverified. Chief is bound to FCR through CHIEF_AI, not directly to JussPay. Paid access remains FCR-governed until a verified entitlement adapter exists."
       },
       "display": {
         "group": "Ideas & systems"
@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a has passing code/security checks, but Founder Funnel and Shopify Checkout Bridge exact-head gates failed and the approved front-door deploy was skipped. The storefront Worker is deployed; its JussPay live and sandbox switches and legacy checkout remain off. The JussPay approved plan catalog is empty and JBH live-charge approval is false. No checkout or paid order is proven. Exact storefront readback: JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, ENABLE_LEGACY_STRIPE_CHECKOUT=false. Cloudflare confirms production service binding `JBH_JUSSPAY` to Worker `jusspay`; the separate private payment controller also calls `jusspay`. Storefront live and sandbox JussPay switches and legacy Stripe checkout are all false."
+        "basis": "Current main 36baaf78a4bb3f58e9f63b5a3530dda9bb82435a. Storefront Worker is deployed and has a production service binding to JussPay, but JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false. Founder Funnel and Shopify Checkout Bridge exact-head gates failed; approved plan catalog is empty and JBH_LIVE_CHARGES_APPROVED=false. No checkout or paid order is proven."
       },
       "display": {
         "group": "People & belonging"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 9079ad18c7e0df6320cbdae3c6cf37822204143c includes merged PR #236. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on the exact current-main SHA; service is online with 1/1 running replica. Railway confirms storyengine.jussco.company is verified, its CNAME target is propagated, and its certificate is valid. Cloudflare Production Domain Proof workflow run 50480947605 attempt 3 passed; production Playwright passed 4/4 checks covering health, exact runtime identity, rate limiting, and authentication denial. The runtime release SHA matches expected main. Private workspace sign-in and paid entitlement are not verified; access remains limited. JussPay remains a read-only catalog observer, not checkout or payment authority."
+        "basis": "Current main 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on exact current-main SHA, service online 1/1 replica. Production Playwright passed health, exact runtime identity, rate limiting and authentication-denial checks (4/4). Private workspace sign-in and paid entitlement remain unverified. JussPay is a read-only catalog observer, not checkout authority."
       },
       "display": {
         "group": "Stories & play"
@@ -223,12 +223,16 @@
       "name": "Bip Jr",
       "repo": "jussray/Bip-Jr",
       "st": "building",
-      "label": "Private build",
+      "label": "Private build · source present, runtime unverified",
       "held": "Private build · tracked internally",
       "contact": {
         "email": "support@sekretbip.net"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "private-source-only",
+        "verifiedAt": "2026-12-19",
+        "basis": "Current repository main 1a78cce1ea2ac4f93d39f7199183aeaab1f56808 is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -282,7 +286,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 6fc2e514e9b5f16ceaefe214903fd42dfeb9f41e passed its current provider, deployment-candidate, actual-flow, control-room and truth-surface workflows. JussPay billing is configured but the approved plan catalog is empty, so no paid entitlement is proven. Source declares a JussPay service binding, but the corresponding live PromptOS provider Worker is absent from the Cloudflare inventory. Paid access remains gated."
+        "basis": "Current main 6fc2e514e9b5f16ceaefe214903fd42dfeb9f41e passed provider readiness, deployment-candidate, actual-flow, control-room and truth-surface workflows. Approved JussPay plan catalog is empty. Source declares a JussPay service binding, but the corresponding live PromptOS provider Worker is absent from Cloudflare inventory. No paid entitlement is proven."
       },
       "carriers": [
         {
@@ -337,7 +341,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 64664be60a4d9ca8f47c7d029991dfe3de76f3e3 passed verification and operational-proof workflows. JussPay commerce observation remains source-only: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime or production service binding is verified. The README's $1 first-month copy conflicts with the founder's no-$1-trial policy."
+        "basis": "Current main 64664be60a4d9ca8f47c7d029991dfe3de76f3e3 passed verification and operational-proof workflows. JussPay commerce observation remains source-only: no live authenticated adapter, receipt endpoint, durable entitlement persistence, scheduled runtime or production service binding is verified. Repository copy still contains a $1 first-month offer conflicting with the founder's no-$1-trial rule."
       },
       "carriers": [
         {
@@ -380,12 +384,16 @@
       "name": "Untold Stories",
       "repo": "jussray/untold-stories-storefront",
       "st": "building",
-      "label": "Private build",
+      "label": "Private build · source present, runtime unverified",
       "held": "Private storefront build · tracked internally",
       "contact": {
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "private-source-only",
+        "verifiedAt": "2026-12-19",
+        "basis": "Current repository main 1d6111a6aa14fa05f4749edefd5b7a941b4ff22d is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -427,12 +435,16 @@
       "name": "SWEATS",
       "repo": "jussray/Sweats",
       "st": "building",
-      "label": "Private build",
+      "label": "Private build · source present, runtime unverified",
       "held": "Private brand build · tracked internally",
       "contact": {
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "private-source-only",
+        "verifiedAt": "2026-12-19",
+        "basis": "Current repository main 8e9c27bc883768dbf79c30dfa9814ff67a171ad0 is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -474,7 +486,7 @@
       "name": "SleepWealth Agent",
       "repo": "jussray/SleepWealth-Agent",
       "st": "building",
-      "label": "Building",
+      "label": "Private build · source present, runtime unverified",
       "link": {
         "text": "Follow the build",
         "url": "https://github.com/jussray/SleepWealth-Agent"
@@ -483,7 +495,11 @@
         "github": "https://github.com/jussray/SleepWealth-Agent",
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "private-source-only",
+        "verifiedAt": "2026-12-19",
+        "basis": "Current repository main 15341fb516a2b7346b9beca747022ddf4c43c3f3 is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -525,7 +541,7 @@
       "name": "Solwealth",
       "repo": "jussray/SolWealth-Meteora-",
       "st": "building",
-      "label": "Building",
+      "label": "Private build · source present, runtime unverified",
       "link": {
         "text": "Follow the build",
         "url": "https://github.com/jussray/SolWealth-Meteora-"
@@ -534,7 +550,11 @@
         "github": "https://github.com/jussray/SolWealth-Meteora-",
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "private-source-only",
+        "verifiedAt": "2026-12-19",
+        "basis": "Current repository main 606198766c470e3fb4abfa39b075b01a68792508 is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -588,7 +608,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 33e4289bb9448bb897b3fe149128aacedba958a7 passed CodeQL and Playwright, but the read-only Access boundary workflow failed. The Railway production service is sleeping. A JussPay service connection exists, but the approved plan catalog is empty; no paid checkout or entitlement is proven. Cloudflare confirms production service binding `JUSSPAY` from `think-tank-public-front-door` to Worker `jusspay`; the approved plan catalog remains empty and no paid entitlement is proven."
+        "basis": "Current main 33e4289bb9448bb897b3fe149128aacedba958a7 passed CodeQL and Playwright, but the read-only Access boundary workflow failed and Railway production service is sleeping. A JussPay service binding exists, but approved plan catalog is empty; no paid checkout or entitlement is proven."
       },
       "carriers": [
         {
@@ -631,12 +651,16 @@
       "name": "Alexa Commerce Engine",
       "repo": "jussray/alexa-commerce-engine-",
       "st": "building",
-      "label": "Private build",
+      "label": "Private build · source present, runtime unverified",
       "held": "Private commerce build · tracked internally",
       "contact": {
         "email": "support@jussco.company"
       },
-      "evidence": {},
+      "evidence": {
+        "status": "private-source-only",
+        "verifiedAt": "2026-12-19",
+        "basis": "Current repository main 225ed3c618f2d69513adf94779b7ef9d4490453e is present. No production runtime, public route, user journey or paid outcome was verified in this pass."
+      },
       "carriers": [
         {
           "platform": "github",
@@ -725,7 +749,7 @@
       "name": "JussPay",
       "repo": "jussray/JussPay",
       "st": "progress",
-      "label": "Backend deployed · checkout gated",
+      "label": "Backend deployed · checkout gated · config drift",
       "link": {
         "text": "Open the JussPay preview",
         "url": "https://jusspay.jussco.company/"
@@ -737,7 +761,7 @@
       "evidence": {
         "status": "config-drift-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 50f6edb031238a991a84e9779c342511f321e0fc passed Verify JussPay. The production Worker release marker does not match current main. Production payment and introductory-offer settings differ from reviewed source configuration; the approved plan catalog is empty and JBH live-charge approval remains false. No customer checkout, charge, payout, fulfillment or paid entitlement is proven. JussPay README and payment-safety documentation still describe a $1 first month, conflicting with the founder's no-$1-trial policy. Production configuration readback (2026-12-19T11:09:52Z): STRIPE_LIVE=true, PAYMENTS_ENABLED=true, INTRODUCTORY_OFFERS_ENABLED=true, LIVE_INTRODUCTORY_OFFERS_ENABLED=true, PROMPTOS_SITE_BILLING_ENABLED=true, APPROVED_PLANS={}, JBH_LIVE_CHARGES_APPROVED=false. Live Cloudflare Worker `jusspay` is bound to the JBH storefront (`JBH_JUSSPAY`) and private payment controller (`JUSSPAY`), and to Think Tank's public front door (`JUSSPAY`). Runtime RELEASE_SHA is `5652b9a825aec1923373b914ff57675fdcff13e9`, two commits behind current JussPay main `50f6edb031238a991a84e9779c342511f321e0fc`. Runtime flags STRIPE_LIVE=true, PAYMENTS_ENABLED=True, INTRODUCTORY_OFFERS_ENABLED=true, LIVE_INTRODUCTORY_OFFERS_ENABLED=true and PROMPTOS_SITE_BILLING_ENABLED=True conflict with current wrangler source, which sets payment and introductory-offer switches false. APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false still prevent an approved customer checkout."
+        "basis": "Current main 50f6edb031238a991a84e9779c342511f321e0fc passed Verify JussPay. Live Worker RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 is two commits behind current main. Production STRIPE_LIVE, PAYMENTS_ENABLED, INTRODUCTORY_OFFERS_ENABLED, LIVE_INTRODUCTORY_OFFERS_ENABLED and PROMPTOS_SITE_BILLING_ENABLED are true while current Wrangler source expects payment and introductory-offer switches false. APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false still gate customer checkout. README/payment-safety copy contains a $1 first-month offer conflicting with the founder's no-$1-trial rule. No checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
@@ -748,7 +772,7 @@
     {
       "name": "Mood Board",
       "st": "soon",
-      "label": "Opening soon",
+      "label": "Opening soon · repository/runtime evidence not linked",
       "evidence": {},
       "display": {
         "group": "Ideas & systems",
@@ -780,7 +804,7 @@
     {
       "name": "Visual Makeover",
       "st": "soon",
-      "label": "Opening soon",
+      "label": "Opening soon · repository/runtime evidence not linked",
       "evidence": {},
       "display": {
         "group": "Ideas & systems",
