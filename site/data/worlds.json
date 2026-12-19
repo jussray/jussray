@@ -54,7 +54,7 @@
       "name": "Founder Control Room",
       "repo": "jussray/founder-control-room",
       "st": "building",
-      "label": "Production deployed · release proof pending",
+      "label": "Production runtime stale · release blocked",
       "link": {
         "text": "Visit Founder Control Room",
         "url": "https://foundercontrolroom.org"
