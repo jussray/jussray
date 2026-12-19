@@ -49,9 +49,9 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
-  const currentStatus = 'Production runtime verified · limited access';
+  const currentStatus = 'Production service sleeping · access limited';
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
-      world.label !== currentStatus || world.evidence?.status !== 'production-runtime-verified' ||
+      world.label !== currentStatus || world.evidence?.status !== 'production-runtime-sleeping' ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
       project.publicLabel !== currentStatus) blocked();
@@ -59,7 +59,8 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
-      !/Creator software[^<]*Limited access[^<]*production runtime verified/i.test(product) || !/current main SHA[^<]*service is live at the latest provider readback; replica count was not returned[^<]*public domain DNS target has propagated[^<]*certificate is valid[^<]*exact-main production-domain Playwright matched the deployed runtime SHA and passed 4\/4 checks[^<]*Private workspace sign-in and paid entitlements remain unverified/i.test(product) ||
+      !/Creator software[^<]*Access limited[^<]*production service sleeping/i.test(product) ||
+      !/latest Railway provider readback reports the production service sleeping[^<]*one configured replica[^<]*previous production-domain Playwright passed 4\/4 checks[^<]*historical result does not prove current availability[^<]*Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
       !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
   if (typeof sites !== 'string') blocked();
