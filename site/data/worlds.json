@@ -776,8 +776,10 @@
     {
       "name": "Mood Board",
       "st": "soon",
-      "label": "Opening soon · repository/runtime evidence not linked",
-      "evidence": {},
+      "label": "Opening soon",
+      "evidence": {
+        "basis": "Public card intentionally remains Opening soon; repository/runtime linkage has not been verified."
+      },
       "display": {
         "group": "Ideas & systems",
         "accent": "#E9B8A4",
@@ -808,8 +810,10 @@
     {
       "name": "Visual Makeover",
       "st": "soon",
-      "label": "Opening soon · repository/runtime evidence not linked",
-      "evidence": {},
+      "label": "Opening soon",
+      "evidence": {
+        "basis": "Public card intentionally remains Opening soon; repository/runtime linkage has not been verified."
+      },
       "display": {
         "group": "Ideas & systems",
         "accent": "#8B5CF6",
