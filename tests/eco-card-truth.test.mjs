@@ -17,7 +17,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName("Se'kret Bip").label, 'Safety gate blocked · guardian verification');
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
-  assert.equal(byName('Think Tank').label, 'Building · access gate blocked');
+  assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
   assert.equal(byName('StoryEngine').label, 'Production runtime verified · limited access');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
@@ -82,8 +82,8 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('JussPay').evidence.basis,/live payment, Stripe, introductory-offer and PromptOS billing switches are now off/i);
   assert.match(byName('JussPay').evidence.basis,/approved plan catalog is empty/i);
   assert.match(byName('JussPay').evidence.basis,/provider secret bindings remain present after the configuration update/i);
-  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
-  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/Storefront live and sandbox checkout switches are off/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JussPay live payment switches are off/i);
   assert.equal(byName('JussPay').evidence.status,'config-aligned-checkout-gated');
   assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
   assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/i);
