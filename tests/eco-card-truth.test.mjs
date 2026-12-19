@@ -49,7 +49,7 @@ test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
-  assert.match(storyCard, /December 19 public runtime check matched release [0-9a-f]{40}/i);
+  assert.match(storyCard, /Railway production readback on December 19 confirms StoryEngine is online on main release [0-9a-f]{40}/i);
   assert.match(storyCard, /Production-domain browser proof passed for that release/i);
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
@@ -106,7 +106,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
-  assert.match(byName('Founder Control Room').evidence.basis,/PR #841 merged into main/);
+  assert.match(byName('Founder Control Room').evidence.basis,/PR #1386 merged into main at 276cf06ebc0a4175152cb037a42f2577625ee22d/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-observed');
   assert.match(byName('StoryEngine').evidence.basis,/Exact-main production-domain Playwright passed on 2026-12-19 \(run 50480947605\)/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
@@ -131,12 +131,12 @@ test('every eco app card carries its canon emblem, never initials-only', () => {
 test('portfolio cards disclose current runtime and JussPay integration boundaries', () => {
   const projects = JSON.parse(read('site/data/portfolio.json')).projects;
   const bySlug = slug => projects.find(project => project.slug === slug);
-  assert.match(bySlug('founder-control-room').description, /release provenance is blocked; JussPay entitlement delivery is not verified/);
+  assert.match(bySlug('founder-control-room').description, /Current release provenance remains unverified; JussPay entitlement delivery is not verified/);
   assert.match(bySlug('chief-ai-machine').description, /no JussPay binding/);
   assert.match(bySlug('storyengine').description, /StoryEngine is online on main release 9079ad18/);
   assert.match(bySlug('storyengine').description, /production JussPay delivery remain unverified/i);
   assert.match(bySlug('sekret-bip').description, /Production onboarding and guardian verification remain blocked/);
   assert.match(bySlug('juss-beautiful-hair').description, /live and sandbox checkout are disabled/);
   const story = worlds.find(world => world.name === 'StoryEngine');
-  assert.match(story.evidence.basis, /Railway production readback .* SLEEPING/);
+  assert.match(story.evidence.basis, /Railway production readback .* is SUCCESS and ONLINE/);
 });
