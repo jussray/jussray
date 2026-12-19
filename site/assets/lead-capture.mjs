@@ -17,7 +17,7 @@ if(typeof document!=='undefined'){
       const d=new FormData(form);
       const lead={name:String(d.get('name')).trim(),contact:String(d.get('contact')).trim(),
         intent:String(d.get('intent')),message:String(d.get('message')||'').trim(),
-        source:'jussco-contact',adultAttestation:d.get('adult')==='yes',company_website:String(d.get('company_website')||'')};
+        source:'jussco-contact',adultAttestation:d.get('adult')==='yes',privacyAcknowledged:d.get('privacy')==='yes',company_website:String(d.get('company_website')||'')};
       status.textContent='Sending for review…';
       try{
         const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},
