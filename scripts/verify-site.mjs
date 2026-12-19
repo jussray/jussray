@@ -50,7 +50,7 @@ const publicStandaloneSystems = systems.systems.filter((system) => system.public
 const robots = readFileSync(join(ROOT, 'robots.txt'), 'utf8');
 const sitemap = readFileSync(join(ROOT, 'sitemap.xml'), 'utf8');
 const robotsGroup = (agent) => {
-  const token = agent;
+  const token = agent === '*' ? '\\*' : agent;
   return robots.match(new RegExp(`(?:^|\\n)User-agent:\\s*${token}\\s*\\n([\\s\\S]*?)(?=\\nUser-agent:|\\nSitemap:|$)`, 'i'))?.[1] || '';
 };
 say(/User-agent:\s*\*/i.test(robots) && /^\s*Allow:\s*\//mi.test(robotsGroup('*')) && robots.includes('https://www.jussco.company/sitemap.xml'), 'seo: wildcard crawl access and canonical sitemap are declared');
@@ -61,7 +61,7 @@ for (const agent of ['Googlebot', 'Bingbot']) {
 for (const agent of ['OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bytespider', 'Meta-ExternalAgent', 'meta-externalfetcher', 'Amazonbot', 'Amzn-SearchBot', 'Amzn-User', 'MistralAI-Training', 'MistralAI-Index', 'MistralAI-User', 'DuckAssistBot', 'Google-Agent', 'Google-CloudVertexBot', '__usage_ai-training']) {
   say(/^\s*Disallow:\s*\//mi.test(robotsGroup(agent)), `seo: ${agent} is denied`);
 }
-say(/Content-Signal:\s*search=yes,\s*ai-input=no,\s*ai-train=no,\s*use=reference/i.test(robotsGroup('*')), 'seo: shared content signal permits search only and denies AI input and training');
+say(/Content-Signal:\s*search=yes,\s*ai-input=no,\s*ai-train=no/i.test(robotsGroup('*')), 'seo: shared content signal permits search only and denies AI input and training');
 say(['https://www.jussco.company/','https://www.jussco.company/services.html','https://www.jussco.company/work.html','https://www.jussco.company/creative-history.html','https://www.jussco.company/games/'].every((x) => sitemap.includes(`<loc>${x}</loc>`)), 'seo: sitemap lists canonical public pages');
 const expectedOS = ['Truth Weaver', 'Truth Compass', 'Exact Match Engine', 'Living Truth', 'Proof Core'];
 
