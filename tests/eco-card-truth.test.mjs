@@ -90,11 +90,11 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/Storefront live and sandbox checkout switches are off/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/separate JBH lane selects live Stripe mode and its order switch is on/i);
   assert.equal(byName('JussPay').evidence.status,'checkout-gated-live-approval-missing');
-  assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
+  assert.match(byName('JussPay').evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
   assert.match(byName('JussPay').evidence.basis,/deployed release marker .* is two commits behind current JussPay main/i);
   assert.match(byName('JussPay').evidence.basis,/source-level live authorization fails closed/i);
   
-  assert.match(byName('JussPay').evidence.basis,/deployed source marker remains two commits behind current JussPay main/);
+  assert.match(byName('JussPay').evidence.basis,/deployed release marker .* is two commits behind current JussPay main/);
   assert.match(byName('PromptOS').evidence.basis,/JussPay integration for sandbox and Apple-candidate environments/);
   assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
