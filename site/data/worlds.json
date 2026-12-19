@@ -765,7 +765,7 @@
       "evidence": {
         "status": "config-aligned-checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Payment backend is deployed. Customer checkout and app entitlements remain gated while approved recurring pricing and product delivery are finalized. No customer charges, payouts, fulfillment or paid entitlements are claimed."
+        "basis": "Cloudflare config-only deployment c2019483-fbc6-42f1-93e1-3e1c8aa646a4 promoted version bef19b67-4782-4703-8ecc-4bfbf151f530 to 100% traffic on 2026-12-19. Live STRIPE_LIVE=false, PAYMENTS_ENABLED=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, and PROMPTOS_SITE_BILLING_ENABLED=false; APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false. All 10 existing secret bindings were preserved. Runtime RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 remains behind current JussPay main 50f6edb031238a991a84e9779c342511f321e0fc, so the latest source has not been released. No customer checkout, charge, payout, fulfillment or paid entitlement is proven."
       },
       "display": {
         "group": "Ideas & systems",
