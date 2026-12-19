@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T11:09:52Z",
+  "generatedAt": "2026-12-19T11:18:04Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare Worker version 97 is deployed through the policy-approved non-promoting Wrangler upload path; its one-minute cron exists. FCR_DISTRIBUTION_EXPECTED_SHA=751236e5b2ab4449af50fd4b91cc2b85867be091 is a feature-specific founder-distribution pin, not the Worker release SHA; FCR_DISTRIBUTION_READ_TOKEN is absent, so that endpoint remains intentionally blocked. The Worker has GITHUB_APP_ID but no GITHUB_PRIVATE_KEY binding; the existing one-time activation workflow verifies the App issuer and repository installation before adding it and requires founder confirmation. The read-only Cloudflare Worker Git Authority Audit still has no exact-main workflow_dispatch receipt for main 895c9fd3a33aa4457f62a07adb5bf30db6670637. PR #1384 candidate c29e1946ff7db6162f319aba2287e36b6125b6e8 passed Main Release Provenance, Repo Reality, PR Continuity, Playwright E2E, and Control Room Test Ledger; CI is blocked only by the missing Gate 0 receipt, and no independent human approval exists. FCR main package-lock also contains versions below the patched releases in Dependabot alerts, including Vite 8.1.4, sharp 0.34.5, undici 7.28.0, and axios 1.19.0; no open Dependabot PR is available. No merge or production release is claimed."
+        "basis": "Cloudflare canonical Worker is deployed and its native Workers Build auto-build is enabled. Live provider readback confirms the CHIEF_AI service binding, FCR_EMAIL send binding, RELEASE_PROOF_WORKFLOW binding, and one-minute cron. The required GITHUB_PRIVATE_KEY secret binding is absent while GITHUB_APP_ID exists. The existing one-time activation workflow installs the key from GitHub's protected production secrets only after explicit founder dispatch with confirmation INSTALL_EXISTING_FCR_APP_KEY; it has not been run. Existing PR #1384 is at exact head fc9ada777d1a46c7b07b176dfa895d006a03f925 against main 895c9fd3a33aa4457f62a07adb5bf30db6670637. Playwright E2E, typecheck, lint, Python tests, migration lint, test ledger, and provenance checks passed; Gate 0 and Required Gate failed because no successful workflow_dispatch Cloudflare Worker Git Authority Audit receipt exists for that exact base. No independent human review is recorded. No merge or production deployment is claimed."
       },
       "display": {
         "group": "Ideas & systems"
