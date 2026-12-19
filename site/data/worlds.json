@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:12:00.000Z",
+  "generatedAt": "2026-12-19T12:13:00.000Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "PR #841 and PR #1384 are merged into main; current FCR main is 970569b35eb536c457903338b0c3affd5cd60caa. Post-merge CI, Playwright E2E and release-provenance workflows have not reached terminal green for this current main, and exact source identity and GitHub App authority are not verified. Cloudflare Worker remains 100% on version ef6d828e-3ff4-45b2-88ff-ff028969e0c4, deployed 2026-12-17T05:46:48Z from Dashboard with no Git SHA annotation. Live bindings include CHIEF_AI, FCR_EMAIL and RELEASE_PROOF_WORKFLOW, but GITHUB_PRIVATE_KEY is absent while GITHUB_APP_ID exists. FCR_DISTRIBUTION_EXPECTED_SHA=751236e5b2ab4449af50fd4b91cc2b85867be091 is a feature-specific distribution pin, not the Worker release SHA, and differs from current main. FCR has no production JussPay service binding and lacks FCR_ENTITLEMENT_BRIDGE_KEY and FCR_ENTITLEMENT_CODE, so paid access remains unavailable. The one-time key activation workflow still requires explicit founder dispatch with INSTALL_EXISTING_FCR_APP_KEY and has not been run. No production promotion is claimed."
+        "basis": "Production app is deployed; release verification and founder-controlled integrations remain in progress. No production promotion or paid access is claimed."
       },
       "display": {
         "group": "Ideas & systems"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Current StoryEngine main is 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SLEEPING at rest on the exact current-main SHA. Production Playwright passed 4/4 checks on exact-main run 50480947605: health through the real Worker, runtime identity against direct Railway and expected SHA, homepage through the Worker, and unauthenticated API rate-limit/auth denial. The service is sleeping between requests; private workspace sign-in and paid entitlements remain unverified. No production JussPay service binding or paid-entitlement adapter is present."
+        "basis": "Production runtime matches current source and basic health/browser checks passed. Private workspace access and paid entitlements remain limited."
       },
       "display": {
         "group": "Stories & play"
