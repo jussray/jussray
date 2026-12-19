@@ -16,7 +16,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
   assert.equal(byName("Se'kret Bip").label, 'Opening soon');
   assert.equal(byName('Chief AI').label, 'In progress');
-  assert.equal(byName('Founder Control Room').label, 'Production behind source · release blocked');
+  assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Building');
   assert.equal(byName('StoryEngine').label, 'Production deployed · source matches main');
   assert.equal(byName('StoryEngine').st, 'progress');
