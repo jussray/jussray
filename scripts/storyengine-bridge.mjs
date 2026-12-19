@@ -49,7 +49,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
-  const currentStatus = 'Public runtime verified · access limited';
+  const currentStatus = 'Runtime sleeping · last public proof is historical';
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
       world.label !== currentStatus || world.evidence?.status !== 'production-runtime-observed' ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
@@ -62,7 +62,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   if (!product.includes('href="' + DESTINATION + '"') ||
       !product.includes('public runtime check matched release ' + pinnedSha + '.') ||
       !world.evidence?.basis?.includes('current main ' + pinnedSha + ';') ||
-      !/Creator software[^<]*Access limited[^<]*public runtime verified/i.test(product) ||
+      !/Creator software[^<]*Access limited[^<]*runtime sleeping/i.test(product) ||
       !/December 19 public runtime check matched release [0-9a-f]{40}\. Production-domain browser proof passed for that release\. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
       !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
