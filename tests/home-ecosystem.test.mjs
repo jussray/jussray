@@ -67,7 +67,7 @@ test('an unverified link or a live-looking preview cannot jump the published pro
  const worlds=[
   {name:'Sync Party',st:'live',label:'Live',link:{url:'https://wrong.example/'}},
   {name:'Other Preview',st:'live',label:'Live preview',link:{url:'https://other.example/'}},
-  {name:'JussPay',st:'progress',label:'Backend deployed · payments disabled'},
+  {name:'JussPay',st:'progress',label:'Backend deployed · checkout gated'},
  ];
  const projects=[{slug:'published',name:'Published project',publicLabel:'Published build'}];
  assert.deepEqual(ecosystemEntries(worlds,projects).map(x=>x.name),
