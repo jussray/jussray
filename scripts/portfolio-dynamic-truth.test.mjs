@@ -213,3 +213,28 @@ test('Chief public welcome is linked consistently without promoting readiness',(
   const card=html.slice(start,html.indexOf('</article>',start));
   assert.ok(card.includes('href="https://chief.jussco.company/"'));
 });
+
+test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=>{
+  const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
+  const byName=name=>worlds.find(w=>w.name===name);
+  const fcr=byName('Founder Control Room');
+  assert.equal(fcr.evidence.status,'release-blocked');
+  assert.match(fcr.evidence.basis,/Gate 0.*receipt/i);
+  assert.match(fcr.evidence.basis,/GITHUB_PRIVATE_KEY/);
+  assert.match(fcr.evidence.basis,/FCR_DISTRIBUTION_EXPECTED_SHA.*not the Worker release SHA/);
+  const bip=byName("Se'kret Bip");
+  assert.match(bip.evidence.basis,/has_verified_guardian_link/);
+  assert.match(bip.evidence.basis,/20261219040600/);
+  assert.match(bip.evidence.basis,/revokes authenticated table privileges/);
+  const jpay=byName('JussPay');
+  assert.equal(jpay.evidence.status,'checkout-gated');
+  assert.match(jpay.evidence.basis,/PAYMENTS_ENABLED=false/);
+  assert.match(jpay.evidence.basis,/APPROVED_PLANS=\{\}/);
+  assert.match(jpay.evidence.basis,/INTRODUCTORY_OFFERS_ENABLED=false/);
+  assert.match(jpay.evidence.basis,/no \$1 trial is active/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_LIVE_CHARGES_APPROVED=false/);
+  assert.equal(byName('PromptOS').evidence.status,'checkout-gated');
+  assert.match(byName('PromptOS').evidence.basis,/PROMPTOS_SITE_BILLING_ENABLED=false/);
+  assert.match(byName('SolContinuity').evidence.basis,/source-only/);
+  assert.equal(byName('Think Tank').evidence.status,'in-progress');
+});
