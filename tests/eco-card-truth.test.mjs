@@ -59,8 +59,8 @@ test('product cards state gated/verified truth in copy', () => {
 });
 
 test('JussPay integration is fail-closed on this site', () => {
-  assert.match(products, /No live charges are enabled through this site/);
-  assert.match(products, /Live payment, introductory-offer and PromptOS billing flags are now disabled; no approved plans are published/);
+  assert.match(products, /No live charges are authorized through this site/);
+  assert.match(products, /Core Stripe acceptance, introductory offers and PromptOS site billing are off; the core approved plan catalog is empty/);
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   // Preview link only: the sole JussPay destination is the design preview,
   // and no card/world entry carries a checkout or charge endpoint.
@@ -88,7 +88,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('JussPay').evidence.basis,/approved plan catalog is empty/i);
   assert.match(byName('JussPay').evidence.basis,/required founder-approval credentials are not bound/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/Storefront live and sandbox checkout switches are off/i);
-  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JussPay live payment switches are off/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/separate JBH lane selects live Stripe mode and its order switch is on/i);
   assert.equal(byName('JussPay').evidence.status,'checkout-gated-live-approval-missing');
   assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
   assert.match(byName('JussPay').evidence.basis,/deployed release marker .* is two commits behind current JussPay main/i);

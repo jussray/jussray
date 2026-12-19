@@ -231,7 +231,9 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(bip.evidence.basis,/forward-only helper-plus-policy migration and production runtime proof are still required/i);
   const jpay=byName('JussPay');
   assert.equal(jpay.evidence.status,'config-aligned-checkout-gated');
-  assert.match(jpay.evidence.basis,/live payment, Stripe, introductory-offer and PromptOS billing switches are now off/i);
+  assert.match(jpay.evidence.basis,/Core Stripe acceptance, introductory offers and PromptOS site billing are off/i);
+  assert.match(jpay.evidence.basis,/separate JBH lane selects live Stripe mode and its order switch is on/i);
+  assert.match(jpay.evidence.basis,/founder-approval credentials are not bound/i);
   assert.match(jpay.evidence.basis,/provider secret bindings remain present after the configuration update/i);
   assert.match(jpay.evidence.basis,/deployed source marker remains two commits behind current JussPay main/i);
   assert.match(jpay.evidence.basis,/approved plan catalog is empty/i);
