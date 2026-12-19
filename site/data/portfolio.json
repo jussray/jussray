@@ -207,10 +207,10 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Production deployed · service sleeping",
+      "publicLabel": "Production deployed · runtime online",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
-      "description": "Railway production currently reports StoryEngine as sleeping, with the active deployment on main release 9079ad18c7e0df6320cbdae3c6cf37822204143c and no recent failures or current service issues. Exact-main production-domain Playwright passed earlier for this deployment. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified."
+      "description": "Railway production currently reports StoryEngine online with one running replica on main release 9079ad18c7e0df6320cbdae3c6cf37822204143c; zero warnings, zero critical issues and zero recent failures. Sleep-on-idle is enabled; this is a current runtime observation, not a permanent uptime guarantee. Exact-main production-domain Playwright passed for this deployment. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified."
     },
     {
       "slug": "sekret-bip",

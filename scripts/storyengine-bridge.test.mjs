@@ -20,8 +20,14 @@ const runtime = {
 };
 
 test('Juss & Co cross-links StoryEngine at the single canonical destination without claiming open signup', () => {
+  const worlds = JSON.parse(source('site/data/worlds.json'));
+  const storyEngine = worlds.worlds.find(item => item.name === 'StoryEngine');
+  assert.equal(storyEngine.evidence.status, 'production-runtime-online');
+  assert.match(storyEngine.evidence.basis, /state ONLINE, one running replica/);
+  assert.match(storyEngine.evidence.basis, /zero warnings, zero critical issues, and zero recent failures/);
+  assert.match(storyEngine.evidence.basis, /Playwright passed for this deployment \(run 50480947605\)/);
   const result = verifyCompanyStoryEngineSource({
-    worlds: JSON.parse(source('site/data/worlds.json')),
+    worlds,
     portfolio: JSON.parse(source('site/data/portfolio.json')),
     products: source('site/products.html'),
     sites: source('site/sites.html'),
