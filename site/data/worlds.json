@@ -16,7 +16,7 @@
       "evidence": {
         "status": "opening-soon",
         "verifiedAt": "2026-12-19",
-        "basis": "Production release remains gated while guardian authorization and migration verification are completed. No public launch is claimed."
+        "basis": "Read-only production inspection confirms verified-guardian authorization is not yet enforced by the parent-read policy, and the verified-guardian helper is absent. The pending guardian fix depends on that helper; migration ordering must be resolved before it can be applied safely. No production migration was applied. Public release remains gated."
       },
       "display": {
         "group": "People & belonging"
