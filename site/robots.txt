@@ -6,11 +6,11 @@
 # Conventional search indexing remains available; AI ingestion is not permitted.
 User-agent: Googlebot
 Allow: /
-Content-Signal: search=yes, ai-input=no, ai-train=no, use=reference
+Content-Signal: search=yes, ai-input=no, ai-train=no
 
 User-agent: Bingbot
 Allow: /
-Content-Signal: search=yes, ai-input=no, ai-train=no, use=reference
+Content-Signal: search=yes, ai-input=no, ai-train=no
 
 # AI search crawlers, model-training crawlers, and user-triggered fetchers are denied.
 User-agent: OAI-SearchBot
@@ -92,6 +92,6 @@ Disallow: /
 # Unlisted crawlers may crawl only where their operator respects this policy.
 User-agent: *
 Allow: /
-Content-Signal: search=yes, ai-input=no, ai-train=no, use=reference
+Content-Signal: search=yes, ai-input=no, ai-train=no
 
 Sitemap: https://www.jussco.company/sitemap.xml
