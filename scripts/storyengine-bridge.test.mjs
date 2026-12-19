@@ -136,9 +136,9 @@ test('committed StoryEngine release pin tracks current main without claiming pub
   assert.equal(pin.source_repository, 'jussray/StoryEngine');
   assert.equal(pin.claims.public_runtime_exact_release_verified, false);
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, true);
-  assert.equal(pin.verification.workflow, 'runtime-identity readback');
-  assert.equal(pin.verification.observed_at, '2026-12-17T21:26:15Z');
-  assert.equal(pin.claims.public_runtime_exact_release_verified, true);
+  assert.equal(pin.verification.workflow, 'Railway deployment metadata readback; production instance sleeping');
+  assert.equal(pin.verification.observed_at, '2026-12-19');
+  // Public runtime identity remains unverified while the production instance sleeps.
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, true);
   assert.equal(pin.claims.account_auth_verified, false);
   assert.equal(pin.claims.provider_deployment_attested_by_jussco, false);
