@@ -18,7 +18,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'In progress');
   assert.equal(byName('Founder Control Room').label, 'Production behind source · release blocked');
   assert.equal(byName('Think Tank').label, 'Building');
-  assert.equal(byName('StoryEngine').label, 'Production deployed · runtime behind source');
+  assert.equal(byName('StoryEngine').label, 'Production deployed · source matches main');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build');
@@ -71,7 +71,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
   assert.equal(byName('StoryEngine').evidence.status,'production-main-match');
-  assert.match(byName('StoryEngine').evidence.basis,/latest SUCCESS deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31/i);
+  assert.match(byName('StoryEngine').evidence.basis,/latest deployment 456dcaa7-c186-4318-a0e5-c3c6b6024a31 is SLEEPING/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
