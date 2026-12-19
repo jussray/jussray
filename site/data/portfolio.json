@@ -36,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "The live Cloudflare JussPay Worker is called by the JBH storefront, its private payment controller, and Think Tank's public front door. Its deployed RELEASE_SHA is two commits behind current JussPay main, and live payment/introductory-offer flags drift from the reviewed Wrangler configuration. The approved plan catalog is empty and JBH live-charge approval is false. No customer checkout, charge, payout, fulfillment or paid entitlement is proven.",
+      "description": "The live Cloudflare JussPay Worker is called by the JBH storefront, its private payment controller, and Think Tank's public front door. Config-only deployment c2019483-fbc6-42f1-93e1-3e1c8aa646a4 promoted version bef19b67-4782-4703-8ecc-4bfbf151f530 to 100% traffic; live payment and introductory-offer flags are now false, the approved plan catalog is empty, and JBH live-charge approval is false. All 10 existing secret bindings were preserved. Runtime RELEASE_SHA 5652b9a825aec1923373b914ff57675fdcff13e9 remains behind current main 50f6edb031238a991a84e9779c342511f321e0fc. No customer checkout, charge, payout, fulfillment or paid entitlement is proven.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
