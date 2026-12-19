@@ -60,7 +60,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const pinnedSha = loadStoryEngineReleasePin().expected_release_sha;
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
-      !product.includes('public runtime check matched release ' + pinnedSha + '. Production-domain browser proof passed for that release.') ||
+      !product.includes('public runtime check matched release ' + pinnedSha + ' and its production-domain browser proof passed.') ||
       !world.evidence?.basis?.includes('main commit ' + pinnedSha + ';') ||
       !/Creator software[^<]*Access limited[^<]*runtime sleeping/i.test(product) ||
       !/December 19 public runtime check matched release [0-9a-f]{40}\. Production-domain browser proof passed for that release\. Railway currently reports SLEEPING; current availability and private workspace sign-in remain unverified\. JussPay catalog observation is read-only; paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
