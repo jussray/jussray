@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T10:28:36.186Z",
+  "generatedAt": "2026-12-19T11:09:52Z",
   "source": "founder-declared portfolio worlds + builder/repository carriers; evidence fields remain FCR-owned",
   "worlds": [
     {
@@ -124,7 +124,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare storefront Worker is deployed at 100%; JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, and ENABLE_LEGACY_STRIPE_CHECKOUT=false. JussPay production readback shows PAYMENTS_ENABLED=false, STRIPE_LIVE=false, APPROVED_PLANS={}, and JBH_LIVE_CHARGES_APPROVED=false. JBH_STRIPE_LIVE=true is configured, but the explicit live-charge approval gate remains false, so customer charges are not authorized."
+        "basis": "Cloudflare storefront Worker is deployed at 100%; JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false, and ENABLE_LEGACY_STRIPE_CHECKOUT=false. JussPay production readback at 2026-12-19T11:09:52Z shows STRIPE_LIVE=true and PAYMENTS_ENABLED=true, but APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false. The storefront-specific live and sandbox switches remain off, so checkout remains gated. JussPay introductory-offer flags are enabled and conflict with the founder's no-$1-trial rule; no offer or paid outcome is claimed."
       },
       "display": {
         "group": "People & belonging"
@@ -282,7 +282,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "JussPay production readback confirms PROMPTOS_SITE_BILLING_ENABLED=false, PAYMENTS_ENABLED=false, and an empty approved plan catalog. PromptOS billing, checkout, and paid entitlement activation are not verified."
+        "basis": "JussPay production readback at 2026-12-19T11:09:52Z shows PROMPTOS_SITE_BILLING_ENABLED=true and PAYMENTS_ENABLED=true, but APPROVED_PLANS={} so PromptOS checkout and paid entitlement activation are not proven. The live introductory-offer flags are also enabled and conflict with the founder's no-$1-trial rule; no offer, charge, or paid entitlement is claimed."
       },
       "carriers": [
         {
@@ -737,7 +737,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-19",
-        "basis": "Cloudflare production Worker is deployed at 100% and the main-repository CI run reports 578 passing tests. PAYMENTS_ENABLED=false, STRIPE_LIVE=false, APPROVED_PLANS={}, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false, and JBH_LIVE_CHARGES_APPROVED=false. JBH_STRIPE_LIVE=true is configured but cannot authorize charges while the global and JBH approval gates remain false. No $1 trial is active; the JussPay README still advertises a $1 first month and conflicts with the founder's no-$1 rule. No current open JussPay PR exists; available integration branches are materially behind main and are not safe merge candidates."
+        "basis": "Cloudflare production Worker is deployed at 100%. Provider readback at 2026-12-19T11:09:52Z shows STRIPE_LIVE=true, PAYMENTS_ENABLED=true, INTRODUCTORY_OFFERS_ENABLED=true, LIVE_INTRODUCTORY_OFFERS_ENABLED=true, and PROMPTOS_SITE_BILLING_ENABLED=true; APPROVED_PLANS={} and JBH_LIVE_CHARGES_APPROVED=false. The global payment switches are on, but the approved plan catalog is empty and the JBH live-charge approval gate is false, so no customer checkout, successful charge, payout, or fulfillment is proven. The introductory-offer flags are also on and conflict with the founder's no-$1-trial rule; do not populate approved plans or claim launch until those flags are reconciled."
       },
       "display": {
         "group": "Ideas & systems",
