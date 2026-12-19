@@ -24,13 +24,17 @@ function missingStrictCheckContexts(rules) {
   return REQUIRED_CONTEXTS.filter(context =>
     !strict.some(check => check?.context === context && check.integration_id === GITHUB_ACTIONS_APP_ID));
 }
-export function founderDecision({signals, expectedHead, autoMergeEnabled, owner=FOUNDER}) {
+export function founderDecision({signals, expectedHead, autoMergeEnabled, autoMergeEnabledBy, owner=FOUNDER}) {
   if (!Array.isArray(signals) || !/^[0-9a-f]{40}$/.test(expectedHead || ''))
     return {ok:false,via:null,reason:'Missing founder auto-merge evidence or exact head SHA'};
   if (autoMergeEnabled !== true)
     return {ok:false,via:null,reason:'GitHub auto-merge is not currently enabled on this PR'};
-  // Auto-merge is PR-level authorization, not a per-commit approval. Keep it until disabled.
-  // Any disable withdraws the signal; only a founder's direct GitHub UI enable can restore it.
+  // GitHub's current PR object is authoritative for who enabled auto-merge.
+  // This survives later head pushes and avoids depending on timeline events that REST may omit.
+  // An app or another account cannot impersonate the founder because enabled_by is provider-authored.
+  if (String(autoMergeEnabledBy || '').toLowerCase() === String(owner).toLowerCase())
+    return {ok:true,via:'founder-auto-merge',at:null,source:'github-pr-auto-merge-state'};
+  // Retain timeline evidence as a fallback for older API snapshots.
   const events=signals.filter(x=>['auto_merge_enabled','auto_merge_disabled'].includes(x?.kind) && Number.isFinite(Date.parse(x?.at||'')))
     .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
   let auto=null;
@@ -68,7 +72,7 @@ export function reviewDecision({pull, reviews, expectedHead, founder}) {
   if (blocked) errors.push('An independent reviewer has unresolved requested changes');
   const approved=[...decisive.entries()].filter(([_,r])=>r.state==='APPROVED' && r.sha===expectedHead).map(([name])=>name);
   // Systematic review and repair happen first; one independent human approval remains the final review gate.
-  const fd=founder ? founderDecision({...founder,expectedHead:expectedHead||'',autoMergeEnabled:Boolean(pull?.auto_merge)}) : {ok:false};
+  const fd=founder ? founderDecision({...founder,expectedHead:expectedHead||'',autoMergeEnabled:Boolean(pull?.auto_merge),autoMergeEnabledBy:pull?.auto_merge?.enabled_by?.login}) : {ok:false};
   if (approved.length<1 && !fd.ok) errors.push('Missing independent human approval on exact head'+(fd.reason?': '+fd.reason:''));
   return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:fd.ok?fd.via:null,exactHead:expectedHead,
     reviewMode:fd.ok&&approved.length<1?'founder-review-exact-head':'independent-human-exact-head'};
