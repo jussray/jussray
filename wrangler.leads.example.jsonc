@@ -5,5 +5,10 @@
   "compatibility_date": "2026-10-22",
   "d1_databases": [{ "binding": "DB", "database_name": "jussco-leads",
     "database_id": "REPLACE_WITH_NEW_DEDICATED_D1_DATABASE_ID" }],
+  "ratelimits": [{
+    "name": "LEAD_RATE_LIMITER",
+    "namespace_id": "20261219",
+    "simple": { "limit": 10, "period": 60 }
+  }],
   "routes": [{ "pattern": "www.jussco.company/api/leads", "zone_name": "jussco.company" }]
 }
