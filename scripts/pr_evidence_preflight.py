@@ -29,7 +29,7 @@ def missing_sections(body):
     missing = []
     for label in REQUIRED:
         # A sibling or parent heading ends the section; subheadings stay in it.
-        pattern = (r"(?ims)^ {0,3}##{1,2}[ \t]+" + re.escape(label)
+        pattern = (r"(?ims)^ {0,3}#{2,3}[ \t]+" + re.escape(label)
                    + r"[ \t]*(?:\r?\n|\Z)(.*?)(?=^ {0,3}#{1,3}(?:[ \t]|\r?$)|\Z)")
         match = re.search(pattern, body)
         value = match.group(1).strip() if match else ""
