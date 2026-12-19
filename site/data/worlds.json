@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Current StoryEngine main is 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on exact current-main SHA; the production service is online with one running replica and zero warnings or critical issues. storyengine.jussco.company DNS is propagated and its certificate is valid. Exact-main production-domain Playwright passed 4/4 checks. Private workspace sign-in and paid entitlements remain unverified; no production JussPay paid-entitlement adapter is present."
+        "basis": "Current StoryEngine main is 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on exact current-main SHA. The latest provider readback reports the service live; replica count was not returned. storyengine.jussco.company DNS is propagated and its certificate is valid. Exact-main production-domain Playwright passed 4/4 checks. Private workspace sign-in and paid entitlements remain unverified; no production JussPay paid-entitlement adapter is present."
       },
       "display": {
         "group": "Stories & play"
