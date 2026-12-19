@@ -1,0 +1,34 @@
+// Booking/lead form: posts to the owned lead queue; on any failure it says so
+// and offers a prefilled email instead. It never claims a booking or a charge.
+export const WHATSAPP_NUMBER = null; // FOUNDER TAP: confirmed business number enables the door
+export function mailtoFallback(lead){
+  const subject=encodeURIComponent(`Juss & Co inquiry: ${lead.intent}`);
+  const body=encodeURIComponent(`Name: ${lead.name}\nContact: ${lead.contact}\nIntent: ${lead.intent}\n\n${lead.message}`);
+  return `mailto:founder@jussco.company?subject=${subject}&body=${body}`;
+}
+if(typeof document!=='undefined'){
+  const form=document.querySelector('[data-lead-form]');
+  if(form){
+    const status=form.querySelector('[role="status"]');
+    const params=new URLSearchParams(location.search);
+    const intent=params.get('intent'); if(intent) form.elements.intent.value=intent;
+    form.addEventListener('submit',async(e)=>{
+      e.preventDefault(); if(!form.reportValidity()) return;
+      const d=new FormData(form);
+      const lead={name:String(d.get('name')).trim(),contact:String(d.get('contact')).trim(),
+        intent:String(d.get('intent')),message:String(d.get('message')||'').trim(),
+        source:'jussco-contact',adultAttestation:d.get('adult')==='yes',privacyAcknowledged:d.get('privacy')==='yes',company_website:String(d.get('company_website')||'')};
+      status.textContent='Sending for review…';
+      try{
+        const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(lead),signal:AbortSignal.timeout(10000)});
+        if(r.status!==202) throw Error('unavailable');
+        form.reset();
+        status.textContent='Received for review. Nothing is booked or charged yet — we confirm scope in writing first.';
+      }catch{
+        status.innerHTML='The form queue is not accepting entries right now. '+
+          `<a href="${mailtoFallback(lead)}">Email this inquiry instead</a> — same details, nothing lost.`;
+      }
+    });
+  }
+}
