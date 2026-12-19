@@ -232,7 +232,7 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(jpay.evidence.basis,/approved plan catalog is empty/i);
   assert.match(jpay.evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
   assert.match(jpay.evidence.basis,/README and payment-safety documentation still describe a \$1 first month/i);
-  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_LIVE_CHARGES_APPROVED=false/);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH live-charge approval is false/i);
   assert.equal(byName('PromptOS').evidence.status,'checkout-gated');
   assert.match(byName('PromptOS').evidence.basis,/live PromptOS provider Worker is absent from the Cloudflare inventory/i);
   assert.match(byName('SolContinuity').evidence.basis,/JussPay commerce observation remains source-only/i);
