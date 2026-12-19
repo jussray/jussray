@@ -59,7 +59,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-19",
-        "basis": "PR #841 and PR #1384 are merged into main; current FCR main is 970569b35eb536c457903338b0c3affd5cd60caa. The production Worker remains on a dashboard deployment without a verifiable source SHA; exact current-main production identity and post-merge CI, Playwright E2E and release-provenance workflows have not reached terminal green. GitHub App authority is not verified, and the paid-entitlement bridge is not configured. No production promotion or paid access is claimed."
+        "basis": "PR #841 merged into main. Current main CI, Playwright E2E and Control Room Test Ledger pass; Main Release Provenance remains failed, with 556 historical blockers inventoried (93 historical CI passes with provenance unproven, 123 historical CI failures, 340 missing historical CI records). Production remains deployed, but release promotion and founder-controlled integrations are still blocked. No paid access is claimed."
       },
       "display": {
         "group": "Ideas & systems"
@@ -174,7 +174,7 @@
       "evidence": {
         "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Current StoryEngine main is 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SLEEPING at rest on the exact current-main SHA. Production Playwright passed 4/4 checks on exact-main run 50480947605: health through the real Worker, runtime identity against direct Railway and expected SHA, homepage through the Worker, and unauthenticated API rate-limit/auth denial. Private workspace sign-in and paid entitlements remain unverified; no production JussPay paid-entitlement adapter is present."
+        "basis": "Current StoryEngine main is 9079ad18c7e0df6320cbdae3c6cf37822204143c. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on exact current-main SHA; the production service is online with one running replica and zero warnings or critical issues. storyengine.jussco.company DNS is propagated and its certificate is valid. Exact-main production-domain Playwright passed 4/4 checks. Private workspace sign-in and paid entitlements remain unverified; no production JussPay paid-entitlement adapter is present."
       },
       "display": {
         "group": "Stories & play"
