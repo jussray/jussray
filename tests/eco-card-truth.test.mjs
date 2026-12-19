@@ -79,7 +79,8 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     assert.ok(byName(name).evidence.status && byName(name).evidence.basis, name);
     assert.doesNotMatch(byName(name).evidence.status, /ready|live-charges|open-orders/);
   }
-  assert.match(byName('JussPay').evidence.basis,/payment and introductory-offer settings differ from reviewed source configuration/i);
+  assert.match(byName('JussPay').evidence.basis,/PAYMENTS_ENABLED=false/);
+  assert.match(byName('JussPay').evidence.basis,/both introductory-offer flags false/i);
   assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS=\{\}/);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
