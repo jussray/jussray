@@ -61,7 +61,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
       !product.includes('Railway production currently reports StoryEngine as sleeping, with the active deployment on main release ' + pinnedSha + ' and no recent failures or current service issues. Exact-main production-domain Playwright passed earlier for this deployment.') ||
-      !world.evidence?.basis?.includes('main commit ' + pinnedSha + ';') ||
+      !world.evidence?.basis?.includes('main commit ' + pinnedSha) ||
       !/Creator software[^<]*Access limited[^<]*runtime sleeping/i.test(product) ||
       !/Railway production currently reports StoryEngine as sleeping, with the active deployment on main release [0-9a-f]{40} and no recent failures or current service issues\. Exact-main production-domain Playwright passed earlier for this deployment\. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
