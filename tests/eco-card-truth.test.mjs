@@ -72,7 +72,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     ['Chief AI','2026-12-19'],
     ['Founder Control Room','2026-12-19'],
     ['StoryEngine','2026-12-19'],
-    ['Sync Party','2026-12-18'],
+    ['Sync Party','2026-12-19'],
   ]);
   for (const [name,date] of dates) {
     assert.equal(byName(name).evidence.verifiedAt, date, name);
