@@ -14,7 +14,7 @@ export function validateLead(b){
   const name=String(b.name||'').trim(), contact=String(b.contact||'').trim(),
         intent=String(b.intent||''), message=String(b.message||'').trim(), source=String(b.source||'jussco-contact');
   if(name.length<2||name.length>120) return null;
-  if(contact.length<5||contact.length>160||!/(@|\\d{7,})/.test(contact)) return null;
+  if(contact.length<5||contact.length>160||!/(@|\d{7,})/.test(contact)) return null;
   if(!INTENTS.includes(intent)||message.length>2000) return null;
   if(b.adultAttestation!==true||b.privacyAcknowledged!==true) return null;
   if(!/^[a-z0-9-]{1,40}$/.test(source)) return null;
