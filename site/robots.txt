@@ -1,38 +1,43 @@
-# robots.txt for https://www.jussco.company/
-#
-# Policy: search and answer engines may index and cite public pages.
-# Model-training crawlers are blocked. These are crawler preferences,
-# not authentication, access control, or a guarantee of compliance.
-#
-# The shared __usage_ai-training token is an active individual Internet-Draft,
-# not an adopted RFC. It supplements the explicit crawler rules below.
+# Juss & Co public discovery and AI access policy.
+# Human visitors remain welcome. Identified AI crawlers and AI user-fetchers are denied.
+# robots.txt is a voluntary signal; Cloudflare edge rules additionally block known AI user agents.
+# It cannot prevent spoofed user agents, copied content, or access through an authorized human browser.
 
-# Search and answer crawlers: allowed
+# Conventional search indexing remains available; AI ingestion is not permitted.
 User-agent: Googlebot
 Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+Content-Signal: search=yes, ai-input=no, ai-train=no, use=reference
 
 User-agent: Bingbot
 Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+Content-Signal: search=yes, ai-input=no, ai-train=no, use=reference
 
+# AI search crawlers, model-training crawlers, and user-triggered fetchers are denied.
 User-agent: OAI-SearchBot
-Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+Disallow: /
 
-User-agent: Claude-SearchBot
-Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
-
-User-agent: PerplexityBot
-Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
-
-# Training and extended-use crawlers: blocked
 User-agent: GPTBot
 Disallow: /
 
+User-agent: ChatGPT-User
+Disallow: /
+
 User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Perplexity-User
 Disallow: /
 
 User-agent: Google-Extended
@@ -50,16 +55,43 @@ Disallow: /
 User-agent: Meta-ExternalAgent
 Disallow: /
 
+User-agent: meta-externalfetcher
+Disallow: /
+
 User-agent: Amazonbot
 Disallow: /
 
-# Shared AI-training preference (draft signal; not a crawling directive)
+User-agent: Amzn-SearchBot
+Disallow: /
+
+User-agent: Amzn-User
+Disallow: /
+
+User-agent: MistralAI-Training
+Disallow: /
+
+User-agent: MistralAI-Index
+Disallow: /
+
+User-agent: MistralAI-User
+Disallow: /
+
+User-agent: DuckAssistBot
+Disallow: /
+
+User-agent: Google-Agent
+Disallow: /
+
+User-agent: Google-CloudVertexBot
+Disallow: /
+
+# Shared training preference: an additional signal, not access control.
 User-agent: __usage_ai-training
 Disallow: /
 
-# All other crawlers
+# Unlisted crawlers may crawl only where their operator respects this policy.
 User-agent: *
 Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+Content-Signal: search=yes, ai-input=no, ai-train=no, use=reference
 
 Sitemap: https://www.jussco.company/sitemap.xml
