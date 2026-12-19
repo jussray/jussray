@@ -212,8 +212,9 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(bip.evidence.basis,/no production migration was applied/i);
   const jpay=byName('JussPay');
   assert.equal(jpay.evidence.status,'checkout-gated-live-approval-missing');
-  assert.match(jpay.evidence.basis,/Core Stripe acceptance, payments, introductory offers and PromptOS production billing are off/i);
+  assert.match(jpay.evidence.basis,/Core Stripe acceptance, payments, introductory offers and PromptOS production billing switches are on in the serving version/i);
   assert.match(jpay.evidence.basis,/APPROVED_PLANS is empty/i);
+  assert.match(jpay.evidence.basis,/checked-in defaults remain off/i);
   assert.match(jpay.evidence.basis,/RELEASE_SHA .* exactly matching current main/i);
   assert.match(jpay.evidence.basis,/Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
   assert.match(jpay.evidence.basis,/FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding/i);

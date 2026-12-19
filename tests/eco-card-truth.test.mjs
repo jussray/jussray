@@ -62,7 +62,7 @@ test('product cards state gated/verified truth in copy', () => {
 
 test('JussPay integration is fail-closed on this site', () => {
   assert.match(products, /No live charges are authorized through this site/);
-  assert.match(products, /Core Stripe acceptance, payments, introductory offers and PromptOS production billing are off/i);
+  assert.match(products, /Core Stripe acceptance, payments, introductory offers and PromptOS production billing switches are on in the serving version/i);
   assert.match(byName('JussPay').evidence.basis, /Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
   assert.match(products, /APPROVED_PLANS is empty/i);
   assert.match(products, /JussPay's JBH_STRIPE_LIVE flag is on/i);
@@ -93,8 +93,9 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     assert.ok(byName(name).evidence.status && byName(name).evidence.basis, name);
     assert.doesNotMatch(byName(name).evidence.status, /ready|live-charges|open-orders/);
   }
-  assert.match(byName('JussPay').evidence.basis,/Core Stripe acceptance, payments, introductory offers and PromptOS production billing are off/i);
+  assert.match(byName('JussPay').evidence.basis,/Core Stripe acceptance, payments, introductory offers and PromptOS production billing switches are on in the serving version/i);
   assert.match(byName('JussPay').evidence.basis,/APPROVED_PLANS is empty/i);
+  assert.match(byName('JussPay').evidence.basis,/checked-in defaults remain off/i);
   assert.match(byName('JussPay').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, (?:but|while) JBH_LIVE_CHARGES_APPROVED=false/i);
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
   assert.match(byName('JussPay').evidence.basis,/JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent/i);
@@ -106,7 +107,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('JussPay').evidence.basis,/Source-level live authorization fails closed under these gates/i);
   
   assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA 3d800d04e5205b9fb5b8ea2e3bd48babff43e01f exactly matching current main/);
-  assert.match(byName('JussPay').evidence.basis,/Worker version e69378b7-605b-4ebb-a7fe-b891a1d6d942 serves 100% traffic/);
+  assert.match(byName('JussPay').evidence.basis,/Worker version dde9bbb5-b4e3-449e-84fc-cdd1032dd75c serves 100% traffic/);
   assert.match(byName('JussPay').evidence.basis,/Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
   assert.match(byName('JussPay').evidence.basis,/FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding/i);
   assert.match(byName('PromptOS').evidence.basis,/PromptOS Apple sandbox front door binds to the JussPay Apple candidate Worker only/);
