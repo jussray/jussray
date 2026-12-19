@@ -18,7 +18,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'In progress');
   assert.equal(byName('Founder Control Room').label, 'Production behind source · release blocked');
   assert.equal(byName('Think Tank').label, 'Building');
-  assert.equal(byName('StoryEngine').label, 'Production verified · limited access');
+  assert.equal(byName('StoryEngine').label, 'Production deployed · runtime behind source');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build');
@@ -52,13 +52,26 @@ test('JussPay integration is fail-closed on this site', () => {
 });
 
 test('seven approved records carry dated verified evidence, never readiness', () => {
-  for (const n of ['JussPay','Juss Beautiful Hair',"Se'kret Bip",'Chief AI','Founder Control Room','StoryEngine','Sync Party']) {
-    assert.equal(byName(n).evidence.verifiedAt, '2026-12-18', n);
-    assert.ok(byName(n).evidence.status && byName(n).evidence.basis, n);
-    assert.doesNotMatch(byName(n).evidence.status, /ready|live-charges|open-orders/);
+  const dates = new Map([
+    ['JussPay','2026-12-19'],
+    ['Juss Beautiful Hair','2026-12-19'],
+    ["Se'kret Bip",'2026-12-18'],
+    ['Chief AI','2026-12-19'],
+    ['Founder Control Room','2026-12-19'],
+    ['StoryEngine','2026-12-19'],
+    ['Sync Party','2026-12-18'],
+  ]);
+  for (const [name,date] of dates) {
+    assert.equal(byName(name).evidence.verifiedAt, date, name);
+    assert.ok(byName(name).evidence.status && byName(name).evidence.basis, name);
+    assert.doesNotMatch(byName(name).evidence.status, /ready|live-charges|open-orders/);
   }
+  assert.match(byName('JussPay').evidence.basis,/PAYMENTS_ENABLED=false/i);
   assert.match(byName('JussPay').evidence.basis,/approved plan catalog is empty/i);
-  assert.match(byName('Juss Beautiful Hair').evidence.basis,/live and sandbox storefront switches are off/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
+  assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
+  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-drift');
+  assert.match(byName('StoryEngine').evidence.basis,/Railway runtime at c431ab96/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
