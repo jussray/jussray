@@ -79,7 +79,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Production deployed · release proof pending",
       "featured": true,
-      "description": "Production app remains deployed. PR #1386 merged to main at 276cf06ebc0a4175152cb037a42f2577625ee22d. Exact-main CI, Repo Reality and Verification Core passed; Main Playwright, Founder Repo Cycle, Control Room Test Ledger and Main Release Provenance remain in progress. Production parity with this main release is not yet proven.",
+      "description": "Production app remains deployed. PR #1386 merged to main at 276cf06ebc0a4175152cb037a42f2577625ee22d. Exact-main CI, Repo Reality and Verification Core passed; Main Playwright, Founder Repo Cycle, Control Room Test Ledger and Main Release Provenance remain in progress. Current release provenance remains unverified; JussPay entitlement delivery is not verified. Production parity with this main release is not yet proven.",
       "link": "https://foundercontrolroom.org"
     },
     {
