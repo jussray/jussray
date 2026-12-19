@@ -207,10 +207,10 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Source merged · runtime update unverified",
+      "publicLabel": "Production runtime verified · limited access",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
-      "description": "Carries creative work from idea through controlled release preparation while preserving provenance and creator authority."
+      "description": "Production runtime verified at the current main release. Private workspace sign-in and paid entitlements remain limited until separately verified."
     },
     {
       "slug": "sekret-bip",

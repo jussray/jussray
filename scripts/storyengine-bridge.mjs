@@ -49,9 +49,9 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
-  const currentStatus = 'Source merged · runtime update unverified';
+  const currentStatus = 'Production runtime verified · limited access';
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
-      world.label !== currentStatus || world.evidence?.status !== 'source-merged-runtime-unverified' ||
+      world.label !== currentStatus || world.evidence?.status !== 'production-runtime-verified' ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
       project.publicLabel !== currentStatus) blocked();
@@ -59,7 +59,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
-      !/Creator software[^<]*Limited access[^<]*source merged[^<]*runtime update unverified/i.test(product) || !/service is sleeping[^<]*public runtime[^<]*unverified/i.test(product) ||
+      !/Creator software[^<]*Limited access[^<]*production runtime verified/i.test(product) || !/current main SHA[^<]*service is online[^<]*CNAME target has propagated[^<]*certificate is valid[^<]*browser proof passed 4\/4[^<]*sign-in and paid entitlements remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
       !listing.includes('<span class="state">' + currentStatus + '</span>')) blocked();
   if (typeof sites !== 'string') blocked();
@@ -70,7 +70,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const directory = sites.slice(directoryStart, directoryEnd + 4);
   if (directoryStart < 0 || directoryEnd < 0 ||
       !directory.includes('href="' + DESTINATION + '"') ||
-      !directory.includes('<span>Source merged · limited access · runtime unverified</span>')) blocked();
+      !directory.includes('<span>Production runtime verified · limited access</span>')) blocked();
 
   return { state: 'SOURCE_LINK_PRESENT_LIMITED_ACCESS', origin: STORYENGINE_ORIGIN, releaseVerified: false };
 }

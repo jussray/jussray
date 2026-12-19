@@ -161,7 +161,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "progress",
-      "label": "Source merged · runtime update unverified",
+      "label": "Production runtime verified · limited access",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -172,9 +172,9 @@
       },
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
-        "status": "source-merged-runtime-unverified",
+        "status": "production-runtime-verified",
         "verifiedAt": "2026-12-19",
-        "basis": "Current main 9079ad18c7e0df6320cbdae3c6cf37822204143c includes merged PR #236. Post-merge CI, Cloudflare domain proof and Guardrails Playwright are still running. The last confirmed Railway deployment was sleeping on the previous main SHA; current provider read access is unavailable, so production parity and visitor-path availability are unverified. JussPay integration is a read-only catalog observer, not checkout or payment authority."
+        "basis": "Current main 9079ad18c7e0df6320cbdae3c6cf37822204143c includes merged PR #236. Railway production deployment b24826dd-c4ff-4760-9883-c1845f418188 is SUCCESS on the exact current-main SHA; service is online with 1/1 running replica. Railway confirms storyengine.jussco.company is verified, its CNAME target is propagated, and its certificate is valid. Cloudflare Production Domain Proof workflow run 50480947605 attempt 3 passed; production Playwright passed 4/4 checks covering health, exact runtime identity, rate limiting, and authentication denial. The runtime release SHA matches expected main. Private workspace sign-in and paid entitlement are not verified; access remains limited. JussPay remains a read-only catalog observer, not checkout or payment authority."
       },
       "display": {
         "group": "Stories & play"

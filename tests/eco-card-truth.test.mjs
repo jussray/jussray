@@ -18,7 +18,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'Worker deployed · production Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production deployed · release proof pending');
   assert.equal(byName('Think Tank').label, 'Building · access gate blocked');
-  assert.equal(byName('StoryEngine').label, 'Source merged · runtime update unverified');
+  assert.equal(byName('StoryEngine').label, 'Production runtime verified · limited access');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Live');
   assert.equal(byName('Bip Jr').label, 'Private build');
@@ -47,7 +47,7 @@ test('FCR directory projects the founder-declared label without changing its rel
 
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
-  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest confirmed Railway deployment is on the previous main release and the service is sleeping; the new source update is merged, but public runtime, sign-in, and account access remain unverified./);
+  assert.match(products, /Creator-controlled story worlds and private workspaces remain limited-access. The latest Railway deployment is current main SHA 9079ad18c7e0df6320cbdae3c6cf37822204143c and the service is online with one running replica. The public domain DNS target has propagated and its certificate is valid; production browser proof passed 4\/4 checks. Private workspace sign-in and paid entitlements remain unverified, so access stays limited./);
   assert.match(products, /No introductory offer is advertised through this site\./);
   assert.doesNotMatch(products, /\$1\s+(?:trial|first month)/i);
   assert.match(products, /In development — production verification pending/);
@@ -85,8 +85,8 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/JBH_JUSSPAY_SANDBOX_ENABLED=false/i);
   assert.equal(byName('JussPay').evidence.status,'config-drift-checkout-gated');
   assert.match(byName('JussPay').evidence.basis,/no customer checkout, charge, payout, fulfillment or paid entitlement is proven/i);
-  assert.equal(byName('StoryEngine').evidence.status,'source-merged-runtime-unverified');
-  assert.match(byName('StoryEngine').evidence.basis,/current provider read access is unavailable/i);
+  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-verified');
+  assert.match(byName('StoryEngine').evidence.basis,/production Playwright passed 4\/4 checks/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 

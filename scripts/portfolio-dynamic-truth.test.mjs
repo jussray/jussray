@@ -68,17 +68,17 @@ test('StoryEngine public status reflects source parity without overstating avail
   const world=worlds.find(w=>w.name==='StoryEngine');
   const project=portfolio.find(p=>p.slug==='storyengine');
   assert.ok(world&&project);
-  assert.equal(world.label,'Source merged · runtime update unverified');
+  assert.equal(world.label,'Production runtime verified · limited access');
   assert.equal(project.publicLabel,world.label);
-  assert.equal(world.evidence.status,'source-merged-runtime-unverified');
+  assert.equal(world.evidence.status,'production-runtime-verified');
   assert.match(world.evidence.basis,/9079ad18c7e0df6320cbdae3c6cf37822204143c/);
-  assert.match(world.evidence.basis,/last confirmed Railway deployment was sleeping on the previous main SHA/i);
-  assert.match(world.evidence.basis,/current provider read access is unavailable/);
+  assert.match(world.evidence.basis,/Railway production deployment .* is SUCCESS on the exact current-main SHA/i);
+  assert.match(world.evidence.basis,/production Playwright passed 4\/4 checks/);
   const html=read('site/portfolio.html');
   const start=html.indexOf('data-slug="storyengine"');
   assert.ok(start>0);
   const card=html.slice(start,html.indexOf('</article>',start));
-  assert.ok(card.includes('Source merged · runtime update unverified'));
+  assert.ok(card.includes('Production runtime verified · limited access'));
 });
 
 test('public source observations do not overwrite founder status or runtime claims',()=>{
