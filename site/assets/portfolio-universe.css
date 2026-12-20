@@ -1,0 +1,41 @@
+/* Approved company glass, with the Universe’s own orbital map. */
+body#portfolio-universe{
+  --universe-glass:linear-gradient(155deg,#262441f2,#13152eea 68%,#291d37e5);
+  --universe-rim:#e6bf8b62;
+  --universe-focus:#ffe4ba;
+}
+#portfolio-universe #map-title{scroll-margin-block-start:calc(104px + env(safe-area-inset-top,0px));}
+#portfolio-universe .hero{background:
+  linear-gradient(105deg,#100d24f7 7%,#131029dc 50%,#26162a30 100%),
+  url('/assets/juss-fountain-foreground.webp') center 48% / cover no-repeat;}
+#portfolio-universe .orbit{width:min(38vw,500px);box-shadow:inset 0 0 69px #211545e0,0 0 72px #f2b36f30}
+#portfolio-universe .core,#portfolio-universe .node{
+  background:var(--universe-glass);border-color:var(--universe-rim);
+  box-shadow:inset 0 1px #ffe4b545,0 8px 28px #0b071b7d;
+}
+#portfolio-universe .map{background:radial-gradient(ellipse at 85% 1%,#3920378a,transparent 49rem),#0d1025;}
+#portfolio-universe :is(.project,.legend){background:var(--universe-glass);border-color:var(--universe-rim);}
+#portfolio-universe .project .p-top{flex-wrap:wrap;}
+#portfolio-universe .project .state{white-space:normal;max-width:100%;overflow-wrap:anywhere;}
+#portfolio-universe :is(.filter,.open,.back){
+  min-height:44px;border:1px solid #d6ba9b70;border-radius:999px;
+  color:#fff4e1;background:linear-gradient(150deg,#3c314cd9,#201a36ed);
+  box-shadow:inset 0 1px #fae6c83d;
+}
+#portfolio-universe .open{padding-inline:14px;}
+#portfolio-universe .filter.on{color:#2f1c14;background:linear-gradient(110deg,#ffe5ae,#e9b964);border-color:#ffe8b3;}
+#portfolio-universe :is(a,button):focus-visible{outline-color:var(--universe-focus);}
+@media(max-width:960px){
+ #portfolio-universe .orbit{width:min(80vw,450px);}
+}
+@media(max-width:620px){
+ #portfolio-universe #map-title{scroll-margin-block-start:calc(92px + env(safe-area-inset-top,0px));}
+ #portfolio-universe .hero{background-position:center right 39%;}
+ #portfolio-universe .orbit{width:min(68vw,345px);}
+ #portfolio-universe .filters{
+   flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;
+   padding:4px 5px 9px;margin-top:18px;scroll-padding-inline:5px;
+   scrollbar-width:thin;scrollbar-color:#af8867 transparent;
+ }
+ #portfolio-universe .filter{flex:0 0 auto;}
+}

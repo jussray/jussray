@@ -56,7 +56,8 @@ test('structured public answers match visible FAQ and avoid unverified availabil
 test('new homepage routes content to dedicated pages without discarding source documentation',()=>{
   for(const route of ['/products.html','/portfolio.html','/sites.html','/founder.html','/contact.html']){
     assert.ok(landing.includes('href="'+route+'"'),'homepage missing '+route);
-    assert.ok(sitemap.includes('https://www.jussco.company'+route),'sitemap missing '+route);
+    const canonicalRoute=route==='/portfolio.html'?'/portfolio':route;
+    assert.ok(sitemap.includes('<loc>https://www.jussco.company'+canonicalRoute+'</loc>'),'sitemap missing '+canonicalRoute);
   }
   assert.doesNotMatch(landing,/id="live-sites"|id="worlds"|id="systems"|id="proof"/);
   assert.match(html,/id="live-sites"/);
@@ -67,7 +68,7 @@ test('new homepage routes content to dedicated pages without discarding source d
 test('public page canonical metadata uses the www origin and sitemap locations',()=>{
   for(const name of ['portfolio.html','opportunity-engine.html','creative-history.html']){
     const page=read('site/'+name).toString('utf8');
-    const canonical='https://www.jussco.company/'+name;
+    const canonical='https://www.jussco.company/'+(name==='portfolio.html'?'portfolio':name);
     assert.equal((page.match(/rel="canonical"/g)||[]).length,1,name+' must have one canonical');
     assert.ok(page.includes('<link rel="canonical" href="'+canonical+'">'),name+' canonical must use www');
     assert.ok(sitemap.includes('<loc>'+canonical+'</loc>'),name+' canonical must appear in sitemap');

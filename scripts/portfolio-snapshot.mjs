@@ -8,16 +8,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { portfolioPublicCopyError, publicPortfolioStateColor as stateColor } from '../site/assets/portfolio-public-copy.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const HTML_PATH = join(ROOT, 'site/portfolio.html');
 export const DATA_PATH = join(ROOT, 'site/data/portfolio.json');
 
 const palette = ['#3be3ff', '#8b5cf6', '#f5c14b', '#ff4fb8', '#3cf0a0', '#5ea8ff'];
-const stateColor = (label) => /live/i.test(label) ? '#3cf0a0'
-  : /opening|prelaunch|building/i.test(label) ? '#f5c14b'
-  : /progress|active/i.test(label) ? '#5ea8ff'
-  : /emerging|candidate/i.test(label) ? '#c98bff' : '#b6aed8';
 const esc = (s) => String(s ?? '').replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
 const repoOk = (r) => typeof r === 'string' && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(r) && !r.split('/').some(x => x === '.' || x === '..');
 
@@ -48,6 +45,11 @@ const REGIONS = {
 };
 
 export function applySnapshot(html, data) {
+  const rows=[...data.projects,...(data.featuredWorldOverlays || [])];
+  for (const row of rows) {
+    const field=portfolioPublicCopyError(row);
+    if (field) throw new Error('Portfolio public copy policy rejected a listing field: '+field);
+  }
   let out = html;
   for (const [name, render] of Object.entries(REGIONS)) {
     const re = new RegExp(`(<!--snapshot:${name}-->)[\\s\\S]*?(<!--/snapshot:${name}-->)`);
