@@ -122,22 +122,65 @@ function ecosystem() {
   const track = $('#ecoTrack'); if (!track) return;
   const prev = $('#ecoPrev'), next = $('#ecoNext'), dots = $('#ecoDots');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const scrollTo = left => track.scrollTo({ left, behavior: motion.matches ? 'auto' : 'smooth' });
-  const page = (dir) => scrollTo(track.scrollLeft + dir * track.clientWidth);
-  prev?.addEventListener('click', () => { if (prev.getAttribute('aria-disabled') !== 'true') page(-1); });
-  next?.addEventListener('click', () => { if (next.getAttribute('aria-disabled') !== 'true') page(1); });
+  const fountain = track.closest('[data-fountain-rim]');
+  const rtl = () => getComputedStyle(track).direction === 'rtl';
+  const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
+  const logicalOffset = () => Math.max(0, Math.min(maxScroll(), track.scrollLeft * (rtl() ? -1 : 1)));
+  const tiles = () => [...track.querySelectorAll('.eco-tile:not([hidden])')];
+  const targetOf = (tile, offset = logicalOffset(), max = maxScroll()) => {
+    const frame = track.getBoundingClientRect(), rect = tile.getBoundingClientRect();
+    return Math.max(0, Math.min(max, offset + (rtl() ? frame.right - rect.right : rect.left - frame.left)));
+  };
+  let pending, pendingTimer;
+  const resetPending = () => { pending = undefined; clearTimeout(pendingTimer); };
+  const scrollTo = (left) => {
+    const value = Math.max(0, Math.min(maxScroll(), left));
+    if (Math.abs(value - logicalOffset()) < .5 && pending === undefined) return;
+    pending = value;
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(resetPending, 650);
+    track.scrollTo({left:value * (rtl() ? -1 : 1), behavior:motion.matches ? 'instant' : 'smooth'});
+  };
+  const page = (dir) => {
+    const max = maxScroll(), offset = logicalOffset(), from = pending ?? offset;
+    if (!fountain) { scrollTo(from + dir * track.clientWidth); return; }
+    // Snap one engraving at a time. Viewport-width jumps used to skip items
+    // and rapid presses targeted the same unfinished animation.
+    const stops = [0, ...tiles().map(tile => targetOf(tile, offset, max)), max];
+    const stop = dir > 0 ? stops.find(n => n > from + 1) : stops.findLast(n => n < from - 1);
+    if (stop !== undefined) scrollTo(stop);
+  };
+  prev?.addEventListener('click', () => page(-1));
+  next?.addEventListener('click', () => page(1));
+  for (const event of ['pointerdown','touchstart','wheel','catalogfilter']) {
+    track.addEventListener(event, resetPending, {passive:true});
+  }
   track.addEventListener('keydown', (event) => {
-    if (event.target !== track || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') page(event.key === 'ArrowLeft' ? -1 : 1);
-    else if (event.key === 'Home' || event.key === 'End') scrollTo(event.key === 'Home' ? 0 : track.scrollWidth);
-    else return;
+    const active = event.target.closest?.('.eco-tile > a');
+    if (event.target !== track && !(fountain && active) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const key = event.key;
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(key)) return;
+    const dir = (key === 'ArrowLeft' ? -1 : 1) * (rtl() ? -1 : 1);
+    if (active) {
+      const entries = tiles();
+      const index = entries.indexOf(active.closest('.eco-tile'));
+      const nextIndex = key === 'Home' ? 0 : key === 'End' ? entries.length - 1 : index + dir;
+      const nextTile = entries[nextIndex];
+      if (nextTile) {
+        nextTile.querySelector('a')?.focus({preventScroll:true});
+        const b = nextTile.getBoundingClientRect(), frame = track.getBoundingClientRect();
+        if (b.left < frame.left - 1 || b.right > frame.right + 1) scrollTo(targetOf(nextTile));
+      }
+    } else if (key === 'Home' || key === 'End') scrollTo(key === 'Home' ? 0 : maxScroll());
+    else page(dir);
     event.preventDefault();
   });
   let leading, frame;
   const update = () => {
     frame = undefined;
-    const max = Math.max(0, track.scrollWidth - track.clientWidth);
-    const offset = Math.max(0, Math.min(max, track.scrollLeft));
+    const max = maxScroll();
+    const offset = logicalOffset();
+    if (pending !== undefined && Math.abs(offset - pending) <= 1) resetPending();
     prev?.setAttribute('aria-disabled', String(offset <= 1));
     next?.setAttribute('aria-disabled', String(offset >= max - 1));
     const edges = track.getBoundingClientRect();

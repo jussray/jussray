@@ -7,12 +7,12 @@
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0e0a17">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.jussco.company/assets/juss-mermaid-fountain.webp">
+<meta name="twitter:image" content="https://www.jussco.company/assets/juss-fountain-foreground.webp">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Juss &amp; Co">
 <meta property="og:title" content="Juss &amp; Co | Turn thoughts into living works">
 <meta property="og:description" content="Juss &amp; Co is a creative technology company turning thoughts into living works across products, systems and experiences.">
-<meta property="og:image" content="https://www.jussco.company/assets/juss-mermaid-fountain.webp">
+<meta property="og:image" content="https://www.jussco.company/assets/juss-fountain-foreground.webp">
 <meta property="og:url" content="https://www.jussco.company/">
 <link rel="canonical" href="https://www.jussco.company/">
 <title>Juss &amp; Co | Turn thoughts into living works</title>
@@ -27,14 +27,32 @@
 <link rel="stylesheet" href="/assets/home-world.css">
 <script type="module" src="/assets/home-world.mjs"></script>
 <script type="module" src="/assets/home-ambience-controls.mjs"></script>
-<script type="module" src="/assets/home-fountain-film.mjs"></script>
+<script type="module" src="/assets/fountain-foreground-water.mjs"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.jussco.company/#juss-rayy","name":"Juss Rayy","jobTitle":"Founder, Product & Full-Stack AI Systems Builder"},{"@type":"Organization","@id":"https://www.jussco.company/#organization","name":"Juss & Co","url":"https://www.jussco.company/","founder":{"@id":"https://www.jussco.company/#juss-rayy"}},{"@type":"WebSite","@id":"https://www.jussco.company/#website","url":"https://www.jussco.company/","name":"Juss & Co"}]}</script>
 <link rel="stylesheet" href="/assets/studio-world.css">
 <link rel="stylesheet" href="/assets/home-scene-scroll.css">
 <link rel="stylesheet" href="/assets/home-fountain-art.css">
+<link rel="stylesheet" href="/assets/fountain-carousel.css">
+<link rel="stylesheet" href="/assets/fountain-foreground.css">
+<script type="module" src="/assets/fountain-carousel.mjs"></script>
 <link rel="stylesheet" href="/assets/motion-system.css">
 </head>
-<body class="home-world studio-world scenery-home fountain-home">
+<body class="home-world studio-world scenery-home fountain-home" data-foreground-fountain>
+<svg class="fountain-stone-filters" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs><filter id="fountain-carved-relief" x="-28%" y="-28%" width="156%" height="156%" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dx="0.85" dy="0.95" result="down"/>
+    <feOffset in="SourceAlpha" dx="-0.85" dy="-0.95" result="up"/>
+    <feComposite in="SourceAlpha" in2="down" operator="out" result="lipShadow"/>
+    <feComposite in="SourceAlpha" in2="up" operator="out" result="lipLight"/>
+    <feFlood flood-color="#3d200e" flood-opacity=".65" result="stone"/>
+    <feComposite in="stone" in2="SourceAlpha" operator="in" result="groove"/>
+    <feFlood flood-color="#130b16" flood-opacity=".95" result="shade"/>
+    <feComposite in="shade" in2="lipShadow" operator="in" result="shadow"/>
+    <feFlood flood-color="#ffd993" flood-opacity=".98" result="sun"/>
+    <feComposite in="sun" in2="lipLight" operator="in" result="shine"/>
+    <feMerge><feMergeNode in="groove"/><feMergeNode in="shadow"/><feMergeNode in="shine"/></feMerge>
+  </filter></defs>
+</svg>
 <a class="skip" href="#main">Skip to content</a><header class="site-header"><a class="scene-home-mark" href="/" aria-label="Juss and Co home"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 20h26l2-14-8 6-7-10-7 10-8-6z"/></svg></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Open navigation menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="site-navigation" class="site-nav" aria-label="Primary"><a href="/" aria-current="page">Home</a><a href="/products.html">Products</a><a href="https://games.jussco.company/" rel="noopener noreferrer">Games</a><a href="/services.html">Solutions</a><a href="/work.html">Our Work</a><a href="/ideas.html">Ideas</a><a href="/contact.html">Contact</a></nav><div class="header-tools"><button class="hdr-btn" id="home-search-toggle" type="button" aria-label="Search the ecosystem" aria-controls="home-search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><details class="scene-tools">
 <summary class="scene-trigger scene-audio-trigger" aria-label="Ambience and sound" aria-controls="scene-tool-content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg></summary>
 <div class="stage-controls" id="scene-tool-content" aria-label="Ambience controls">
@@ -52,6 +70,7 @@
   <div class="fountain-actions">
     <a href="#scene-ecosystem" id="explore-ecosystem">Explore the Ecosystem <span aria-hidden="true">→</span></a>
     <a href="/founder.html">About Juss &amp; Co</a>
+    <a href="/scenery/" class="scenery-experience" aria-label="Full Immersive View"><span class="scenery-full-label">Full Immersive View</span><span class="scenery-short-label" aria-hidden="true">Scenery</span></a>
   </div>
 </div>
 <details class="scene-quote" id="scene-quote">
@@ -64,7 +83,7 @@
 </details>
 
 </section>
-<section class="scene-ecosystem" id="scene-ecosystem" aria-labelledby="eco-title">
+<section class="scene-ecosystem" id="scene-ecosystem" data-fountain-rim aria-labelledby="eco-title">
 <h2 class="scene-visually-hidden" id="eco-title">Our Ecosystem</h2>
 <section class="eco-band" id="scene-ecosystem-content" aria-labelledby="eco-title" aria-describedby="eco-subtitle">
 <p class="eco-subtitle scene-visually-hidden" id="eco-subtitle">A connected world of AI products, platforms, and experiences</p>

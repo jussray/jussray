@@ -1,0 +1,131 @@
+/* Founder-marked composition. Art, moving water, and carved controls share one
+   coordinate system. Only the fountain moved in the plate; no camera zoom. */
+html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world,
+html body[data-foreground-fountain].fountain-home.mermaid-welcome {
+  --fountain-art:url('/assets/juss-fountain-foreground.webp');
+  --front-art-width:max(100vw,177.69svh);
+  --front-art-height:calc(var(--front-art-width) * 941 / 1672);
+  --front-art-x:50%;
+  --front-art-y:50%;
+  --basin-x:.384;
+  --basin-y:.695;
+  --basin-width:.566;
+  --basin-height:calc(var(--front-art-height) * .08);
+  --front-rim:calc(var(--front-art-y) + var(--front-art-height) * (var(--basin-y) - .5) - var(--basin-height) / 2);
+}
+html body[data-foreground-fountain].fountain-home .fountain-water {
+  position:absolute;
+  top:var(--front-art-y);left:var(--front-art-x);
+  width:var(--front-art-width);height:var(--front-art-height);
+  transform:translate(-50%,-50%);
+  pointer-events:none;z-index:4;
+}
+.fountain-water[hidden]{display:none}
+.fountain-water svg{width:100%;height:100%;display:block;overflow:hidden}
+.fountain-water .fountain-water-portrait{display:none}
+.fountain-water path{
+  fill:none;stroke-linecap:round;stroke:#ffdc8a;
+  stroke-width:1.2;stroke-dasharray:1 10 5 12 3 13;opacity:.42;
+  animation:fountain-flow 1.15s linear infinite;
+}
+.fountain-water path:nth-child(2n){stroke:#fff5d6;opacity:.51;animation-delay:-.52s;animation-duration:1.65s}
+.fountain-water path:nth-child(3n){animation-delay:-.74s;stroke-width:.75}
+.fountain-water .water-reflection{stroke-dasharray:5 16 13 31;opacity:.22;animation-duration:3.5s}
+.fountain-water[data-paused] path{animation-play-state:paused}
+@keyframes fountain-flow{to{stroke-dashoffset:-44}}
+html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] {
+  --safe-rim:min(calc(100vw - 14px),calc(var(--front-art-width) * var(--basin-width)));
+  top:var(--front-rim);
+  width:var(--safe-rim);
+  left:clamp(calc(var(--safe-rim) / 2 + 7px),calc(var(--front-art-x) + var(--front-art-width) * (var(--basin-x) - .5)),calc(100vw - var(--safe-rim) / 2 - 7px));
+}
+html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] .eco-track{
+  height:var(--basin-height);min-height:0;padding-block:0!important;
+}
+html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] .eco-tile>a{
+  min-height:44px;padding-block:0;
+}
+html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] .eco-dots{margin-top:2px}
+@media(min-width:701px){
+  body[data-foreground-fountain] .fountain-intro{left:4.5vw;top:clamp(76px,11svh,122px);width:min(25vw,390px)}
+  body[data-foreground-fountain] .fountain-intro h1{font-size:clamp(33px,4.5vw,73px)}
+}
+@media(max-width:700px){
+  html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world,
+  html body[data-foreground-fountain].fountain-home.mermaid-welcome {
+    /* Match the entire portrait horizontally: keep the mermaid on the phone
+       instead of cropping away its right edge. Letterbox only above/below. */
+    --front-art-width:100vw;
+    --front-art-height:calc(var(--front-art-width) * 1672 / 941);
+    --front-art-y:clamp(calc(68px + var(--front-art-height) * .16),51%,calc(100svh - var(--front-art-height) * .35));
+    --fountain-art:url('/assets/juss-fountain-foreground-portrait.webp');
+    --basin-x:.328;
+    --basin-y:.688;
+    --basin-width:.617;
+    --basin-height:max(45px,calc(var(--front-art-height) * .064));
+  }
+  .fountain-water .fountain-water-landscape{display:none}
+  .fountain-water .fountain-water-portrait{display:block}
+  html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] .eco-row{
+    grid-template-columns:44px minmax(0,1fr) 44px;
+  }
+  html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] .eco-tile>a{
+    height:44px;gap:1px;
+  }
+  html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] .eco-tile strong{
+    font-size:clamp(9px,2.45vw,13px);
+  }
+}
+@media(prefers-reduced-motion:reduce){.fountain-water{display:none!important}.fountain-water path{animation:none!important}}
+
+/* Both views use the same composition instead of returning to the old
+   distant fountain when someone opens Scenery. */
+html body.mermaid-welcome[data-foreground-fountain] .studio-sky{
+  --still:var(--fountain-art);--scene-width:var(--front-art-width);
+  --scene-aspect:1672 / 941;--scene-x:var(--front-art-x);--scene-y:var(--front-art-y);
+}
+html body.mermaid-welcome[data-foreground-fountain] .fountain-rim[data-fountain-rim]{
+  --safe-rim:min(calc(100vw - 14px),calc(var(--front-art-width) * var(--basin-width)));
+  top:var(--front-rim);width:var(--safe-rim);
+  left:clamp(calc(var(--safe-rim) / 2 + 7px),calc(var(--front-art-x) + var(--front-art-width) * (var(--basin-x) - .5)),calc(100vw - var(--safe-rim) / 2 - 7px));
+}
+html body.mermaid-welcome[data-foreground-fountain] .fountain-rim[data-fountain-rim] .eco-track{
+  height:var(--basin-height);min-height:0;padding-block:0!important;
+}
+html body.mermaid-welcome[data-foreground-fountain] .fountain-rim[data-fountain-rim] .eco-tile>a{min-height:44px;padding-block:0}
+html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-dots{display:none}
+@media(max-width:700px){
+  html body.mermaid-welcome[data-foreground-fountain] .studio-sky{--scene-aspect:941 / 1672}
+  html body.mermaid-welcome[data-foreground-fountain] .fountain-rim[data-fountain-rim] .eco-tile{flex-basis:calc((100% - 8px)/2)}
+  html body[data-foreground-fountain].fountain-home .studio-sky{
+    background:linear-gradient(180deg,#11132f,#19142f 34%,#24192c 79%,#150f24);
+  }
+  html body[data-foreground-fountain].fountain-home .studio-sky-layer{
+    /* Feather only the portrait’s top/bottom edge, never the mermaid or fountain. */
+    mask-image:linear-gradient(180deg,transparent 0%,black 8%,black 94%,transparent);
+  }
+}
+
+/* Two literal, lossless crops of the owner's marked reference. These-only
+   scene details fill the screen's left edge; the moved fountain plate,
+   water animation, carousel positions and real controls stay untouched. */
+.fountain-source-left{
+  position:absolute;z-index:3;left:0;top:var(--front-art-y);
+  width:min(18vw,calc(var(--front-art-height)*.33));
+  height:var(--front-art-height);
+  transform:translateY(-50%);
+  pointer-events:none;
+}
+.fountain-source-left img{
+  position:absolute;left:0;width:100%;height:auto;display:block;
+  mask-image:linear-gradient(90deg,#000 0%,#000 38%,transparent 99%),
+             linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent);
+  mask-composite:intersect;
+}
+.fountain-source-left img:first-child{top:9.7%}
+.fountain-source-left img:last-child{top:59.8%;width:77%;mask-image:linear-gradient(90deg,#000 0%,#000 33%,transparent 98%),linear-gradient(180deg,transparent,#000 14%,#000 88%,transparent)}
+@media(max-width:700px){
+  .fountain-source-left{width:clamp(58px,20vw,127px)}
+  .fountain-source-left img:first-child{top:39%;mask-image:linear-gradient(90deg,#000 0%,#000 35%,transparent 96%),linear-gradient(180deg,transparent,#000 11%,#000 81%,transparent)}
+  .fountain-source-left img:last-child{top:76%;width:100%}
+}

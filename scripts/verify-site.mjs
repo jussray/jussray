@@ -142,8 +142,11 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
       const plate = layer.getBoundingClientRect();
       const phone = frame.width <= 700;
       const fittedWidth = frame.height * asset.naturalWidth / asset.naturalHeight;
-      const expectedWidth = phone ? Math.max(frame.width, fittedWidth) : Math.min(frame.width, fittedWidth);
-      return source[1].endsWith(phone ? '/assets/juss-mermaid-fountain-portrait.webp' : '/assets/juss-mermaid-fountain.webp') &&
+      const hasForegroundRim=document.body.hasAttribute('data-foreground-fountain');
+      const expectedWidth = hasForegroundRim
+        ? (phone ? frame.width : Math.max(frame.width, fittedWidth))
+        : (phone ? Math.max(frame.width, fittedWidth) : Math.min(frame.width, fittedWidth));
+      return source[1].endsWith(phone ? '/assets/juss-fountain-foreground-portrait.webp' : '/assets/juss-fountain-foreground.webp') &&
         near(plate.width, expectedWidth) &&
         near(plate.height, plate.width * asset.naturalHeight / asset.naturalWidth) &&
         getComputedStyle(layer,'::after').content === 'none';
@@ -258,7 +261,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
   const perView=await page.evaluate(()=>{const t=document.querySelector('#ecoTrack');const r=t.getBoundingClientRect();return [...t.querySelectorAll('.eco-tile')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length});
-  say(perView===(vp.n==='desktop'?5:3),`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
+  say(perView===(vp.n==='desktop'?5:vp.w<=430?2:3),`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
   const leadingTile=page.locator('#ecoTrack .eco-tile a').first();
   const statusText=await leadingTile.locator('small').textContent();
   say((await leadingTile.getAttribute('aria-label')).includes(statusText) &&
@@ -271,6 +274,19 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const keyboardTrack = page.locator('#ecoTrack');
   await page.waitForFunction(() => document.querySelector('#ecoTrack [data-leading]')?.dataset.name === 'JussPay');
   const startBackDisabled = await page.locator('#ecoPrev').getAttribute('aria-disabled') === 'true';
+  const firstEngraving = keyboardTrack.locator('.eco-tile').first();
+  const secondEngraving = keyboardTrack.locator('.eco-tile').nth(1);
+  const secondName = await secondEngraving.getAttribute('data-name');
+  await page.locator('#ecoNext').click();
+  const nextMovesOne = await page.waitForFunction(name => document.querySelector('#ecoTrack [data-leading]')?.dataset.name === name, secondName, {timeout:2000}).then(()=>true,()=>false);
+  await page.locator('#ecoPrev').click();
+  await page.waitForFunction(() => document.querySelector('#ecoTrack').scrollLeft === 0);
+  await firstEngraving.locator('a').focus();
+  await page.keyboard.press('ArrowRight');
+  say(nextMovesOne && await secondEngraving.locator('a').evaluate(el=>document.activeElement===el),
+      `${vp.n}: arrow advances a single engraving and keyboard follows the next link`);
+  await keyboardTrack.focus();
+
   await keyboardTrack.press('End');
   await page.waitForFunction(() => {
     const t = document.querySelector('#ecoTrack');
@@ -302,14 +318,18 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     say(await page.evaluate(()=>{
       const layer=document.querySelector('.sky-'+document.documentElement.dataset.renderedTod).getBoundingClientRect();
       const rim=document.querySelector('.scene-ecosystem').getBoundingClientRect();
-      return Math.abs((rim.x+rim.width/2-layer.x)/layer.width-.5)<.012;
+      return Math.abs((rim.x+rim.width/2-layer.x)/layer.width-.384)<.025;
     }),'desktop: ecosystem follows the fountain center');
     say(await page.evaluate(()=>{
       const layer=document.querySelector('.sky-'+document.documentElement.dataset.renderedTod).getBoundingClientRect();
-      const base=document.querySelector('.scene-ecosystem').getBoundingClientRect();
-      return Math.abs(base.width/layer.width-.56)<.018 &&
-        Math.abs((base.top+base.height/2-layer.top)/layer.height-.67)<.018 && base.height<=56;
-    }),'desktop: controls sit on the fountain rim without a tray');
+      const carousel=document.querySelector('.scene-ecosystem[data-fountain-rim]');
+      const base=carousel.getBoundingClientRect();
+      const ratio=base.width/layer.width, y=(base.top+base.height/2-layer.top)/layer.height;
+      const band=getComputedStyle(carousel);
+      return ratio>.54 && ratio<.59 && y>.67 && y<.73 && base.height<=112 &&
+        band.backgroundImage==='none' && Math.abs((base.x+base.width/2-layer.x)/layer.width-.384)<.025 &&
+        carousel.querySelector('a')?.getBoundingClientRect().height>=44;
+    }),'desktop: operable carousel fills the centered fountain tier without a detached tray');
     const home=page.locator('#site-navigation a[aria-current="page"]');
     say(await home.count()===1 && await home.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')),
       'desktop: cool floating navigation preserves a distinct active Home');
@@ -836,27 +856,28 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await ctx.close();
 }
 
-// Play the actual local MP4 in both responsive layouts. The still is not
-// counted as motion proof, and the test never touches the public runtime.
+// Verify motion on the newly composed waterfall, not the old film plate.
 for (const width of [390, 1440]) {
   const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'no-preference'});
   const page=await ctx.newPage();
   await page.goto(url,{waitUntil:'load'});
-  await page.waitForFunction(()=>!!document.documentElement.dataset.renderedTod);
-  const film=page.locator('.fountain-film');
-  const playing=await page.waitForFunction(()=>document.querySelector('.fountain-film')?.currentTime>.15, {}, {timeout:8000}).then(()=>true,()=>false);
-  say(playing && await film.evaluate(el=>!el.paused && el.muted && el.loop && el.hasAttribute('data-visible') &&
-     getComputedStyle(el).pointerEvents==='none' && el.videoWidth===(innerWidth===390?720:1440)),
-     `${width}: sharp, silent fountain film decodes and plays behind the controls`);
+  const water=page.locator('.fountain-water');
+  await water.waitFor();
+  const active=water.locator(width===390?'.fountain-water-portrait path':'.fountain-water-landscape path').first();
+  const before=await active.evaluate(el=>getComputedStyle(el).strokeDashoffset);
+  await page.waitForFunction(({selector,before})=>getComputedStyle(document.querySelector(selector)).strokeDashoffset!==before,
+   {selector:width===390?'.fountain-water-portrait path':'.fountain-water-landscape path',before});
+  say(await water.evaluate(el=>getComputedStyle(el).pointerEvents==='none'),
+      `${width}: synchronized waterfall motion does not intercept the carousel`);
   await page.locator('.scene-tools > summary').click();
-  if (playing) await page.locator('#fountain-motion').click();
-  say(playing && await film.evaluate(el=>el.paused),`${width}: pause works without disabling the existing ambience`);
+  await page.locator('#fountain-motion').click();
+  say(await active.evaluate(el=>getComputedStyle(el).animationPlayState==='paused'),
+      `${width}: pause works without disabling the existing ambience`);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.waitForFunction(()=>!document.querySelector('.fountain-film')?.hasAttribute('src'));
-  const still=width===390?'juss-mermaid-fountain-portrait.webp':'juss-mermaid-fountain.webp';
-  say(await film.evaluate(el=>el.paused && getComputedStyle(el).display==='none') &&
-     await page.locator('.studio-sky-layer').first().evaluate((el, asset)=>getComputedStyle(el).backgroundImage.includes(asset),still),
-    `${width}: reduced motion uses the sharp still and releases the film source`);
+  await water.waitFor({state:'hidden'});
+  const still=width===390?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp';
+  say(await page.locator('.studio-sky-layer').first().evaluate((el,asset)=>getComputedStyle(el).backgroundImage.includes(asset),still),
+      `${width}: reduced motion retains the matching still`);
   await ctx.close();
 }
 
@@ -925,10 +946,10 @@ for(const locale of ['ja-JP','ar','es-ES']){
     for(const season of ['spring','summer','autumn','winter']){
       await page.locator('.atmo-panel [data-k=season]').selectOption(season);
       const rendered=await page.evaluate(()=>({season:document.documentElement.dataset.season,art:getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage,tone:getComputedStyle(document.body).getPropertyValue('--fountain-ambient-tone').trim(),phase:document.documentElement.dataset.renderedTod}));
-      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : 'juss-mermaid-fountain-portrait.webp';
+      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : 'juss-fountain-foreground-portrait.webp';
       const seasonTone = {spring:'saturate(1.14) hue-rotate(-5deg)',summer:'saturate(1.18) sepia(.12)',autumn:'saturate(.96) sepia(.22)',winter:'saturate(.86) hue-rotate(8deg)'};
       const toneKept = !!route || rendered.tone === seasonTone[season];
-      const fountainKept = !!route || await page.locator('.sky-day').evaluate(el => getComputedStyle(el).backgroundImage.includes('juss-mermaid-fountain-portrait.webp'));
+      const fountainKept = !!route || await page.locator('.sky-day').evaluate(el => getComputedStyle(el).backgroundImage.includes('juss-fountain-foreground-portrait.webp'));
       say(fountainKept && toneKept && rendered.season===season && rendered.art.includes(expectedSeasonArt) && rendered.phase==='day',
         tag+': '+season+' preference preserves daylight and the route’s own composition');
     }
@@ -954,7 +975,7 @@ for(const locale of ['ja-JP','ar','es-ES']){
       const phase=document.documentElement.dataset.renderedTod;
       const layer=sky.querySelector('.sky-'+phase);
       const art=getComputedStyle(layer).backgroundImage;
-      return art.includes(mobileArt?'juss-mermaid-fountain-portrait.webp':'juss-mermaid-fountain.webp') &&
+      return art.includes(mobileArt?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp') &&
         getComputedStyle(layer).backgroundSize==='contain';
     },{need:gameArt,isGame:!!route,mobileArt});
     say(await retainsScene('scene-art-winter-portrait.svg',false),tag+': portrait tablet retains route artwork');
