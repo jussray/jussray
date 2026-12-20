@@ -111,7 +111,7 @@
       "role": "Evidence and reconciliation module",
       "technicalForm": "standalone_os",
       "portfolioStatus": "external",
-      "publicLabel": "Published build",
+      "publicLabel": "Private build",
       "featured": false,
       "description": "Keeps claims, evidence, observed versions, continuity markers and failure receipts separate from authority while remaining independently runnable.",
       "link": "https://compass.jussco.company"
@@ -126,9 +126,9 @@
       "role": "Legal knowledge and decision-support module",
       "technicalForm": "standalone_os",
       "portfolioStatus": "active",
-      "publicLabel": "Published build · paid reports gated",
+      "publicLabel": "In development · not for sale",
       "featured": false,
-      "description": "Legal notice explainer and decision-support tools. Paid reports and checkout remain gated until production JussPay receipt delivery, schema, authorization and entitlement proof are verified.",
+      "description": "Legal-notice explanations and decision-support tools. Paid reports and checkout are not available.",
       "link": "https://truthweaver.jussco.company"
     },
     {
@@ -138,7 +138,7 @@
       "role": "Claims-to-reality reconciliation module",
       "technicalForm": "standalone_os",
       "portfolioStatus": "continuity-only",
-      "publicLabel": "Published build",
+      "publicLabel": "Private build",
       "featured": false,
       "description": "Compares claimed state with observed evidence and records mismatches, gaps and receipts through an independently runnable reconciliation surface.",
       "link": "https://exactmatch.jussco.company"

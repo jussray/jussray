@@ -170,9 +170,9 @@ test('FCR identity projection keeps SYNC editions nested and does not promote re
   assert.equal(data.projects.some(p=>['chat-sync','sync-playtest','lovable-sync'].includes(p.slug)),false);
   const truth=data.projects.find(p=>p.slug==='truth-weaver');
   assert.equal(truth.portfolioStatus,'active');
-  assert.equal(truth.publicLabel,'Published build · paid reports gated');
+  assert.equal(truth.publicLabel,'In development · not for sale');
   const html=read('site/portfolio.html');
-  assert.match(html,/data-slug="truth-weaver"[^]*?Published build[^]*?<span class="tag">active<\/span>/);
+  assert.match(html,/data-slug="truth-weaver"[^]*?In development · not for sale[^]*?<span class="tag">active<\/span>/);
 });
 
 test('Chief public welcome is linked consistently without promoting readiness',()=>{

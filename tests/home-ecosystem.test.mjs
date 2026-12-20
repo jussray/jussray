@@ -11,11 +11,10 @@ test('all approved public projects appear once, with JussPay then the strongest 
   assert.equal(out.length,projects.length+featuredWorldOverlays.length);
   assert.equal(new Set(out.map(x=>x.name)).size,out.length);
   assert.deepEqual(out.slice(0,5).map(x=>x.name),
-    ['JussPay','Sync Party','Truth Compass','Exact Match Engine','Founder Control Room']);
-  assert.ok(out.findIndex(x=>x.name==='Truth Weaver Counsel') > out.findIndex(x=>x.name==='Exact Match Engine'),
-    'paid-report gating keeps Truth Weaver below fully published projects');
-  assert.ok(out.findIndex(x=>x.name==='Truth Weaver Counsel') > out.findIndex(x=>x.name==='Truth Compass'),
-    'the public explainer remains listed after fully published products while paid reports stay gated');
+    ['JussPay','Sync Party','Founder Control Room','Chief AI','PromptOS']);
+  assert.equal(out.find(x=>x.name==='Truth Weaver Counsel').label,'In development · not for sale');
+  assert.equal(out.find(x=>x.name==='Truth Compass').label,'Private build');
+  assert.equal(out.find(x=>x.name==='Exact Match Engine').label,'Private build');
   for(const name of ['Truth Compass','Exact Match Engine','Living Truth','Proof Core']) {
     const entry = out.find(x=>x.name===name);
     assert.equal(entry?.link?.url, '/portfolio.html#map-title', name);
