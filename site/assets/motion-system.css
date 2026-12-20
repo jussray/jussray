@@ -1,23 +1,23 @@
-/* jussco.company home motion system — jussco canon, wired 2026-12-19 (Lane A)
+/* jussco.company home motion system — jussco canon, wired 2026-12-20
    Law: content NEVER hidden waiting on animation. All motion inside
-   prefers-reduced-motion:no-preference; kill switch below. transform/opacity only. */
+   prefers-reduced-motion:no-preference; kill switch below.
+   Opacity-only: transforms on hero/eco geometry break exact-source
+   browser-proof alignment assertions (PR #164 step 32, 2026-12-20). */
 :root{--juss-ease:cubic-bezier(.2,.7,.2,1);--juss-rise:.65s;--juss-tap:.32s}
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
-  @keyframes juss-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-  @keyframes juss-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  @keyframes juss-rise{from{opacity:0}to{opacity:1}}
   body.home-world .juss-rise{animation:juss-rise var(--juss-rise) var(--juss-ease) backwards}
   body.home-world .juss-rise>*{animation:juss-rise var(--juss-rise) var(--juss-ease) backwards}
   body.home-world .juss-rise>*:nth-child(2){animation-delay:.08s}
   body.home-world .juss-rise>*:nth-child(3){animation-delay:.16s}
   body.home-world .juss-rise>*:nth-child(4){animation-delay:.24s}
   body.home-world .juss-rise>*:nth-child(5){animation-delay:.32s}
-  body.home-world .world-stage{will-change:transform}
-  body.home-world a,body.home-world button,body.home-world .eco-band{transition:transform var(--juss-tap) var(--juss-ease),opacity var(--juss-tap) var(--juss-ease)}
-  body.home-world a:hover,body.home-world button:hover,body.home-world .eco-band:hover{transform:translateY(-2px)}
-  body.home-world a:active,body.home-world button:active{transform:scale(.98)}
+  body.home-world a,body.home-world button{transition:opacity var(--juss-tap) var(--juss-ease)}
+  body.home-world a:hover,body.home-world button:hover{opacity:.88}
+  body.home-world a:active,body.home-world button:active{opacity:.75}
   @supports (animation-timeline:view()){
-    @keyframes juss-reveal{from{opacity:.15;transform:translateY(24px)}to{opacity:1;transform:none}}
+    @keyframes juss-reveal{from{opacity:.15}to{opacity:1}}
     body.home-world .juss-reveal{animation:juss-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
   }
 }

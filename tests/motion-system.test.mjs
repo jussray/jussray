@@ -11,3 +11,4 @@ assert.match(css,/cubic-bezier\(\.2,\.7,\.2,1\)/,"canon easing missing");
 assert.match(css,/@supports \(animation-timeline:view\(\)\)/,"scroll reveal must be @supports-gated");
 assert.doesNotMatch(css,/\.juss-reveal\{[^}]*opacity:0/,"reveal must not hide content by default");
 console.log("jussray motion guard: PASS");
+assert.doesNotMatch(css,/translateY|scale\(/,"geometry transforms break browser-proof alignment (PR #164)");
