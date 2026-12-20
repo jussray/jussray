@@ -2,15 +2,15 @@
   "schema_version": 1,
   "source_repository": "jussray/StoryEngine",
   "origin": "https://storyengine.jussco.company",
-  "expected_release_sha": "9079ad18c7e0df6320cbdae3c6cf37822204143c",
+  "expected_release_sha": "b4019e988d19c634b478b0a8b4c6d8882a99b875",
   "verification": {
-    "workflow": "Railway deployment metadata plus production-domain Playwright; exact runtime SHA matched",
-    "observed_at": "2026-12-19"
+    "workflow": "Railway deployment metadata plus public health and runtime identity; exact runtime SHA matched",
+    "observed_at": "2026-12-20"
   },
   "claims": {
     "public_runtime_exact_release_verified": true,
     "account_auth_verified": false,
     "provider_deployment_attested_by_jussco": false,
-    "cloudflare_homepage_html_parity_verified": true
+    "cloudflare_homepage_html_parity_verified": false
   }
 }

@@ -49,26 +49,18 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
-  const runtimeStates = {
-    'production-runtime-online': {
-      label: 'Production deployed · sleep-on-idle',
-      word: 'sleep-on-idle',
-      basis: 'state ONLINE, one running replica',
-      productEvidence: (sha) => 'Railway production reports StoryEngine deployed on main release ' + sha + ' with sleep-on-idle enabled; latest Railway state is ONLINE with one running replica. Exact-main production-domain Playwright passed for this deployment (run 50480947605). Current private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
-    },
-    'production-runtime-sleeping': {
-      label: 'Production deployed · sleep-on-idle',
-      word: 'sleep-on-idle',
-      basis: 'state SLEEPING',
-      productEvidence: (sha) => 'Railway production reports StoryEngine deployed on main release ' + sha + ' with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling, not a reported deployment failure. Exact-main production-domain Playwright passed earlier for this deployment (run 50480947605). Current wake/availability, private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
-    },
+  const runtime = {
+    label: 'Production deployed · sleep-on-idle',
+    word: 'sleep-on-idle',
+    basis: 'matched both public health and runtime identity endpoints',
+    productEvidence: (sha) => 'Railway reports a successful production deployment for StoryEngine main ' + sha + '. The public health and runtime identity endpoints matched this exact release on December 20. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
   };
-  const runtime = runtimeStates[world.evidence?.status];
-  if (!runtime) blocked();
+  if (world.evidence?.status !== 'production-runtime-observed') blocked();
   const currentStatus = runtime.label;
   const pinnedSha = loadStoryEngineReleasePin().expected_release_sha;
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
       world.label !== currentStatus || !world.evidence?.basis?.includes(runtime.basis) ||
+      world.evidence?.mainSha !== pinnedSha ||
       !world.evidence?.basis?.includes('main commit ' + pinnedSha) ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
