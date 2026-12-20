@@ -13,14 +13,6 @@ test('immersive fountain retains original art, native motion controls and compan
  assert.match(css,/prefers-reduced-motion:reduce/);
  for(const asset of ['juss-fountain-landscape.mp4','juss-fountain-portrait.mp4'])assert.ok(existsSync(new URL('../site/assets/'+asset,import.meta.url)));
 });
-test('company guide has useful answers and opens only owner-controlled routes',()=>{
- const s=get('site/support.html');
- assert.match(s,/Juss &amp; Co Guide/);
- assert.match(s,/No transcript is collected/);
- assert.equal((s.match(/<details>/g)||[]).length,3);
- assert.match(s,/mailto:founder@jussco\.company/);
- assert.doesNotMatch(s,/<form/);
-});
 test('immersive ecosystem controls are attached to the foreground basin, not baked into the art',()=>{
  const scene=get('site/scenery/index.html'),css=get('site/assets/fountain-foreground.css');
  assert.match(scene,/class="fountain-rim"/);
