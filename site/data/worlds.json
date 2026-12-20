@@ -68,17 +68,17 @@
       },
       "evidence": {
         "status": "release-blocked",
-        "verifiedAt": "2026-12-19",
-        "basis": "FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44 after security PR #1387 and Fastlane PR #1388 merged. Exact-main CI, Playwright E2E, Control Room Test Ledger, Repo Reality and Verification Core passed. Main Release Provenance failed after the complete historical sweep found 556 blockers: 93 historical CI passes without trusted provenance, 123 failed runs and 340 missing records. The sweep granted no merge or deploy authority. Cloudflare founder-control-room still serves active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment; candidate version 102 was uploaded at 2026-12-19T20:12Z but is not deployed. Current-main production parity and JussPay entitlement delivery are unverified.",
-        "mainSha": "bce27e69a7f9f13d6a61a0abfdc5859be162bb44",
-        "mainDate": "2026-12-19T20:11:21Z",
+        "verifiedAt": "2026-12-20",
+        "basis": "FCR main is 249f27ad87f07ea96ba9295b91579216e7fb1be6. Exact-main CI passed; Playwright E2E and Main Release Provenance failed. On December 19, after security PR #1387 and Fastlane PR #1388 merged, Main Release Provenance failed after the complete historical sweep found 556 blockers. Cloudflare still serves the December 17 API version ef6d828e-3ff4-45b2-88ff-ff028969e0c4; candidate version 102 was uploaded on December 19 but is not deployed. Current-main production parity and JussPay entitlement delivery are unverified, as are signed-in flows.",
+        "mainSha": "249f27ad87f07ea96ba9295b91579216e7fb1be6",
+        "mainDate": "2026-12-20T14:50:07Z",
         "latestMergedPr": {
-          "number": 1387,
-          "title": "fix(security): revoke direct RPC access to relay trigger functions",
-          "mergedAt": "2026-12-19T20:10:07Z"
+          "number": 1390,
+          "title": "fix(deps): bounded overrides clearing Dependabot Critical/High (vite CVE-2026-140097)",
+          "mergedAt": "2026-12-20T14:50:08Z"
         },
-        "ci": "red (4 failing)",
-        "observedAt": "2026-12-19T21:15:03.985Z",
+        "ci": "red (2 failing)",
+        "observedAt": "2026-12-20T21:45:00Z",
         "observationStatus": "observed"
       },
       "display": {
