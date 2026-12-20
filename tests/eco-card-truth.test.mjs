@@ -80,7 +80,7 @@ test('JussPay integration is fail-closed on this site', () => {
 
 test('seven approved records carry dated verified evidence, never readiness', () => {
   const dates = new Map([
-    ['JussPay','2026-12-19'],
+    ['JussPay','2026-12-20'],
     ['Juss Beautiful Hair','2026-12-19'],
     ["Se'kret Bip",'2026-12-19'],
     ['Chief AI','2026-12-19'],
@@ -103,11 +103,11 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('Juss Beautiful Hair').evidence.basis,/No customer checkout, order, charge, payout, fulfillment or paid entitlement is proven/i);
   assert.equal(byName('JussPay').evidence.status,'checkout-gated-live-approval-missing');
   assert.match(byName('JussPay').evidence.basis,/no live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
-  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA c716cb19cac7354d69f17e9def71318343c806e3 exactly matching current main/i);
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA f30581d8747073e85ab938a894180c765f6816dc exactly matching current main/i);
   assert.match(byName('JussPay').evidence.basis,/Source-level live authorization fails closed under these gates/i);
   
-  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA c716cb19cac7354d69f17e9def71318343c806e3 exactly matching current main/);
-  assert.match(byName('JussPay').evidence.basis,/Worker version 3b6e5dc8-b3b2-43c6-b745-d0ffb21c94f0 serves 100% traffic/);
+  assert.match(byName('JussPay').evidence.basis,/RELEASE_SHA f30581d8747073e85ab938a894180c765f6816dc exactly matching current main/);
+  assert.match(byName('JussPay').evidence.basis,/Worker version 3c8f56ee-1d81-4591-8df6-5f47bd1e4fe3 serves 100% traffic/);
   assert.match(byName('JussPay').evidence.basis,/Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
   assert.match(byName('JussPay').evidence.basis,/FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding/i);
   assert.match(byName('PromptOS').evidence.basis,/PromptOS Apple sandbox front door binds to the JussPay Apple candidate Worker only/);
@@ -156,12 +156,28 @@ test('latest JussPay rollout is reported without promoting checkout', () => {
   const basis = byName('JussPay').evidence.basis;
   assert.ok(article);
   for (const value of [article, basis]) {
-    assert.match(value, /RELEASE_SHA c716cb19cac7354d69f17e9def71318343c806e3/);
-    assert.match(value, /3b6e5dc8-b3b2-43c6-b745-d0ffb21c94f0/);
+    assert.match(value, /RELEASE_SHA f30581d8747073e85ab938a894180c765f6816dc/);
+    assert.match(value, /3c8f56ee-1d81-4591-8df6-5f47bd1e4fe3/);
     for (const flag of ['PAYMENTS_ENABLED','STRIPE_LIVE','INTRODUCTORY_OFFERS_ENABLED','LIVE_INTRODUCTORY_OFFERS_ENABLED','PROMPTOS_SITE_BILLING_ENABLED']) {
       assert.match(value, new RegExp('\\b'+flag+'=false\\b'));
       assert.doesNotMatch(value, new RegExp('\\b'+flag+'=true\\b'));
     }
   }
   assert.equal(byName('JussPay').evidence.status, 'checkout-gated-live-approval-missing');
+});
+
+test('JussPay verified deployment stays synchronized across public surfaces', () => {
+  const evidence = byName('JussPay').evidence;
+  const portfolio = JSON.parse(read('site/data/portfolio.json'));
+  const projected = portfolio.featuredWorldOverlays.find(item => item.slug === 'jusspay');
+  const receipt = 'f30581d8747073e85ab938a894180c765f6816dc';
+  const version = '3c8f56ee-1d81-4591-8df6-5f47bd1e4fe3';
+  assert.equal(evidence.mainSha, receipt);
+  assert.equal(evidence.latestMergedPr.number, 108);
+  for (const surface of [evidence.basis, projected?.description, products, read('site/portfolio.html')]) {
+    assert.ok(surface?.includes('RELEASE_SHA ' + receipt));
+    assert.ok(surface?.includes('Worker version ' + version));
+  }
+  assert.match(evidence.basis, /receipt.*entitlement|entitlement.*receipt/i);
+  assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
 });

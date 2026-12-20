@@ -900,17 +900,17 @@
       },
       "evidence": {
         "status": "checkout-gated-live-approval-missing",
-        "verifiedAt": "2026-12-19",
-        "basis": "Current JussPay main c716cb19cac7354d69f17e9def71318343c806e3 (PR #107 merged) passes Verify JussPay. Cloudflare production Worker version 3b6e5dc8-b3b2-43c6-b745-d0ffb21c94f0 serves 100% traffic with RELEASE_SHA c716cb19cac7354d69f17e9def71318343c806e3 exactly matching current main. Core Stripe acceptance, payments, introductory offers and PromptOS production billing switches are off in the serving version (PAYMENTS_ENABLED=false, STRIPE_LIVE=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false), matching checked-in defaults; APPROVED_PLANS is empty. The separate JBH lane has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false and required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. PromptOS Apple sandbox front door binds only to the JussPay candidate Worker; the public PromptOS front door has no binding. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding. No live checkout, charge, payout, fulfillment or paid entitlement is proven; Source-level live authorization fails closed under these gates. Code deployment does not mean checkout is open.",
-        "mainSha": "c716cb19cac7354d69f17e9def71318343c806e3",
-        "mainDate": "2026-12-19T20:15:40Z",
+        "verifiedAt": "2026-12-20",
+        "basis": "Current JussPay main f30581d8747073e85ab938a894180c765f6816dc (PR #108 merged) passes Verify JussPay. Cloudflare production Worker version 3c8f56ee-1d81-4591-8df6-5f47bd1e4fe3 serves 100% traffic with RELEASE_SHA f30581d8747073e85ab938a894180c765f6816dc exactly matching current main. Core Stripe acceptance, payments, introductory offers and PromptOS production billing switches are off in the serving version (PAYMENTS_ENABLED=false, STRIPE_LIVE=false, INTRODUCTORY_OFFERS_ENABLED=false, LIVE_INTRODUCTORY_OFFERS_ENABLED=false, PROMPTOS_SITE_BILLING_ENABLED=false), matching checked-in defaults; APPROVED_PLANS is empty. The separate JBH lane has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false and required JBH_FOUNDER_LIVE_APPROVAL and JBH_LIVE_EMERGENCY_STATE secret bindings are absent. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. PromptOS Apple sandbox front door binds only to the JussPay candidate Worker; the public PromptOS front door has no binding. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding. No live checkout, charge, payout, fulfillment or paid entitlement is proven; Source-level live authorization fails closed under these gates. Verify JussPay receipt run 50563122644 passed for this release. Code deployment does not prove a paid entitlement or open checkout.",
+        "mainSha": "f30581d8747073e85ab938a894180c765f6816dc",
+        "mainDate": "2026-12-20T01:07:28Z",
         "latestMergedPr": {
-          "number": 106,
-          "title": "fix(policy): remove unauthorized $1 first-month trial",
-          "mergedAt": "2026-12-19T20:15:41Z"
+          "number": 108,
+          "title": "fix(membership): reject stale Sites entitlement readbacks",
+          "mergedAt": "2026-12-20T01:07:28Z"
         },
         "ci": "green",
-        "observedAt": "2026-12-19T21:15:21.283Z",
+        "observedAt": "2026-12-20T03:19:58.938Z",
         "observationStatus": "observed"
       },
       "display": {
