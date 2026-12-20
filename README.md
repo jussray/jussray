@@ -60,6 +60,25 @@ This repository is the canonical public identity and portfolio source. [Runtime 
 | [SolContinuity](https://github.com/jussray/solcontinuity) | Provider-aware continuity, quorum, failover, recovery, and portable evidence tooling | **Application-code commit ed4c0d7 passed source, package, operational-action, Redis revocation and restart checks.** Hosted production runtime and live Devnet transaction proof on this release remain unverified. |
 | [JussPay](https://github.com/jussray/JussPay) | Shared payment and entitlement infrastructure | **Cloudflare Worker version 167 serves 100%; its RELEASE_SHA matched application-code commit ad65002 when observed.** Later README-only commits advanced repository HEAD, so literal current-main parity is not claimed. The serving version has an empty APPROVED_PLANS map. No approved purchasable offer, paid checkout, settlement, or entitlement journey is proven. |
 
+### Additional public projects and tools
+
+These are separate repositories and runtimes, not automatically deployed parts of the products above. Their own READMEs are the detailed authority.
+
+| Project | Verified source reality | Not established |
+|---|---|---|
+| [SignalLoop](https://github.com/jussray/signal-loop) | Application-code commit 310d603 passed its exact-main MCP/SaaS verification. The MCP contract is deterministic and read-only. | Deployed Worker/MCP exact-head proof, FCR live handoff, autoposting or scheduled publishing. |
+| [MakeVideo](https://github.com/jussray/make-video-) | Browser storyboard and local WebM/MP4 animatic studio with local JSON import/export. | Production AI rendering, provider submission, direct publishing or paid cross-site API. |
+| [MakeImage](https://github.com/jussray/make-image) | Local Pillow compositor with PNG output and non-authorizing SHA-256 receipt. | AI image generation, remote provider connection, external publication or Playwright UI proof. |
+| [Protect Me / Model One](https://github.com/jussray/juss-protect-me) | Application-code commit d1381d3 passed Model One CI and Repo Reality checks; local CLI/library threat-evidence contracts exist. | Live security-provider adapters, deployed consumer protection service, independent efficacy or superiority claims. |
+| [Protect Me toolkit](https://github.com/jussray/juss-protect-me-2) | Application-code commit 468409f passed CI and Repo Reality checks; Gate/Shield/Contract source and package contracts exist. | Deployed Cloudflare Shield Worker or verified customer protection environment. |
+| [I'm In Yo City](https://github.com/jussray/ImInYoCity) | Application-code commit ede4e71 passed Game Build Awareness; a stylized browser 3D vertical slice is documented. | Physical-device acceptance, signed Android release, production store listing or Play Store approval. |
+| [Visual Makeover](https://github.com/jussray/visual-makeover) | Application-code commit b400d9b passed source verification and MoodMockup checks; it creates scoped makeover proposals. | Live Opera/browser bridge, production Access session or deployed makeover service. |
+| [Juss & Co AI Studio](https://github.com/jussray/juss-co-ai-studio) | Studio source verification and editorial cross-repository proof passed. | Cloudflare deployment (latest observed deploy failed), working newsletter delivery or live peer runtimes. |
+| [Bleeding Ink](https://github.com/jussray/Bleeding-Ink) | Static site build and preview checks passed. | Business details, pricing, booking, review links, photo permissions and launch approval; keep its noindex/prelaunch gate. |
+| [Living Truth](https://github.com/jussray/Living-Truth) and [Entitled](https://github.com/jussray/Entitled) | Separate evidence/reconciliation and ruleset/evidence determination source projects; their exact-main CI passed. | Live Base44 application/runtime parity. Entitled's latest Governance workflow failed. |
+| [ProofPrint](https://github.com/jussray/ProofPrint) | Offline fingerprint and coarse similarity utility; local verification passed. | Authorship certification, infringement verdict, hosted service or legal determination. |
+| [Solwealth](https://github.com/jussray/SolWealth-Meteora-) | Application-code commit 6061987 passed CI; independent dry-run/Devnet learning agent. | Signing, mainnet execution, real-money actions or independently hosted runtime. |
+
 ### How agents must interpret these statuses
 
 - **Source exists** means code or configuration is present. It does not mean the feature is deployed or usable.
