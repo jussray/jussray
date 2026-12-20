@@ -592,6 +592,30 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
   html[data-hub-view="home"] .hero {height:auto;min-height:230px}
   #ambient-mobile-mount #ambience {margin-bottom:8px}
 }
+
+/* Corporate accents for the hub chrome only; individual games keep their themes. */
+#home.studio-world #site-nav a,
+#home.studio-world .header-tools .utility:not(.soon),
+#home.studio-world .hero-actions .action.outline:not(.soon) {
+  color: #fff1dc;
+  border-color: #c49a61;
+  background-image: linear-gradient(145deg, #5f375ceb, #22152bf5);
+}
+#home.studio-world .hero-actions .action[href="#games"] {
+  color: #221422;
+  border-color: #f8dc9c;
+  background-image: linear-gradient(150deg, #fff0c0, #e4ad60);
+}
+#home.studio-world :is(#site-nav a, .header-tools button, .hero-actions a, .hero-actions button):focus-visible {
+  outline: 2px solid #fff0c0;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #home.studio-world :is(#site-nav a, .header-tools button, .hero-actions .action) {
+    animation: none;
+    transition: none;
+  }
+}
 </style>
 <link rel="stylesheet" href="/assets/studio-world.css">
 </head>
@@ -683,7 +707,7 @@ header nav a[aria-current="page"]{background:linear-gradient(180deg,#ffe2a3,#f5b
 </div></section>
 <section id="leaderboards" aria-labelledby="leaderboards-title"><div class="section-heading"><h2 id="leaderboards-title">Leaderboards</h2><p>Real scores only. A game gets a board when it goes live.</p></div><div class="lb-grid"><article class="lb-card" id="sync-leaderboard" aria-labelledby="sync-lb-title"><span class="meta">Live · top rooms by room size</span><h3 id="sync-lb-title">SYNC</h3><p class="lb-status" id="sync-lb-status" role="status">Loading the SYNC board…</p><ol class="lb-list" id="sync-lb-list"></ol><p class="lb-note">Anonymous by design: no names or room codes, only sync %, players, rounds and the day.</p><a class="action" href="https://sync.jussco.company/">Play SYNC and set a score ↗</a></article><article class="lb-card" aria-labelledby="pending-lb-title"><span class="meta">In development</span><h3 id="pending-lb-title">Coming boards</h3><ul class="lb-pending-list"><li class="lb-pending"><a href="#lumora-world">LUMORA</a><span>Preview scores stay local; no public leaderboard yet.</span></li><li class="lb-pending"><a href="#chatquest-world">ChatQuest</a><span>Board opens when ChatQuest goes live.</span></li><li class="lb-pending"><a href="#bipseek-world">Bip &amp; Seek</a><span>Board opens when Bip &amp; Seek goes live.</span></li><li class="lb-pending"><a href="#junglejinx-world">Jungle Jinx</a><span>Board opens when Jungle Jinx goes live.</span></li><li class="lb-pending"><a href="#lastlaugh-world">Last Laugh</a><span>Board opens when Last Laugh goes live.</span></li></ul></article></div></section>
 <section class="notes" id="safety" aria-label="Safety and availability"><h2>Play with care ✨</h2><p>Games with friend chat or younger-player features are only opened publicly after their age, moderation, privacy, and guardian safeguards are verified. A game listing never means its unfinished experience is live.</p></section>
-</main><footer><div class="inner"><span>© 2026 Juss &amp; Co. · Different worlds. One place to discover them.</span><a href="#safety">Play with care</a> <a href="https://jussco.company/">Back to Juss &amp; Co. ↗</a></div></footer>
+</main><footer><div class="inner"><span>© 2026 Juss &amp; Co. · Different worlds. One place to discover them.</span><a href="#safety">Play with care</a> <a href="https://jussco.company/">Back to Juss &amp; Co. ↗</a></div><a href="https://www.jussco.company/support.html">Feedback &amp; support</a></footer>
 <script type="module" src="/assets/atmosphere.mjs"></script>
 <script type="module" src="/assets/home-ambience-controls.mjs"></script>
 <script>

@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, appendFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-const ROOT = new URL('../site/', import.meta.url).pathname; const MIME = { '.html': 'text/html', '.jpg': 'image/jpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.xml': 'application/xml', '.pdf': 'application/pdf' };
+const ROOT = new URL('../site/', import.meta.url).pathname; const MIME = { '.html': 'text/html', '.jpg': 'image/jpeg', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.xml': 'application/xml', '.pdf': 'application/pdf' };
 const WORLD_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/worlds.json'), 'utf8')); const EXPECTED_WORLDS = WORLD_REGISTRY.worlds.map((w) => w.name); const IDEA_WORLDS = WORLD_REGISTRY.worlds.filter((w) => w.display?.group === 'Ideas & systems').map((w) => w.name);
 const portfolio = JSON.parse(readFileSync(join(ROOT, 'data/portfolio.json'), 'utf8'));
 const systems = JSON.parse(readFileSync(join(ROOT, 'data/systems.json'), 'utf8'));
@@ -89,7 +89,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   page.on('pageerror',e=>errors.push(String(e)));
   const response=await page.goto(url,{waitUntil:'load'});
   say(response?.status()===200, `${vp.n}: homepage status 200`);
-  say((await page.locator('main > section.world-stage').count())===1 && (await page.locator('main > details.scene-ecosystem[open]').count())===1,`${vp.n}: home has a single scenic stage and visible ecosystem foundation`);
+  say((await page.locator('main > section.world-stage').count())===1 && (await page.locator('main > section.scene-ecosystem[aria-labelledby=eco-title]').count())===1,`${vp.n}: home has a single scenic stage and visible ecosystem foundation`);
   say((await page.locator('.site-header a[href="/products.html"]').count())===1,`${vp.n}: products has a proper page route`);
   say((await page.locator('.stage-center a[href="/products.html"], .stage-center a[href="/work.html"]').count())===0,`${vp.n}: redundant hero destination buttons are absent`);
   say((await page.locator('.site-header a[href="/work.html"]').count())===1,`${vp.n}: Our Work remains in primary navigation`);
@@ -140,16 +140,16 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
       asset.src = source[1];
       await asset.decode();
       const plate = layer.getBoundingClientRect();
-      const motion = layer.querySelector('.scene-motion-plate').getBoundingClientRect();
-      const scale = Math.min(frame.width / asset.naturalWidth, frame.height / asset.naturalHeight);
-      return near(plate.width, asset.naturalWidth * scale) &&
-        near(plate.height, asset.naturalHeight * scale) && near(plate.top, frame.top + (frame.height - plate.height) / 2) &&
-        near(plate.left, frame.left + (frame.width - plate.width) / 2) &&
-        near(motion.left, plate.left) && near(motion.top, plate.top) &&
-        near(motion.width, plate.width) && near(motion.height, plate.height);
+      const phone = frame.width <= 700;
+      const fittedWidth = frame.height * asset.naturalWidth / asset.naturalHeight;
+      const expectedWidth = phone ? Math.max(frame.width, fittedWidth) : Math.min(frame.width, fittedWidth);
+      return source[1].endsWith(phone ? '/assets/juss-mermaid-fountain-portrait.webp' : '/assets/juss-mermaid-fountain.webp') &&
+        near(plate.width, expectedWidth) &&
+        near(plate.height, plate.width * asset.naturalHeight / asset.naturalWidth) &&
+        getComputedStyle(layer,'::after').content === 'none';
     }));
     return plates.length === 4 && plates.every(Boolean);
-  }), vp.n + ': all four decoded paintings auto-fit without crop or distortion and motion stays aligned');
+  }), vp.n + ': all four lighting phases use the real fountain artwork without stretching');
   // The fixed full viewport and scene controls must not move even after a scroll attempt.
   const scrollGeometry = () => page.evaluate(() => {
     const sky = document.querySelector('.studio-sky');
@@ -172,7 +172,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   if (vp.n === 'mobile') {
     say(!await quoteWindow.isVisible(), 'mobile: quote remains closed until requested');
     await quoteToggle.click();
-  }
+  } else say(await quoteWindow.isVisible(), 'desktop: quote panel sits open by default');
   const currentQuote = quoteWindow.locator('blockquote');
   const initialQuote = await currentQuote.innerText();
   const originalQuoteBounds = await quoteWindow.boundingBox();
@@ -188,16 +188,16 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     `${vp.n}: one readable quote stays fixed, with no rotation controls`);
   if (vp.n === 'mobile') await quoteToggle.click();
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
-  // The single foundation retains light glass without a competing moving panel.
+  // The art supplies the rim; no authored panel may cover it at either motion preference.
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.emulateMedia({reducedMotion});
     say(await page.locator('.scene-ecosystem').evaluate(el => {
-      const band = el.querySelector('.eco-band');
-      const title = el.querySelector('summary');
+      const band = getComputedStyle(el.querySelector('.eco-band'));
       const shell = getComputedStyle(el);
-      return shell.backdropFilter.includes('blur(3px)') && parseFloat(shell.borderTopWidth)>0 &&
-        getComputedStyle(band).backgroundImage==='none' && parseFloat(getComputedStyle(title).borderTopWidth)===0;
-    }), `${vp.n}: title and tiles share one golden plinth in ${reducedMotion} motion mode`);
+      return shell.backdropFilter==='none' && parseFloat(shell.borderTopWidth)===0 &&
+        shell.backgroundImage==='none' && band.backgroundImage==='none' &&
+        shell.backgroundColor==='rgba(0, 0, 0, 0)' && band.backgroundColor==='rgba(0, 0, 0, 0)';
+    }), `${vp.n}: carousel adds no panel in ${reducedMotion} motion mode`);
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
   if (vp.n === 'mobile') {
@@ -234,15 +234,19 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     return source && h===new URL(source).href && !h.includes('github.com');
   }),`${vp.n}: each card uses its public app route or a public listing, never a raw GitHub carrier`);
   say((await page.locator('#ecoTrack a[href="https://storyengine.jussco.company/"]').count())===1 && (await page.locator('#ecoTrack a[href="https://sekretbip.net/"]').count())===1,`${vp.n}: StoryEngine limited-access door and Se'kret Bip have declared links`);
-  say(/Creative Technology/.test(await page.locator('#landing-title').innerText()) && await page.locator('#landing-title').evaluate(el=>el.getBoundingClientRect().width<=1) && await page.locator('.stage-center, .subline, .pillars').count()===0,`${vp.n}: accessible heading retained without covering the artwork`);
+  say((await page.locator('#landing-title').innerText())==='Juss & Co' && await page.locator('.fountain-intro .fountain-tagline').isVisible() && (await page.locator('.fountain-actions a[href="/founder.html"]').count())===1,
+    `${vp.n}: visible brand title and the real founder destination are present`);
+  await page.locator('#explore-ecosystem').click();
+  say(await page.locator('#ecoTrack').evaluate(el=>el===document.activeElement),
+    `${vp.n}: Explore the Ecosystem focuses the working carousel`);
   await page.locator('.studio-sky').first().waitFor({state:'attached'});
   say(await page.locator('.eco-band').evaluate(el => {
     const panel = getComputedStyle(el);
     const scenery = document.querySelector('.studio-sky');
-    return /blur\(3px\)/.test(getComputedStyle(el.closest('.scene-ecosystem')).backdropFilter) && scenery &&
+    return panel.backgroundImage==='none' && scenery &&
       getComputedStyle(scenery).position === 'fixed' &&
       getComputedStyle(scenery).pointerEvents === 'none';
-  }), `${vp.n}: carousel glass remains clear over fixed, non-interactive scenery`);
+  }), `${vp.n}: carousel remains unobtrusive over fixed, non-interactive scenery`);
   const bandBox=await page.locator('.eco-band').boundingBox();
   if (vp.n === 'desktop') {
     say(bandBox&&bandBox.y+bandBox.height<=vp.h+1,`${vp.n}: Our Ecosystem band is fully visible on the first screen`);
@@ -254,35 +258,58 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
   const perView=await page.evaluate(()=>{const t=document.querySelector('#ecoTrack');const r=t.getBoundingClientRect();return [...t.querySelectorAll('.eco-tile')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length});
-  say(vp.n==='mobile'?perView>=2&&perView<=3:perView===9,`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
+  say(perView===(vp.n==='desktop'?5:3),`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
   const leadingTile=page.locator('#ecoTrack .eco-tile a').first();
   const statusText=await leadingTile.locator('small').textContent();
   say((await leadingTile.getAttribute('aria-label')).includes(statusText) &&
-    await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='0'),
+    await leadingTile.locator('small').evaluate(el=>el.getBoundingClientRect().height<=1),
     `${vp.n}: honest status stays accessible without adding default text clutter`);
-  await leadingTile.hover();
-  say(await leadingTile.locator('small').evaluate(el=>getComputedStyle(el).opacity==='1'),
-    `${vp.n}: honest status is visible when inspecting a tile`);
+  say((await leadingTile.getAttribute('title'))?.includes(statusText),
+    `${vp.n}: status also appears in the native card tooltip`);
   await page.mouse.move(0,0);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const keyboardTrack = page.locator('#ecoTrack');
+  await page.waitForFunction(() => document.querySelector('#ecoTrack [data-leading]')?.dataset.name === 'JussPay');
+  const startBackDisabled = await page.locator('#ecoPrev').getAttribute('aria-disabled') === 'true';
+  await keyboardTrack.press('End');
+  await page.waitForFunction(() => {
+    const t = document.querySelector('#ecoTrack');
+    return t.scrollWidth - t.clientWidth - t.scrollLeft <= 1 &&
+      document.querySelector('#ecoNext').getAttribute('aria-disabled') === 'true';
+  });
+  const endHasChangedHighlight = await keyboardTrack.locator('[data-leading]').getAttribute('data-name') !== 'JussPay';
+  await keyboardTrack.press('Home');
+  await page.waitForFunction(() => document.querySelector('#ecoTrack').scrollLeft === 0 &&
+    document.querySelector('#ecoTrack [data-leading]')?.dataset.name === 'JussPay');
+  say(startBackDisabled && endHasChangedHighlight, `${vp.n}: carousel keyboard, endpoints, and highlight follow the visible cards`);
+  await keyboardTrack.blur();
+  await page.emulateMedia({reducedMotion:'no-preference'});
   say(await page.locator('.header-tools > :is(button,details)').count()===4 &&
     await page.locator('.header-tools .scene-tools > summary').count()===1,
     `${vp.n}: upper-right group retains search, audio, notifications and account`);
   if(vp.n==='desktop') {
+    const quoteTrigger = page.locator('#scene-quote > summary');
     const quote=await page.locator('.founder-quote').boundingBox();
+    await quoteTrigger.click();
+    const canClose = !(await page.locator('.founder-quote').isVisible());
+    await quoteTrigger.click();
     const nav=await page.locator('#site-navigation').boundingBox();
     const mark=await page.locator('.scene-home-mark').boundingBox();
-    say(quote && quote.x + quote.width / 2 > vp.w * .8 && quote.x+quote.width<=vp.w+1,
-      'desktop: real quote window is contained in the visible right wall');
+    say(canClose && quote && quote.x >= 0 && quote.x+quote.width<=vp.w+1 && quote.y >= 0,
+      'desktop: real quote stays low in the vista and can be collapsed');
     say(nav && Math.abs(nav.x+nav.width/2-vp.w/2)<=2 && mark && mark.x<vp.w*.1,
       'desktop: center navigation and left home marker stay in their assigned positions');
-    say(bandBox&&Math.abs(bandBox.x+bandBox.width/2-vp.w/2)<=2,'desktop: ecosystem platform centered');
+    say(await page.evaluate(()=>{
+      const layer=document.querySelector('.sky-'+document.documentElement.dataset.renderedTod).getBoundingClientRect();
+      const rim=document.querySelector('.scene-ecosystem').getBoundingClientRect();
+      return Math.abs((rim.x+rim.width/2-layer.x)/layer.width-.5)<.012;
+    }),'desktop: ecosystem follows the fountain center');
     say(await page.evaluate(()=>{
       const layer=document.querySelector('.sky-'+document.documentElement.dataset.renderedTod).getBoundingClientRect();
       const base=document.querySelector('.scene-ecosystem').getBoundingClientRect();
-      return Math.abs(base.width/layer.width-.67)<.018 &&
-        Math.abs((base.top-layer.top)/layer.height-.681)<.018 &&
-        Math.abs((base.bottom-layer.top)/layer.height-.916)<.032;
-    }),'desktop: plinth sits below the fountain with bottom margin within the fitted painting');
+      return Math.abs(base.width/layer.width-.56)<.018 &&
+        Math.abs((base.top+base.height/2-layer.top)/layer.height-.67)<.018 && base.height<=56;
+    }),'desktop: controls sit on the fountain rim without a tray');
     const home=page.locator('#site-navigation a[aria-current="page"]');
     say(await home.count()===1 && await home.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')),
       'desktop: cool floating navigation preserves a distinct active Home');
@@ -809,24 +836,27 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await ctx.close();
 }
 
-// Sunset-only Creation Core light layer and motion accessibility.
-{
-  const ctx=await browser.newContext({timezoneId:'America/New_York',viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+// Play the actual local MP4 in both responsive layouts. The still is not
+// counted as motion proof, and the test never touches the public runtime.
+for (const width of [390, 1440]) {
+  const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'no-preference'});
   const page=await ctx.newPage();
-  await page.clock.install({time:new Date('2026-11-25T23:00:00Z')});
   await page.goto(url,{waitUntil:'load'});
-  await page.waitForFunction(()=>document.documentElement.dataset.renderedTod==='sunset');
-  const layer=page.locator('.studio-sky-layer.sky-sunset');
-  say(await layer.evaluate(el=>{const s=getComputedStyle(el,'::after');return s.backgroundImage.includes('data:image/svg+xml')&&s.animationName==='creation-core-breathe'&&s.pointerEvents==='none'&&parseFloat(s.width)>80;}),'sunset: decorative Creation Core mesh animates');
-  say(await layer.evaluate(el=>getComputedStyle(el,'::before').animationName==='creation-water-light'),'sunset: water light moves independently');
-  say(await layer.locator('.scene-motion').count()===3,'sunset: three source-plate motion regions');
-  say(await layer.locator('.scene-falls').evaluate(e=>getComputedStyle(e).animationName==='scene-falls-flow'&&getComputedStyle(e).animationPlayState==='running'),'sunset: waterfall texture moves');
-  say(await layer.locator('.scene-motion-plate').evaluate(e=>getComputedStyle(e,'::after').animationName==='home-fountain-ripple'&&getComputedStyle(e,'::after').animationPlayState==='running'&&getComputedStyle(e).pointerEvents==='none'),'sunset: golden fountain ripples without blocking carousel controls');
-  say(await layer.locator('.scene-blossoms').evaluate(e=>getComputedStyle(e).animationName==='scene-canopy-sway'),'sunset: canopy sways independently');
-  say(await page.locator('.sky-night .scene-water').evaluate(e=>getComputedStyle(e).animationPlayState==='paused'),'inactive scene effects are paused');
+  await page.waitForFunction(()=>!!document.documentElement.dataset.renderedTod);
+  const film=page.locator('.fountain-film');
+  const playing=await page.waitForFunction(()=>document.querySelector('.fountain-film')?.currentTime>.15, {}, {timeout:8000}).then(()=>true,()=>false);
+  say(playing && await film.evaluate(el=>!el.paused && el.muted && el.loop && el.hasAttribute('data-visible') &&
+     getComputedStyle(el).pointerEvents==='none' && el.videoWidth===(innerWidth===390?720:1440)),
+     `${width}: sharp, silent fountain film decodes and plays behind the controls`);
+  await page.locator('.scene-tools > summary').click();
+  if (playing) await page.locator('#fountain-motion').click();
+  say(playing && await film.evaluate(el=>el.paused),`${width}: pause works without disabling the existing ambience`);
   await page.emulateMedia({reducedMotion:'reduce'});
-  say(!(await layer.locator('.scene-motion-plate').isVisible()),'reduced motion disables texture displacement');
-  say(await layer.evaluate(el=>getComputedStyle(el,'::after').animationName==='none'&&getComputedStyle(el,'::after').backgroundImage.includes('data:image/svg+xml')&&getComputedStyle(el,'::before').animationName==='none'),'sunset: reduced motion retains static core without animation');
+  await page.waitForFunction(()=>!document.querySelector('.fountain-film')?.hasAttribute('src'));
+  const still=width===390?'juss-mermaid-fountain-portrait.webp':'juss-mermaid-fountain.webp';
+  say(await film.evaluate(el=>el.paused && getComputedStyle(el).display==='none') &&
+     await page.locator('.studio-sky-layer').first().evaluate((el, asset)=>getComputedStyle(el).backgroundImage.includes(asset),still),
+    `${width}: reduced motion uses the sharp still and releases the film source`);
   await ctx.close();
 }
 
@@ -867,7 +897,7 @@ for(const locale of ['ja-JP','ar','es-ES']){
   const page=await ctx.newPage();
   await page.goto(url,{waitUntil:'load'});
   await page.waitForFunction(()=>!!document.documentElement.dataset.interfaceLocale);
-  say(await page.locator('#landing-title .br').count()===1 && (await page.locator('#landing-title').getAttribute('lang'))===locale.split('-')[0],`${locale}: localized title retains styled span`);
+  say(await page.locator('.fountain-tagline .br').count()===1 && (await page.locator('.fountain-tagline').getAttribute('lang'))===locale.split('-')[0],`${locale}: localized tagline retains styled span`);
   say(await page.locator('.studio-sky-layer').count()===4,`${locale}: shared landscape has four plates`);
   const panelTitle = {'ja-JP':'適応型の雰囲気','ar':'أجواء متكيّفة','es-ES':'Atmósfera adaptativa'}[locale];
   await page.locator('.scene-tools > summary').click();
@@ -894,9 +924,12 @@ for(const locale of ['ja-JP','ar','es-ES']){
     await page.locator('[data-atmo-settings]').first().click();
     for(const season of ['spring','summer','autumn','winter']){
       await page.locator('.atmo-panel [data-k=season]').selectOption(season);
-      const rendered=await page.evaluate(()=>({season:document.documentElement.dataset.season,art:getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage,phase:document.documentElement.dataset.renderedTod}));
-      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : 'juss-home-window-';
-      say(rendered.season===season && rendered.art.includes(expectedSeasonArt) && rendered.phase==='day',
+      const rendered=await page.evaluate(()=>({season:document.documentElement.dataset.season,art:getComputedStyle(document.querySelector('.studio-sky'),'::before').backgroundImage,tone:getComputedStyle(document.body).getPropertyValue('--fountain-ambient-tone').trim(),phase:document.documentElement.dataset.renderedTod}));
+      const expectedSeasonArt = route ? 'scene-art-'+season+'-portrait.svg' : 'juss-mermaid-fountain-portrait.webp';
+      const seasonTone = {spring:'saturate(1.14) hue-rotate(-5deg)',summer:'saturate(1.18) sepia(.12)',autumn:'saturate(.96) sepia(.22)',winter:'saturate(.86) hue-rotate(8deg)'};
+      const toneKept = !!route || rendered.tone === seasonTone[season];
+      const fountainKept = !!route || await page.locator('.sky-day').evaluate(el => getComputedStyle(el).backgroundImage.includes('juss-mermaid-fountain-portrait.webp'));
+      say(fountainKept && toneKept && rendered.season===season && rendered.art.includes(expectedSeasonArt) && rendered.phase==='day',
         tag+': '+season+' preference preserves daylight and the route’s own composition');
     }
     await page.locator('.atmo-panel [data-k=season]').selectOption('auto');
@@ -921,7 +954,7 @@ for(const locale of ['ja-JP','ar','es-ES']){
       const phase=document.documentElement.dataset.renderedTod;
       const layer=sky.querySelector('.sky-'+phase);
       const art=getComputedStyle(layer).backgroundImage;
-      return art.includes('juss-home-window-') && art.includes('-sm.webp')===mobileArt &&
+      return art.includes(mobileArt?'juss-mermaid-fountain-portrait.webp':'juss-mermaid-fountain.webp') &&
         getComputedStyle(layer).backgroundSize==='contain';
     },{need:gameArt,isGame:!!route,mobileArt});
     say(await retainsScene('scene-art-winter-portrait.svg',false),tag+': portrait tablet retains route artwork');
@@ -947,9 +980,9 @@ for(const locale of ['ja-JP','ar','es-ES']){
   const ctx=await browser.newContext({timezoneId:'America/New_York',reducedMotion:'reduce'});
   const page=await ctx.newPage();
   let release; const blocked=new Promise(resolve=>{release=resolve;});
-  await page.route(/\/assets\/(?:ideas-night|juss-home-window-night)[^/]*\.webp$/,async route=>{await blocked;await route.continue();});
+  await page.route(/\/assets\/ideas-night[^/]*\.webp$/,async route=>{await blocked;await route.continue();});
   await page.clock.install({time:new Date('2026-11-25T20:00:00Z')});
-  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.goto(url+'ideas.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.renderedTod==='day');
   await page.clock.setSystemTime(new Date('2026-11-26T02:00:00Z'));
   await page.clock.fastForward(2000);
@@ -1009,6 +1042,49 @@ for (const [mode, vp] of [['loaded', { width: 1440, height: 900 }], ['loaded', {
     say(await page.locator('#home').count() === 1 && !(await page.locator('#leaderboards').isVisible()), `${tag}: Escape resolves to the real home target`);
   }
   await ctx.close();
+}
+
+// A user may start typing while the initial product requests are still pending.
+{
+  const context = await browser.newContext({ viewport: {width: 390, height: 844} });
+  const page = await context.newPage();
+  let releaseWorlds;
+  const holdWorlds = new Promise(resolve => { releaseWorlds = resolve; });
+  let worldsReads = 0, portfolioReads = 0;
+  await page.route('**/data/worlds.json', async route => {
+    worldsReads++;
+    if (worldsReads === 1) {
+      await holdWorlds;
+      return route.fulfill({status: 503, json: {error: 'fixture temporarily unavailable'}});
+    }
+    return route.continue();
+  });
+  await page.route('**/data/portfolio.json', route => {
+    portfolioReads++;
+    return route.continue();
+  });
+  try {
+    await page.goto(url);
+    await page.click('#home-search-toggle');
+    await page.fill('#home-search-input', 'StoryEngine');
+    releaseWorlds();
+    const first = page.locator('#home-search-status');
+    await first.waitFor({state: 'visible'});
+    await page.waitForFunction(() => /in Our Ecosystem/.test(document.querySelector('#home-search-status').textContent), null, {timeout:5000});
+    say(worldsReads === 1 && portfolioReads === 1 && /listings are unavailable/.test(await first.textContent()), 'search shares pending catalog fetches and reports partial data');
+    say(await page.locator('#ecoTrack .eco-tile:not([hidden])').count() === 1, 'early search also filters tiles that arrived after typing');
+    await page.keyboard.press('Escape');
+    say(await page.locator('#home-search').isHidden() && await page.locator('#ecoTrack .eco-tile:not([hidden])').count() > 1, 'Escape restores the catalog and dismisses search');
+    await page.click('#home-search-toggle');
+    await page.fill('#home-search-input', 'StoryEngine');
+    await page.waitForFunction(() => document.querySelector('#home-search-results a')?.href === 'https://storyengine.jussco.company/', null, {timeout:5000});
+    say(worldsReads === 2 && portfolioReads === 1 && !/listings are unavailable/.test(await first.textContent()), 'reopen retries failed world data only and restores the declared StoryEngine URL');
+  } catch (error) {
+    say(false, 'catalog loading/recovery regression: ' + error.message);
+  } finally {
+    releaseWorlds();
+    await context.close();
+  }
 }
 
 await browser.close(); srv.close();

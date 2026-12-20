@@ -1,0 +1,36 @@
+/* Opt-in corporate subpage palette; the homepage and product worlds keep their own treatments. */
+.company-secondary {
+  --secondary-gold: #f8dc9c;
+  --secondary-ink: #221422;
+  --secondary-edge: #c49a61;
+  --secondary-glass: linear-gradient(145deg, rgba(95,55,92,.96), rgba(34,21,43,.98));
+}
+.company-secondary main h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+.company-secondary :is(nav[aria-label="Primary"] a, .site-nav a, .menu-toggle, .btn, .action) {
+  color: #fff1dc;
+  background: var(--secondary-glass);
+  border: 1px solid var(--secondary-edge);
+  box-shadow: inset 0 1px rgba(255,238,214,.15);
+}
+.company-secondary :is(nav[aria-label="Primary"] a, .site-nav a, .menu-toggle, .btn, .action):hover {
+  border-color: var(--secondary-gold);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.company-secondary :is(.btn.gold, .btn.primary, .btn.btn-gold, .action.primary, nav[aria-label="Primary"] a[aria-current="page"], .site-nav a[aria-current="page"]) {
+  color: var(--secondary-ink);
+  background: linear-gradient(150deg, #fff0c0, #e4ad60);
+  border-color: var(--secondary-gold);
+}
+.company-secondary :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #fff0c0;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .company-secondary :is(nav[aria-label="Primary"] a, .site-nav a, .menu-toggle, .btn, .action) {
+    animation: none;
+    transition: none;
+  }
+}

@@ -31,6 +31,7 @@ function tile(w) {
   inner.href = destination.url;
   if (/^https:/.test(destination.url)) inner.rel = 'noopener noreferrer';
   inner.setAttribute('aria-label', `${w.name}: ${w.label || 'Status pending'}. ${destination.text}`);
+  if (document.body.classList.contains('fountain-home')) inner.title = `${w.name}: ${w.label || 'Status pending'}`;
   const badge = document.createElement('span'); badge.className = 'eco-badge'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = initials(w.name);
   const game = GAME_CARDS.find(g => g.name === w.name);
   const gameArt = game?.art ? `/assets/game-${game.art}.svg` : null;
@@ -78,41 +79,88 @@ async function annotatePublicSourceActivity(track, worlds) {
       : 'No public source updates available · product status unchanged';
   }catch {if(stamp)stamp.textContent='Public code check unavailable · product status unchanged';}
 }
-async function ecosystem() {
+const catalogCache = new Map();
+const catalogReads = new Map();
+function readCatalog(path, key) {
+  if (catalogCache.has(path)) return Promise.resolve(catalogCache.get(path));
+  if (catalogReads.has(path)) return catalogReads.get(path);
+  const read = fetch(path, {cache:'no-cache'}).then(async response => {
+    if (!response.ok) throw Error('Catalog unavailable');
+    const data = await response.json();
+    if (!Array.isArray(data?.[key])) throw Error('Invalid catalog');
+    catalogCache.set(path, data);
+    return data;
+  }).catch(() => null).finally(() => catalogReads.delete(path));
+  catalogReads.set(path, read);
+  return read;
+}
+let catalogLoad, lastCatalog;
+function loadCatalog() {
+  if (catalogLoad) return catalogLoad;
+  catalogLoad = Promise.all([
+    readCatalog('/data/worlds.json', 'worlds'),
+    readCatalog('/data/portfolio.json', 'projects'),
+  ]).then(([data, portfolio]) => {
+    const track = $('#ecoTrack');
+    if (track && (!lastCatalog || lastCatalog[0] !== data || lastCatalog[1] !== portfolio)) {
+      lastCatalog = [data, portfolio];
+      const worlds = data?.worlds || [];
+      const entries = ecosystemEntries(worlds, portfolio?.projects || [], true);
+      if (entries.length) track.replaceChildren(...entries.map(tile));
+      else track.innerHTML = '<li class="eco-loading">The ecosystem is unavailable right now. <a href="/portfolio.html">Open the portfolio</a>.</li>';
+      const stamp = $('#publicSourceStatus');
+      if (!data || !portfolio) {
+        if (stamp) stamp.textContent = 'Some product listings are unavailable right now.';
+      } else void annotatePublicSourceActivity(track, worlds);
+      track.dispatchEvent(new Event('catalogfilter'));
+    }
+    return [data, portfolio];
+  }).finally(() => { catalogLoad = null; });
+  return catalogLoad;
+}
+function ecosystem() {
   const track = $('#ecoTrack'); if (!track) return;
-  try {
-    const read = path => fetch(path, {cache:'no-cache'}).then(r => {
-      if (!r.ok) throw Error('Catalog unavailable');
-      return r.json();
-    }).catch(() => null);
-    const [data, portfolio] = await Promise.all([read('/data/worlds.json'), read('/data/portfolio.json')]);
-    const worlds = Array.isArray(data?.worlds) ? data.worlds : [];
-    const projects = Array.isArray(portfolio?.projects) ? portfolio.projects : [];
-    const entries = ecosystemEntries(worlds, projects, true);
-    if (!entries.length) throw Error('No public products available');
-    track.replaceChildren(...entries.map(tile));
-    if (!data || !portfolio) $('#publicSourceStatus').textContent = 'Some product listings are unavailable right now.';
-    else void annotatePublicSourceActivity(track,worlds);
-  } catch {
-    track.innerHTML = '<li class="eco-loading">The ecosystem is unavailable right now. <a href="/portfolio.html">Open the portfolio</a>.</li>';
-  }
-  const page = (dir) => track.scrollBy({ left: dir * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  $('#ecoPrev')?.addEventListener('click', () => page(-1));
-  $('#ecoNext')?.addEventListener('click', () => page(1));
-  const dots = $('#ecoDots');
-  if (dots) {
-    const update = () => {
-      const max = Math.max(0, track.scrollWidth - track.clientWidth);
-      const pages = track.clientWidth > 0 ? 1 + Math.ceil(max / track.clientWidth) : 1;
-      if (dots.children.length !== pages) dots.replaceChildren(...Array.from({length:pages}, () => document.createElement('i')));
-      const k = max ? Math.round(track.scrollLeft / max * (pages - 1)) : 0;
-      [...dots.children].forEach((dot, j) => dot.classList.toggle('on', j === k));
-    };
-    track.addEventListener('scroll', update, {passive:true});
-    track.addEventListener('catalogfilter', update);
-    if (typeof ResizeObserver === 'function') new ResizeObserver(update).observe(track);
-    update();
-  }
+  const prev = $('#ecoPrev'), next = $('#ecoNext'), dots = $('#ecoDots');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scrollTo = left => track.scrollTo({ left, behavior: motion.matches ? 'auto' : 'smooth' });
+  const page = (dir) => scrollTo(track.scrollLeft + dir * track.clientWidth);
+  prev?.addEventListener('click', () => { if (prev.getAttribute('aria-disabled') !== 'true') page(-1); });
+  next?.addEventListener('click', () => { if (next.getAttribute('aria-disabled') !== 'true') page(1); });
+  track.addEventListener('keydown', (event) => {
+    if (event.target !== track || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') page(event.key === 'ArrowLeft' ? -1 : 1);
+    else if (event.key === 'Home' || event.key === 'End') scrollTo(event.key === 'Home' ? 0 : track.scrollWidth);
+    else return;
+    event.preventDefault();
+  });
+  let leading, frame;
+  const update = () => {
+    frame = undefined;
+    const max = Math.max(0, track.scrollWidth - track.clientWidth);
+    const offset = Math.max(0, Math.min(max, track.scrollLeft));
+    prev?.setAttribute('aria-disabled', String(offset <= 1));
+    next?.setAttribute('aria-disabled', String(offset >= max - 1));
+    const edges = track.getBoundingClientRect();
+    const tile = track.clientWidth && [...track.querySelectorAll('.eco-tile:not([hidden])')].find(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.left >= edges.left - 3 && rect.right <= edges.right + 3;
+    });
+    if (leading !== tile) {
+      leading?.removeAttribute('data-leading');
+      if (tile) tile.dataset.leading = '';
+      leading = tile || undefined;
+    }
+    if (!dots) return;
+    const pages = track.clientWidth > 0 ? 1 + Math.ceil(max / track.clientWidth) : 1;
+    if (dots.children.length !== pages) dots.replaceChildren(...Array.from({length:pages}, () => document.createElement('i')));
+    const k = max ? Math.round(offset / max * (pages - 1)) : 0;
+    [...dots.children].forEach((dot, j) => dot.classList.toggle('on', j === k));
+  };
+  const queueUpdate = () => { if (frame === undefined) frame = requestAnimationFrame(update); };
+  track.addEventListener('scroll', queueUpdate, {passive:true});
+  track.addEventListener('catalogfilter', queueUpdate);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(queueUpdate).observe(track);
+  update();
 }
 // Header search: the whole public company map, not just the band.
 // Sources are the site's own truth only: its pages, the Game Hub worlds, worlds.json and
@@ -125,46 +173,51 @@ const PAGES = [
 ];
 const GAMES = GAME_CARDS.map(g => [g.searchName || g.name, g.url, 'Game · '+g.label]);
 const norm = (t) => t.toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').trim();
-let index = null;
-async function buildIndex() {
-  if (index) return index;
+function buildIndex(data, portfolio) {
   const items = [...PAGES.map(([n, u, k]) => ({ name: n, url: u, kind: k })), ...GAMES.map(([n, u, k]) => ({ name: n, url: u, kind: k, text:n==='SYNC'?'Sync Party':'' }))];
   const identity = name => norm(name)==='sync party' ? 'sync' : norm(name);
   const seen = new Set(items.map((i) => identity(i.name)));
-  try {
-    const worlds = (await (await fetch('/data/worlds.json', { cache: 'no-cache' })).json()).worlds || [];
+  {
+    const worlds = data?.worlds || [];
     for (const w of worlds) { if (seen.has(identity(w.name))) continue; seen.add(identity(w.name));
       items.push({ name: w.name, url: ecosystemDestination(w).url, kind: (w.display?.group || 'Project') + ' · ' + (w.label || 'Status pending') }); }
-  } catch {}
-  try {
-    const projects = (await (await fetch('/data/portfolio.json', { cache: 'no-cache' })).json()).projects || [];
+  }
+  {
+    const projects = portfolio?.projects || [];
     for (const p of projects) { if (seen.has(identity(p.name))) continue; seen.add(identity(p.name));
       items.push({ name: p.name, url: '/portfolio.html', kind: (p.category || 'Project') + ' · ' + (p.publicLabel || 'Status pending'), text: p.description || '' }); }
-  } catch {}
-  return (index = items);
+  }
+  return items;
 }
 { const toggle = $('#home-search-toggle'), panel = $('#home-search'), field = $('#home-search-input'), status = $('#home-search-status'), list = $('#home-search-results');
   const close = () => { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); field.value = ''; filter(); };
-  async function filter() {
-    const raw = field.value.trim(), q = norm(raw); let n = 0;
+  let pass = 0;
+  async function filter(catalog = catalogLoad ?? Promise.resolve(lastCatalog ?? [])) {
+    const current = ++pass;
+    const raw = field.value.trim(), q = norm(raw);
+    const [data, portfolio] = q ? await catalog : [];
+    if (current !== pass) return;
     const tiles = [...document.querySelectorAll('#ecoTrack .eco-tile')];
     const hits = q ? tiles.filter((li) => norm((li.dataset.name||'')+' '+li.textContent).includes(q)) : tiles;
-    n = q ? hits.length : 0;
+    const n = q ? hits.length : 0;
     // Narrow the band only when something in it matches; never leave it empty.
     tiles.forEach((li) => { li.hidden = q && hits.length > 0 && !hits.includes(li); });
     $('#ecoTrack')?.dispatchEvent(new Event('catalogfilter'));
     if (!q) { status.textContent = ''; list.replaceChildren(); return; }
-    const items = (await buildIndex()).filter((i) => norm(`${i.name} ${i.kind} ${i.text || ''}`).includes(q));
-    if (norm(field.value.trim()) !== q) return; // a newer keystroke owns the list
+    const items = buildIndex(data, portfolio).filter((i) => norm(`${i.name} ${i.kind} ${i.text || ''}`).includes(q));
     list.replaceChildren(...items.slice(0, 8).map((i) => { const li = document.createElement('li'), a = document.createElement('a');
       a.href = i.url; if (/^https?:/.test(i.url)) a.rel = 'noopener noreferrer';
       const b = document.createElement('strong'); b.textContent = i.name; const s = document.createElement('small'); s.textContent = i.kind;
       a.append(b, s); li.append(a); return li; }));
-    status.textContent = items.length ? `${items.length} result${items.length === 1 ? '' : 's'}${n ? `, ${n} in Our Ecosystem` : ''}.` : `Nothing matches "${raw}".`;
+    const partial = !data || !portfolio;
+    status.textContent = items.length ? `${items.length} result${items.length === 1 ? '' : 's'}${n ? `, ${n} in Our Ecosystem` : ''}.`
+      : partial ? `No available matches for "${raw}".` : `Nothing matches "${raw}".`;
+    if (partial) status.textContent += ' Some product listings are unavailable.';
   }
   if (toggle && panel && field) {
-    toggle.addEventListener('click', () => { if (panel.hidden) { panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); field.focus(); buildIndex(); } else close(); });
-    field.addEventListener('input', filter);
+    toggle.addEventListener('click', () => { if (panel.hidden) { panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); field.focus(); void filter(loadCatalog()); } else close(); });
+    field.addEventListener('input', () => void filter());
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { close(); toggle.focus(); } });
   } }
 ecosystem();
+void loadCatalog();

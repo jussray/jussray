@@ -1,0 +1,274 @@
+/* The clean mermaid fountain from the founder’s visual reference. Cards, menu,
+   sound, quote and links are still the homepage's real controls, not image pixels. */
+body.fountain-home.scenery-home.home-world.studio-world {
+  --fountain-art: url('/assets/juss-mermaid-fountain.webp');
+  --studio-scene: var(--fountain-art);
+  --fountain-rim-x: .5;
+  --fountain-rim-y: .67;
+  background-color: #190f2d;
+}
+.fountain-home .studio-sky::before {
+  background: var(--fountain-art) center / cover no-repeat;
+  opacity: 0;
+  transition: none;
+}
+html.studio-sky-ready .fountain-home.scenery-home.home-world.studio-world .studio-sky-layer {
+  --home-scene-ratio: calc(1672 / 941);
+  background: var(--fountain-art) center / contain no-repeat;
+  transition-duration: .45s;
+  filter: var(--fountain-phase-tone, saturate(1)) var(--fountain-ambient-tone, saturate(1));
+}
+.fountain-home .studio-sky-layer :is(.scene-motion-plate) { display: none; }
+.fountain-home .studio-sky-layer.sky-dawn { --fountain-phase-tone: saturate(.85) hue-rotate(-8deg) brightness(.9); }
+.fountain-home .studio-sky-layer.sky-day { --fountain-phase-tone: saturate(.9) brightness(1.05); }
+.fountain-home .studio-sky-layer.sky-night { --fountain-phase-tone: saturate(.96) brightness(.94) hue-rotate(4deg); }
+.fountain-home .studio-sky-layer::after { content: none !important; }
+.fountain-home .fountain-film {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: var(--scene-art-width);
+  aspect-ratio: 1672 / 941;
+  height: auto;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  filter: var(--fountain-phase-tone, saturate(1)) var(--fountain-ambient-tone, saturate(1));
+  opacity: 0;
+}
+.fountain-home .fountain-film[data-visible] { opacity: 1; }
+html[data-rendered-tod="dawn"] .fountain-home .fountain-film { --fountain-phase-tone: saturate(.85) hue-rotate(-8deg) brightness(.9); }
+html[data-rendered-tod="day"] .fountain-home .fountain-film { --fountain-phase-tone: saturate(.9) brightness(1.05); }
+html[data-rendered-tod="night"] .fountain-home .fountain-film { --fountain-phase-tone: saturate(.96) brightness(.94) hue-rotate(4deg); }
+@media (prefers-reduced-motion: reduce) {
+  .fountain-home .fountain-film, .fountain-home #fountain-motion { display: none; }
+}
+
+/* The art is the tray. The interactive row is centered on the stone rim,
+   not backed by another panel. Only the track contents scroll. */
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem {
+  top: calc((100svh - var(--scene-art-height)) / 2 + var(--scene-art-height) * var(--fountain-rim-y) - 24px);
+  left: calc((100vw - var(--scene-art-width)) / 2 + var(--scene-art-width) * var(--fountain-rim-x));
+  width: min(calc(var(--scene-art-width) * .56), calc(100vw - 24px));
+  min-height: 0;
+  bottom: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem > .eco-band {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  overflow: visible;
+}
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 4px;
+  align-items: center;
+}
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-track {
+  display: flex;
+  gap: 0;
+  padding: 2px 0;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-tile {
+  display: grid;
+  justify-items: center;
+  flex: 0 0 calc(100% / 3);
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-tile > a {
+  box-sizing: border-box;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  border: 1px solid #ffdc96;
+  background: #24152ec9;
+  box-shadow: 0 0 7px #ffd78d88;
+}
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-tile strong,
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-tile small {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-dots { display: none; }
+.fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-nav {
+  background: #24152e99;
+  border: 1px solid #ffdc9688;
+  color: #fff2c9;
+}
+.fountain-home .scene-quote { right: calc(var(--scene-edge) + 66px); bottom: var(--scene-bottom); }
+@media (max-width: 700px) {
+  body.fountain-home.scenery-home.home-world.studio-world {
+    --fountain-art: url('/assets/juss-mermaid-fountain-portrait.webp');
+    --fountain-mobile-art: max(100vw, calc(100svh * 941 / 1672));
+    --fountain-mobile-height: calc(var(--fountain-mobile-art) * 1672 / 941);
+    --fountain-rim-x: .36;
+    --fountain-rim-y: .655;
+    --fountain-rim-width: min(62vw, 285px);
+    --fountain-rim-center: calc((100vw - var(--fountain-mobile-art)) / 2 + var(--fountain-mobile-art) * var(--fountain-rim-x));
+  }
+  html.studio-sky-ready .fountain-home.scenery-home.home-world.studio-world .studio-sky-layer,
+  .fountain-home .fountain-film {
+    --home-scene-ratio: calc(941 / 1672);
+    top: 50%;
+    left: 50%;
+    width: var(--fountain-mobile-art);
+    aspect-ratio: 941 / 1672;
+    transform: translate(-50%, -50%);
+    mask-image: none;
+  }
+  .fountain-home.scenery-home.home-world.studio-world .scene-ecosystem {
+    left: max(calc(var(--fountain-rim-width) / 2 + 4px), var(--fountain-rim-center));
+    width: var(--fountain-rim-width);
+    top: calc((100svh - var(--fountain-mobile-height)) / 2 + var(--fountain-mobile-height) * var(--fountain-rim-y) - 24px);
+  }
+}
+/* Keep the source scenery, without the old theme's decorative cutouts. */
+html body.fountain-home.scenery-home .studio-sky::before {
+  background-image: var(--fountain-art);
+  background-repeat: no-repeat;
+  background-size: cover;
+  z-index: 0;
+}
+html body.fountain-home.scenery-home .studio-sky::after { content: none; }
+.fountain-home .studio-sky-layer::before { content: none; }
+
+/* Ambience preferences tint the water surround, not the commissioned art. */
+html[data-season="spring"] .fountain-home { --fountain-ambient-tone: saturate(1.14) hue-rotate(-5deg); }
+html[data-season="summer"] .fountain-home { --fountain-ambient-tone: saturate(1.18) sepia(.12); }
+html[data-season="autumn"] .fountain-home { --fountain-ambient-tone: saturate(.96) sepia(.22); }
+html[data-season="winter"] .fountain-home { --fountain-ambient-tone: saturate(.86) hue-rotate(8deg); }
+html[data-season] body.fountain-home.scenery-home .studio-sky::before {
+  filter: var(--fountain-ambient-tone, saturate(1));
+}
+html[data-holiday="halloween"] .fountain-home { --fountain-holiday-glow: #ffa86a; }
+html[data-holiday="winter-lights"] .fountain-home { --fountain-holiday-glow: #ffd288; }
+html[data-holiday="new-year"] .fountain-home { --fountain-holiday-glow: #ebd2ff; }
+html[data-holiday] body.fountain-home.scenery-home .studio-sky::after {
+  content: "";
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 61%, var(--fountain-holiday-glow, transparent), transparent 60%);
+  opacity: .12;
+  pointer-events: none;
+}
+
+@media (max-width: 355px) {
+  .fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-tile {
+    flex-basis: 50%;
+  }
+}
+
+/* The reference's left title and lower quote are live HTML, not art pixels. */
+.fountain-home .fountain-intro {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 6;
+  left: clamp(28px,6.4vw,126px);
+  top: calc((100svh - var(--scene-art-height)) / 2 + var(--scene-art-height) * .155);
+  width: min(30vw, 420px);
+  color: #fff7e7;
+  text-shadow: 0 2px 12px #170e22, 0 1px 3px #0b0711;
+  pointer-events: auto;
+}
+.fountain-home .fountain-intro h1 {
+  margin: 0 0 .14em;
+  font: 700 clamp(38px,5.5vw,86px)/.98 'Playfair Display',Georgia,serif;
+  letter-spacing: -.044em;
+}
+.fountain-home .fountain-intro p { margin: .38rem 0; }
+.fountain-home .fountain-tagline { color: #ffdf95; font: 600 clamp(15px,1.5vw,23px)/1.2 Georgia,serif; }
+.fountain-home .fountain-description { font-size: clamp(12px,1.1vw,17px); line-height: 1.4; }
+.fountain-home .fountain-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.fountain-home .fountain-actions a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+  min-height: 44px;
+  padding: 5px clamp(9px,1.15vw,17px);
+  border-radius: 999px;
+  border: 1px solid #ffdf96;
+  background: #211728e6;
+  color: #fff7e7;
+  text-decoration: none;
+  text-shadow: none;
+  font-size: clamp(10px,1.05vw,15px);
+}
+.fountain-home .fountain-actions a:first-child { background: #f8c975; color: #241407; font-weight: 700; }
+.fountain-home.scenery-home.home-world.studio-world .scene-quote {
+  z-index: 8;
+  left: 6.4vw;
+  right: auto;
+  top: auto;
+  bottom: calc((100svh - var(--scene-art-height)) / 2 + var(--scene-art-height) * .065);
+  width: min(67.5vw,1120px);
+  pointer-events: auto;
+}
+.fountain-home .scene-quote > summary { position: absolute; right: 0; bottom: 0; }
+.fountain-home .scene-quote[open] > summary { bottom: calc(100% + 5px); }
+.fountain-home.scenery-home.home-world.studio-world .scene-quote > .founder-quote {
+  box-sizing: border-box;
+  position: static;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(10px,1.9vh,22px) 12px;
+  border-radius: 24px;
+  border: 1px solid #f6d3a68f;
+  background: linear-gradient(110deg,#31272fc9,#574235ba);
+  backdrop-filter: none;
+  text-align: center;
+}
+.fountain-home .founder-quote p { margin: 0; font: italic 500 clamp(15px,1.75vw,30px)/1.15 Georgia,serif; }
+.fountain-home .founder-quote figcaption { margin-top: 4px; color: #ffe7b6; }
+@media (min-width: 901px) {
+  .fountain-home.scenery-home.home-world.studio-world .scene-ecosystem .eco-tile { flex-basis: 20%; }
+}
+@media (max-width: 700px) {
+  .fountain-home .fountain-intro { left: 6vw; top: max(67px, 8svh); width: 88vw; }
+  .fountain-home .fountain-intro h1 { font-size: clamp(32px, 9vw, 46px); }
+  .fountain-home .fountain-intro .fountain-description { display: none; }
+  .fountain-home .fountain-actions { margin-top: 7px; gap: 6px; }
+  .fountain-home .fountain-actions a { min-height: 44px; }
+  .fountain-home.scenery-home.home-world.studio-world .scene-quote {
+    left: 6vw;
+    right: auto;
+    width: 78vw;
+    bottom: calc(var(--scene-bottom) + 52px);
+  }
+}
