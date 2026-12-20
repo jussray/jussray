@@ -117,7 +117,7 @@ That principle shows up across my repositories: a green test is not automaticall
 - [Solwealth](https://github.com/jussray/SolWealth-Meteora-) — independently runnable learning-agent experiment with dry-run / Devnet evidence loops.
 - [sekret-bip-demo](https://github.com/jussray/sekret-bip-demo) — bounded public demonstration surface, not the authoritative Se’kret Bip product source.
 
-The fuller portfolio registry lives in [`site/data/worlds.json`](site/data/worlds.json) and [`site/data/systems.json`](site/data/systems.json). Repository existence alone is not a launch claim; exact source and runtime evidence wins when state changes.
+The portfolio snapshot files live in [`site/data/worlds.json`](site/data/worlds.json) and [`site/data/systems.json`](site/data/systems.json). They are dated generated snapshots, not live status authorities: `worlds.json` currently records a December 19 generation time and `systems.json` an October 1 generation time. Treat either as stale when a repository, provider, or runtime has changed since its observation. Reconcile against each product's canonical source, exact-head checks, provider deployment and live runtime evidence before repeating a status claim. FCR is the intended operational evidence authority, but an old or failed evidence sync does not make a snapshot current.
 
 ## Public proof boundaries
 
