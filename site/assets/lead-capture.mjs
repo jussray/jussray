@@ -6,6 +6,12 @@ export function mailtoFallback(lead){
   const body=encodeURIComponent(`Name: ${lead.name}\nContact: ${lead.contact}\nIntent: ${lead.intent}\n\n${lead.message}`);
   return `mailto:founder@jussco.company?subject=${subject}&body=${body}`;
 }
+export async function hasLeadReceipt(response){
+  if(response.status!==202||response.redirected||
+     !/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type')||'')) return false;
+  try { return (await response.json())?.status==='pending_review'; }
+  catch { return false; }
+}
 if(typeof document!=='undefined'){
   const form=document.querySelector('[data-lead-form]');
   if(form){
@@ -21,8 +27,8 @@ if(typeof document!=='undefined'){
       status.textContent='Sending for review…';
       try{
         const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify(lead),signal:AbortSignal.timeout(10000)});
-        if(r.status!==202) throw Error('unavailable');
+          body:JSON.stringify(lead),redirect:'error',signal:AbortSignal.timeout(10000)});
+        if(!await hasLeadReceipt(r)) throw Error('unavailable');
         form.reset();
         status.textContent='Received for review. Nothing is booked or charged yet — we confirm scope in writing first.';
       }catch{

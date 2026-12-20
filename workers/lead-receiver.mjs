@@ -48,9 +48,10 @@ export default { async fetch(request,env){
   const lead=validateLead(body); if(!lead) return ans(400,{error:'invalid_lead'});
   if(!env?.DB||typeof env.DB.prepare!=='function') return ans(503,{error:'lead_queue_unavailable'});
   try{
-    await env.DB.prepare(`INSERT INTO leads (created_at,name,contact,intent,message,source,status,outreach_mode,outreach_draft)
+    const result=await env.DB.prepare(`INSERT INTO leads (created_at,name,contact,intent,message,source,status,outreach_mode,outreach_draft)
       VALUES (?,?,?,?,?,?,'pending_review','draft_only',?)`)
       .bind(new Date().toISOString(),lead.name,lead.contact,lead.intent,lead.message,lead.source,outreachDraft(lead)).run();
+    if(result?.success!==true||result.meta?.changes!==1) return ans(503,{error:'lead_queue_unavailable'});
   }catch{ return ans(503,{error:'lead_queue_unavailable'}); }
   return ans(202,{status:'pending_review',note:'Received for review. Nothing is booked or charged yet.'});
 }};
