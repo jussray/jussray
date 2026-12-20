@@ -21,13 +21,13 @@ test('home scenery shares an uncropped frame with its motion layers', () => {
 
 test('the homepage makes scenery primary without removing working controls', () => {
   const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<body class="home-world studio-world scenery-home fountain-home">/);
+  assert.match(html, /<body class="home-world studio-world scenery-home fountain-home" data-foreground-fountain>/);
   assert.match(html, /home-scene-scroll\.css">\s*<link rel="stylesheet" href="\/assets\/home-fountain-art\.css">/);
   assert.match(html, /<h1 id="landing-title">Juss &amp; Co<\/h1>/);
   assert.match(html, /id="explore-ecosystem">Explore the Ecosystem/);
   assert.doesNotMatch(html, /class="(?:stage-center|subline|pillars|sig)"/);
   assert.match(html, /<a class="scene-home-mark" href="\/"/);
-  assert.match(html, /<section class="scene-ecosystem" id="scene-ecosystem" aria-labelledby="eco-title">[^]*<h2 class="scene-visually-hidden" id="eco-title">Our Ecosystem<\/h2>/);
+  assert.match(html, /<section class="scene-ecosystem" id="scene-ecosystem" data-fountain-rim aria-labelledby="eco-title">[^]*<h2 class="scene-visually-hidden" id="eco-title">Our Ecosystem<\/h2>/);
   assert.match(html, /<details class="scene-quote" id="scene-quote">[^]*data-home-quote-window/);
   assert.doesNotMatch(html, /quote\.open = desktop\.matches;/);
   assert.match(css, /\.scenery-home \.scene-ecosystem \{[^}]*bottom:[^}]*left: 50%/);

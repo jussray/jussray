@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-rendered-tod="sunset">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Mermaid Fountain | Juss &amp; Co</title>
+<meta name="description" content="Step into the animated Juss &amp; Co mermaid fountain before exploring the ecosystem.">
+<link rel="canonical" href="https://www.jussco.company/scenery/">
+<link rel="stylesheet" href="/assets/mermaid-welcome.css">
+<link rel="stylesheet" href="/assets/fountain-carousel.css">
+<link rel="stylesheet" href="/assets/fountain-foreground.css">
+<script type="module" src="/assets/fountain-carousel.mjs"></script>
+<script type="module" src="/assets/fountain-foreground-water.mjs"></script>
+<script type="module" src="/assets/home-world.mjs"></script>
+</head>
+<body class="fountain-home mermaid-welcome" data-foreground-fountain>
+<svg class="fountain-stone-filters" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs><filter id="fountain-carved-relief" x="-28%" y="-28%" width="156%" height="156%" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dx="0.85" dy="0.95" result="down"/>
+    <feOffset in="SourceAlpha" dx="-0.85" dy="-0.95" result="up"/>
+    <feComposite in="SourceAlpha" in2="down" operator="out" result="lipShadow"/>
+    <feComposite in="SourceAlpha" in2="up" operator="out" result="lipLight"/>
+    <feFlood flood-color="#3d200e" flood-opacity=".65" result="stone"/>
+    <feComposite in="stone" in2="SourceAlpha" operator="in" result="groove"/>
+    <feFlood flood-color="#130b16" flood-opacity=".95" result="shade"/>
+    <feComposite in="shade" in2="lipShadow" operator="in" result="shadow"/>
+    <feFlood flood-color="#ffd993" flood-opacity=".98" result="sun"/>
+    <feComposite in="sun" in2="lipLight" operator="in" result="shine"/>
+    <feMerge><feMergeNode in="groove"/><feMergeNode in="shadow"/><feMergeNode in="shine"/></feMerge>
+  </filter></defs>
+</svg>
+<div class="studio-sky" aria-hidden="true"></div>
+<main class="mermaid-stage">
+  <header class="mermaid-title"><span>Juss &amp; Co</span><h1>The Mermaid Fountain</h1><p>Creative Technology for a More Beautiful Life</p></header>
+  <section class="fountain-rim" data-fountain-rim aria-labelledby="fountain-rim-title">
+  <header class="fountain-rim-label"><h2 id="fountain-rim-title">Our Ecosystem</h2></header>
+  <div class="eco-row"><button class="eco-nav" id="ecoPrev" type="button" aria-controls="ecoTrack" aria-disabled="true" aria-label="Previous projects">‹</button>
+  <ul class="eco-track" id="ecoTrack" tabindex="0" aria-label="Projects carousel"><li class="eco-loading">Loading the ecosystem…</li></ul>
+  <button class="eco-nav" id="ecoNext" type="button" aria-controls="ecoTrack" aria-disabled="true" aria-label="Next projects">›</button></div>
+  <div class="eco-dots" id="ecoDots" aria-hidden="true"></div>
+</section>
+<figure class="mermaid-quote"><blockquote>Build what you wish existed. Then hold the door open.</blockquote><figcaption>Jussray, Founder &amp; CEO</figcaption></figure>
+<nav class="mermaid-actions" aria-label="Scenery controls">
+    <a class="mermaid-glass" href="/">Enter Juss &amp; Co <span aria-hidden="true">→</span></a>
+    <button id="fountain-motion" class="mermaid-glass" type="button" hidden>Pause scene motion</button>
+    <a class="mermaid-glass" href="/support.html">Support</a>
+  </nav>
+</main>
+</body>
+</html>

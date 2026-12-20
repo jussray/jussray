@@ -1,0 +1,59 @@
+:root{color-scheme:dark;scroll-behavior:auto}
+*{box-sizing:border-box}
+body.mermaid-welcome{margin:0;background:#1b1425;color:#fff3e5;font:16px/1.3 system-ui,sans-serif;isolation:isolate}
+.mermaid-welcome .studio-sky{--scene-width:max(111vw,197.2svh);--scene-aspect:1672 / 941;--scene-x:50%;--scene-y:49%;--still:url('/assets/juss-mermaid-fountain.webp');position:fixed;inset:0;z-index:-2;background:#1b1425;overflow:hidden}
+.mermaid-welcome .studio-sky::before,.mermaid-welcome .fountain-film{position:absolute;left:var(--scene-x);top:var(--scene-y);width:var(--scene-width);height:auto;aspect-ratio:var(--scene-aspect);transform:translate(-50%,-50%);pointer-events:none}
+.mermaid-welcome .studio-sky::before{content:"";background:var(--still) center / 100% 100% no-repeat}
+.mermaid-welcome .fountain-film{object-fit:fill;opacity:0}
+.mermaid-welcome .fountain-film[data-visible]{opacity:1}
+.mermaid-welcome .studio-sky::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#170e21a9,transparent 38%,transparent 69%,#140e20c4)}
+.mermaid-stage{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:clamp(23px,6vh,62px) 16px max(22px,env(safe-area-inset-bottom))}
+.mermaid-title span{display:block;letter-spacing:.33em;text-transform:uppercase;color:#ffe7b8;font-size:.85rem}
+.mermaid-title h1{font:clamp(35px,5.6vw,80px)/.99 Georgia,serif;color:#ffe3b2;margin:.16em 0;text-shadow:0 4px 22px #1c0f25,0 0 13px #f0a85d52}
+.mermaid-title p{margin:0;text-shadow:0 2px 8px #140d1c;color:#fff2e5}
+.mermaid-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:100%}
+.mermaid-glass{min-height:46px;border:1px solid #f5c997;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:9px 17px;color:#fff3e7;text-decoration:none;background:radial-gradient(ellipse at 18% 0,#ffc68e61,transparent 60%),linear-gradient(145deg,#704757b0,#2b193cb5 64%,#7337678f);box-shadow:inset 0 1px 1px #ffe8d28d,inset 0 0 14px #e2a1e75d,0 0 15px #c98bd066;backdrop-filter:blur(9px);font:inherit;cursor:pointer}
+.mermaid-glass[hidden]{display:none}
+.mermaid-glass:disabled{cursor:default;opacity:.8}
+.mermaid-glass:hover:not(:disabled){box-shadow:inset 0 0 18px #f2b4f587,0 0 22px #db9be08e}
+.mermaid-glass:focus-visible{outline:2px solid #ffe8b7;outline-offset:3px}
+@media(max-width:700px){.mermaid-stage{padding-top:32px}.mermaid-title p{font-size:.84rem}.mermaid-glass{font-size:.88rem;padding-inline:13px}}
+@media(prefers-reduced-motion:reduce){.mermaid-welcome .fountain-film{display:none}}
+
+.mermaid-stage{--rim:65.6svh;--quote-top:84svh}
+.fountain-rim{position:absolute;z-index:2;top:var(--rim);left:50%;width:min(74vw,1160px);min-width:0;transform:translateX(-50%);border:1px solid #fac78bdb;border-top:3px solid #ffe0a6;border-radius:44% 44% 21px 21px / 16% 16% 21px 21px;padding:4px clamp(7px,1vw,17px) 8px;background:radial-gradient(ellipse at 50% -30%,#ffc76d8a,transparent 67%),linear-gradient(175deg,#513529eb 1%,#261c2bee 31%,#21182bef 75%,#6e454cde);box-shadow:inset 0 3px 4px #ffe0aca8,inset 0 -8px 16px #eb824e57,0 -4px 16px #ffbc57a5,0 13px 24px #130e1cb4;backdrop-filter:blur(8px)}
+.fountain-rim::after{content:"";display:block;pointer-events:none;position:absolute;inset:auto 3% 1px;height:6px;border-radius:50%;background:linear-gradient(90deg,transparent,#e38c68,#ffd7a1,#eca36e,transparent);opacity:.78}
+.fountain-rim-label h2{margin:3px 0 6px;font:600 clamp(16px,1.5vw,25px)/1.2 Georgia,serif;color:#fff0c2;text-shadow:0 2px 5px #210f1b}
+.fountain-rim .eco-row{display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) 44px;gap:5px}
+.fountain-rim .eco-track{display:flex;min-width:0;margin:0;padding:2px 0;list-style:none;gap:clamp(4px,1vw,13px);overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.fountain-rim .eco-tile{flex:0 0 calc((100% - 4 * clamp(4px,1vw,13px))/5);min-width:0;scroll-snap-align:start}
+.fountain-rim .eco-tile a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;padding:5px 3px;background:linear-gradient(147deg,#80605181,#251d2fca 58%,#67395ba0);border:1px solid #f4c5a161;border-radius:14px;box-shadow:inset 0 1px 1px #fff4bf74;text-decoration:none;color:#fff4da;overflow:hidden}
+.fountain-rim .eco-tile a:is(:hover,:focus-visible),.fountain-rim .eco-tile[data-leading] a{border-color:#ffe39a;box-shadow:inset 0 0 13px #faab5159,0 0 10px #ffc87597}
+.fountain-rim .eco-tile strong{font:600 clamp(11px,1.25vw,18px)/1.15 Georgia,serif;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+.fountain-rim .eco-tile small{font-size:clamp(7px,.74vw,10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:#ffe1aa}
+.fountain-rim .eco-badge{display:grid;place-items:center;height:23px;color:#ffd28c;font-weight:700;font-size:.75rem}
+.fountain-rim .eco-badge svg,.fountain-rim .eco-badge img{width:25px;height:23px;object-fit:contain}
+.fountain-rim .eco-nav{width:44px;height:44px;font:1.9rem/1 Georgia,serif;color:#ffebbf;border:1px solid #ffe1b291;background:#2a192ccc;border-radius:50%;cursor:pointer}
+.fountain-rim .eco-nav[aria-disabled="true"]{opacity:.48;cursor:default}
+.fountain-rim .eco-dots{display:flex;justify-content:center;min-height:7px;gap:6px;margin:5px 0 3px}
+.fountain-rim .eco-dots span,.fountain-rim .eco-dots button{width:6px;height:6px;padding:0;border:none;border-radius:50%;background:#d9bd96}
+.fountain-rim .eco-dots :is(.active,.on,[aria-current="true"]){background:#ffcc76;box-shadow:0 0 8px #feb543}
+.fountain-rim :is(a,button,ul):focus-visible{outline:2px solid #ffdc8f;outline-offset:2px}
+.mermaid-quote{position:absolute;top:var(--quote-top);left:50%;transform:translateX(-50%);width:min(66vw,1020px);margin:0;border:1px solid #ffcbad9c;border-radius:20px;padding:8px 12px;background:linear-gradient(110deg,#342b49b5,#69495dba,#2e2238b4);box-shadow:inset 0 0 12px #f396fb3b;color:#fff0d2;text-align:center}
+.mermaid-quote blockquote{font:italic clamp(13px,1.56vw,23px)/1.25 Georgia,serif;margin:0}
+.mermaid-quote figcaption{font-size:.74rem;color:#ffe0b2;margin-top:3px}
+.mermaid-actions{position:absolute;bottom:clamp(8px,1.7svh,17px)}
+@media(max-width:700px){
+ .mermaid-welcome .studio-sky{--still:url('/assets/juss-mermaid-fountain-portrait.webp');--scene-aspect:941 / 1672;--scene-width:max(133vw,63svh);--scene-x:calc(50% + 16vw);--scene-y:48.5%}
+ .mermaid-stage{--rim:63.7svh;--quote-top:82.3svh;min-height:max(100svh,680px)}
+ .fountain-rim{width:calc(100% - 18px);border-radius:26% 26% 17px 17px / 9% 9% 17px 17px}
+ .fountain-rim .eco-tile{flex-basis:calc((100% - 2 * clamp(4px,1vw,13px))/3)}
+ .fountain-rim .eco-tile a{min-height:57px}
+ .mermaid-quote{width:calc(100% - 36px)}
+ .mermaid-actions{width:calc(100% - 12px);flex-wrap:nowrap;gap:6px}
+ .mermaid-glass{font-size:clamp(10px,3vw,12px);padding-inline:8px;white-space:nowrap;min-height:40px}
+}
+@media(max-height:680px){
+ .mermaid-stage{--quote-top:auto;min-height:max(680px,100svh)}
+ .mermaid-quote{top:auto;bottom:58px}
+}
