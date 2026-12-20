@@ -181,3 +181,8 @@ test('JussPay verified deployment stays synchronized across public surfaces', ()
   assert.match(evidence.basis, /receipt.*entitlement|entitlement.*receipt/i);
   assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
 });
+
+test('no public overclaim strings remain (2026-12-20 lane 2)', () => {
+  assert.doesNotMatch(read('site/data/worlds.json'), /Shop the store/);
+  assert.doesNotMatch(read('site/data/portfolio.json'), /Published build/);
+});
