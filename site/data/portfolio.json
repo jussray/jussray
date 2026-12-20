@@ -36,7 +36,7 @@
       "name": "JussPay",
       "publicLabel": "Backend deployed · checkout gated",
       "role": "Shared checkout and billing platform",
-      "description": "Cloudflare production Worker version 3c8f56ee-1d81-4591-8df6-5f47bd1e4fe3 serves 100% traffic, and RELEASE_SHA f30581d8747073e85ab938a894180c765f6816dc matches current JussPay main after PR #108 merged. Core payment, Stripe acceptance, introductory-offer and PromptOS production-billing switches are off in the serving version, matching checked-in defaults; APPROVED_PLANS is empty. The separate JBH lane has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, while JBH_LIVE_CHARGES_APPROVED=false and required founder approval/emergency bindings are absent. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. PromptOS Apple sandbox binds only to the JussPay candidate Worker; its public front door has no binding. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
+      "description": "The shared payment and billing platform for Juss & Co. The public preview is available; live checkout and paid fulfillment have not been verified.",
       "repository": "jussray/JussPay",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
@@ -79,7 +79,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Production runtime stale · release blocked",
       "featured": true,
-      "description": "Production app remains deployed. FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44; security PR #1387 and guarded Fastlane integration PR #1388 are merged. Exact-main CI, Playwright E2E, Control Room Test Ledger, Repo Reality and Verification Core passed. Main Release Provenance failed after its complete historical sweep found 556 blockers (93 historical CI passes without trusted provenance, 123 failed runs, 340 missing records); the sweep granted no merge or deploy authority. Cloudflare production still serves active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment; candidate version 102 was uploaded on 2026-12-19 but is not active. Current-main production parity is unverified. Fastlane is merged but advisory-only and provider readiness is Codex-only: the FCR Worker has OPENAI_API_KEY but no ANTHROPIC_API_KEY or MODEL_API_KEY. Current release provenance remains unverified; JussPay entitlement delivery is not verified.",
+      "description": "A workspace for tracking founder projects, reviewing evidence and coordinating decisions. Explore the public site; the current production release is not yet verified.",
       "link": "https://foundercontrolroom.org"
     },
     {
@@ -90,7 +90,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Worker deployed · production ProofMode Playwright skipped",
       "featured": true,
-      "description": "Provider-neutral company intelligence and structured executive reasoning inside the founder software world. The deployed Worker has no JussPay binding, so paid access remains gated.",
+      "description": "A decision-support system for structured thinking and coordinated work. Explore the public welcome; paid access is not yet available.",
       "link": "https://chief.jussco.company/"
     },
     {
@@ -101,7 +101,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Building · access gate blocked",
       "featured": true,
-      "description": "Governed prompt, skill and founder-intent workflows with lineage and evidence. The public production front door has no bindings; only the separate Apple candidate sandbox front door connects to the JussPay candidate Worker. The $1 first-invoice policy conflict remains, and paid access stays gated.",
+      "description": "Turn scattered prompts into reusable, governed workflows. The public site introduces the product; advanced access and billing are not yet available.",
       "link": "https://www.promptos.jussco.company"
     },
     {
@@ -173,7 +173,7 @@
       "portfolioStatus": "external",
       "publicLabel": "Production service sleeping · paid access gated",
       "featured": true,
-      "description": "Think Tank turns rough ideas into challenged, scored and portable idea records. Its production service is deployed but sleeping. The public front door has a JussPay service binding, but Firecrawl and Exa are disabled and the FIRECRAWL_RESEARCH_BUDGET Durable Object binding is missing. The approved plan catalog is empty; no paid entitlement is claimed.",
+      "description": "A workspace for developing ideas and working through decisions. The public introduction is available; paid access is not open.",
       "link": "https://thinktank.jussco.company/"
     },
     {
@@ -184,7 +184,7 @@
       "portfolioStatus": "external",
       "publicLabel": "Building · JussPay adapter source-only",
       "featured": true,
-      "description": "Continuity, evidence history and resilience infrastructure. Current main CI passes, but the production Worker is stale and has no JussPay service binding. The JussPay observer is source-only, with no authenticated adapter or durable entitlement path; the $1 first-month copy remains a policy conflict.",
+      "description": "A continuity and evaluation system for keeping work connected over time. The public site is available; paid access is not open.",
       "link": "https://sol.jussco.company"
     },
     {
@@ -210,7 +210,7 @@
       "publicLabel": "Production deployed · sleep-on-idle",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
-      "description": "Railway production reports StoryEngine deployed on main release 9079ad18c7e0df6320cbdae3c6cf37822204143c with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling, not a reported deployment failure. Exact-main production-domain Playwright passed earlier for this deployment (run 50480947605). Current wake/availability, private workspace sign-in, paid entitlements and production JussPay delivery remain unverified."
+      "description": "A workspace for developing stories and organizing creative work. Its public site is available; signed-in creation and saving have not been independently verified."
     },
     {
       "slug": "sekret-bip",
@@ -220,7 +220,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Safety gate blocked · guardian verification",
       "featured": true,
-      "description": "A private emotional-growth and self-expression world designed around teen trust and relationship-aware family boundaries. Production onboarding and guardian verification remain blocked; JussPay paid-entitlement delivery is not verified.",
+      "description": "A journaling and wellbeing product for teens and families. The public site is available; guardian verification remains a release requirement.",
       "link": "https://sekretbip.net"
     },
     {
@@ -245,7 +245,7 @@
       "portfolioStatus": "active",
       "publicLabel": "Storefront deployed · JussPay gated",
       "featured": true,
-      "description": "A real hair-commerce brand with its own catalog, storefront, customer economics and fulfillment truth. A JussPay service binding is present, but live and sandbox checkout are disabled; no order, charge or fulfillment is proven.",
+      "description": "Browse the hair collection online. No items are currently available to order; checkout has not opened.",
       "link": "https://jussbeautifulhair.com"
     },
     {

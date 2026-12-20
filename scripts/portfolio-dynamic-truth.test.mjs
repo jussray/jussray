@@ -245,3 +245,27 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(think.evidence.basis,/JUSSPAY service binding to jusspay/i);
   assert.match(think.evidence.basis,/TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false/i);
 });
+
+
+test('Sauce Guard rejects operational details in the Portfolio Universe projection', async()=>{
+  const {portfolioPublicCopyError,publicPortfolioStateColor}=await import('../site/assets/portfolio-public-copy.mjs');
+  const {applySnapshot}=await import('./portfolio-snapshot.mjs');
+  const data=JSON.parse(read('site/data/portfolio.json'));
+  const all=[...data.projects,...data.featuredWorldOverlays];
+  assert.ok(all.every(p=>portfolioPublicCopyError(p)===null));
+  for (const privateNote of [
+    'Verify DEMO_CONNECTOR_API_KEY before launch.',
+    'Worker version abc is active.',
+    'CI checked '+ 'a'.repeat(40),
+    'A sample receipt: 00000000-1111-2222-3333-444444444444.'
+  ]) {
+    const unsafe={...data,projects:[{...data.projects[0],description:privateNote},...data.projects.slice(1)]};
+    assert.throws(()=>applySnapshot(read('site/portfolio.html'),unsafe),/rejected a listing field: description/);
+    assert.equal(portfolioPublicCopyError({...data.projects[0],description:privateNote}),'description');
+  }
+  assert.ok(portfolioPublicCopyError({...all[0],providerPayload:{}}));
+  assert.notEqual(publicPortfolioStateColor('Live checkout unverified'),publicPortfolioStateColor('Live'));
+  const page=read('site/portfolio.html');
+  assert.match(page,/some\(portfolioPublicCopyError\)/);
+  assert.match(page,/id="map-title" tabindex="-1"/);
+});

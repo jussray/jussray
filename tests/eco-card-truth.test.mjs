@@ -39,7 +39,8 @@ test('FCR directory projects the founder-declared label without changing its rel
   const label = byName('Founder Control Room').label;
   assert.equal(project.publicLabel, label);
   assert.match(label, /Production runtime stale/);
-  assert.match(project.description, /active version ef6d828e-3ff4-45b2-88ff-ff028969e0c4 from the 2026-12-17 deployment/i);
+  assert.match(project.description, /production release is not yet verified/i);
+  assert.doesNotMatch(project.description, /active version|[a-f0-9]{40}/i);
   const directory = read('site/portfolio.html');
   const start = directory.indexOf('data-slug="founder-control-room"');
   assert.ok(start >= 0);
@@ -138,15 +139,15 @@ test('every eco app card carries its canon emblem, never initials-only', () => {
 });
 
 
-test('portfolio cards disclose current runtime and JussPay integration boundaries', () => {
+test('portfolio cards report customer-visible limits without internal diagnostics', () => {
   const projects = JSON.parse(read('site/data/portfolio.json')).projects;
   const bySlug = slug => projects.find(project => project.slug === slug);
-  assert.match(bySlug('founder-control-room').description, /Current release provenance remains unverified; JussPay entitlement delivery is not verified/);
-  assert.match(bySlug('chief-ai-machine').description, /no JussPay binding/);
-  assert.match(bySlug('storyengine').description, /latest Railway state is SLEEPING after idle scaling/i);
-  assert.match(bySlug('storyengine').description, /production JussPay delivery remain unverified/i);
-  assert.match(bySlug('sekret-bip').description, /Production onboarding and guardian verification remain blocked/);
-  assert.match(bySlug('juss-beautiful-hair').description, /live and sandbox checkout are disabled/);
+  assert.match(bySlug('founder-control-room').description, /production release is not yet verified/i);
+  assert.match(bySlug('chief-ai-machine').description, /paid access is not yet available/i);
+  assert.match(bySlug('storyengine').description, /signed-in creation and saving have not been independently verified/i);
+  assert.match(bySlug('sekret-bip').description, /guardian verification remains a release requirement/i);
+  assert.match(bySlug('juss-beautiful-hair').description, /No items are currently available to order; checkout has not opened/i);
+  for(const p of projects) assert.doesNotMatch(p.description,/api_key|worker version|service binding|[a-f0-9]{40}/i);
   const story = worlds.find(world => world.name === 'StoryEngine');
   assert.match(story.evidence.basis, /Railway production environment readback .* state SLEEPING/);
 });
@@ -166,7 +167,7 @@ test('latest JussPay rollout is reported without promoting checkout', () => {
   assert.equal(byName('JussPay').evidence.status, 'checkout-gated-live-approval-missing');
 });
 
-test('JussPay verified deployment stays synchronized across public surfaces', () => {
+test('Portfolio Universe keeps the same checkout gate without publishing the deployment receipt', () => {
   const evidence = byName('JussPay').evidence;
   const portfolio = JSON.parse(read('site/data/portfolio.json'));
   const projected = portfolio.featuredWorldOverlays.find(item => item.slug === 'jusspay');
@@ -174,10 +175,17 @@ test('JussPay verified deployment stays synchronized across public surfaces', ()
   const version = '3c8f56ee-1d81-4591-8df6-5f47bd1e4fe3';
   assert.equal(evidence.mainSha, receipt);
   assert.equal(evidence.latestMergedPr.number, 108);
-  for (const surface of [evidence.basis, projected?.description, products, read('site/portfolio.html')]) {
+  for (const surface of [evidence.basis, products]) {
     assert.ok(surface?.includes('RELEASE_SHA ' + receipt));
     assert.ok(surface?.includes('Worker version ' + version));
   }
+  const map=read('site/portfolio.html');
+  for(const copy of [projected.description,map]){
+    assert.ok(!copy.includes(receipt));
+    assert.ok(!copy.includes(version));
+  }
+  assert.match(projected.description,/live checkout and paid fulfillment have not been verified/i);
+  assert.equal(projected.publicLabel,byName('JussPay').label);
   assert.match(evidence.basis, /receipt.*entitlement|entitlement.*receipt/i);
   assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
 });

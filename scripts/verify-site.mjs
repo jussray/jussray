@@ -9,7 +9,7 @@ const portfolio = JSON.parse(readFileSync(join(ROOT, 'data/portfolio.json'), 'ut
 const systems = JSON.parse(readFileSync(join(ROOT, 'data/systems.json'), 'utf8'));
 const worlds = WORLD_REGISTRY;
 const CONNECTOR_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/connectors.json'), 'utf8')); const EXPECTED_CONNECTORS = CONNECTOR_REGISTRY.lanes.map((x) => x.name);
-const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = join(ROOT, p); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
+const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p === '/portfolio') p = '/portfolio.html'; const f = join(ROOT, p); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
 await new Promise((res) => srv.listen(0, '127.0.0.1', res)); const url = `http://127.0.0.1:${srv.address().port}/`; const universeUrl = url + 'universe.html';
 mkdirSync('proof/site', { recursive: true });
 const browser = await chromium.launch(); let failed = 0; let passed = 0;
@@ -665,11 +665,21 @@ for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'tablet', w: 834, h: 1
 }
 
 for (const vp of [{ n: 'portfolio-desktop', w: 1440, h: 900 }, { n: 'portfolio-mobile', w: 390, h: 844, m: true }]) {
-  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m }); const page = await ctx.newPage();
+  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m, reducedMotion: 'reduce' }); const page = await ctx.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('requestfailed', (r) => { if (!/fonts\.(googleapis|gstatic)\.com/.test(r.url())) errors.push(`${r.failure()?.errorText} ${r.url()}`); }); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  await page.goto(`${url}portfolio.html`, { waitUntil: 'load' });
+  const response = await page.goto(`${url}portfolio#map-title`, { waitUntil: 'load' });
+  say(response?.status() === 200, `${vp.n}: canonical map URL responds`);
   await page.waitForFunction(() => document.querySelectorAll('#filters button').length > 1 && document.querySelectorAll('#projects .project').length === 20);
   say((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) === 0, `${vp.n}: no horizontal overflow`);
+  const mapView = await page.evaluate(() => {
+    const title = document.getElementById('map-title').getBoundingClientRect();
+    const header = document.querySelector('.top').getBoundingClientRect();
+    const filters = document.getElementById('filters');
+    return { visible: title.top >= header.bottom - 1 && title.bottom < innerHeight,
+      scrollableFilters: filters.scrollWidth > filters.clientWidth };
+  });
+  say(mapView.visible, `${vp.n}: hash target visible below the sticky header`);
+  if (vp.m) say(mapView.scrollableFilters, `${vp.n}: filters scroll inside the map, not the page`);
   say((await page.locator('#projects .project').count()) === 20, `${vp.n}: renders all 20 public-safe identities`);
   say((await page.locator('#worldOverlays .project[data-noncanonical="true"]').count()) === worldOverlays.length &&
     (await page.locator('#worldOverlays h3').allTextContents()).every((name) => worldOverlays.some((overlay) => overlay.name === name)) &&
@@ -714,6 +724,19 @@ for (const vp of [{ n: 'portfolio-desktop', w: 1440, h: 900 }, { n: 'portfolio-m
   await page.goto(`${url}portfolio.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => /live data unavailable/.test(document.getElementById('countLine').textContent), null, { timeout: 5000 });
   say((await page.locator('#projects .project').count()) === portfolio.projects.length, 'portfolio outage: published snapshot kept when JSON fetch fails');
+  await ctx.close();
+}
+// Sauce Guard must reject unsafe copy from a fulfilled feed, not just an unavailable URL.
+{
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true }); const page = await ctx.newPage();
+  const unsafe = structuredClone(portfolio);
+  unsafe.projects[0].description = 'Synthetic fixture: DEMO_CONNECTOR_API_KEY';
+  await page.route('**/data/portfolio.json', (r) => r.fulfill({ json: unsafe }));
+  await page.goto(`${url}portfolio#map-title`, { waitUntil: 'load' });
+  await page.waitForFunction(() => /live data unavailable/.test(document.getElementById('countLine').textContent));
+  const cards = page.locator('#projects .project');
+  say(await cards.count() === portfolio.projects.length, 'portfolio copy guard: preserves full published snapshot');
+  say(await cards.first().locator('.desc').textContent() === portfolio.projects[0].description, 'portfolio copy guard: unsafe replacement not rendered');
   await ctx.close();
 }
 /* ---------- Games hub: code-level Playwright proof at exact source ---------- */
