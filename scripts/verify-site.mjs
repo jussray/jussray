@@ -874,6 +874,8 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   const glass=page.locator('.scene-link-content');
   await glass.hover();
   await page.mouse.wheel(0,640);
+  // Wheel dispatch returns before Chromium has applied the asynchronous scroll.
+  await page.waitForFunction(() => document.querySelector('.scene-link-content').scrollTop > 0);
   const inside=await glass.evaluate(el=>({
     scroll:el.scrollTop,contain:getComputedStyle(el).overscrollBehaviorY,doc:scrollY,
     fits:el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().bottom<=innerHeight
