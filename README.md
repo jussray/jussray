@@ -1,27 +1,34 @@
 # Juss Rayy
 
-## Public attribution, licensing and billing
+**Founder of Juss & Co. · AI Systems Architect · Full-Stack Product Engineer**
 
-**Public founder attribution:** Juss Rayy · Juss & Co. See the [company website](https://jussco.company) for public business information and licensing inquiries. Do not publish private founder or customer information, credentials, account verification documents, payment details or internal access material.
+## I turn complex ideas into working products — and make the results verifiable.
 
-**Licensing:** First-party profile and site materials are governed by the proprietary [LICENSE](LICENSE). Each portfolio repository retains its own license and applicable third-party terms; in particular, do not describe Apache-licensed SolContinuity source as proprietary. Public profile attribution is not a claim of ownership of every contribution.
+Building AI systems, digital products and founder infrastructure is not just about shipping code. It is about turning an idea into a usable system, identifying what actually works, and making the next decision with evidence.
 
-**Payments and access:** JussPay coordinates approved app billing; eligible new paid app subscriptions require a $1 first month and the product's disclosed approved monthly renewal. Retail, separate merchant lanes and separately agreed services are distinct. Pricing descriptions, donations and public links do not prove checkout availability, verified settlement or fulfillment. No subscription conveys founder or administrator privileges.
+**For founders and teams:** if you have a product stuck between concept and execution, an AI workflow that lacks reliable controls, or a release that cannot be trusted, I help turn that uncertainty into a concrete engineering path.
 
-**Presentation:** The homepage uses the full-scene layout from [PR #120](https://github.com/jussray/jussray/pull/120), fitting the original artwork without cropping or stretching. This follow-up keeps that layout unchanged; code, browser verification and deployment remain separate evidence.
+**What you get:** a defined problem, focused implementation, explicit acceptance criteria, evidence of the result, and a rollback path where applicable. No invented guarantees, customer results or launch claims.
 
+**Explore the work:** [Juss & Co](https://jussco.company) · [Selected product case studies](PORTFOLIO_CASE_STUDIES.md) · [AI evaluation evidence packet](AI_EVALUATION_PORTFOLIO_PACKET.md)
 
-## Founder of Juss & Co · AI Systems Architect · Full-Stack Product Engineer
+**Discuss paid work:** [LinkedIn](https://www.linkedin.com/in/juss-rayy-13ba691a1) · [Juss & Co](https://jussco.company) · [GitHub](https://github.com/jussray)
 
 **Build. Govern. Verify. Scale.**
 
-I turn ambiguous product ideas into **working, verifiable systems**: interface, backend, data/auth, AI behavior, deployment, and browser proof.
+## Work with me
 
-My work sits where product judgment meets engineering: **human-centered products, founder-controlled AI systems, commerce, creator tools, games, and verification infrastructure**.
+I take on **paid, focused engagements** with an agreed scope and inspectable deliverables. Start with one concrete blocker or opportunity; define success before implementation. For larger opportunities, discuss funded pilots, licensing, or integration partnerships.
 
-**Start here:** [Juss & Co](https://jussco.company) · [LinkedIn](https://www.linkedin.com/in/juss-rayy-13ba691a1) · [GitHub](https://github.com/jussray)
+**Current paid paths**
+- **[Chief AI Founder Intelligence](https://github.com/jussray/chief-ai-machine#founding-pilot--300)** — **$300 one-time listed pilot offer** (current availability unverified); approved lower-entry **$160/month** continuity pricing is pending verified Stripe recurring checkout, tax, and live-account activation.
+- **AI product repair + verification** — trace a real blocker across repo, CI, deployment, runtime, and browser behavior; make the smallest reversible fix; return proof and rollback.
+- **Founder operating-system setup** — structure approvals, evidence, release gates, and cross-tool execution using the patterns proven across Founder Control Room and the wider portfolio.
 
-**Review the work:** [Selected product case studies](PORTFOLIO_CASE_STUDIES.md) · [AI evaluation evidence packet](AI_EVALUATION_PORTFOLIO_PACKET.md) — judgment → evidence → safe-share boundary.
+**Support the public builds:** [GitHub Sponsors](https://github.com/sponsors/jussray)  
+**Talk about paid work:** [LinkedIn](https://www.linkedin.com/in/juss-rayy-13ba691a1) · [Juss & Co](https://jussco.company)
+
+- [Buy Me a Coffee](https://buymeacoffee.com/jussrayy)
 
 ## Juss & Co source and runtime authority
 
@@ -112,19 +119,15 @@ ROLLBACK → how to reverse safely
 NEXT     → the next exact gate
 ```
 
-## Work with me
+## Public attribution, licensing and billing
 
-I take on **paid, focused engagements** where the outcome can be verified rather than hand-waved.
+**Public founder attribution:** Juss Rayy · Juss & Co. See the [company website](https://jussco.company) for public business information and licensing inquiries. Do not publish private founder or customer information, credentials, account verification documents, payment details or internal access material.
 
-**Current paid paths**
-- **[Chief AI Founder Intelligence](https://github.com/jussray/chief-ai-machine#founding-pilot--300)** — **$300 one-time listed pilot offer** (current availability unverified); approved lower-entry **$160/month** continuity pricing is pending verified Stripe recurring checkout, tax, and live-account activation.
-- **AI product repair + verification** — trace a real blocker across repo, CI, deployment, runtime, and browser behavior; make the smallest reversible fix; return proof and rollback.
-- **Founder operating-system setup** — structure approvals, evidence, release gates, and cross-tool execution using the patterns proven across Founder Control Room and the wider portfolio.
+**Licensing:** First-party profile and site materials are governed by the proprietary [LICENSE](LICENSE). Each portfolio repository retains its own license and applicable third-party terms; in particular, do not describe Apache-licensed SolContinuity source as proprietary. Public profile attribution is not a claim of ownership of every contribution.
 
-**Support the public builds:** [GitHub Sponsors](https://github.com/sponsors/jussray)  
-**Talk about paid work:** [LinkedIn](https://www.linkedin.com/in/juss-rayy-13ba691a1) · [Juss & Co](https://jussco.company)
+**Payments and access:** JussPay coordinates approved app billing; eligible new paid app subscriptions require a $1 first month and the product's disclosed approved monthly renewal. Retail, separate merchant lanes and separately agreed services are distinct. Pricing descriptions, donations and public links do not prove checkout availability, verified settlement or fulfillment. No subscription conveys founder or administrator privileges.
 
-- [Buy Me a Coffee](https://buymeacoffee.com/jussrayy)
+**Presentation:** The homepage uses the full-scene layout from [PR #120](https://github.com/jussray/jussray/pull/120), fitting the original artwork without cropping or stretching. This follow-up keeps that layout unchanged; code, browser verification and deployment remain separate evidence.
 
 ---
 
