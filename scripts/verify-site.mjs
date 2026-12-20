@@ -856,6 +856,33 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await ctx.close();
 }
 
+// Test the actual scrolling surfaces; no scripted carousel movement.
+{
+  const ctx=await browser.newContext({viewport:{width:1440,height:900}});
+  const page=await ctx.newPage();
+  await page.goto(url,{waitUntil:'load'});
+  const rail=page.locator('#ecoTrack');
+  await rail.locator('.eco-tile').first().waitFor();
+  const lead=await rail.locator('.eco-tile').nth(1).getAttribute('data-name');
+  await rail.hover();
+  await page.mouse.wheel(0,112);
+  const step=await page.waitForFunction(name=>document.querySelector('#ecoTrack [data-leading]')?.dataset.name===name,lead,{timeout:2000}).then(()=>true,()=>false);
+  say(step && await page.evaluate(()=>scrollY===0),'fountain: mouse wheel moves one carving without moving the lake');
+  await page.setViewportSize({width:320,height:370});
+  const toggle=page.locator('.scene-links > summary');
+  await toggle.click();
+  const glass=page.locator('.scene-link-content');
+  await glass.hover();
+  await page.mouse.wheel(0,640);
+  const inside=await glass.evaluate(el=>({
+    scroll:el.scrollTop,contain:getComputedStyle(el).overscrollBehaviorY,doc:scrollY,
+    fits:el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().bottom<=innerHeight
+  }));
+  say(inside.scroll>0&&inside.contain==='contain'&&inside.doc===0&&inside.fits,
+      'glass: short phone scroll stays inside panel and reaches lower links');
+  await ctx.close();
+}
+
 // Verify motion on the newly composed waterfall, not the old film plate.
 for (const width of [390, 1440]) {
   const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'no-preference'});

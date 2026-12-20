@@ -150,9 +150,30 @@ function ecosystem() {
     const stop = dir > 0 ? stops.find(n => n > from + 1) : stops.findLast(n => n < from - 1);
     if (stop !== undefined) scrollTo(stop);
   };
+  // A mouse wheel over the rim advances the carvings. Native horizontal
+  // trackpad gestures, touch, zoom, and scrolling other glass panels stay native.
+  if (fountain) {
+    let wheelTravel = 0, lastWheel = -Infinity, lastStep = -Infinity;
+    track.addEventListener('wheel', event => {
+      if (!event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey ||
+          Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY) return;
+      const dir = Math.sign(event.deltaY), from = pending ?? logicalOffset();
+      if ((dir < 0 && from <= 1) || (dir > 0 && from >= maxScroll() - 1)) return;
+      event.preventDefault();
+      const time = performance.now();
+      if (time - lastWheel > 160 || Math.sign(wheelTravel) !== dir) wheelTravel = 0;
+      lastWheel = time;
+      wheelTravel += event.deltaY * (event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? 100 : 1);
+      if (Math.abs(wheelTravel) >= 32 && time - lastStep >= 145) {
+        wheelTravel = 0;
+        lastStep = time;
+        page(dir);
+      }
+    }, {passive:false});
+  }
   prev?.addEventListener('click', () => page(-1));
   next?.addEventListener('click', () => page(1));
-  for (const event of ['pointerdown','touchstart','wheel','catalogfilter']) {
+  for (const event of ['pointerdown','touchstart','catalogfilter']) {
     track.addEventListener(event, resetPending, {passive:true});
   }
   track.addEventListener('keydown', (event) => {
@@ -175,6 +196,7 @@ function ecosystem() {
     else page(dir);
     event.preventDefault();
   });
+  track.addEventListener('wheel', e => { if (!e.defaultPrevented) resetPending(); }, {passive:true});
   let leading, frame;
   const update = () => {
     frame = undefined;
