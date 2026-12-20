@@ -85,7 +85,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     ['Juss Beautiful Hair','2026-12-19'],
     ["Se'kret Bip",'2026-12-19'],
     ['Chief AI','2026-12-19'],
-    ['Founder Control Room','2026-12-19'],
+    ['Founder Control Room','2026-12-20'],
     ['StoryEngine','2026-12-19'],
     ['Sync Party','2026-12-19'],
   ]);
@@ -115,7 +115,11 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('PromptOS').evidence.basis,/no-\$1-trial policy/);
   assert.match(byName('SolContinuity').evidence.basis,/source-only classifier over synthetic fixtures/);
   assert.match(byName('SolContinuity').evidence.basis,/no-\$1-trial policy/);
-  assert.match(byName('Founder Control Room').evidence.basis,/FCR main is bce27e69a7f9f13d6a61a0abfdc5859be162bb44/);
+  const fcrEvidence = byName('Founder Control Room').evidence;
+  assert.equal(fcrEvidence.mainSha, '249f27ad87f07ea96ba9295b91579216e7fb1be6');
+  assert.match(fcrEvidence.basis, /FCR main is 249f27ad87f07ea96ba9295b91579216e7fb1be6/);
+  assert.match(fcrEvidence.basis, /Playwright E2E and Main Release Provenance failed/);
+  assert.match(fcrEvidence.basis, /December 17 API version/);
   assert.match(byName('Founder Control Room').evidence.basis,/556 blockers/);
   assert.match(byName('Founder Control Room').evidence.basis,/Fastlane PR #1388/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-sleeping');
