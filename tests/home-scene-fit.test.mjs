@@ -21,14 +21,15 @@ test('home scenery shares an uncropped frame with its motion layers', () => {
 
 test('the homepage makes scenery primary without removing working controls', () => {
   const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<body class="home-world studio-world scenery-home">/);
-  assert.match(html, /home-scene-scroll\.css">\s*<link rel="stylesheet" href="\/assets\/home-architecture-art\.css">/);
-  assert.match(html, /<h1 class="scene-visually-hidden" id="landing-title">Creative Technology <span class="br">for a More Beautiful Life<\/span><\/h1>/);
+  assert.match(html, /<body class="home-world studio-world scenery-home fountain-home">/);
+  assert.match(html, /home-scene-scroll\.css">\s*<link rel="stylesheet" href="\/assets\/home-fountain-art\.css">/);
+  assert.match(html, /<h1 id="landing-title">Juss &amp; Co<\/h1>/);
+  assert.match(html, /id="explore-ecosystem">Explore the Ecosystem/);
   assert.doesNotMatch(html, /class="(?:stage-center|subline|pillars|sig)"/);
   assert.match(html, /<a class="scene-home-mark" href="\/"/);
-  assert.match(html, /<details class="scene-ecosystem" id="scene-ecosystem" open>[^]*<h2 id="eco-title">Our Ecosystem<\/h2>/);
+  assert.match(html, /<section class="scene-ecosystem" id="scene-ecosystem" aria-labelledby="eco-title">[^]*<h2 class="scene-visually-hidden" id="eco-title">Our Ecosystem<\/h2>/);
   assert.match(html, /<details class="scene-quote" id="scene-quote">[^]*data-home-quote-window/);
-  assert.match(html, /quote\.open = desktop\.matches;/);
+  assert.doesNotMatch(html, /quote\.open = desktop\.matches;/);
   assert.match(css, /\.scenery-home \.scene-ecosystem \{[^}]*bottom:[^}]*left: 50%/);
   assert.match(css, /--quote-window-center-x:\s*\.905;[^]*--quote-window-center-y:\s*\.415;/);
   for (const id of ['site-navigation', 'home-search', 'ecoTrack', 'ecoPrev', 'ecoNext', 'ecoDots', 'sound', 'vol', 'atmo', 'scene-link-content']) {
@@ -36,5 +37,18 @@ test('the homepage makes scenery primary without removing working controls', () 
   }
   for (const route of ['founder', 'portfolio', 'services', 'contact', 'licensing', 'returns']) {
     assert.ok(html.includes('href="/' + route + '.html"'), route);
+  }
+});
+
+
+test('fountain artwork is homepage-only, with native controls and reduced-motion support', () => {
+  const art = readFileSync(new URL('../site/assets/juss-mermaid-fountain.webp', import.meta.url));
+  const scene = readFileSync(new URL('../site/assets/home-fountain-art.css', import.meta.url), 'utf8');
+  assert.equal(art.toString('ascii', 8, 12), 'WEBP');
+  assert.match(scene, /--fountain-art: url\('\/assets\/juss-mermaid-fountain\.webp'\)/);
+  assert.match(scene, /prefers-reduced-motion: reduce[^}]*\.fountain-film[^}]*display: none/s);
+  for (const route of ['services.html', 'ideas.html', 'games/index.html']) {
+    const html = readFileSync(new URL('../site/' + route, import.meta.url), 'utf8');
+    assert.doesNotMatch(html, /home-fountain-art/);
   }
 });
