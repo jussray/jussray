@@ -36,18 +36,33 @@ This repository is the canonical public identity and portfolio source. [Runtime 
 
 ## Selected public work
 
-| Product | What it is | Current public state |
-|---|---|---|
-| [Se’kret Bip](https://sekretbip.net/) | Privacy-first teen/family product for emotional growth, self-expression, and intentional family support; [public source](https://github.com/jussray/Sekret-Bip) | **Public preview accessible; member flows not independently verified** |
-| [Founder Control Room (FCR)](https://foundercontrolroom.org/) | Standalone founder operating platform for governed actions, approvals, evidence, release control, and rollback; [public source](https://github.com/jussray/founder-control-room) | **Public front door accessible; private workspace remains gated** |
-| [Chief AI](https://github.com/jussray/chief-ai-machine) | Standalone founder-intelligence system for portable company knowledge, reasoning, synthesis, and bounded Chief-owned capabilities; peers with FCR and PromptOS | **In progress; public source available** |
-| [PromptOS public overview](https://foundercontrolroom.org/#promptos) | Independent prompt, skill, instruction, and mission operating system; the source repository remains private | **Building; public overview available** |
-| [StoryEngine / L99](https://github.com/jussray/StoryEngine) | Creator system for writing, creating, preparing, publishing, and selling work with provenance, recovery, and release controls | **Building** |
-| [Juss Beautiful Hair](https://jussbeautifulhair.com/) | Independent commerce storefront with a Stripe-first checkout direction; [public source](https://github.com/jussray/jussbeautifulhair-site) | **Live checkout not verified in this audit** |
-| [SYNC Party](https://sync.jussco.company/) | Standalone real-time party game; [public source](https://github.com/jussray/sync-party-game) | **Public game page accessible; multiplayer round not verified in this audit** |
-| [SolContinuity](https://github.com/jussray/solcontinuity) | Provider-aware continuity, quorum, failover, recovery, and portable evidence tooling | **Building** |
+**Status snapshot:** reviewed 2026-12-20. These labels describe the strongest evidence currently available, not a promise of uninterrupted availability. A status becomes stale when its source, deployment, configuration, or observed runtime changes.
 
-These are separate products and systems. I do not present one project’s capability as another project’s feature unless the integration is actually implemented and verified.
+| Product | What it is | Verified reality at this review |
+|---|---|---|
+| [Se’kret Bip](https://sekretbip.net/) | Privacy-first teen/family product for emotional growth, self-expression, and intentional family support; [canonical source](https://github.com/jussray/Sekret-Bip) | **Public site is available; guardian-policy and member-flow release proof remains blocked or unverified.** Deployed source does not establish a completed guardian migration or paid access. |
+| [Founder Control Room (FCR)](https://foundercontrolroom.org/) | Founder operating platform for governed actions, approvals, evidence, release control, and rollback; [canonical source](https://github.com/jussray/founder-control-room) | **Public front door is reachable; private workspace is gated.** Current-main production parity and signed-in workspace flows are not verified; release provenance remains blocked. |
+| [Chief AI](https://github.com/jussray/chief-ai-machine) | Founder-intelligence system for portable company knowledge, reasoning, synthesis, and bounded capabilities | **Cloudflare Worker deployed; production ProofMode Playwright was skipped.** No production JussPay binding or paid access is verified. |
+| [PromptOS public overview](https://foundercontrolroom.org/#promptos) | Independent prompt, skill, instruction, and mission operating system; source repository is private | **Building; public overview exists.** Production billing and paid entitlement are not verified. |
+| [StoryEngine / L99](https://github.com/jussray/StoryEngine) | Creator system for writing, creating, preparing, publishing, and selling work with provenance, recovery, and release controls | **Production origin identity has a passing candidate proof in [open PR #170](https://github.com/jussray/jussray/pull/170); it is not yet merged into this profile's main evidence.** That proof does not establish signed-in persistence, JussPay delivery, or Cloudflare Browser Rendering authorization. |
+| [Juss Beautiful Hair](https://jussbeautifulhair.com/) | Independent commerce storefront; [canonical source](https://github.com/jussray/jussbeautifulhair-site) | **Storefront deployed; checkout and live charges remain gated/unverified.** A reachable storefront is not proof of a working purchase or fulfillment path. |
+| [SYNC Party](https://sync.jussco.company/) | Standalone real-time party game; [canonical source](https://github.com/jussray/sync-party-game) | **Public game page is accessible; a complete multiplayer round has not been verified in this review.** |
+| [SolContinuity](https://github.com/jussray/solcontinuity) | Provider-aware continuity, quorum, failover, recovery, and portable evidence tooling | **Source is under development; production runtime parity is unverified.** |
+| [JussPay](https://github.com/jussray/JussPay) | Shared payment and entitlement infrastructure | **Production Worker is deployed at exact-main code parity; checkout, live charges, and paid entitlement remain disabled/gated.** No completed paid customer journey is proven. |
+
+### How agents must interpret these statuses
+
+- **Source exists** means code or configuration is present. It does not mean the feature is deployed or usable.
+- **CI passed** means the named checks passed for the exact commit tested. It does not prove production behavior.
+- **Deployed** means a provider reports a deployment. It does not prove that deployment serves 100% of traffic or matches current main.
+- **Runtime verified** requires a fresh observation of the real endpoint/service and identity evidence tying it to the intended release.
+- **User journey verified** requires the actual non-destructive product flow to work. A public homepage or health endpoint is not a signed-in, multiplayer, checkout, payment, or fulfillment test.
+- **Paid/live** requires the relevant provider configuration, approval gates, transaction/receipt, entitlement, and fulfillment evidence. A product listing or feature flag is not proof.
+- **PR evidence is candidate evidence** until the exact change is merged and rechecked against current main. Never describe an open PR as the current production state.
+
+The product's own canonical repository owns its implementation truth. The provider and live runtime own deployment truth. Founder Control Room owns governed portfolio evidence and approvals. This profile is a dated navigation summary, not a replacement for those authorities. If evidence is missing, stale, or contradictory, report UNKNOWN, STALE, or BLOCKED instead of upgrading the status by inference.
+
+These are separate products and systems. One project's capability must not be attributed to another unless the integration is implemented and independently verified.
 
 ## Juss & Co outcome showcase (feature branch)
 
