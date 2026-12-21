@@ -170,7 +170,7 @@ NEXT     → the next exact gate
 
 **Licensing:** First-party profile and site materials are governed by the proprietary [LICENSE](LICENSE). Each portfolio repository retains its own license and applicable third-party terms; in particular, do not describe Apache-licensed SolContinuity source as proprietary. Public profile attribution is not a claim of ownership of every contribution.
 
-**Payments and access:** JussPay coordinates approved app billing; eligible new paid app subscriptions require a $1 first month and the product's disclosed approved monthly renewal. Retail, separate merchant lanes and separately agreed services are distinct. Pricing descriptions, donations and public links do not prove checkout availability, verified settlement or fulfillment. No subscription conveys founder or administrator privileges.
+**Payments and access:** JussPay coordinates approved app billing; no $1 first-month trial or introductory offer is authorized. Any future app subscription requires a separately approved standard recurring offer, explicit renewal consent, verified provider settlement, signed webhook reconciliation, durable receipt and product-specific entitlement. Retail, separate merchant lanes and separately agreed services are distinct. Pricing descriptions, donations and public links do not prove checkout availability, verified settlement or fulfillment. No subscription conveys founder or administrator privileges.
 
 **Presentation:** The homepage uses the full-scene layout from [PR #120](https://github.com/jussray/jussray/pull/120), fitting the original artwork without cropping or stretching. This follow-up keeps that layout unchanged; code, browser verification and deployment remain separate evidence.
 
