@@ -234,10 +234,11 @@ test('wrong head, wrong actor, app attribution and disabled auto-merge fail clos
   assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at,{viaApp:'claude'})],expectedHead:H,autoMergeEnabled:true}).ok,false);
   assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at)],expectedHead:H,autoMergeEnabled:false}).ok,false);
 });
-test('current GitHub auto-merge enabled_by is founder authorization even when timeline omits enable event',()=>{
+test('founder-enabled auto-merge is never evidence of independent review',()=>{
   const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:{signals:[]}});
-  assert.equal(r.ok,true);
-  assert.equal(r.founderReview,'founder-auto-merge');
+  assert.equal(r.ok,false);
+  assert.ok(r.errors.includes('Missing independent human approval on exact head'));
+  assert.equal(r.founderReview,null);
 });
 test('auto-merge enabled by another actor or disabled does not count as founder authorization',()=>{
   const other={...pr(),auto_merge:{enabled_by:{login:'automation[bot]'}}};
