@@ -10,6 +10,9 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const worlds = JSON.parse(read('site/data/worlds.json')).worlds;
 const byName = n => worlds.find(w => w.name === n);
 const products = read('site/products.html');
+const storyPin = JSON.parse(read('config/storyengine-release.json'));
+const storyPinDate = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })
+  .format(new Date(storyPin.verification.observed_at + 'T00:00:00Z'));
 
 test('all public eco labels match verified app state, never ahead of proof', () => {
   assert.equal(byName('JussPay').label, 'Backend deployed · checkout gated');
@@ -52,8 +55,9 @@ test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
-  assert.match(storyCard, /Railway reports a successful production deployment for StoryEngine main [0-9a-f]{40}/i);
-  assert.match(storyCard, /public health and runtime identity endpoints matched this exact release/i);
+  assert.match(storyPin.expected_release_sha, /^[0-9a-f]{40}$/);
+  assert.ok(storyCard.includes('StoryEngine main ' + storyPin.expected_release_sha
+    + ' matched both public health and runtime identity endpoints on ' + storyPinDate));
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
@@ -86,7 +90,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     ["Se'kret Bip",'2026-12-19'],
     ['Chief AI','2026-12-19'],
     ['Founder Control Room','2026-12-20'],
-    ['StoryEngine','2026-12-20'],
+    ['StoryEngine',storyPin.verification.observed_at],
     ['Sync Party','2026-12-19'],
   ]);
   for (const [name,date] of dates) {
@@ -123,7 +127,9 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(byName('Founder Control Room').evidence.basis,/556 blockers/);
   assert.match(byName('Founder Control Room').evidence.basis,/Fastlane PR #1388/);
   assert.equal(byName('StoryEngine').evidence.status,'production-runtime-observed');
-  assert.match(byName('StoryEngine').evidence.basis,/matched both public health and runtime identity endpoints on December 20/i);
+  assert.equal(byName('StoryEngine').evidence.mainSha, storyPin.expected_release_sha);
+  assert.ok(byName('StoryEngine').evidence.basis.includes(
+    'matched both public health and runtime identity endpoints on ' + storyPinDate));
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
@@ -153,7 +159,8 @@ test('portfolio cards report customer-visible limits without internal diagnostic
   assert.match(bySlug('juss-beautiful-hair').description, /No items are currently available to order; checkout has not opened/i);
   for(const p of projects) assert.doesNotMatch(p.description,/api_key|worker version|service binding|[a-f0-9]{40}/i);
   const story = worlds.find(world => world.name === 'StoryEngine');
-  assert.match(story.evidence.basis, /Railway reports a successful production deployment/);
+  assert.ok(story.evidence.basis.includes('StoryEngine main commit ' + storyPin.expected_release_sha));
+  assert.match(story.evidence.basis, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/);
 });
 
 test('latest JussPay rollout is reported without promoting checkout', () => {
@@ -197,4 +204,10 @@ test('Portfolio Universe keeps the same checkout gate without publishing the dep
 test('no public overclaim strings remain (2026-12-20 lane 2)', () => {
   assert.doesNotMatch(read('site/data/worlds.json'), /Shop the store/);
   assert.doesNotMatch(read('site/data/portfolio.json'), /Published build/);
+});
+
+test('JussCo public payment policy does not advertise an unauthorized $1 introductory offer', () => {
+  const readme = read('README.md');
+  assert.match(readme, /no \$1 first-month trial or introductory offer is authorized/i);
+  assert.doesNotMatch(readme, /require a \$1 first month/i);
 });

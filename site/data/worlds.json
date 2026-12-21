@@ -213,17 +213,17 @@
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
         "status": "production-runtime-observed",
-        "verifiedAt": "2026-12-20",
-        "basis": "Railway reports a successful production deployment; main commit b4019e988d19c634b478b0a8b4c6d8882a99b875 matched both public health and runtime identity endpoints on December 20. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
-        "mainSha": "b4019e988d19c634b478b0a8b4c6d8882a99b875",
-        "mainDate": "2026-12-20T04:42:49Z",
+        "verifiedAt": "2026-12-21",
+        "basis": "StoryEngine main commit 6230b6d074a93bdd88b66ea9f5c4487c78f149e6 matched both public health and runtime identity endpoints on December 21. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
+        "mainSha": "6230b6d074a93bdd88b66ea9f5c4487c78f149e6",
+        "mainDate": "2026-12-21T05:26:00Z",
         "latestMergedPr": {
           "number": 237,
           "title": "Return StoryEngine signup users directly to sign-in",
-          "mergedAt": "2026-12-20T04:42:49Z"
+          "mergedAt": "2026-12-20T04:42:50Z"
         },
         "ci": "green",
-        "observedAt": "2026-12-20T22:26:00Z",
+        "observedAt": "2026-12-21T11:18:53Z",
         "observationStatus": "observed"
       },
       "display": {

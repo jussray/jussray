@@ -269,3 +269,20 @@ test('Sauce Guard rejects operational details in the Portfolio Universe projecti
   assert.match(page,/some\(portfolioPublicCopyError\)/);
   assert.match(page,/id="map-title" tabindex="-1"/);
 });
+
+
+test('Portfolio shows the public JussPay preview, not a checkout, and rejects raw private copy', async()=>{
+  const {applySnapshot}=await import('./portfolio-snapshot.mjs');
+  const {publicPortfolioPreview,portfolioPublicCopyError}=await import('../site/assets/portfolio-public-copy.mjs');
+  const data=JSON.parse(read('site/data/portfolio.json'));
+  const row=data.featuredWorldOverlays.find(p=>p.slug==='jusspay');
+  const page=read('site/portfolio.html');
+  assert.equal(applySnapshot(page,data),page);
+  assert.match(page,/href="https:\/\/jusspay\.jussco\.company\/" rel="noopener">Open JussPay preview/);
+  assert.equal(publicPortfolioPreview({...row,previewUrl:'https://jusspay.jussco.company/account'}),'');
+  assert.equal(publicPortfolioPreview({...row,repository:'another/JussPay'}),'');
+  assert.equal(portfolioPublicCopyError({...row,description:'Private host 192.0.2.8'}),'description');
+  assert.equal(portfolioPublicCopyError({...row,description:'Private host 2001:db8::8'}),'description');
+  assert.equal(portfolioPublicCopyError({...row,previewUrl:'https://jusspay.jussco.company/account'}),'previewUrl');
+  assert.equal(portfolioPublicCopyError({...row,conversation_history:'synthetic'}),'conversation_history');
+});

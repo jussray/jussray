@@ -38,6 +38,7 @@
       "role": "Shared checkout and billing platform",
       "description": "The shared payment and billing platform for Juss & Co. The public preview is available; live checkout and paid fulfillment have not been verified.",
       "repository": "jussray/JussPay",
+      "previewUrl": "https://jusspay.jussco.company/",
       "source": "site/data/worlds.json",
       "canonicalIdentity": false
     },
