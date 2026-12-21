@@ -32,7 +32,9 @@
 <main id="main" class="page-main"><section class="page-head"><span class="kicker">Juss &amp; Co · contact</span><h1>Start with <span class="gold">an idea.</span></h1><p>Choose the right place for a conversation without searching through every project page.</p></section><section class="content-width"><div class="text-panel"><h2>Get in touch.</h2><p>General business and project inquiries: <a href="mailto:founder@jussco.company">founder@jussco.company</a>.</p><p>For professional services and scoped technology engagements, see <a href="/services.html">Solutions</a>. For published code and project information, see <a href="https://github.com/jussray">GitHub</a>.</p></div></section><section class="content-width"><div class="text-panel lead-panel"><h2>Book the first step.</h2>
 <p>Quick Audit <strong>$49</strong> · Fix Sprint <strong>$149</strong> · Build Sprint <strong>$399</strong>. Tell us what is broken or what you want built. This form starts a reviewed inquiry — <strong>nothing is booked or charged here</strong>. Scope is confirmed in writing first; payment, where it applies, runs through JussPay only after that.</p>
 <p>Before sending, read the <a href="/privacy.html">privacy notice</a>. The queue is not live until its reviewed database and Worker are deployed.</p>
-<form data-lead-form>
+<p data-lead-unavailable>Form unavailable? <a href="mailto:founder@jussco.company">Email Juss &amp; Co directly</a>.</p>
+<form data-lead-form method="post" action="/api/leads">
+<fieldset data-lead-fields disabled style="border:0;padding:0;margin:0;min-width:0">
 <label>Your name <input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
 <label>Email or phone <input name="contact" required maxlength="160" autocomplete="email"></label>
 <label>I want <select name="intent">
@@ -46,6 +48,7 @@
 <label class="lead-check"><input type="checkbox" name="privacy" value="yes" required> I have read the <a href="/privacy.html">privacy notice</a> and agree to this inquiry being used to respond to me.</label>
 <input name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <button type="submit" class="action primary">Send for review</button>
+</fieldset>
 <p role="status" aria-live="polite"></p></form>
 <p>Prefer a DM? Message the business accounts: <a href="https://www.instagram.com/jussnco/" rel="noopener noreferrer">Instagram @jussnco</a> · <a href="https://www.facebook.com/share/1cH3mxVRpi/?mibextid=wwXIfr" rel="noopener noreferrer">Juss &amp; Co on Facebook / Messenger</a> · <a href="mailto:founder@jussco.company">founder@jussco.company</a>. WhatsApp opens once the business number is confirmed — we will not publish a number we have not verified.</p>
 </div></section></main>
