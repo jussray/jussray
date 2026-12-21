@@ -1169,6 +1169,63 @@ for (const [mode, vp] of [['loaded', { width: 1440, height: 900 }], ['loaded', {
   }
 }
 
+// The contact form must never fall back to putting inquiry details in a URL.
+for (const { width, height, javaScriptEnabled } of [
+  { width: 390, height: 844, javaScriptEnabled: false },
+  { width: 1440, height: 900, javaScriptEnabled: true },
+]) {
+  const context = await browser.newContext({ viewport: { width, height }, javaScriptEnabled });
+  try {
+    await context.route('**/assets/lead-capture.mjs', route => route.abort());
+    const page = await context.newPage();
+    const requests = [];
+    page.on('request', request => {
+      if (request.isNavigationRequest() || new URL(request.url()).pathname === '/api/leads') requests.push(request);
+    });
+    const target = url + 'contact.html?intent=chief';
+    await page.goto(target);
+    const form = page.locator('[data-lead-form]');
+    const controls = await form.locator('input, select, textarea, button').all();
+    const immutable = controls.length > 0 && (await Promise.all(controls.map(control => control.isDisabled()))).every(Boolean);
+    const fallback = page.locator('[data-lead-unavailable] a');
+    const fallbackSafe = (await fallback.count()) === 1 && await fallback.isVisible()
+      && (await fallback.getAttribute('href')) === 'mailto:founder@jussco.company';
+    say(immutable && fallbackSafe && await form.getAttribute('method') === 'post'
+      && page.url() === target && requests.length === 1,
+    'contact form is inert with an unfilled email fallback: ' + (javaScriptEnabled ? 'module blocked' : 'JavaScript off'));
+  } finally {
+    await context.close();
+  }
+}
+{
+  const page = await browser.newPage();
+  try {
+    let receiptRequest;
+    await page.route('**/api/leads', async route => {
+      receiptRequest = { method: route.request().method(), url: route.request().url(), data: route.request().postDataJSON() };
+      await route.fulfill({ status: 202, json: { status: 'pending_review' } });
+    });
+    for (const intent of ['chief', 'sol']) {
+      const target = url + 'contact.html?intent=' + intent;
+      await page.goto(target);
+      const form = page.locator('[data-lead-form]');
+      await form.locator('[name=name]').fill('Synthetic Check');
+      await form.locator('[name=contact]').fill('synthetic@example.invalid');
+      await form.locator('[name=adult]').check();
+      await form.locator('[name=privacy]').check();
+      await form.locator('button[type=submit]').click();
+      await form.locator('[role=status]').filter({ hasText: 'Received for review' }).waitFor();
+      say(receiptRequest?.method === 'POST' && receiptRequest.url === url + 'api/leads'
+        && receiptRequest.data.intent === intent && page.url() === target
+        && await page.locator('[data-lead-unavailable]').isHidden(),
+      'contact ' + intent + ' preset submits JSON only to local test fixture');
+      receiptRequest = undefined;
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 await browser.close(); srv.close();
 const total = passed + failed;
 const filled = total ? Math.floor(20 * passed / total) : 0;

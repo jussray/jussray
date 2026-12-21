@@ -15,7 +15,10 @@ export async function hasLeadReceipt(response){
 if(typeof document!=='undefined'){
   const form=document.querySelector('[data-lead-form]');
   if(form){
+    const fields=form.querySelector('[data-lead-fields]');
+    const fallback=document.querySelector('[data-lead-unavailable]');
     const status=form.querySelector('[role="status"]');
+    if(!fields||!status) throw new Error('Lead form controls unavailable');
     const params=new URLSearchParams(location.search);
     const intent=params.get('intent'); if(intent) form.elements.intent.value=intent;
     form.addEventListener('submit',async(e)=>{
@@ -36,5 +39,7 @@ if(typeof document!=='undefined'){
           `<a href="${mailtoFallback(lead)}">Email this inquiry instead</a> — same details, nothing lost.`;
       }
     });
+    fields.disabled=false;
+    if(fallback) fallback.hidden=true;
   }
 }
