@@ -205,3 +205,9 @@ test('no public overclaim strings remain (2026-12-20 lane 2)', () => {
   assert.doesNotMatch(read('site/data/worlds.json'), /Shop the store/);
   assert.doesNotMatch(read('site/data/portfolio.json'), /Published build/);
 });
+
+test('JussCo public payment policy does not advertise an unauthorized $1 introductory offer', () => {
+  const readme = read('README.md');
+  assert.match(readme, /no \$1 first-month trial or introductory offer is authorized/i);
+  assert.doesNotMatch(readme, /require a \$1 first month/i);
+});
