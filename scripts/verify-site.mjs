@@ -696,6 +696,15 @@ for (const vp of [{ n: 'portfolio-desktop', w: 1440, h: 900 }, { n: 'portfolio-m
   say((await page.locator('#worldOverlays .project').count()) === 0, `${vp.n}: experimental worlds stay separate from canonical project category filters`);
   say((await page.locator('#projects .project').count()) === 10, `${vp.n}: category filter renders ten founder-software identities`);
   say(((await page.textContent('#countLine')) || '').startsWith('10 of 20'), `${vp.n}: filtered count updates`);
+  const founderFilter = page.locator('button[data-category="Founder software"]');
+  say((await founderFilter.textContent()).includes('(10)') &&
+    new URL(page.url()).searchParams.get('category') === 'Founder software',
+    `${vp.n}: category count and shareable URL reflect the public projection`);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('button[data-category="Founder software"]')?.getAttribute('aria-pressed') === 'true');
+  say((await page.locator('#projects .project').count()) === 10 &&
+    (await page.locator('#worldOverlays .project').count()) === 0,
+    `${vp.n}: persisted category link restores only the published category`);
   say((await page.evaluate(() => [...document.querySelectorAll('a,button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height < 40; }).length)) === 0, `${vp.n}: tap targets >= 40px`);
   say(errors.length === 0, `${vp.n}: no console errors${errors.length ? ' — ' + errors.join(' | ') : ''}`);
   await page.screenshot({ path: `proof/site/${vp.n}.png`, fullPage: true }); await ctx.close();

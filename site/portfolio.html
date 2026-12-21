@@ -167,10 +167,26 @@ import {portfolioPublicCopyError,publicPortfolioStateColor as stateColor} from '
     if(!json||!Array.isArray(json.projects)||!Array.isArray(json.featuredWorlds))throw new Error('portfolio shape');
     if ([...json.projects,...(json.featuredWorldOverlays||[])].some(portfolioPublicCopyError)) throw new Error('portfolio copy');
     data=json;
-    const cats=['All',...new Set(json.projects.map(p=>p.category))];
-    filters.innerHTML=cats.map(c=>`<button class="filter${c==='All'?' on':''}" type="button" data-category="${esc(c)}" aria-pressed="${c==='All'?'true':'false'}">${esc(c)}</button>`).join('');
-    filters.addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(b)setFilter(b.dataset.category)});
-    render();
+    const categoryCounts=new Map([['All',json.projects.length]]);
+    for(const {category} of json.projects){
+      if(category!=='All')categoryCounts.set(category,(categoryCounts.get(category)||0)+1);
+    }
+    const readCategory=()=>{
+      const requested=new URLSearchParams(location.search).get('category');
+      return categoryCounts.has(requested)?requested:'All';
+    };
+    filters.innerHTML=[...categoryCounts].map(([c,n])=>`<button class="filter" type="button" data-category="${esc(c)}" aria-pressed="false">${esc(c)} <span class="filter-count">(${n})</span></button>`).join('');
+    filters.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-category]');
+      if(!b||!categoryCounts.has(b.dataset.category)||b.dataset.category===active)return;
+      const url=new URL(location.href);
+      if(b.dataset.category==='All')url.searchParams.delete('category');
+      else url.searchParams.set('category',b.dataset.category);
+      history.pushState(history.state,'',url);
+      setFilter(b.dataset.category);
+    });
+    window.addEventListener('popstate',()=>setFilter(readCategory()));
+    setFilter(readCategory());
   }).catch(()=>{countLine.textContent+=' · published snapshot (live data unavailable)';});
   // Optional, first-party, read-only code observations. Never modify portfolioStatus/publicLabel.
   fetch('/api/public-evidence').then(r=>r.ok?r.json():null).then(feed=>{
