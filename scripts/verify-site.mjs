@@ -917,6 +917,51 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   await ctx.close();
 }
 
+// The photographed masonry must travel with a carousel item. Merely
+// moving text above an unchanged brick surface does not pass.
+for (const [width,height] of [[390,844],[1440,900]]) {
+  const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+  const page=await ctx.newPage();
+  for (const route of ['', 'scenery/index.html']) {
+    await page.goto(url+route,{waitUntil:'load'});
+    const first=page.locator('#ecoTrack .eco-tile').first();
+    await first.locator('a').waitFor({state:'visible'});
+    const read=()=>first.evaluate(tile=>{
+      const rim=tile.closest('[data-fountain-rim]');
+      const track=tile.closest('.eco-track');
+      const art=document.querySelector('.studio-sky');
+      const phase=document.documentElement.dataset.renderedTod;
+      const layer=art.querySelector('.sky-'+phase);
+      const artStyle=getComputedStyle(art,'::before');
+      const picture=layer?.getBoundingClientRect() ?? {
+        top:art.getBoundingClientRect().top+parseFloat(artStyle.top)-parseFloat(artStyle.height)/2,
+        height:parseFloat(artStyle.height)
+      };
+      const material=getComputedStyle(tile,'::before');
+      const anchor=tile.querySelector('a').getBoundingClientRect();
+      const brickTop=tile.getBoundingClientRect().top+parseFloat(material.top);
+      const brickBottom=tile.getBoundingClientRect().bottom-parseFloat(material.bottom);
+      return {asset:material.backgroundImage,pos:material.backgroundPosition,
+        imageShown:material.content!=='none', x:tile.getBoundingClientRect().left,
+        withinStone:brickTop>=picture.top+picture.height*.665 &&
+          brickBottom<=picture.top+picture.height*.735,
+        still:picture.top, gate:rim.getBoundingClientRect().top, tap:anchor.height,
+        noOverlay:getComputedStyle(rim,'::before').content==='none', scroll:track.scrollLeft};
+    });
+    const before=await read();
+    await page.locator('#ecoNext').click();
+    await page.waitForFunction(prior=>document.querySelector('#ecoTrack').scrollLeft>prior,before.scroll);
+    const after=await read();
+    const asset=width===390?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp';
+    say(before.imageShown && before.asset.includes(asset) && before.noOverlay &&
+      before.withinStone && before.tap>=44 && after.x<before.x-10 &&
+      after.asset===before.asset && after.pos===before.pos &&
+      after.still===before.still && after.gate===before.gate,
+      `${width}: ${route||'/'} original brick texture moves with the item; fountain stays fixed`);
+  }
+  await ctx.close();
+}
+
 // Verify motion on the newly composed waterfall, not the old film plate.
 for (const width of [390, 1440]) {
   const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'no-preference'});
