@@ -22,10 +22,9 @@ const runtime = {
 test('Juss & Co cross-links StoryEngine at the single canonical destination without claiming open signup', () => {
   const worlds = JSON.parse(source('site/data/worlds.json'));
   const storyEngine = worlds.worlds.find(item => item.name === 'StoryEngine');
-  assert.equal(storyEngine.evidence.status, 'production-runtime-sleeping');
-  assert.match(storyEngine.evidence.basis, /state SLEEPING/);
-  assert.match(storyEngine.evidence.basis, /sleep-on-idle enabled, no pending work or reported deployment failure/);
-  assert.match(storyEngine.evidence.basis, /last exact-main production-domain Playwright proof passed for this deployment on 2026-12-19 \(run 50480947605\)/);
+  assert.equal(storyEngine.evidence.status, 'production-runtime-observed');
+  assert.match(storyEngine.evidence.basis, /matched both public health and runtime identity endpoints/);
+  assert.match(storyEngine.evidence.basis, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/);
   const result = verifyCompanyStoryEngineSource({
     worlds,
     portfolio: JSON.parse(source('site/data/portfolio.json')),
@@ -138,14 +137,14 @@ test('committed StoryEngine release pin tracks exact production runtime while ke
   const pin = JSON.parse(source('config/storyengine-release.json'));
   assert.equal(pin.schema_version, 1);
   assert.equal(pin.origin, STORYENGINE_ORIGIN);
-  assert.equal(pin.expected_release_sha, '9079ad18c7e0df6320cbdae3c6cf37822204143c');
+  assert.equal(pin.expected_release_sha, 'b4019e988d19c634b478b0a8b4c6d8882a99b875');
   assert.equal(pin.source_repository, 'jussray/StoryEngine');
   assert.equal(pin.claims.public_runtime_exact_release_verified, true);
-  assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, true);
-  assert.equal(pin.verification.workflow, 'Railway deployment metadata plus production-domain Playwright; exact runtime SHA matched');
-  assert.equal(pin.verification.observed_at, '2026-12-19');
+  assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
+  assert.equal(pin.verification.workflow, 'Railway deployment metadata plus public health and runtime identity; exact runtime SHA matched');
+  assert.equal(pin.verification.observed_at, '2026-12-20');
   // Exact production runtime SHA is verified; account authentication remains unverified.
-  assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, true);
+  assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
   assert.equal(pin.claims.account_auth_verified, false);
   assert.equal(pin.claims.provider_deployment_attested_by_jussco, false);
 });
@@ -186,19 +185,16 @@ test('public bridge rejects matching hashes without consistent Railway-native re
   }
 });
 
-test('sleep-on-idle keeps the public StoryEngine label stable across wake transitions', () => {
+test('public labels stay stable and the source bridge rejects stale card identity', () => {
   const worlds = JSON.parse(source('site/data/worlds.json'));
   const portfolio = JSON.parse(source('site/data/portfolio.json'));
   const story = worlds.worlds.find(item => item.name === 'StoryEngine');
   const project = portfolio.projects.find(item => item.slug === 'storyengine');
-  const pinnedSha = '9079ad18c7e0df6320cbdae3c6cf37822204143c';
-  const onlineEvidence = 'Railway production reports StoryEngine deployed on main release ' + pinnedSha + ' with sleep-on-idle enabled; latest Railway state is ONLINE with one running replica. Exact-main production-domain Playwright passed for this deployment (run 50480947605). Current private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.';
-  story.evidence.status = 'production-runtime-online';
-  story.evidence.basis = 'Railway production environment readback reports state ONLINE, one running replica; main commit ' + pinnedSha + '; sleep-on-idle enabled.';
-  const products = source('site/products.html').replace("Railway production reports StoryEngine deployed on main release 9079ad18c7e0df6320cbdae3c6cf37822204143c with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling, not a reported deployment failure. Exact-main production-domain Playwright passed earlier for this deployment (run 50480947605). Current wake/availability, private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.", onlineEvidence);
+  const input = { worlds, portfolio, products: source('site/products.html'),
+    sites: source('site/sites.html'), portfolioHtml: source('site/portfolio.html') };
   assert.equal(story.label, 'Production deployed · sleep-on-idle');
-  assert.equal(project.publicLabel, 'Production deployed · sleep-on-idle');
-  assert.doesNotThrow(() => verifyCompanyStoryEngineSource({
-    worlds, portfolio, products, sites: source('site/sites.html'), portfolioHtml: source('site/portfolio.html')
-  }));
+  assert.equal(project.publicLabel, story.label);
+  assert.doesNotThrow(() => verifyCompanyStoryEngineSource(input));
+  story.evidence.mainSha = '9079ad18c7e0df6320cbdae3c6cf37822204143c';
+  assert.throws(() => verifyCompanyStoryEngineSource(input), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
 });

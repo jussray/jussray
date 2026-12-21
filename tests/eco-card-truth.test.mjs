@@ -51,9 +51,9 @@ test('FCR directory projects the founder-declared label without changing its rel
 test('product cards state gated/verified truth in copy', () => {
   assert.match(products, /Ordering is not yet open — checkout stays gated until verified/);
   const storyCard = products.match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?<h2>StoryEngine<\/h2>[\s\S]*?<\/article>/)?.[0] ?? '';
-  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-sleeping');
-  assert.match(storyCard, /Railway production reports StoryEngine deployed on main release [0-9a-f]{40} with sleep-on-idle enabled; latest Railway state is SLEEPING after idle scaling/i);
-  assert.match(storyCard, /Exact-main production-domain Playwright passed earlier for this deployment/i);
+  assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
+  assert.match(storyCard, /Railway reports a successful production deployment for StoryEngine main [0-9a-f]{40}/i);
+  assert.match(storyCard, /public health and runtime identity endpoints matched this exact release/i);
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
@@ -86,7 +86,7 @@ test('seven approved records carry dated verified evidence, never readiness', ()
     ["Se'kret Bip",'2026-12-19'],
     ['Chief AI','2026-12-19'],
     ['Founder Control Room','2026-12-20'],
-    ['StoryEngine','2026-12-19'],
+    ['StoryEngine','2026-12-20'],
     ['Sync Party','2026-12-19'],
   ]);
   for (const [name,date] of dates) {
@@ -122,8 +122,8 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   assert.match(fcrEvidence.basis, /December 17 API version/);
   assert.match(byName('Founder Control Room').evidence.basis,/556 blockers/);
   assert.match(byName('Founder Control Room').evidence.basis,/Fastlane PR #1388/);
-  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-sleeping');
-  assert.match(byName('StoryEngine').evidence.basis,/last exact-main production-domain Playwright proof passed for this deployment on 2026-12-19 \(run 50480947605\)/i);
+  assert.equal(byName('StoryEngine').evidence.status,'production-runtime-observed');
+  assert.match(byName('StoryEngine').evidence.basis,/matched both public health and runtime identity endpoints on December 20/i);
   assert.equal(byName('Sync Party').evidence.status,'production-main-match');
 });
 
@@ -153,7 +153,7 @@ test('portfolio cards report customer-visible limits without internal diagnostic
   assert.match(bySlug('juss-beautiful-hair').description, /No items are currently available to order; checkout has not opened/i);
   for(const p of projects) assert.doesNotMatch(p.description,/api_key|worker version|service binding|[a-f0-9]{40}/i);
   const story = worlds.find(world => world.name === 'StoryEngine');
-  assert.match(story.evidence.basis, /Railway production environment readback .* state SLEEPING/);
+  assert.match(story.evidence.basis, /Railway reports a successful production deployment/);
 });
 
 test('latest JussPay rollout is reported without promoting checkout', () => {

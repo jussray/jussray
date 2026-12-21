@@ -212,18 +212,18 @@
       },
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
-        "status": "production-runtime-sleeping",
-        "verifiedAt": "2026-12-19",
-        "basis": "Railway production environment readback on 2026-12-19 reports story-engine state SLEEPING, active deployment b24826dd-c4ff-4760-9883-c1845f418188 on main commit 9079ad18c7e0df6320cbdae3c6cf37822204143c, sleep-on-idle enabled, no pending work or reported deployment failure. The last exact-main production-domain Playwright proof passed for this deployment on 2026-12-19 (run 50480947605). Current public wake/availability after the idle state, private workspace sign-in, paid entitlements, and production JussPay delivery remain unverified.",
-        "mainSha": "9079ad18c7e0df6320cbdae3c6cf37822204143c",
-        "mainDate": "2026-12-19T11:18:59Z",
+        "status": "production-runtime-observed",
+        "verifiedAt": "2026-12-20",
+        "basis": "Railway reports a successful production deployment; main commit b4019e988d19c634b478b0a8b4c6d8882a99b875 matched both public health and runtime identity endpoints on December 20. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
+        "mainSha": "b4019e988d19c634b478b0a8b4c6d8882a99b875",
+        "mainDate": "2026-12-20T04:42:49Z",
         "latestMergedPr": {
-          "number": 236,
-          "title": "fix(proof): normalize WebMCP parity and route skipped CI",
-          "mergedAt": "2026-12-19T11:18:59Z"
+          "number": 237,
+          "title": "Return StoryEngine signup users directly to sign-in",
+          "mergedAt": "2026-12-20T04:42:49Z"
         },
         "ci": "green",
-        "observedAt": "2026-12-19T21:15:08.038Z",
+        "observedAt": "2026-12-20T22:26:00Z",
         "observationStatus": "observed"
       },
       "display": {
