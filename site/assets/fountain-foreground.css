@@ -171,7 +171,7 @@ html body[data-foreground-fountain].fountain-home.mermaid-welcome {
   --brick-y:.696;
   --front-rim:calc(var(--front-art-y) + var(--front-art-height) * (var(--brick-y) - .5) - 22px);
   --basin-height:44px;
-  --brick-face:clamp(20px,calc(var(--front-art-height) * .046),42px);
+  --brick-face:clamp(20px,calc(var(--front-art-height) * .052),42px);
 }
 html body[data-foreground-fountain].fountain-home.mermaid-welcome .fountain-rim[data-fountain-rim] {
   padding-block:0;
@@ -227,8 +227,28 @@ html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.st
   :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-badge,
 html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
   :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-badge :is(svg,img) {
-  width:24px;
-  height:19px;
+  width:36px;
+  height:27px;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-badge.eco-emblem {
+  padding:0;
+  overflow:visible;
+  color:#fff0c5;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-emblem svg {
+  filter:drop-shadow(1px 0 #140a06) drop-shadow(-1px 0 #140a06)
+         drop-shadow(0 1px 1px #140a06) drop-shadow(0 0 3px color-mix(in srgb,var(--ea) 56%,transparent));
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-emblem svg > g {
+  stroke-width:4.8;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile:is([data-leading],:focus-within) .eco-emblem svg {
+  filter:drop-shadow(1px 0 #140a06) drop-shadow(-1px 0 #140a06)
+         drop-shadow(0 1px 1px #140a06) drop-shadow(0 0 5px color-mix(in srgb,var(--ea) 76%,transparent));
 }
 html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
   :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile strong {
@@ -236,8 +256,12 @@ html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.st
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  font-size:clamp(10px,1.15vw,14px);
-  line-height:1.12;
+  font-size:clamp(12px,1.18vw,15px);
+  line-height:1.08;
+  color:#fff7e0;
+  paint-order:stroke fill;
+  -webkit-text-stroke:1.6px #24130a;
+  text-shadow:0 1px 2px #24130a;
 }
 html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
   :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] :is(.eco-tile small,#eco-title,.fountain-rim-label) {
@@ -263,4 +287,16 @@ html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.st
 }
 @media(forced-colors:active){
   html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile::before {content:none}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile strong {
+    color:CanvasText;
+    -webkit-text-stroke:0;
+    text-shadow:none;
+  }
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-emblem svg {
+    filter:none;
+  }
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-emblem svg > g {stroke:CanvasText}
 }

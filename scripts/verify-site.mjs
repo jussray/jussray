@@ -939,10 +939,21 @@ for (const [width,height] of [[390,844],[1440,900]]) {
       };
       const material=getComputedStyle(tile,'::before');
       const anchor=tile.querySelector('a').getBoundingClientRect();
+      const badge=tile.querySelector(".eco-emblem");
+      const mark=badge?.querySelector("svg");
+      const name=tile.querySelector("strong");
+      const markRect=mark?.getBoundingClientRect();
+      const emblem=mark?.getAttribute("aria-label");
+      const readable=emblem?.startsWith(tile.dataset.name+" emblem:") &&
+        markRect?.height>=26 && markRect.top>=anchor.top && markRect.bottom<=anchor.bottom &&
+        parseFloat(getComputedStyle(name).fontSize)>=12 &&
+        parseFloat(getComputedStyle(badge).paddingTop)===0 &&
+        getComputedStyle(mark).filter.includes("drop-shadow") &&
+        parseFloat(getComputedStyle(mark.querySelector("g")).strokeWidth)>=4.5;
       const brickTop=tile.getBoundingClientRect().top+parseFloat(material.top);
       const brickBottom=tile.getBoundingClientRect().bottom-parseFloat(material.bottom);
       return {asset:material.backgroundImage,pos:material.backgroundPosition,
-        imageShown:material.content!=='none', x:tile.getBoundingClientRect().left,
+        imageShown:material.content!=='none', readable, x:tile.getBoundingClientRect().left,
         withinStone:brickTop>=picture.top+picture.height*.665 &&
           brickBottom<=picture.top+picture.height*.735,
         still:picture.top, gate:rim.getBoundingClientRect().top, tap:anchor.height,
@@ -952,6 +963,8 @@ for (const [width,height] of [[390,844],[1440,900]]) {
     await page.locator('#ecoNext').click();
     await page.waitForFunction(prior=>document.querySelector('#ecoTrack').scrollLeft>prior,before.scroll);
     const after=await read();
+    say(before.readable && after.readable,
+      `${width}: ${route||'/'} the original emblem and project label stay legible on the inlaid brick`);
     const asset=width===390?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp';
     say(before.imageShown && before.asset.includes(asset) && before.noOverlay &&
       before.withinStone && before.tap>=44 && after.x<before.x-10 &&
