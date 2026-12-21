@@ -137,7 +137,7 @@ test('committed StoryEngine release pin tracks exact production runtime while ke
   const pin = JSON.parse(source('config/storyengine-release.json'));
   assert.equal(pin.schema_version, 1);
   assert.equal(pin.origin, STORYENGINE_ORIGIN);
-  assert.equal(pin.expected_release_sha, '6230b6d074a93bdd88b66ea9f5c4487c78f149e6');
+  assert.equal(pin.expected_release_sha, '7728f76c23e6dea809bbac65ab4713989ac5d217');
   assert.equal(pin.source_repository, 'jussray/StoryEngine');
   assert.equal(pin.claims.public_runtime_exact_release_verified, true);
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
@@ -149,6 +149,17 @@ test('committed StoryEngine release pin tracks exact production runtime while ke
   assert.equal(pin.claims.provider_deployment_attested_by_jussco, false);
 });
 
+
+test('superseded production identities cannot satisfy the refreshed observed release pin', () => {
+  const expectedReleaseSha = loadStoryEngineReleasePin().expected_release_sha;
+  const previous = '6230b6d074a93bdd88b66ea9f5c4487c78f149e6';
+  assert.throws(() => inspectPublicStoryEngine(
+    { ...health, release_sha: previous }, { ...runtime, release_sha: previous }, { expectedReleaseSha }
+  ), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
+  assert.equal(inspectPublicStoryEngine(
+    { ...health, release_sha: expectedReleaseSha }, { ...runtime, release_sha: expectedReleaseSha }, { expectedReleaseSha }
+  ).expected_release_sha_match, true);
+});
 
 test('release pin loader and resolver fail closed on malformed or drifted pins', () => {
   const current = loadStoryEngineReleasePin(source('config/storyengine-release.json'));

@@ -214,8 +214,8 @@
       "evidence": {
         "status": "production-runtime-observed",
         "verifiedAt": "2026-12-21",
-        "basis": "StoryEngine main commit 6230b6d074a93bdd88b66ea9f5c4487c78f149e6 matched both public health and runtime identity endpoints on December 21. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
-        "mainSha": "6230b6d074a93bdd88b66ea9f5c4487c78f149e6",
+        "basis": "StoryEngine main commit 7728f76c23e6dea809bbac65ab4713989ac5d217 matched both public health and runtime identity endpoints on December 21. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
+        "mainSha": "7728f76c23e6dea809bbac65ab4713989ac5d217",
         "mainDate": "2026-12-21T05:26:00Z",
         "latestMergedPr": {
           "number": 237,

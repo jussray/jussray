@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source_repository": "jussray/StoryEngine",
   "origin": "https://storyengine.jussco.company",
-  "expected_release_sha": "6230b6d074a93bdd88b66ea9f5c4487c78f149e6",
+  "expected_release_sha": "7728f76c23e6dea809bbac65ab4713989ac5d217",
   "verification": {
     "workflow": "Canonical public health and runtime identity matched the exact GitHub main SHA",
     "observed_at": "2026-12-21"
