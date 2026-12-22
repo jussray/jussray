@@ -162,3 +162,141 @@ html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio
     overflow:visible;
   }
 }
+
+/* The lower masonry course is the moving part. Each native scroll item
+   carries a crop of the original brickwork, not a panel laid over the water.
+   The upper rim, outside brickwork and scene never move with this track. */
+html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world,
+html body[data-foreground-fountain].fountain-home.mermaid-welcome {
+  --brick-y:.696;
+  --front-rim:calc(var(--front-art-y) + var(--front-art-height) * (var(--brick-y) - .5) - 22px);
+  --basin-height:44px;
+  --brick-face:clamp(20px,calc(var(--front-art-height) * .052),42px);
+}
+html body[data-foreground-fountain].fountain-home.mermaid-welcome .fountain-rim[data-fountain-rim] {
+  padding-block:0;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim]::before {
+  content:none;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile {
+  position:relative;
+  isolation:isolate;
+  --brick-sample:.312;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome) :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile:nth-child(4n+2){--brick-sample:.401}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome) :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile:nth-child(4n+3){--brick-sample:.239}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome) :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile:nth-child(4n){--brick-sample:.468}
+html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  inset:calc((44px - var(--brick-face)) / 2) -4px;
+  background-image:var(--fountain-art);
+  background-repeat:no-repeat;
+  background-size:var(--front-art-width) var(--front-art-height);
+  background-position:
+    calc(50% + var(--front-art-width) * (.5 - var(--brick-sample)))
+    calc(50% + var(--front-art-height) * (.5 - var(--brick-y)));
+  clip-path:inset(0 -1px round 1px);
+  mask-image:linear-gradient(180deg,transparent,#000 9% 91%,transparent);
+  box-shadow:inset -2px 0 #2d180d8f,inset 2px 0 #f5cc885f;
+}
+/* Seam overlap only bridges internal gaps; edge paint must not expand
+   native scrollWidth beyond the first or last reachable snap position. */
+html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile:nth-child(1 of .eco-tile:not([hidden]))::before {
+  left:0;
+}
+html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile:nth-last-child(1 of .eco-tile:not([hidden]))::before {
+  right:0;
+}
+/* Use existing focus/scroll semantics; the stone carries the inscription. */
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile>a {
+  position:relative;
+  height:44px;
+  min-height:44px;
+  gap:1px;
+  padding:0;
+  transform:none;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-badge,
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-badge :is(svg,img) {
+  width:36px;
+  height:27px;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-badge.eco-emblem {
+  padding:0;
+  overflow:visible;
+  color:#fff0c5;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-emblem svg {
+  filter:drop-shadow(1px 0 #140a06) drop-shadow(-1px 0 #140a06)
+         drop-shadow(0 1px 1px #140a06) drop-shadow(0 0 3px color-mix(in srgb,var(--ea) 56%,transparent));
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-emblem svg > g {
+  stroke-width:4.8;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile:is([data-leading],:focus-within) .eco-emblem svg {
+  filter:drop-shadow(1px 0 #140a06) drop-shadow(-1px 0 #140a06)
+         drop-shadow(0 1px 1px #140a06) drop-shadow(0 0 5px color-mix(in srgb,var(--ea) 76%,transparent));
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile strong {
+  max-width:100%;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:clamp(12px,1.18vw,15px);
+  line-height:1.08;
+  color:#fff7e0;
+  paint-order:stroke fill;
+  -webkit-text-stroke:1.6px #24130a;
+  text-shadow:0 1px 2px #24130a;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] :is(.eco-tile small,#eco-title,.fountain-rim-label) {
+  position:absolute;
+  inline-size:1px;
+  block-size:1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  pointer-events:none;
+}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-dots {
+  display:none;
+}
+@media(max-height:600px){
+  html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+    :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile>a {
+    flex-direction:row;
+    gap:3px;
+  }
+}
+@media(forced-colors:active){
+  html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile::before {content:none}
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile strong {
+    color:CanvasText;
+    -webkit-text-stroke:0;
+    text-shadow:none;
+  }
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-tile .eco-emblem svg {
+    filter:none;
+  }
+html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
+  :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-emblem svg > g {stroke:CanvasText}
+}
