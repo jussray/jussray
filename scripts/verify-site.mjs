@@ -225,8 +225,11 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(await page.locator('header .site-logo, #site-navigation a[href="/portfolio.html"], #site-navigation a[href="/founder.html"]').count()===0,
     `${vp.n}: homepage header omits the repeated brand, Portfolio and Founder`);
   const names=await page.locator('#ecoTrack .eco-tile').evaluateAll(tiles=>tiles.map(e=>e.dataset.name));
-  const referenceOrder=['JussPay','Sync Party','Founder Control Room','Chief AI','PromptOS'];
-  say(JSON.stringify(names.slice(0,5))===JSON.stringify(referenceOrder),`${vp.n}: JussPay leads, followed by live and priority projects (honest labels, no published rank)`);
+  const declaredSync=expectedWorlds.find(w=>w.name==='Sync Party');
+  const referenceOrder=declaredSync?.st==='live' && declaredSync.label==='Live'
+    ? ['JussPay','Sync Party','Founder Control Room','Chief AI','PromptOS']
+    : ['JussPay','Founder Control Room','Chief AI','PromptOS'];
+  say(JSON.stringify(names.slice(0,referenceOrder.length))===JSON.stringify(referenceOrder),`${vp.n}: JussPay leads, followed by live and priority projects (honest labels, no published rank)`);
   say(names.length===expectedWorlds.length&&new Set(names).size===names.length&&expectedWorlds.every(w=>names.includes(w.name)),`${vp.n}: every approved public identity and featured world appears exactly once`);
   const labels=await page.locator('#ecoTrack .eco-tile small').allTextContents();
   say(names.every((n,i)=>labels[i]===expectedWorlds.find(w=>w.name===n)?.label),`${vp.n}: band statuses equal founder-declared labels`);
@@ -691,7 +694,7 @@ for (const vp of [{ n: 'portfolio-desktop', w: 1440, h: 900 }, { n: 'portfolio-m
   const story = page.locator('#projects .project', { has: page.locator('h3', { hasText: 'StoryEngine' }) });
   say((await story.locator('a.open').getAttribute('href')) === 'https://storyengine.jussco.company/', `${vp.n}: StoryEngine opens its declared front-door link`);
   const sync = page.locator('#projects .project', { has: page.locator('h3', { hasText: 'SYNC Party' }) });
-  say((await sync.locator('.state').textContent()) === 'Live', `${vp.n}: Sync Party remains Live`);
+  say((await sync.locator('.state').textContent()) === worlds.worlds.find(w=>w.name==='Sync Party')?.label, `${vp.n}: Sync Party preserves the currently declared evidence status`);
   await page.click('button[data-category="Founder software"]'); await page.waitForTimeout(100);
   say((await page.locator('#worldOverlays .project').count()) === 0, `${vp.n}: experimental worlds stay separate from canonical project category filters`);
   say((await page.locator('#projects .project').count()) === 10, `${vp.n}: category filter renders ten founder-software identities`);

@@ -87,3 +87,12 @@ test('confirmation accepts only the queue receipt, not a generic or malformed 20
     redirected,
   ]) assert.equal(await hasLeadReceipt(r),false);
 });
+
+test('contact must be an email or realistically formatted phone, not merely contain @ or digits',()=>{
+  for(const contact of ['bad-contact@','abc1234567','@bad.example','not-an-email@@example.com','123456','1234567890123456','( ) -','person@example']){
+    assert.equal(validateLead({...good,contact}),null,contact);
+  }
+  for(const contact of ['ada+audit@example.com','1234567','+1 (814) 555-0100','814-555-0100']){
+    assert.ok(validateLead({...good,contact}),contact);
+  }
+});

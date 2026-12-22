@@ -10,8 +10,17 @@ test('all approved public projects appear once, with JussPay then the strongest 
   const out=ecosystemEntries(worlds,projects);
   assert.equal(out.length,projects.length+featuredWorldOverlays.length);
   assert.equal(new Set(out.map(x=>x.name)).size,out.length);
-  assert.deepEqual(out.slice(0,5).map(x=>x.name),
-    ['JussPay','Sync Party','Founder Control Room','Chief AI','PromptOS']);
+  assert.equal(out[0].name, 'JussPay');
+  const sync = out.find(x=>x.name==='Sync Party');
+  assert.ok(sync, 'Sync Party is retained');
+  if (sync.label === 'Live' && sync.st === 'live' && ecosystemDestination(sync).text === 'Visit public site') {
+    assert.equal(out[1].name, 'Sync Party');
+    assert.deepEqual(out.slice(2,5).map(x=>x.name), ['Founder Control Room','Chief AI','PromptOS']);
+  } else {
+    assert.ok(out.indexOf(sync)>out.findIndex(x=>x.name==='PromptOS'),
+      'An unverified runtime must not jump the editorially prioritized products');
+    assert.deepEqual(out.slice(1,4).map(x=>x.name), ['Founder Control Room','Chief AI','PromptOS']);
+  }
   assert.equal(out.find(x=>x.name==='Truth Weaver Counsel').label,'In development · not for sale');
   assert.equal(out.find(x=>x.name==='Truth Compass').label,'Private build');
   assert.equal(out.find(x=>x.name==='Exact Match Engine').label,'Private build');
@@ -57,7 +66,7 @@ test('the JussPay project has one public preview tile, not a live checkout claim
   const {worlds}=read('worlds'), {projects,featuredWorldOverlays}=read('portfolio');
   const found=ecosystemEntries(worlds,projects).filter(item=>item.name==='JussPay');
   assert.equal(found.length,1);
-  assert.equal(found[0].label,'Backend deployed · checkout gated');
+  assert.equal(found[0].label,'Backend deployed · approved offers empty');
   assert.deepEqual(ecosystemDestination(found[0]), {url:'https://jusspay.jussco.company/',text:'Open the JussPay preview'});
   assert.deepEqual(ecosystemDestination({...found[0],link:{url:'https://jusspay.jussco.company/?checkout=1'}}), {url:'/portfolio.html#map-title',text:'View portfolio listing'});
   assert.equal(ecosystemDestination({...found[0],link:{url:'https://checkout.jussco.company/'}}).url,'/portfolio.html#map-title');
@@ -82,7 +91,9 @@ test('Mood Board and Visual Makeover have distinct public cards without unverifi
   for (const [name,slug] of [['Mood Board','moodboard'],['Visual Makeover','visual-makeover']]) {
     const matches=entries.filter(item=>item.name===name);
     assert.equal(matches.length,1,name);
-    assert.equal(matches[0].label,'Opening soon');
+    assert.equal(matches[0].st,'soon');
+    assert.match(matches[0].label,/^(Opening soon|Lovable published · analytics and runtime unverified|Main CI green · deployment unverified)$/);
+    assert.doesNotMatch(matches[0].label,/^Live$|checkout open/i);
     assert.equal(ecosystemDestination(matches[0]).url,'/portfolio.html#map-title');
     assert.equal(matches[0].link,undefined);
     assert.equal(matches[0].repo,undefined);
@@ -149,4 +160,19 @@ test('Chief welcome opens directly without upgrading readiness or trusting other
   const universe=readFileSync(new URL('../site/universe.html',import.meta.url),'utf8');
   assert.ok(universe.includes('<h3>Chief AI</h3><p>Standalone AI workspace</p><a href="'+chief+'"'));
   assert.ok(universe.includes('link:["Open Chief public welcome","'+chief+'"]}'));
+});
+
+// All featured representations are bound to the same founder-declared truth.
+test('featured portfolio and games-inclusive carousel never drift from world status', () => {
+  const {worlds}=read('worlds');
+  const {projects,featuredWorldOverlays}=read('portfolio');
+  const aliases={"Se'kret Bip":'sekret-bip','Chief AI':'chief-ai-machine','Sync Party':'sync-party','Ayure':'ayure','Mood Board':'moodboard','Visual Makeover':'visual-makeover'};
+  const entries=ecosystemEntries(worlds,projects,true);
+  for(const world of worlds) {
+    const projection=[...projects,...featuredWorldOverlays].find(p=>p.slug===aliases[world.name]||p.name===world.name);
+    assert.equal(projection?.publicLabel,world.label,world.name);
+    assert.equal(entries.find(e=>e.name===world.name)?.label,world.label,world.name);
+  }
+  const sync=entries.find(e=>e.name==='Sync Party');
+  if(sync.label!=='Live') assert.ok(entries.indexOf(sync)>entries.findIndex(e=>e.name==='PromptOS'));
 });

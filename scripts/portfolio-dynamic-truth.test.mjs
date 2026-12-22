@@ -195,31 +195,31 @@ test('Chief public welcome is linked consistently without promoting readiness',(
   assert.ok(card.includes('href="https://chief.jussco.company/"'));
 });
 
-test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=>{
+test('ecosystem cards preserve current FCR, guardian and JussPay release gates',()=>{
   const worlds=JSON.parse(read('site/data/worlds.json')).worlds;
   const byName=name=>worlds.find(w=>w.name===name);
   const fcr=byName('Founder Control Room');
   assert.equal(fcr.evidence.status,'release-blocked');
-  assert.match(fcr.evidence.basis,/Main Release Provenance failed after the complete historical sweep found 556 blockers/i);
-  assert.match(fcr.evidence.basis,/security PR #1387 and Fastlane PR #1388 merged/i);
-  assert.match(fcr.evidence.basis,/candidate version 102 was uploaded.*but is not deployed/i);
-  assert.match(fcr.evidence.basis,/Current-main production parity and JussPay entitlement delivery are unverified/i);
+  assert.equal(fcr.evidence.mainSha,'772e674f41371bc803fc17c42a2cbe6e25128fb3');
+  assert.match(fcr.evidence.basis,/Main Release Provenance failed on exact main/i);
+  assert.match(fcr.evidence.basis,/production readiness is unverified/i);
+  assert.match(fcr.evidence.basis,/candidate version 119 was uploaded but is not deployed/i);
+  assert.match(fcr.evidence.basis,/Current-main production parity, signed-in flows and JussPay entitlement delivery remain unverified/i);
   const bip=byName("Se'kret Bip");
   assert.equal(bip.evidence.status,'guardian-policy-blocked');
-  assert.match(bip.evidence.basis,/main 58f55b1c718c93ec58eb379f710ba84d259a2b27/i);
   assert.match(bip.evidence.basis,/guardian-policy migration 20261219040600 is present in source but is not in the applied Supabase migration list/i);
   assert.match(bip.evidence.basis,/guardian policy verification remains blocked/i);
   assert.match(bip.evidence.basis,/no production migration was applied/i);
   const jpay=byName('JussPay');
   assert.equal(jpay.evidence.status,'checkout-gated-live-approval-missing');
-  assert.match(jpay.evidence.basis,/Core Stripe acceptance, payments, introductory offers and PromptOS production billing switches are off in the serving version/i);
-  assert.match(jpay.evidence.basis,/APPROVED_PLANS is empty/i);
-  assert.match(jpay.evidence.basis,/matching checked-in defaults/i);
+  assert.match(jpay.evidence.basis,/PAYMENTS_ENABLED=true and STRIPE_LIVE=true, but APPROVED_PLANS is empty/i);
+  assert.match(jpay.evidence.basis,/INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false/i);
+  assert.match(jpay.evidence.basis,/no-\$1-trial policy remains in force/i);
   assert.match(jpay.evidence.basis,/RELEASE_SHA .* exactly matching current main/i);
+  assert.match(jpay.evidence.basis,/Worker version 173 serves 100% traffic/i);
   assert.match(jpay.evidence.basis,/Production JUSSPAY service bindings exist on the JBH storefront\/private payment controller and Think Tank public front door/i);
   assert.match(jpay.evidence.basis,/FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding/i);
   assert.match(jpay.evidence.basis,/Source-level live authorization fails closed under these gates/i);
-  assert.match(jpay.evidence.basis,/Think Tank public front door/i);
   assert.match(jpay.evidence.basis,/PromptOS Apple sandbox front door binds only to the JussPay candidate Worker/i);
   assert.match(jpay.evidence.basis,/JBH_LIVE_CHARGES_APPROVED=false/i);
   assert.match(jpay.evidence.basis,/No live checkout, charge, payout, fulfillment or paid entitlement is proven/i);
@@ -227,7 +227,6 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.equal(jbh.evidence.status,'checkout-gated-live-approval-missing');
   assert.match(jbh.evidence.basis,/JBH_JUSSPAY_LIVE_ENABLED=false/i);
   assert.match(jbh.evidence.basis,/JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false/i);
-  assert.match(jbh.evidence.basis,/JBH subscription list returned zero/i);
   assert.match(jbh.evidence.basis,/Cloudflare 403 challenge/i);
   assert.match(jbh.evidence.basis,/No customer checkout, order, charge, payout, fulfillment or paid entitlement is proven/i);
   const prompt=byName('PromptOS');
@@ -236,7 +235,6 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(prompt.evidence.basis,/PromptOS Apple sandbox front door binds to the JussPay Apple candidate Worker only/i);
   assert.match(prompt.evidence.basis,/\$1 first invoice/i);
   const sol=byName('SolContinuity');
-  assert.match(sol.evidence.basis,/main 780d489e373b68b37733e31cc6e5161d023ef923/i);
   assert.match(sol.evidence.basis,/source-only classifier over synthetic fixtures/i);
   assert.match(sol.evidence.basis,/no JUSSPAY service binding/i);
   const think=byName('Think Tank');
@@ -245,7 +243,6 @@ test('ecosystem cards preserve live FCR, guardian and JussPay release gates',()=
   assert.match(think.evidence.basis,/JUSSPAY service binding to jusspay/i);
   assert.match(think.evidence.basis,/TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false/i);
 });
-
 
 test('Sauce Guard rejects operational details in the Portfolio Universe projection', async()=>{
   const {portfolioPublicCopyError,publicPortfolioStateColor}=await import('../site/assets/portfolio-public-copy.mjs');

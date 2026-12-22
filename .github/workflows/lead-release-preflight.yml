@@ -1,0 +1,62 @@
+name: Lead receiver release preflight
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'workers/lead-receiver.mjs'
+      - 'workers/lead-schema.sql'
+      - 'wrangler.leads.example.jsonc'
+      - 'site/assets/lead-capture.mjs'
+      - 'site/contact.html'
+      - 'site/privacy.html'
+      - 'tests/lead-*'
+      - '.github/workflows/lead-release-preflight.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'workers/lead-receiver.mjs'
+      - 'workers/lead-schema.sql'
+      - 'wrangler.leads.example.jsonc'
+      - 'site/assets/lead-capture.mjs'
+      - 'site/contact.html'
+      - 'site/privacy.html'
+      - 'tests/lead-*'
+      - '.github/workflows/lead-release-preflight.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Exact-head lead source and local queue proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          persist-credentials: false
+      - name: Verify checkout identity
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Verify source and intended binding contract
+        run: |
+          node --check workers/lead-receiver.mjs
+          node --check site/assets/lead-capture.mjs
+          node --test tests/lead-capture.test.mjs tests/lead-release-preflight.test.mjs
+      - name: Exercise idempotent schema and queue constraints locally
+        run: python3 tests/lead-schema-preflight.py
+      - name: Record source-only boundary
+        run: |
+          {
+            printf '### Lead receiver preflight\n'
+            printf '\nExact source: %s\n' "$EXPECTED_SHA"
+            printf '\nSource checks and isolated SQLite only. No Cloudflare credentials, D1 data, Worker deployment, production route, live intake, or payments used.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
