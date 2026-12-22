@@ -11,30 +11,29 @@ const worlds = JSON.parse(read('site/data/worlds.json')).worlds;
 const byName = n => worlds.find(w => w.name === n);
 const products = read('site/products.html');
 const storyPin = JSON.parse(read('config/storyengine-release.json'));
-const storyPinDate = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })
-  .format(new Date(storyPin.verification.observed_at + 'T00:00:00Z'));
+const storyPinDate = storyPin.verification.observed_at;
 
 test('all public eco labels match verified app state, never ahead of proof', () => {
   assert.equal(byName('JussPay').label, 'Backend deployed · approved offers empty');
-  assert.equal(byName('Juss Beautiful Hair').label, 'Pages deployed · checkout gated');
-  assert.equal(byName("Se'kret Bip").label, 'Safety gate blocked · guardian verification');
+  assert.equal(byName('Juss Beautiful Hair').label, 'Storefront deployed · JussPay gated');
+  assert.equal(byName("Se'kret Bip").label, 'Pages + Workers deployed · guardian policy blocked');
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
-  assert.equal(byName('Founder Control Room').label, 'Pages deployed · API Worker stale');
-  assert.equal(byName('Think Tank').label, 'Production service sleeping · paid access gated');
+  assert.equal(byName('Founder Control Room').label, 'Production runtime stale · release blocked');
+  assert.equal(byName('Think Tank').label, 'Front door stale · provider pilot disabled');
   assert.equal(byName('StoryEngine').label, 'Production deployed · sleep-on-idle');
   assert.equal(byName('StoryEngine').st, 'progress');
-  assert.equal(byName('Sync Party').label, 'Live');
+  assert.equal(byName('Sync Party').label, 'Main CI green · runtime recheck pending');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
   assert.equal(byName('PromptOS').label, 'Main CI green · Pages release blocked');
   assert.equal(byName('SolContinuity').label, 'Building · JussPay adapter source-only');
   assert.equal(byName('Untold Stories').label, 'Private build · runtime unverified');
   assert.equal(byName('SWEATS').label, 'Private build · runtime unverified');
-  assert.equal(byName('SleepWealth Agent').label, 'Private build · runtime unverified');
+  assert.equal(byName('SleepWealth Agent').label, 'Private source · provenance and CI failing');
   assert.equal(byName('Solwealth').label, 'Private build · runtime unverified');
   assert.equal(byName('Alexa Commerce Engine').label, 'Private build · runtime unverified');
   assert.equal(byName('Ayure').label, 'In development · runtime unverified');
-  assert.equal(byName('Mood Board').label, 'Opening soon');
-  assert.equal(byName('Visual Makeover').label, 'Opening soon');
+  assert.equal(byName('Mood Board').label, 'Lovable published · analytics and runtime unverified');
+  assert.equal(byName('Visual Makeover').label, 'Main CI green · deployment unverified');
 });
 
 test('FCR directory projects the founder-declared label without changing its release status', () => {
@@ -111,8 +110,8 @@ test('seven approved records carry dated verified evidence, never readiness', ()
   const fcrEvidence = byName('Founder Control Room').evidence;
   assert.equal(fcrEvidence.mainSha, '772e674f41371bc803fc17c42a2cbe6e25128fb3');
   assert.match(fcrEvidence.basis, /FCR main is 772e674f41371bc803fc17c42a2cbe6e25128fb3/);
-  assert.match(fcrEvidence.basis, /13 of 15 current-main workflows succeeded and 2 remain pending/);
-  assert.match(fcrEvidence.basis, /Main Release Provenance is still pending/);
+  assert.match(fcrEvidence.basis, /Main Release Provenance failed on exact main/);
+  assert.match(fcrEvidence.basis, /production readiness is unverified/);
   assert.match(fcrEvidence.basis, /December 17 API version/);
     assert.equal(byName('StoryEngine').evidence.status,'production-runtime-observed');
   assert.equal(byName('StoryEngine').evidence.mainSha, storyPin.expected_release_sha);
@@ -185,7 +184,7 @@ test('Portfolio Universe keeps the same checkout gate without publishing the dep
   assert.match(projected.description,/live checkout and paid fulfillment have not been verified/i);
   assert.equal(projected.publicLabel,byName('JussPay').label);
   assert.match(evidence.basis, /receipt.*entitlement|entitlement.*receipt/i);
-  assert.equal(evidence.label, 'Backend deployed · approved offers empty');
+  assert.equal(evidence.label, 'Backend deployed · checkout gated');
 });
 
 test('no public overclaim strings remain (2026-12-20 lane 2)', () => {

@@ -201,8 +201,8 @@ test('ecosystem cards preserve current FCR, guardian and JussPay release gates',
   const fcr=byName('Founder Control Room');
   assert.equal(fcr.evidence.status,'release-blocked');
   assert.equal(fcr.evidence.mainSha,'772e674f41371bc803fc17c42a2cbe6e25128fb3');
-  assert.match(fcr.evidence.basis,/13 of 15 current-main workflows succeeded and 2 remain pending/i);
-  assert.match(fcr.evidence.basis,/Main Release Provenance is still pending/i);
+  assert.match(fcr.evidence.basis,/Main Release Provenance failed on exact main/i);
+  assert.match(fcr.evidence.basis,/production readiness is unverified/i);
   assert.match(fcr.evidence.basis,/candidate version 119 was uploaded but is not deployed/i);
   assert.match(fcr.evidence.basis,/Current-main production parity, signed-in flows and JussPay entitlement delivery remain unverified/i);
   const bip=byName("Se'kret Bip");

@@ -54,7 +54,7 @@
       "name": "Founder Control Room",
       "repo": "jussray/founder-control-room",
       "st": "building",
-      "label": "Pages deployed · API Worker stale",
+      "label": "Production runtime stale · release blocked",
       "link": {
         "text": "Visit Founder Control Room",
         "url": "https://foundercontrolroom.org"
@@ -69,7 +69,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-22",
-        "basis": "FCR main is 772e674f41371bc803fc17c42a2cbe6e25128fb3; 13 of 15 current-main workflows succeeded and 2 remain pending. Main Release Provenance is still pending and Control Room Test Ledger is still pending. Cloudflare Pages production deployment succeeded on exact main. Candidate version 119 was uploaded but is not deployed; the active Worker remains on the December 17 API version (version 69) with a stale distribution pin. Current-main production parity, signed-in flows and JussPay entitlement delivery remain unverified.",
+        "basis": "FCR main is 772e674f41371bc803fc17c42a2cbe6e25128fb3; Main Release Provenance failed on exact main; production readiness is unverified. Cloudflare Pages production deployment succeeded on exact main. Candidate version 119 was uploaded but is not deployed; the active Worker remains on the December 17 API version (version 69) with a stale distribution pin. Current-main production parity, signed-in flows and JussPay entitlement delivery remain unverified.",
         "mainSha": "772e674f41371bc803fc17c42a2cbe6e25128fb3",
         "mainDate": "2026-12-22T02:35:08Z",
         "latestMergedPr": {
@@ -77,7 +77,7 @@
           "title": "Show the founder's existing composer before dashboard load",
           "mergedAt": "2026-12-22T02:35:08Z"
         },
-        "ci": "13/15 passed; 2 pending",
+        "ci": "Main release provenance failed; full CI inventory not certified",
         "observedAt": "2026-12-22T02:48:40.913Z",
         "observationStatus": "observed"
       },
@@ -97,7 +97,7 @@
       "name": "Chief AI",
       "repo": "jussray/chief-ai-machine",
       "st": "progress",
-      "label": "Worker deployed · ProofMode skipped",
+      "label": "Worker deployed · production ProofMode Playwright skipped",
       "link": {
         "text": "Open Chief public welcome",
         "url": "https://chief.jussco.company/"
@@ -138,7 +138,7 @@
       "name": "Juss Beautiful Hair",
       "repo": "jussray/jussbeautifulhair-site",
       "st": "progress",
-      "label": "Pages deployed · checkout gated",
+      "label": "Storefront deployed · JussPay gated",
       "link": {
         "text": "Preview the storefront",
         "url": "https://jussbeautifulhair.com"
@@ -214,7 +214,7 @@
       "evidence": {
         "status": "production-runtime-observed",
         "verifiedAt": "2026-12-22",
-        "basis": "StoryEngine main ba51e1c2f0fc3978c3f40ecda7f42f5754235742 is deployed to Railway production. The production service is active with one replica and a persistent volume; the Cloudflare Worker routes to the Railway origin. Exact production-domain health/runtime identity checks and Chromium Playwright passed on current main. No JussPay service binding, paid entitlement or checkout path is verified.",
+        "basis": "StoryEngine main commit ba51e1c2f0fc3978c3f40ecda7f42f5754235742 matched both public health and runtime identity endpoints on 2026-12-22. The production service is active with one replica and a persistent volume; the Cloudflare Worker routes to the Railway origin. Exact production-domain health/runtime identity checks and Chromium Playwright passed on current main. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
         "mainSha": "ba51e1c2f0fc3978c3f40ecda7f42f5754235742",
         "mainDate": "2026-12-22T02:34:53Z",
         "latestMergedPr": {
@@ -907,7 +907,7 @@
       "evidence": {
         "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-22",
-        "basis": "JussPay main e8aaf731f1cc2251bfe752f867bc35d402467c3e merged PR #112. RELEASE_SHA e8aaf731f1cc2251bfe752f867bc35d402467c3e exactly matching current main; Worker version 173 serves 100% traffic. PAYMENTS_ENABLED=true and STRIPE_LIVE=true, but APPROVED_PLANS is empty; PROMPTOS_SITE_BILLING_ENABLED=true. INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false; the no-$1-trial policy remains in force. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. The JBH merchant has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false and the required founder approval/emergency-state bindings are absent. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding. Source-level live authorization fails closed under these gates. PromptOS Apple sandbox front door binds only to the JussPay candidate Worker. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
+        "basis": "JussPay main e8aaf731f1cc2251bfe752f867bc35d402467c3e merged PR #112. RELEASE_SHA e8aaf731f1cc2251bfe752f867bc35d402467c3e exactly matching current main; Worker version 173 serves 100% traffic. PAYMENTS_ENABLED=true and STRIPE_LIVE=true, but APPROVED_PLANS is empty; PROMPTOS_SITE_BILLING_ENABLED=true. INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false; the no-$1-trial policy remains in force. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. The JBH merchant has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false and the required founder approval/emergency-state bindings are absent. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding. Source-level live authorization fails closed under these gates. PromptOS Apple sandbox front door binds only to the JussPay candidate Worker. No live checkout, charge, payout, fulfillment or paid entitlement is proven. No live receipt-to-entitlement proof is available.",
         "mainSha": "e8aaf731f1cc2251bfe752f867bc35d402467c3e",
         "mainDate": "2026-12-21T20:33:19Z",
         "latestMergedPr": {
@@ -962,8 +962,7 @@
       "contact": {
         "email": "support@jussco.company"
       },
-      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified.",
-      "repo": "jussray/moodboard-to-mockup-magic"
+      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
     },
     {
       "name": "Visual Makeover",
@@ -1001,8 +1000,7 @@
       "contact": {
         "email": "support@jussco.company"
       },
-      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified.",
-      "repo": "jussray/visual-makeover"
+      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
     }
   ],
   "company": {
