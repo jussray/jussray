@@ -46,7 +46,7 @@ export function founderDecision({signals, expectedHead, autoMergeEnabled, autoMe
   return {ok:false,via:null,reason:'Missing founder Auto-merge authorization for this PR (enable auto-merge in GitHub)'};
 }
 
-export function reviewDecision({pull, reviews, expectedHead, founder}) {
+export function reviewDecision({pull, reviews, expectedHead}) {
   const errors=[];
   if (!/^[0-9a-f]{40}$/.test(expectedHead || '')) errors.push('Missing exact expected head SHA');
   if (pull?.state !== 'open' || pull?.draft) errors.push('PR must be open and ready for review');
@@ -72,10 +72,9 @@ export function reviewDecision({pull, reviews, expectedHead, founder}) {
   if (blocked) errors.push('An independent reviewer has unresolved requested changes');
   const approved=[...decisive.entries()].filter(([_,r])=>r.state==='APPROVED' && r.sha===expectedHead).map(([name])=>name);
   // Systematic review and repair happen first; one independent human approval remains the final review gate.
-  const fd=founder ? founderDecision({...founder,expectedHead:expectedHead||'',autoMergeEnabled:Boolean(pull?.auto_merge),autoMergeEnabledBy:pull?.auto_merge?.enabled_by?.login}) : {ok:false};
-  if (approved.length<1 && !fd.ok) errors.push('Missing independent human approval on exact head'+(fd.reason?': '+fd.reason:''));
-  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:fd.ok?fd.via:null,exactHead:expectedHead,
-    reviewMode:fd.ok&&approved.length<1?'founder-review-exact-head':'independent-human-exact-head'};
+  if (approved.length<1) errors.push('Missing independent human approval on exact head');
+  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:null,exactHead:expectedHead,
+    reviewMode:'independent-human-exact-head'};
 }
 
 // Trust pin: change only after authenticated provider evidence ties the numeric App ID to FCR.
@@ -314,8 +313,7 @@ export async function runReviewGate(env=process.env,request=fetch){
   const evidence=await getReviewEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   if (evidence.pull?.base?.repo?.full_name && evidence.pull.base.repo.full_name!==repo)
     throw new Error('PR base repository differs from authorized target repository');
-  const founder=await getFounderEvidence({repo,number,token:env.GITHUB_TOKEN,request});
-  const result=reviewDecision({pull:evidence.pull,reviews:evidence.reviews,expectedHead:sha,founder});
+  const result=reviewDecision({pull:evidence.pull,reviews:evidence.reviews,expectedHead:sha});
   const rules=rulesetDecision(await getRulesEvidence({repo,token:rulesToken(env),request}));
   // Guard against concurrent pushes between first PR readback and final witness.
   const latest=await apiGet('https://api.github.com/repos/'+repo+'/pulls/'+number,env.GITHUB_TOKEN,request);
