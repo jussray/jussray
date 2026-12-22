@@ -53,7 +53,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
     label: 'Production deployed · sleep-on-idle',
     word: 'sleep-on-idle',
     basis: 'matched both public health and runtime identity endpoints',
-    productEvidence: (sha) => 'StoryEngine main ' + sha + ' matched both public health and runtime identity endpoints on December 21. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
+    productEvidence: (sha) => 'StoryEngine main ' + sha + ' matched both public health and runtime identity endpoints on 2026-12-22. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
   };
   if (world.evidence?.status !== 'production-runtime-observed') blocked();
   const currentStatus = runtime.label;
