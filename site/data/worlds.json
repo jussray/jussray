@@ -69,7 +69,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-22",
-        "basis": "FCR main is 772e674f41371bc803fc17c42a2cbe6e25128fb3; 13 of 15 current-main workflows succeeded and 2 remain pending. Main Release Provenance is still pending and Control Room Test Ledger is still pending. Cloudflare Pages production deployment succeeded on exact main. Candidate version 119 was uploaded but is not deployed; the active API Worker remains version 69 from December 17 with a stale distribution pin. Current-main production parity, signed-in flows and JussPay entitlement delivery remain unverified.",
+        "basis": "FCR main is 772e674f41371bc803fc17c42a2cbe6e25128fb3; 13 of 15 current-main workflows succeeded and 2 remain pending. Main Release Provenance is still pending and Control Room Test Ledger is still pending. Cloudflare Pages production deployment succeeded on exact main. Candidate version 119 was uploaded but is not deployed; the active Worker remains on the December 17 API version (version 69) with a stale distribution pin. Current-main production parity, signed-in flows and JussPay entitlement delivery remain unverified.",
         "mainSha": "772e674f41371bc803fc17c42a2cbe6e25128fb3",
         "mainDate": "2026-12-22T02:35:08Z",
         "latestMergedPr": {
@@ -415,7 +415,7 @@
       "evidence": {
         "status": "in-progress",
         "verifiedAt": "2026-12-22",
-        "basis": "SolContinuity main 66bd29dc65f45d2048823d32b10ce4a97a792c24 has seven of seven current-main workflows passing. The current implementation remains a source-only classifier over synthetic fixtures; no production JussPay service binding or paid entitlement is present. Production runtime has not been reverified against this head.",
+        "basis": "SolContinuity main 66bd29dc65f45d2048823d32b10ce4a97a792c24 has seven of seven current-main workflows passing. The current implementation remains a source-only classifier over synthetic fixtures; no JUSSPAY service binding or live paid entitlement is present. Production runtime has not been reverified against this head.",
         "mainSha": "66bd29dc65f45d2048823d32b10ce4a97a792c24",
         "mainDate": "2026-12-21T20:51:01Z",
         "latestMergedPr": {
@@ -720,7 +720,7 @@
       "evidence": {
         "status": "sleeping-gated",
         "verifiedAt": "2026-12-22",
-        "basis": "Think Tank main 7d73d1c86e6300558a2f99038e9984cbed824610 has two of three current-main workflows passing. Think Tank Access Boundary fails because the deployed front-door Worker is missing the FIRECRAWL_RESEARCH_BUDGET Durable Object binding. A JUSSPAY service binding to jusspay exists. TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false; the Railway production service is sleeping, so the paid research pilot remains disabled.",
+        "basis": "Think Tank main 7d73d1c86e6300558a2f99038e9984cbed824610 has two of three current-main workflows passing. Think Tank Access Boundary fails because the FIRECRAWL_RESEARCH_BUDGET Durable Object binding is missing from the deployed front-door Worker. A JUSSPAY service binding to jusspay exists. TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false; the Railway production service is sleeping, so the paid research pilot remains disabled.",
         "mainSha": "7d73d1c86e6300558a2f99038e9984cbed824610",
         "mainDate": "2026-12-20T23:31:07Z",
         "latestMergedPr": {
