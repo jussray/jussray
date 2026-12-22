@@ -50,6 +50,10 @@ function tile(w) {
     else badge.textContent = initials(w.name);
   }
   const name = document.createElement('strong'); name.textContent = TILE_LABELS[w.name] || w.name;
+  if (w.name === 'Founder Control Room') {
+    const full=document.createElement('span');full.className='eco-full-label';full.textContent=name.textContent;
+    name.replaceChildren(full);name.classList.add('eco-compact-label');name.dataset.compact='FCR';
+  }
   const status = document.createElement('small'); status.textContent = w.label || 'Status pending';
   inner.append(badge, name, status); li.append(inner); return li;
 }
