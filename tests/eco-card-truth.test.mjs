@@ -183,7 +183,7 @@ test('Portfolio Universe keeps the same checkout gate without publishing the dep
     assert.ok(!copy.includes('Worker version 173'));
   }
   assert.match(projected.description,/live checkout and paid fulfillment have not been verified/i);
-  assert.equal(projected.publicLabel,evidence.label);
+  assert.equal(projected.publicLabel,byName('JussPay').label);
   assert.match(evidence.basis, /receipt.*entitlement|entitlement.*receipt/i);
   assert.equal(evidence.label, 'Backend deployed · checkout gated');
 });
