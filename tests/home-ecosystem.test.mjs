@@ -161,3 +161,18 @@ test('Chief welcome opens directly without upgrading readiness or trusting other
   assert.ok(universe.includes('<h3>Chief AI</h3><p>Standalone AI workspace</p><a href="'+chief+'"'));
   assert.ok(universe.includes('link:["Open Chief public welcome","'+chief+'"]}'));
 });
+
+// All featured representations are bound to the same founder-declared truth.
+test('featured portfolio and games-inclusive carousel never drift from world status', () => {
+  const {worlds}=read('worlds');
+  const {projects,featuredWorldOverlays}=read('portfolio');
+  const aliases={"Se'kret Bip":'sekret-bip','Chief AI':'chief-ai-machine','Sync Party':'sync-party','Ayure':'ayure','Mood Board':'moodboard','Visual Makeover':'visual-makeover'};
+  const entries=ecosystemEntries(worlds,projects,true);
+  for(const world of worlds) {
+    const projection=[...projects,...featuredWorldOverlays].find(p=>p.slug===aliases[world.name]||p.name===world.name);
+    assert.equal(projection?.publicLabel,world.label,world.name);
+    assert.equal(entries.find(e=>e.name===world.name)?.label,world.label,world.name);
+  }
+  const sync=entries.find(e=>e.name==='Sync Party');
+  if(sync.label!=='Live') assert.ok(entries.indexOf(sync)>entries.findIndex(e=>e.name==='PromptOS'));
+});
