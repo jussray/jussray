@@ -264,7 +264,11 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
   const perView=await page.evaluate(()=>{const t=document.querySelector('#ecoTrack');const r=t.getBoundingClientRect();return [...t.querySelectorAll('.eco-tile')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length});
-  say(perView===(vp.n==='desktop'?5:vp.w<=430?2:3),`${vp.n}: icon-first carousel shows ${perView} full tiles and retains the rest`);
+  // Founder requested larger, spread-out engraved emblems on the photographed
+  // front rim. Exact visible count is intentional; the later masonry proof
+  // independently checks emblem size, per-face spacing, touch targets and motion.
+  const expectedFullFaces=vp.w<=360?1:vp.w<=700?2:4;
+  say(perView===expectedFullFaces,`${vp.n}: icon-first carousel shows ${perView} roomy full tiles and retains the rest`);
   const leadingTile=page.locator('#ecoTrack .eco-tile a').first();
   const statusText=await leadingTile.locator('small').textContent();
   say((await leadingTile.getAttribute('aria-label')).includes(statusText) &&
