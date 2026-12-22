@@ -5,7 +5,7 @@ export const CONTACT_CONFIG = Object.freeze({
   instagramBusiness: 'jussnco',
   email: 'founder@jussco.company',
 });
-export const INTENTS = Object.freeze(['quick-audit-49','fix-sprint-149','build-sprint-399','chief','sol','fcr','other']);
+export const INTENTS = Object.freeze(['quick-audit-49','fix-sprint-149','launch-diagnosis-149','build-sprint-399','chief','sol','fcr','other']);
 const HEADERS={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Type':'application/json'};
 const ans=(c,o)=>new Response(JSON.stringify(o),{status:c,headers:HEADERS});
 export function validateLead(b){
