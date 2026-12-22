@@ -16,7 +16,7 @@
       "evidence": {
         "status": "guardian-policy-blocked",
         "verifiedAt": "2026-12-22",
-        "basis": "Se'kret Bip main f286f132ab6a257dcf9a230833de8d824c63d924 merged PR #1366. Cloudflare Pages deployed this exact main commit successfully; the bip and sekret-backend Workers were redeployed after the merge and serve 100% traffic, but their release SHA is not exposed for exact source matching. Main workflows: 15/19 passed; four fail: Cloudflare Worker/Pages branch authority, NeuraLegion, Control Room Test Ledger, and Cloudflare Zone Access Coverage. Supabase guardian-policy migration 20261219040600 exists in source but is absent from the applied migration list; latest applied migration is 20261207121252. Guardian policy verification remains blocked. No JussPay service binding or paid entitlement is present.",
+        "basis": "Se'kret Bip main f286f132ab6a257dcf9a230833de8d824c63d924 merged PR #1366. Cloudflare Pages deployed the exact main commit successfully; the bip and sekret-backend Workers were redeployed after the merge and serve 100% traffic, but their release SHA is not exposed for exact source matching. Fifteen of nineteen current-main workflows passed; four fail: Cloudflare Worker/Pages branch authority, NeuraLegion, Control Room Test Ledger, and Cloudflare Zone Access Coverage. The guardian-policy migration 20261219040600 is present in source but is not in the applied Supabase migration list; guardian policy verification remains blocked; no production migration was applied. No JussPay service binding or paid entitlement is present.",
         "mainSha": "f286f132ab6a257dcf9a230833de8d824c63d924",
         "mainDate": "2026-12-22T02:35:56Z",
         "latestMergedPr": {
@@ -69,7 +69,7 @@
       "evidence": {
         "status": "release-blocked",
         "verifiedAt": "2026-12-22",
-        "basis": "FCR main 772e674f41371bc803fc17c42a2cbe6e25128fb3 merged PR #1403. Thirteen of fifteen current-main workflows passed; Control Room Test Ledger and Main Release Provenance remain pending. Cloudflare Pages deployed exact main successfully. The API Worker still serves version 69 from December 17 with FCR_DISTRIBUTION_EXPECTED_SHA 751236e5... rather than current main; candidate version 119 was uploaded but is not deployed. No production JussPay service binding exists. API runtime parity, signed-in flows and paid entitlement delivery remain unverified.",
+        "basis": "FCR main is 772e674f41371bc803fc17c42a2cbe6e25128fb3; 13 of 15 current-main workflows succeeded and 2 remain pending. Main Release Provenance is still pending and Control Room Test Ledger is still pending. Cloudflare Pages production deployment succeeded on exact main. Candidate version 119 was uploaded but is not deployed; the active API Worker remains version 69 from December 17 with a stale distribution pin. Current-main production parity, signed-in flows and JussPay entitlement delivery remain unverified.",
         "mainSha": "772e674f41371bc803fc17c42a2cbe6e25128fb3",
         "mainDate": "2026-12-22T02:35:08Z",
         "latestMergedPr": {
@@ -154,7 +154,7 @@
       "evidence": {
         "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-22",
-        "basis": "Juss Beautiful Hair main e8df626161519be07a0328e6b502675cec10cabc is deployed to the Cloudflare Pages project successfully. Current-main workflows: five of eight passed; Founder Funnel Exact-Head Gate and Shopify Checkout Bridge Exact-Head Gate failed; JBH Approved Automatic Front Door Deploy was skipped. The JussPay Worker has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false; storefront live and sandbox checkout flags are false, and the private payment-control Worker lacks the required founder approval and emergency-state bindings. Shopify admin readback is blocked by operation_not_allowed. No customer checkout, order, charge, payout, fulfillment or paid entitlement is verified.",
+        "basis": "Juss Beautiful Hair main e8df626161519be07a0328e6b502675cec10cabc is deployed to the Cloudflare Pages project successfully. Five of eight current-main workflows passed; Founder Funnel Exact-Head Gate and Shopify Checkout Bridge Exact-Head Gate failed; JBH Approved Automatic Front Door Deploy was skipped. JBH_JUSSPAY_LIVE_ENABLED=false, JBH_JUSSPAY_SANDBOX_ENABLED=false and ENABLE_LEGACY_STRIPE_CHECKOUT=false. JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false. The private payment-control Worker lacks the required founder approval and emergency-state bindings. Cloudflare 403 challenge blocks production browser readback, and Shopify admin readback is blocked by operation_not_allowed. No customer checkout, order, charge, payout, fulfillment or paid entitlement is proven.",
         "mainSha": "e8df626161519be07a0328e6b502675cec10cabc",
         "mainDate": "2026-12-20T22:58:53Z",
         "latestMergedPr": {
@@ -249,7 +249,7 @@
       },
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
-        "status": "production-main-match",
+        "status": "runtime-reverification-pending",
         "verifiedAt": "2026-12-22",
         "basis": "Sync Party main 1409411617ae7a80043dd7246192c1c9e1366565 has three of three current-main workflows passing. The earlier production-main match was observed before this main update; production runtime has not been reverified against the new head. No JussPay or paid entitlement path is verified.",
         "mainSha": "1409411617ae7a80043dd7246192c1c9e1366565",
@@ -350,7 +350,7 @@
       "evidence": {
         "status": "checkout-gated",
         "verifiedAt": "2026-12-22",
-        "basis": "PromptOS main 4c95e0e4c677a8a4045a6714088fee7dbf17061a merged PR #163; all ten current-main GitHub workflows passed. The latest Cloudflare Pages production build failed because PROMPTOS_APPROVED_SHA is 50500b5b... and does not match current main. The public promptos-public-front-door Worker has no bindings; the Apple sandbox front door is only connected to the JussPay candidate Worker. PromptOS still contains a $1 first-invoice rule that conflicts with the no-$1-trial policy. No current-main production deployment, live checkout or paid entitlement is verified.",
+        "basis": "PromptOS main 4c95e0e4c677a8a4045a6714088fee7dbf17061a merged PR #163; all ten current-main GitHub workflows passed. The latest Cloudflare Pages production build failed because PROMPTOS_APPROVED_SHA is 50500b5b... and does not match current main. The public promptos-public-front-door Worker has no bindings. PromptOS Apple sandbox front door binds to the JussPay Apple candidate Worker only. The current source and README still contain a $1 first invoice rule that conflicts with the no-$1-trial policy. No current-main production deployment, live checkout or paid entitlement is verified.",
         "mainSha": "4c95e0e4c677a8a4045a6714088fee7dbf17061a",
         "mainDate": "2026-12-22T02:35:18Z",
         "latestMergedPr": {
@@ -720,7 +720,7 @@
       "evidence": {
         "status": "sleeping-gated",
         "verifiedAt": "2026-12-22",
-        "basis": "Think Tank main 7d73d1c86e6300558a2f99038e9984cbed824610 has two of three current-main workflows passing. Think Tank Access Boundary fails because the deployed front-door Worker is missing the FIRECRAWL_RESEARCH_BUDGET Durable Object binding required by source. TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false; the Railway production service is sleeping, so the paid research pilot remains disabled. A JussPay service binding exists, but no approved product plan or paid entitlement is enabled.",
+        "basis": "Think Tank main 7d73d1c86e6300558a2f99038e9984cbed824610 has two of three current-main workflows passing. Think Tank Access Boundary fails because the deployed front-door Worker is missing the FIRECRAWL_RESEARCH_BUDGET Durable Object binding. A JUSSPAY service binding to jusspay exists. TT_FIRECRAWL_ENABLED=false and TT_EXA_ENABLED=false; the Railway production service is sleeping, so the paid research pilot remains disabled.",
         "mainSha": "7d73d1c86e6300558a2f99038e9984cbed824610",
         "mainDate": "2026-12-20T23:31:07Z",
         "latestMergedPr": {
@@ -907,7 +907,7 @@
       "evidence": {
         "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-22",
-        "basis": "JussPay main e8aaf731f1cc2251bfe752f867bc35d402467c3e merged PR #112. Cloudflare Worker version 173 serves 100% traffic and RELEASE_SHA exactly matches current main. PAYMENTS_ENABLED=true, STRIPE_LIVE=true and PROMPTOS_SITE_BILLING_ENABLED=true, but APPROVED_PLANS is empty, so there are no approved software offers and checkout rejects unapproved products. INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false; the no-$1-trial policy remains in force. The separate JBH merchant has active Stripe catalog records, but JBH_LIVE_CHARGES_APPROVED=false, storefront live and sandbox flags are false, and the private payment-control Worker lacks required founder approval and emergency-state bindings. JussPay production service bindings exist only for the JBH private payment controller and Think Tank front door. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JussPay service binding; PromptOS has only an Apple sandbox candidate binding. No live checkout, charge, payout, durable receipt, fulfillment or paid entitlement is proven.",
+        "basis": "JussPay main e8aaf731f1cc2251bfe752f867bc35d402467c3e merged PR #112. RELEASE_SHA e8aaf731f1cc2251bfe752f867bc35d402467c3e exactly matching current main; Worker version 173 serves 100% traffic. PAYMENTS_ENABLED=true and STRIPE_LIVE=true, but APPROVED_PLANS is empty; PROMPTOS_SITE_BILLING_ENABLED=true. INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false; the no-$1-trial policy remains in force. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. The JBH merchant has JBH_STRIPE_LIVE=true and JBH_ORDERS_ENABLED=true, but JBH_LIVE_CHARGES_APPROVED=false and the required founder approval/emergency-state bindings are absent. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding. Source-level live authorization fails closed under these gates. PromptOS Apple sandbox front door binds only to the JussPay candidate Worker. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
         "mainSha": "e8aaf731f1cc2251bfe752f867bc35d402467c3e",
         "mainDate": "2026-12-21T20:33:19Z",
         "latestMergedPr": {
