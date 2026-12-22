@@ -34,7 +34,7 @@
     {
       "slug": "jusspay",
       "name": "JussPay",
-      "publicLabel": "Backend deployed · checkout gated",
+      "publicLabel": "Backend deployed · approved offers empty",
       "role": "Shared checkout and billing platform",
       "description": "The shared payment and billing platform for Juss & Co. The public preview is available; live checkout and paid fulfillment have not been verified.",
       "repository": "jussray/JussPay",
