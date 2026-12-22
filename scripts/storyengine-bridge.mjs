@@ -53,7 +53,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
     label: 'Production deployed · sleep-on-idle',
     word: 'sleep-on-idle',
     basis: 'matched both public health and runtime identity endpoints',
-    productEvidence: (sha) => 'StoryEngine main ' + sha + ' matched both public health and runtime identity endpoints on December 21. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
+    productEvidence: (sha) => 'StoryEngine main ' + sha + ' matched both public health and runtime identity endpoints on 2026-12-22. The Railway production deployment and production-domain Playwright proof passed. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
   };
   if (world.evidence?.status !== 'production-runtime-observed') blocked();
   const currentStatus = runtime.label;
@@ -66,7 +66,12 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
       project.publicLabel !== currentStatus) blocked();
 
-  const product = selectedCard(products, '<h2>StoryEngine</h2>', '</article>');
+  const productHeading = products.indexOf('<h2>StoryEngine</h2>');
+  const productStart = productHeading < 0 ? -1 : products.lastIndexOf('<article', productHeading);
+  const productEnd = productHeading < 0 ? -1 : products.indexOf('</article>', productHeading);
+  const product = productStart >= 0 && productEnd >= 0
+    ? products.slice(productStart, productEnd + '</article>'.length)
+    : '';
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
       !product.includes(runtime.productEvidence(pinnedSha)) ||
