@@ -34,7 +34,7 @@
     {
       "slug": "jusspay",
       "name": "JussPay",
-      "publicLabel": "Backend deployed · checkout gated",
+      "publicLabel": "Backend deployed · approved offers empty",
       "role": "Shared checkout and billing platform",
       "description": "The shared payment and billing platform for Juss & Co. The public preview is available; live checkout and paid fulfillment have not been verified.",
       "repository": "jussray/JussPay",
@@ -55,7 +55,7 @@
     {
       "slug": "moodboard",
       "name": "Mood Board",
-      "publicLabel": "Opening soon",
+      "publicLabel": "Lovable published · analytics and runtime unverified",
       "role": "AI-assisted design studio",
       "description": "Turn visual inspiration into a design brief and interactive app mockups.",
       "source": "site/data/worlds.json",
@@ -64,7 +64,7 @@
     {
       "slug": "visual-makeover",
       "name": "Visual Makeover",
-      "publicLabel": "Opening soon",
+      "publicLabel": "Main CI green · deployment unverified",
       "role": "Consent-first website redesign studio",
       "description": "Explore website redesigns from real page evidence and create reviewable makeover proposals.",
       "source": "site/data/worlds.json",
@@ -100,7 +100,7 @@
       "category": "Founder software",
       "role": "Supporting system",
       "portfolioStatus": "active",
-      "publicLabel": "Building · access gate blocked",
+      "publicLabel": "Main CI green · Pages release blocked",
       "featured": true,
       "description": "Turn scattered prompts into reusable, governed workflows. The public site introduces the product; advanced access and billing are not yet available.",
       "link": "https://www.promptos.jussco.company"
@@ -172,7 +172,7 @@
       "category": "Founder software",
       "role": "Acquisition wedge",
       "portfolioStatus": "external",
-      "publicLabel": "Production service sleeping · paid access gated",
+      "publicLabel": "Front door stale · provider pilot disabled",
       "featured": true,
       "description": "A workspace for developing ideas and working through decisions. The public introduction is available; paid access is not open.",
       "link": "https://thinktank.jussco.company/"
@@ -194,7 +194,7 @@
       "category": "Research",
       "role": "Research lane",
       "portfolioStatus": "external",
-      "publicLabel": "Private build · runtime unverified",
+      "publicLabel": "Private source · provenance and CI failing",
       "featured": true,
       "description": "A governed consequential-agent research lane used to test risk and control primitives.",
       "link": "https://github.com/jussray/SleepWealth-Agent"
@@ -219,7 +219,7 @@
       "category": "Family product",
       "role": "Core family product",
       "portfolioStatus": "active",
-      "publicLabel": "Safety gate blocked · guardian verification",
+      "publicLabel": "Pages + Workers deployed · guardian policy blocked",
       "featured": true,
       "description": "A journaling and wellbeing product for teens and families. The public site is available; guardian verification remains a release requirement.",
       "link": "https://sekretbip.net"
@@ -289,7 +289,7 @@
       "category": "Consumer experiences",
       "role": "Consumer experience product",
       "portfolioStatus": "active",
-      "publicLabel": "Live",
+      "publicLabel": "Main CI green · runtime recheck pending",
       "featured": true,
       "description": "A social party experience built around matching the vibe, playing together and finding your people.",
       "link": "https://sync.jussco.company/"

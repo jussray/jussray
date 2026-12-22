@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-10-01T21:48:05Z",
-  "source": "builder inventories + founder-declared architecture; standalone identity and embedded use are tracked independently",
+  "generatedAt": "2026-12-22",
+  "source": "GitHub current-main checks plus connected Lovable and Base44 project readbacks; analytics included only where access was permitted.",
   "rules": {
     "standaloneDoesNotMeanAuthority": true,
     "embeddedDoesNotMeanComponentOnly": true,
@@ -37,7 +37,7 @@
           "status": "founder-declared"
         }
       ],
-      "note": "Standalone product identity is preserved even where its OS capability is mounted inside another project."
+      "note": "Lovable project is published at commit fd5e630907fa00b0298faaaa4ffbfe92d53e9609 and its database is enabled. December 1–21 analytics: 83 visitors and 84 pageviews. GitHub main is newer at e87e0e2b36c70b7fd4585fe13f5ca426fcce6672 with 2/2 workflows passing; published Lovable build parity with current main is not verified."
     },
     {
       "name": "Truth Compass",
@@ -45,7 +45,7 @@
       "kind": "standalone_os",
       "public": true,
       "status": "published",
-      "label": "Standalone OS · Published",
+      "label": "Published · current-main CI startup failing",
       "role": "Living-truth control surface for claims, evidence, change, continuity, contradictions, and reconciliation state.",
       "builder": {
         "provider": "Lovable",
@@ -63,7 +63,8 @@
           "name": "Founder Control Room",
           "status": "founder-declared"
         }
-      ]
+      ],
+      "note": "Lovable project is published at commit 4675f4ea5a1a5f132db55f23f663c25411233b21 and its database is enabled. December 1–21 analytics: 13 visitors and 13 pageviews. GitHub main is 48a2a939d92edf6d03bd912a85013eeccac899de; both current-main workflows ended in startup_failure. Published build parity and production runtime are not verified."
     },
     {
       "name": "Exact Match Engine",
@@ -71,7 +72,7 @@
       "kind": "standalone_os",
       "public": true,
       "status": "published",
-      "label": "Standalone OS · Published",
+      "label": "Published · no measured traffic",
       "role": "Deterministic reconciliation OS that compares claimed state with observed evidence and produces traceable findings and receipts.",
       "builder": {
         "provider": "Lovable",
@@ -95,14 +96,15 @@
           "repo": "jussray/exact-match-engine-",
           "relationship": "empty public duplicate shell; not canonical"
         }
-      ]
+      ],
+      "note": "Lovable project is published at commit d4378346414af17e49b1446dcf0c673ed794de58 and its database is enabled. December 1–21 analytics: 0 visitors and 0 pageviews. GitHub main is 7d022402d99c831284b7c210437a2e9b6bb6b58a with 3/3 workflows passing; published build parity with current main is not verified."
     },
     {
       "name": "Living Truth",
       "kind": "standalone_os",
       "public": true,
-      "status": "tracked",
-      "label": "Standalone OS · Base44",
+      "status": "builder-ready",
+      "label": "Base44 build ready · production runtime unverified",
       "role": "Living-truth OS build extracted as its own multi-user product while remaining bindable to the portfolio truth plane.",
       "builder": {
         "provider": "Base44",
@@ -118,17 +120,18 @@
       "lineage": [
         {
           "appId": "6a94a9bdf1ac72972e1d1470",
-          "appName": "Living Truth (Copy)",
-          "relationship": "duplicate carrier"
+          "appName": "Entitled",
+          "relationship": "duplicate carrier; current Base44 name is Entitled; preserve pending founder decision"
         }
-      ]
+      ],
+      "note": "Base44 get_app_status reports ready. No production URL, deployed runtime or paid entitlement was verified. The duplicate carrier is the Base44 app currently named Entitled (previously recorded as Living Truth Copy); preserve both until the founder decides their relationship."
     },
     {
       "name": "Proof Core",
       "kind": "standalone_os",
       "public": true,
-      "status": "prototype",
-      "label": "Standalone OS · Prototype",
+      "status": "build-blocked",
+      "label": "Base44 build error · source readback blocked",
       "role": "Isolated proof and reconciliation OS build tracked independently from the systems that embed its capability.",
       "builder": {
         "provider": "Base44",
@@ -143,14 +146,15 @@
       ],
       "aliases": [
         "Untitled (current Base44 app name)"
-      ]
+      ],
+      "note": "Base44 get_app_status reports an error. Connected Base44 source tools are unavailable because the workspace integration has exhausted its credits; source inspection, repair and runtime verification could not proceed. No production deployment is verified."
     },
     {
       "name": "ULTRATHINK · continuity carrier",
       "kind": "standalone_internal_os",
       "public": false,
       "status": "internal",
-      "label": "Internal standalone OS carrier",
+      "label": "Internal carrier · Base44 ready",
       "builder": {
         "provider": "Base44",
         "appId": "6a9213ad92e06cfad8756b2b",
@@ -167,14 +171,15 @@
           "previousName": "Untitled",
           "relationship": "renamed same Base44 app"
         }
-      ]
+      ],
+      "note": "Base44 get_app_status reports ready. Internal-only; no public launch or external entitlement is intended."
     },
     {
       "name": "ULTRATHINK · evidence/candidate carrier",
       "kind": "standalone_internal_os",
       "public": false,
       "status": "internal",
-      "label": "Internal standalone OS carrier",
+      "label": "Internal carrier · Base44 build error",
       "builder": {
         "provider": "Base44",
         "appId": "6a93e49bb1804a2648534bdf",
@@ -189,7 +194,8 @@
           "name": "Chief AI",
           "status": "founder-declared"
         }
-      ]
+      ],
+      "note": "Base44 get_app_status reports an error. Connected Base44 source tools are unavailable because the workspace integration has exhausted its credits; no source repair or runtime verification was possible. Internal-only."
     }
   ],
   "supportingSurfaces": [

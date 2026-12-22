@@ -5,8 +5,8 @@ export const GAME_CARDS = Object.freeze([
   {
     "name": "Sync Party",
     "searchName": "SYNC",
-    "label": "Live",
-    "st": "live",
+    "label": "Main CI green · runtime recheck pending",
+    "st": "progress",
     "url": "https://sync.jussco.company/"
   },
   {

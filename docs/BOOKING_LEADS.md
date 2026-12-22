@@ -8,9 +8,15 @@ RATE LIMIT: `LEAD_RATE_LIMITER` is configured for 10 requests per 60 seconds per
 
 PROOF+GUARD: `node --test tests/lead-capture.test.mjs` covers adult/privacy acknowledgement, valid email and numeric phone contacts, rejection of short numeric strings, honeypot, exact-origin rejection, missing binding/IP/database fail-closed behavior, 429 rate limiting, draft-only queue, and no raw IP persistence. Live proof still requires a dedicated D1, a deployed Worker with the configured rate-limit binding, a real 202, and a private queue-row readback. No live lead intake is claimed.
 
+## Release preflight (no activation)
+
+The dedicated D1 and the leads table were observed by the founder-authorized read-only provider check on 2026-12-22. The named receiver Worker did not exist at that observation; source or table presence does not prove live routing, DDL parity or accepted inquiries.
+
+The `Lead receiver release preflight` checks the exact candidate, lead flow and configuration tests, then executes the DDL in a disposable, in-memory SQLite database to verify idempotence and the draft-only queue constraints. It does not use provider credentials, apply D1 migrations, deploy or submit a lead. A passing preflight is not a live release. Prepare account-specific configuration privately after independent review; the checked-in example deliberately has a non-deployable D1 ID. Preserve the existing production and privacy approval gates.
+
 ## Founder taps to go live
 1. Review and approve the privacy notice and retention wording.
-2. Provision the dedicated D1 `jussco-leads`, apply `workers/lead-schema.sql`, and copy `wrangler.leads.example.jsonc` with the real database ID.
+2. Re-read the dedicated D1 `jussco-leads` schema against `workers/lead-schema.sql` (migrate only with separate approval), and copy `wrangler.leads.example.jsonc` with the real database ID.
 3. Deploy the Worker with the configured `LEAD_RATE_LIMITER` binding, then prove a real 202 and private row readback before enabling public intake.
 4. Confirm the business WhatsApp number before adding a WhatsApp door; the current placeholder stays null.
 
