@@ -15,17 +15,27 @@ const phone=[
   'M247 425Q258 463 263 501'
 ];
 const ns='http://www.w3.org/2000/svg';
-function pane(kind,box,streams,reflections) {
+function pane(kind,box,streams,reflections,splashes) {
   const svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox',box);
   svg.setAttribute('preserveAspectRatio','none');
   svg.classList.add('fountain-water-'+kind);
-  for(const [index,d] of [...streams,...reflections].entries()){
-    const p=document.createElementNS(ns,'path');
-    p.setAttribute('d',d);
-    if(index>=streams.length)p.classList.add('water-reflection');
-    svg.append(p);
+  // The painted plate remains the continuous water. Add a fine translucent
+  // ribbon behind moving droplets, small impact arcs, and lake glints.
+  // Deterministic phase variation prevents synchronized blinking.
+  function layer(paths,klass){
+    for(const [index,d] of paths.entries()){
+      const p=document.createElementNS(ns,'path');
+      p.setAttribute('d',d);p.classList.add(klass);
+      p.style.setProperty('--water-delay',(-.17*(index%7)).toFixed(2)+'s');
+      p.style.setProperty('--water-duration',(1.08+.17*(index%5)).toFixed(2)+'s');
+      svg.append(p);
+    }
   }
+  layer(streams,'water-ribbon');
+  layer(streams,'water-stream');
+  layer(splashes,'water-splash');
+  layer(reflections,'water-reflection');
   return svg;
 }
 function mount(){
@@ -49,9 +59,17 @@ function mount(){
   water.className='fountain-water';
   water.setAttribute('aria-hidden','true');
   water.append(pane('landscape','0 0 1000 563',desktop,[
-    'M260 428q73 7 157 0t130-2','M310 461q65 8 149 1','M333 513q65 4 124-3'
+    'M260 428q73 7 157 0t130-2','M310 461q65 8 149 1','M333 513q65 4 124-3',
+    'M326 439q31 4 61 0t61 1','M339 482q30 4 75-1','M299 541q38 3 89 0'
+  ],[
+    'M306 260q18 4 39 0','M358 261q19 5 42 0','M438 262q14 3 29 0',
+    'M226 347q19 5 42 1','M310 347q20 5 39 1','M376 350q20 4 40 0','M478 348q31 5 66 0'
   ]),pane('portrait','0 0 450 800',phone,[
-    'M70 591q64 9 121-1','M64 620q65 9 118-1','M76 664q70 7 135-2'
+    'M70 591q64 9 121-1','M64 620q65 9 118-1','M76 664q70 7 135-2',
+    'M109 636q19 4 39 0t50 0','M117 692q25 4 52 0','M91 748q29 4 62 0'
+  ],[
+    'M77 416q14 4 31 0','M133 413q20 5 39 1','M191 416q12 4 24 0',
+    'M24 499q18 4 39 0','M82 499q17 4 33 0','M133 504q20 4 39 0','M211 501q28 4 52 0'
   ]));
   sky.append(water);
   let paused=false;

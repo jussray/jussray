@@ -24,15 +24,32 @@ html body[data-foreground-fountain].fountain-home .fountain-water {
 .fountain-water svg{width:100%;height:100%;display:block;overflow:hidden}
 .fountain-water .fountain-water-portrait{display:none}
 .fountain-water path{
-  fill:none;stroke-linecap:round;stroke:#ffdc8a;
-  stroke-width:1.2;stroke-dasharray:1 10 5 12 3 13;opacity:.42;
-  animation:fountain-flow 1.15s linear infinite;
+  fill:none;stroke-linecap:round;
+  animation-delay:var(--water-delay,0s);
 }
-.fountain-water path:nth-child(2n){stroke:#fff5d6;opacity:.51;animation-delay:-.52s;animation-duration:1.65s}
-.fountain-water path:nth-child(3n){animation-delay:-.74s;stroke-width:.75}
-.fountain-water .water-reflection{stroke-dasharray:5 16 13 31;opacity:.22;animation-duration:3.5s}
+.fountain-water .water-ribbon{
+  stroke:#ffcb72;stroke-width:2.1;opacity:.13;
+}
+.fountain-water .water-stream{
+  stroke:#fff5d6;stroke-width:1.05;stroke-dasharray:2 8 5 15 3 17;
+  opacity:.52;animation-name:fountain-flow;animation-duration:var(--water-duration,1.2s);
+  animation-timing-function:linear;animation-iteration-count:infinite;
+}
+.fountain-water .water-stream:nth-of-type(3n){stroke:#ffe19b;stroke-width:.8;opacity:.42}
+.fountain-water .water-splash{
+  stroke:#fff0b8;stroke-width:1.05;stroke-dasharray:3 6 9 18;
+  opacity:.18;animation-name:fountain-splash;animation-duration:calc(var(--water-duration,1.2s)*1.7);
+  animation-timing-function:ease-out;animation-iteration-count:infinite;
+}
+.fountain-water .water-reflection{
+  stroke:#ffdf92;stroke-width:.9;stroke-dasharray:5 16 13 31;opacity:.2;
+  animation-name:fountain-reflect;animation-duration:calc(var(--water-duration,1.2s)*3);
+  animation-timing-function:ease-in-out;animation-iteration-count:infinite;
+}
 .fountain-water[data-paused] path{animation-play-state:paused}
-@keyframes fountain-flow{to{stroke-dashoffset:-44}}
+@keyframes fountain-flow{to{stroke-dashoffset:-50}}
+@keyframes fountain-splash{0%,100%{stroke-dashoffset:14;opacity:.12}45%{opacity:.55}85%{stroke-dashoffset:-18;opacity:.18}}
+@keyframes fountain-reflect{0%,100%{stroke-dashoffset:12;opacity:.12}50%{stroke-dashoffset:-24;opacity:.45}}
 html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] {
   --safe-rim:min(calc(100vw - 14px),calc(var(--front-art-width) * var(--basin-width)));
   top:var(--front-rim);
@@ -299,4 +316,25 @@ html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.st
   }
 html body[data-foreground-fountain].fountain-home:is(.scenery-home.home-world.studio-world,.mermaid-welcome)
   :is(.scene-ecosystem,.fountain-rim)[data-fountain-rim] .eco-emblem svg > g {stroke:CanvasText}
+}
+
+/* Polished inscription, not a card: only the existing icon's warm edge and
+   the engraved label react to focus/hover. The photographed stone never
+   changes coordinates, and the whole 44px link remains the hit target. */
+html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile .eco-emblem svg{
+  transition:filter .23s ease-out;
+}
+html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile a:is(:hover,:focus-visible) strong {
+  color:#fffcee;text-shadow:0 1px 2px #24130a,0 0 5px #ffe2a85c;
+}
+html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile a:is(:hover,:focus-visible) .eco-emblem svg{
+  filter:drop-shadow(1px 0 #140a06) drop-shadow(-1px 0 #140a06)
+         drop-shadow(0 1px 1px #140a06) drop-shadow(0 0 6px color-mix(in srgb,var(--ea) 80%,transparent));
+}
+@media(prefers-reduced-motion:reduce){
+  html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile .eco-emblem svg{transition:none}
+}
+@media(forced-colors:active){
+  html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile a:is(:hover,:focus-visible) strong{color:CanvasText;text-shadow:none}
+  html body[data-foreground-fountain].fountain-home [data-fountain-rim] .eco-tile a:is(:hover,:focus-visible) .eco-emblem svg{filter:none}
 }
