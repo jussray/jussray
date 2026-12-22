@@ -929,9 +929,13 @@
     {
       "name": "Mood Board",
       "st": "soon",
-      "label": "Opening soon",
+      "label": "Lovable published · analytics and runtime unverified",
       "evidence": {
-        "basis": "Public card intentionally remains Opening soon; repository/runtime linkage has not been verified."
+        "basis": "Mood Board main 0232e94cc6d7b55176a81372b5e8a45ffa1a7571 has one of one current-main workflow passing. The Lovable Moodboard To Mockup Magic project is published; analytics access was denied by the connected-app permission boundary, so traffic and published-build parity are not verified. No paid checkout is verified.",
+        "mainSha": "0232e94cc6d7b55176a81372b5e8a45ffa1a7571",
+        "mainDate": "2026-12-13T08:23:25Z",
+        "ci": "1/1 passed",
+        "verifiedAt": "2026-12-22"
       },
       "display": {
         "group": "Ideas & systems",
@@ -958,14 +962,19 @@
       "contact": {
         "email": "support@jussco.company"
       },
-      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
+      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified.",
+      "repo": "jussray/moodboard-to-mockup-magic"
     },
     {
       "name": "Visual Makeover",
       "st": "soon",
-      "label": "Opening soon",
+      "label": "Main CI green · deployment unverified",
       "evidence": {
-        "basis": "Public card intentionally remains Opening soon; repository/runtime linkage has not been verified."
+        "basis": "Visual Makeover main 4726a05f18adf2434244f20116702a34edfe0b13 has two of two current-main workflows passing. Source and CI are verified; no production deployment, live browser path or paid checkout was verified in this pass.",
+        "mainSha": "4726a05f18adf2434244f20116702a34edfe0b13",
+        "mainDate": "2026-12-20T23:02:37Z",
+        "ci": "2/2 passed",
+        "verifiedAt": "2026-12-22"
       },
       "display": {
         "group": "Ideas & systems",
@@ -992,7 +1001,8 @@
       "contact": {
         "email": "support@jussco.company"
       },
-      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified."
+      "legacyRoutingNote": "Shared Juss & Co support route; delivery not independently verified.",
+      "repo": "jussray/visual-makeover"
     }
   ],
   "company": {
