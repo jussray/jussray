@@ -329,7 +329,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
       const base=carousel.getBoundingClientRect();
       const ratio=base.width/layer.width, y=(base.top+base.height/2-layer.top)/layer.height;
       const band=getComputedStyle(carousel);
-      return ratio>.54 && ratio<.59 && y>.67 && y<.73 && base.height<=112 &&
+      return ratio>.57 && ratio<.605 && y>.67 && y<.73 && base.height<=112 &&
         band.backgroundImage==='none' && Math.abs((base.x+base.width/2-layer.x)/layer.width-.384)<.025 &&
         carousel.querySelector('a')?.getBoundingClientRect().height>=44;
     }),'desktop: operable carousel fills the centered fountain tier without a detached tray');
@@ -948,15 +948,21 @@ for (const [width,height] of [[390,844],[1440,900]]) {
       const markRect=mark?.getBoundingClientRect();
       const emblem=mark?.getAttribute("aria-label");
       const readable=emblem?.startsWith(tile.dataset.name+" emblem:") &&
-        markRect?.height>=26 && markRect.top>=anchor.top && markRect.bottom<=anchor.bottom &&
+        markRect?.height>=30 && markRect.top>=anchor.top && markRect.bottom<=anchor.bottom &&
         parseFloat(getComputedStyle(name).fontSize)>=12 &&
         parseFloat(getComputedStyle(badge).paddingTop)===0 &&
         getComputedStyle(mark).filter.includes("drop-shadow") &&
         parseFloat(getComputedStyle(mark.querySelector("g")).strokeWidth)>=4.5;
+      const firstVisible=[...track.querySelectorAll('.eco-tile:not([hidden])')].filter(el=>{
+        const r=el.getBoundingClientRect(),frame=track.getBoundingClientRect();return r.left>=frame.left-1&&r.right<=frame.right+1;
+      });
+      const spaced=firstVisible.length===(innerWidth<=700?2:4) && firstVisible.every(el=>{
+        const r=el.getBoundingClientRect(),a=el.querySelector('a');return r.width>=(innerWidth<=700?72:160)&&a.getBoundingClientRect().height>=44;
+      });
       const brickTop=tile.getBoundingClientRect().top+parseFloat(material.top);
       const brickBottom=tile.getBoundingClientRect().bottom-parseFloat(material.bottom);
       return {asset:material.backgroundImage,pos:material.backgroundPosition,
-        imageShown:material.content!=='none', readable, x:tile.getBoundingClientRect().left,
+        imageShown:material.content!=='none', readable, spaced, x:tile.getBoundingClientRect().left,
         withinStone:brickTop>=picture.top+picture.height*.665 &&
           brickBottom<=picture.top+picture.height*.735,
         still:picture.top, gate:rim.getBoundingClientRect().top, tap:anchor.height,
@@ -966,8 +972,8 @@ for (const [width,height] of [[390,844],[1440,900]]) {
     await page.locator('#ecoNext').click();
     await page.waitForFunction(prior=>document.querySelector('#ecoTrack').scrollLeft>prior,before.scroll);
     const after=await read();
-    say(before.readable && after.readable,
-      `${width}: ${route||'/'} the original emblem and project label stay legible on the inlaid brick`);
+    say(before.readable && after.readable && before.spaced,
+      `${width}: ${route||'/'} roomy original emblems and project labels stay legible on the inlaid brick`);
     const asset=width===390?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp';
     say(before.imageShown && before.asset.includes(asset) && before.noOverlay &&
       before.withinStone && before.tap>=44 && after.x<before.x-10 &&
@@ -985,16 +991,28 @@ for (const width of [390, 1440]) {
   await page.goto(url,{waitUntil:'load'});
   const water=page.locator('.fountain-water');
   await water.waitFor();
-  const active=water.locator(width===390?'.fountain-water-portrait path':'.fountain-water-landscape path').first();
+  const selector=width===390?'.fountain-water-portrait':'.fountain-water-landscape';
+  const active=water.locator(selector+' .water-stream').first();
   const before=await active.evaluate(el=>getComputedStyle(el).strokeDashoffset);
   await page.waitForFunction(({selector,before})=>getComputedStyle(document.querySelector(selector)).strokeDashoffset!==before,
-   {selector:width===390?'.fountain-water-portrait path':'.fountain-water-landscape path',before});
+   {selector:selector+' .water-stream',before});
+  const layers=await water.locator(selector).evaluate(svg=>{
+    const count=name=>svg.querySelectorAll('.'+name).length;
+    const animated=name=>Array.from(svg.querySelectorAll('.'+name)).every(el=>getComputedStyle(el).animationName!=='none');
+    return count('water-stream')>8 && count('water-ribbon')===count('water-stream') &&
+      count('water-splash')>=6 && count('water-reflection')>=6 &&
+      animated('water-stream') && animated('water-splash') && animated('water-reflection');
+  });
+  say(layers, `${width}: painted water has layered falling droplets, impact arcs and lake reflections`);
   say(await water.evaluate(el=>getComputedStyle(el).pointerEvents==='none'),
       `${width}: synchronized waterfall motion does not intercept the carousel`);
   await page.locator('.scene-tools > summary').click();
   await page.locator('#fountain-motion').click();
-  say(await active.evaluate(el=>getComputedStyle(el).animationPlayState==='paused'),
-      `${width}: pause works without disabling the existing ambience`);
+  say(await water.locator(selector).evaluate(svg=>[...svg.querySelectorAll('.water-stream,.water-splash,.water-reflection')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
+      `${width}: pause stops every water layer without disabling the existing ambience`);
+  await page.locator('#fountain-motion').click();
+  say(await active.evaluate(el=>getComputedStyle(el).animationPlayState==='running'),
+      `${width}: resume restarts water motion`);
   await page.emulateMedia({reducedMotion:'reduce'});
   await water.waitFor({state:'hidden'});
   const still=width===390?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp';
