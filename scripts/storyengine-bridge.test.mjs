@@ -142,7 +142,7 @@ test('committed StoryEngine release pin tracks exact production runtime while ke
   assert.equal(pin.claims.public_runtime_exact_release_verified, true);
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
   assert.equal(pin.verification.workflow, 'Canonical public health and runtime identity matched the exact GitHub main SHA');
-  assert.equal(pin.verification.observed_at, '2026-12-21');
+  assert.equal(pin.verification.observed_at, '2026-12-22');
   // Exact production runtime SHA is verified; account authentication remains unverified.
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
   assert.equal(pin.claims.account_auth_verified, false);

@@ -4,7 +4,7 @@
   "origin": "https://storyengine.jussco.company",
   "expected_release_sha": "ba51e1c2f0fc3978c3f40ecda7f42f5754235742",
   "verification": {
-    "workflow": "StoryEngine PR #240 production Railway deployment and exact-SHA production-domain Playwright proof",
+    "workflow": "Canonical public health and runtime identity matched the exact GitHub main SHA",
     "observed_at": "2026-12-22"
   },
   "claims": {
