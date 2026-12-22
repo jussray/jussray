@@ -214,7 +214,7 @@
       "evidence": {
         "status": "production-runtime-observed",
         "verifiedAt": "2026-12-22",
-        "basis": "StoryEngine main commit ba51e1c2f0fc3978c3f40ecda7f42f5754235742 matched both public health and runtime identity endpoints on December 22, 2026. The Railway production deployment and production-domain Playwright proof passed. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
+        "basis": "StoryEngine main commit ba51e1c2f0fc3978c3f40ecda7f42f5754235742 matched both public health and runtime identity endpoints on December 22. The Railway production deployment and production-domain Playwright proof passed. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
         "mainSha": "ba51e1c2f0fc3978c3f40ecda7f42f5754235742",
         "mainDate": "2026-12-22T02:34:53Z",
         "latestMergedPr": {
@@ -901,7 +901,7 @@
       "evidence": {
         "status": "checkout-gated-live-approval-missing",
         "verifiedAt": "2026-12-22",
-        "basis": "JussPay main e8aaf731f1cc2251bfe752f867bc35d402467c3e (PR #112 merged) passes JussPay monetization tests and Verify JussPay. Cloudflare production Worker version 173 serves 100% traffic with RELEASE_SHA e8aaf731f1cc2251bfe752f867bc35d402467c3e exactly matching current main. PAYMENTS_ENABLED=true and STRIPE_LIVE=true, but APPROVED_PLANS is empty; the catalog exposes no purchasable approved offers and checkout rejects unapproved products. INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false; no-$1-trial policy remains in force. The Juss&Co SaaS merchant lane is separate from JBH. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding; FCR's source-level entitlement path exists but production paid entitlement is unverified. PromptOS Apple sandbox front door binds only to the JussPay candidate Worker; its public front door has no binding. Think Tank research-provider flags remain off. JBH_LIVE_CHARGES_APPROVED=false and the JBH storefront live and sandbox checkout flags are false. Source-level live authorization fails closed under these gates. No live checkout, charge, payout, fulfillment or paid entitlement is proven.",
+        "basis": "JussPay main e8aaf731f1cc2251bfe752f867bc35d402467c3e (PR #112 merged) passes JussPay monetization tests and Verify JussPay. Cloudflare production Worker version 173 serves 100% traffic with RELEASE_SHA e8aaf731f1cc2251bfe752f867bc35d402467c3e exactly matching current main. PAYMENTS_ENABLED=true and STRIPE_LIVE=true, but APPROVED_PLANS is empty; the catalog exposes no purchasable approved offers and checkout rejects unapproved products. INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false; no-$1-trial policy remains in force. The Juss&Co SaaS merchant lane is separate from JBH. Production JUSSPAY service bindings exist on the JBH storefront/private payment controller and Think Tank public front door. FCR, Se'kret Bip, Chief, SolContinuity and StoryEngine have no production JUSSPAY service binding; FCR's source-level entitlement path exists but production paid entitlement is unverified. PromptOS Apple sandbox front door binds only to the JussPay candidate Worker; its public front door has no binding. Think Tank research-provider flags remain off. JBH_LIVE_CHARGES_APPROVED=false and the JBH storefront live and sandbox checkout flags are false. Source-level live authorization fails closed under these gates. No live checkout, charge, payout or fulfillment is proven. A durable payment receipt and paid entitlement delivery are not proven.",
         "mainSha": "e8aaf731f1cc2251bfe752f867bc35d402467c3e",
         "mainDate": "2026-12-21T20:33:18Z",
         "latestMergedPr": {
@@ -911,7 +911,8 @@
         },
         "ci": "2/2 passed",
         "observedAt": "2026-12-22T02:48:40.913Z",
-        "observationStatus": "observed"
+        "observationStatus": "observed",
+        "label": "Backend deployed · checkout gated"
       },
       "display": {
         "group": "Ideas & systems",
