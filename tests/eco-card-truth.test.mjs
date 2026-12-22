@@ -78,7 +78,7 @@ test('JussPay integration is fail-closed on this site', () => {
   assert.doesNotMatch(products, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
   assert.equal(byName('JussPay').link.text, 'Open the JussPay preview');
   assert.equal(byName('JussPay').link.url, 'https://jusspay.jussco.company/');
-  assert.doesNotMatch(JSON.stringify(worlds), /https?:[^\\" ]*\/checkout|stripe\\.com|api\\/charge/i);
+  assert.doesNotMatch(JSON.stringify(worlds), /\/checkout|stripe\.com|api\/charge/i);
 });
 
 test('seven approved records carry dated verified evidence, never readiness', () => {
