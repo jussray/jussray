@@ -214,7 +214,7 @@
       "evidence": {
         "status": "production-runtime-observed",
         "verifiedAt": "2026-12-22",
-        "basis": "StoryEngine main commit ba51e1c2f0fc3978c3f40ecda7f42f5754235742 matched both public health and runtime identity endpoints on 2026-12-22. The Railway production deployment and production-domain Playwright proof passed. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
+        "basis": "StoryEngine main commit ba51e1c2f0fc3978c3f40ecda7f42f5754235742 matched both public health and runtime identity endpoints on December 22, 2026. The Railway production deployment and production-domain Playwright proof passed. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
         "mainSha": "ba51e1c2f0fc3978c3f40ecda7f42f5754235742",
         "mainDate": "2026-12-22T02:34:53Z",
         "latestMergedPr": {
