@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// Both-rails copy truth (Ray ruling 2026-12-23): Stripe manual invoice/link
+// collects services payments today; JussPay is not yet live for checkout.
+// JussPay collection copy may return only in the PR that proves catalog
+// non-empty + entitlement + a witnessed live collection.
+const read = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8')
+  .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const contact = read('contact.html');
+const privacy = read('privacy.html');
+const services = read('services.html');
+
+test('no page claims JussPay collects services payments today', () => {
+  for (const [name, text] of [['contact', contact], ['privacy', privacy], ['services', services]]) {
+    assert.doesNotMatch(text, /runs through JussPay only/i, name);
+    assert.doesNotMatch(text, /handled through JussPay/i, name);
+    assert.doesNotMatch(text, /JussPay checkout (is )?(live|open|available)\b(?! only after)/i, name);
+  }
+});
+
+test('contact and privacy name the Stripe manual rail and JussPay truth', () => {
+  assert.match(contact, /Stripe invoice or payment link/i);
+  assert.match(contact, /JussPay[^.]*not yet live for checkout/i);
+  assert.match(privacy, /Stripe invoice or payment link/i);
+  assert.match(privacy, /JussPay[^.]*not yet live for checkout/i);
+  assert.match(services, /Stripe invoice or payment link/i);
+  assert.match(services, /no in-app checkout for services today/i);
+});
+
+test('privacy carries banked inquiry terms', () => {
+  assert.match(privacy, /deleted within 90 days/i);
+  assert.match(privacy, /marketing[^.]*opt in/i);
+  assert.match(privacy, /do(es)? not sell inquiry/i);
+  assert.match(privacy, /only to review and respond/i);
+  assert.match(privacy, /request deletion/i);
+});
+
+test('$25 Health Check stays labeled proposed-only until ruled', () => {
+  if (/Health Check/i.test(services)) assert.match(services, /Proposed service only/i);
+});
