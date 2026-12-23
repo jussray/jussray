@@ -46,15 +46,22 @@ export const GAME_CARDS = Object.freeze([
   }
 ].map(Object.freeze));
 
+// A separately branded FCR-facing surface, not a second repository or an entitlement claim.
+const FCR_EDITIONS = Object.freeze([
+  {source:'Chief AI',standalone:'https://chief.jussco.company/',name:'Chief AI (FCR edition)',url:'https://chief.foundercontrolroom.org/'},
+  {source:'PromptOS',standalone:'https://www.promptos.jussco.company/',name:'PromptOS (FCR edition)',url:'https://promptos.foundercontrolroom.org/'},
+  {source:'SolContinuity',standalone:'https://sol.jussco.company/',name:'SOL (FCR edition)',url:'https://sol.foundercontrolroom.org/'},
+].map(Object.freeze));
+export const ecosystemEmblemName = name => FCR_EDITIONS.find(edition => edition.name === name)?.source ?? name;
 const PRIORITY = [
-  'Founder Control Room', 'Chief AI', 'PromptOS', "Se'kret Bip", 'SolContinuity',
+  'Founder Control Room', 'Chief AI', 'Chief AI (FCR edition)', 'PromptOS', 'PromptOS (FCR edition)', "Se'kret Bip", 'SolContinuity', 'SOL (FCR edition)',
   'Think Tank', 'Truth Weaver Counsel', 'SleepWealth Agent', 'Juss Beautiful Hair',
 ];
 const identity = name => name.toLowerCase().replace(/[’']/g, '').trim().replace(/\s+/g, ' ');
 const aliases = new Map([['chief ai machine', 'chief ai'], ['sync', 'sync party']]);
 const homeIdentity = name => aliases.get(identity(name)) ?? identity(name);
 
-export function ecosystemEntries(worlds = [], projects = [], includeGames = false) {
+export function ecosystemEntries(worlds = [], projects = [], includeGames = false, includeFcrEditions = false) {
   const entries = new Map();
   for (const world of worlds) {
     if (!world || typeof world.name !== 'string' || !world.name.trim()) continue;
@@ -81,6 +88,14 @@ export function ecosystemEntries(worlds = [], projects = [], includeGames = fals
     // The public Game Hub catalog owns game identity, status and destination.
     entries.set(key, {name:game.name,label:game.label,st:game.st,link:{url:game.url}});
   }
+  if (includeFcrEditions) for (const edition of FCR_EDITIONS) {
+    if (ecosystemDestination(entries.get(homeIdentity(edition.source))).url === edition.standalone) {
+      entries.set(homeIdentity(edition.name), Object.freeze({
+        name: edition.name, label: 'FCR edition · public welcome', st: 'progress',
+        link: Object.freeze({url:edition.url})
+      }));
+    }
+  }
   const rank = name => { const i = PRIORITY.indexOf(name); return i < 0 ? PRIORITY.length : i; };
   // A homepage position is editorial, not a launch or billing attestation.
   const tier = world => {
@@ -102,6 +117,7 @@ const CLOUDFLARE_FRONT_DOORS = new Map([
   ['Founder Control Room', 'https://foundercontrolroom.org/'],
   // Chief public welcome observed separately on 2026-12-11; private routes remain distinct.
   ['Chief AI', 'https://chief.jussco.company/'],
+  ...FCR_EDITIONS.map(edition => [edition.name, edition.url]),
   ['Juss Beautiful Hair', 'https://jussbeautifulhair.com/'],
   ['JussPay', 'https://jusspay.jussco.company/'],
   ['StoryEngine', 'https://storyengine.jussco.company/'],

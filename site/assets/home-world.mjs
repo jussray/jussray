@@ -1,7 +1,8 @@
 /* Homepage world stage: atmosphere by local time, opt-in ambient sound, and the
    "Our Ecosystem" band uses the approved worlds and public portfolio catalogs. */
-import {ecosystemEntries,ecosystemDestination,GAME_CARDS} from "./home-ecosystem.mjs";
+import {ecosystemEntries,ecosystemDestination,GAME_CARDS,ecosystemEmblemName} from "./home-ecosystem.mjs";
 import {emblemSvg} from "./emblems.mjs";
+import {cinematicEmblemUrl} from "./cinematic-emblems.mjs";
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 
@@ -35,7 +36,7 @@ function tile(w) {
   const badge = document.createElement('span'); badge.className = 'eco-badge'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = initials(w.name);
   const game = GAME_CARDS.find(g => g.name === w.name);
   const gameArt = game?.art ? `/assets/game-${game.art}.svg` : null;
-  const emblem = emblemSvg(w.name);
+  const emblem = emblemSvg(w.name) || emblemSvg(ecosystemEmblemName(w.name));
   badge.textContent = '';
   if (gameArt) {
     const img = document.createElement("img"); img.src = gameArt; img.alt = ""; img.loading = "lazy"; badge.append(img);
@@ -43,6 +44,16 @@ function tile(w) {
   if (emblem) {
     badge.classList.add('eco-emblem');
     badge.insertAdjacentHTML('beforeend', emblem);
+    const cinematicArt = cinematicEmblemUrl(w.name);
+    if (cinematicArt) {
+      const rendered = document.createElement('img');
+      rendered.className = 'eco-emblem-cinema';
+      rendered.alt = ''; rendered.loading = 'lazy'; rendered.decoding = 'async';
+      rendered.width = 256; rendered.height = 256;
+      rendered.addEventListener('load', () => badge.classList.add('has-cinematic-emblem'), {once:true});
+      rendered.addEventListener('error', () => { badge.classList.remove('has-cinematic-emblem'); rendered.hidden = true; }, {once:true});
+      badge.append(rendered); rendered.src = cinematicArt;
+    }
   }
   if (!gameArt && !emblem) {
     const art = BADGE_ART[w.name] ? `/assets/w-${BADGE_ART[w.name]}.jpg` : null;
@@ -109,7 +120,7 @@ function loadCatalog() {
     if (track && (!lastCatalog || lastCatalog[0] !== data || lastCatalog[1] !== portfolio)) {
       lastCatalog = [data, portfolio];
       const worlds = data?.worlds || [];
-      const entries = ecosystemEntries(worlds, portfolio?.projects || [], true);
+      const entries = ecosystemEntries(worlds, portfolio?.projects || [], true, true);
       if (entries.length) track.replaceChildren(...entries.map(tile));
       else track.innerHTML = '<li class="eco-loading">The ecosystem is unavailable right now. <a href="/portfolio.html">Open the portfolio</a>.</li>';
       const stamp = $('#publicSourceStatus');

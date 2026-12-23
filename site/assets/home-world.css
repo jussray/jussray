@@ -206,3 +206,30 @@ html[data-tod=dawn] .tod-art{background-image:url('/assets/ideas-sunset.webp');o
 .eco-badge.eco-emblem{position:relative;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.28),rgba(20,12,44,.72) 62%);border:1px solid rgba(255,217,138,.45);backdrop-filter:blur(10px);padding:7px;box-sizing:border-box}
 .eco-badge.eco-emblem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38}
 .eco-badge.eco-emblem svg{position:relative;z-index:1;width:100%;height:100%;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+
+/* Existing canon motifs, refined as carved luminous medallions. Interaction only. */
+.eco-badge.eco-emblem{overflow:hidden;isolation:isolate}
+.eco-badge.eco-emblem svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+  .eco-tile>a .eco-emblem svg{transition:transform .28s cubic-bezier(.2,.7,.2,1),filter .28s ease}
+  .eco-tile>a:is(:hover,:focus-visible) .eco-emblem svg{transform:translateY(-1px) scale(1.045);filter:drop-shadow(0 2px 5px var(--ea,rgba(255,207,134,.35)))}
+  .eco-tile>a:active .eco-emblem svg{transform:scale(.97)}
+}
+@media (prefers-reduced-motion:reduce){
+  .eco-tile>a:is(:hover,:active,:focus-visible),.eco-tile>a .eco-emblem svg{transform:none!important;transition:none!important;animation:none!important}
+}
+
+/* Owner-selected cinematic surface only. Preserve carousel boxes, scroll layout, labels, and interaction. */
+.home-world .eco-badge.eco-emblem .eco-emblem-cinema{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;z-index:3;pointer-events:none}
+.home-world .eco-badge.eco-emblem.has-cinematic-emblem{border-color:transparent;background:transparent;box-shadow:0 0 11px rgba(165,108,255,.20);backdrop-filter:none}
+.home-world .eco-badge.eco-emblem.has-cinematic-emblem .eco-emblem-cinema{opacity:1}
+.home-world .eco-badge.eco-emblem.has-cinematic-emblem svg{visibility:hidden}
+.home-world .eco-badge.eco-emblem.has-cinematic-emblem img:not(.eco-emblem-cinema){visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .home-world .eco-tile>a .eco-emblem-cinema{transition:transform .3s cubic-bezier(.2,.7,.2,1),filter .3s ease}
+  .home-world .eco-tile>a:is(:hover,:focus-visible) .eco-emblem-cinema{transform:scale(1.035);filter:brightness(1.12)}
+  .home-world .eco-tile>a:active .eco-emblem-cinema{transform:scale(.97)}
+}
+@media (prefers-reduced-motion:reduce){
+  .home-world .eco-tile>a .eco-emblem-cinema{transform:none!important;transition:none!important;animation:none!important}
+}

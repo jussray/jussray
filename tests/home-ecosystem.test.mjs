@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ecosystemEntries,ecosystemDestination,GAME_CARDS} from '../site/assets/home-ecosystem.mjs';
+import {ecosystemEntries,ecosystemDestination,GAME_CARDS,ecosystemEmblemName} from '../site/assets/home-ecosystem.mjs';
 const read = name => JSON.parse(readFileSync(new URL('../site/data/'+name+'.json', import.meta.url),'utf8'));
 
 test('all approved public projects appear once, with JussPay then the strongest public states', () => {
@@ -176,3 +176,69 @@ test('featured portfolio and games-inclusive carousel never drift from world sta
   const sync=entries.find(e=>e.name==='Sync Party');
   if(sync.label!=='Live') assert.ok(entries.indexOf(sync)>entries.findIndex(e=>e.name==='PromptOS'));
 });
+
+
+test('Chief, PromptOS and SOL FCR editions are separate home-only surfaces without changing the standalone catalog', () => {
+  const {worlds}=read('worlds'), {projects}=read('portfolio');
+  const before=ecosystemEntries(worlds,projects,true), after=ecosystemEntries(worlds,projects,true,true);
+  const cases=[
+    ['Chief AI (FCR edition)','Chief AI','https://chief.foundercontrolroom.org/','https://chief.jussco.company/'],
+    ['PromptOS (FCR edition)','PromptOS','https://promptos.foundercontrolroom.org/','https://www.promptos.jussco.company/'],
+    ['SOL (FCR edition)','SolContinuity','https://sol.foundercontrolroom.org/','https://sol.jussco.company/'],
+  ];
+  assert.equal(after.length,before.length+cases.length);
+  for(const [name,source,url,standalone] of cases){
+    assert.equal(before.find(e=>e.name===name),undefined);
+    const edition=after.find(e=>e.name===name);
+    assert.equal(edition.st,'progress');
+    assert.equal(edition.label,'FCR edition · public welcome');
+    assert.equal(edition.repo,undefined);
+    assert.equal(ecosystemEmblemName(name),source);
+    assert.equal(ecosystemDestination(edition).url,url);
+    assert.equal(ecosystemDestination(after.find(e=>e.name===source)).url,standalone);
+    for(const bad of [url+'?override=1',standalone,url+'private'])
+      assert.equal(ecosystemDestination({...edition,link:{url:bad}}).url,'/portfolio.html#map-title');
+    assert.equal(ecosystemEntries([],[],false,true).some(e=>e.name===name),false);
+    assert.equal(ecosystemEntries([{name:source,link:{url:'https://wrong.example/'}}],[],false,true).some(e=>e.name===name),false);
+  }
+  assert.deepEqual(after.filter(e=>!cases.some(([name])=>e.name===name)),before);
+  const main=readFileSync(new URL('../site/assets/home-world.mjs',import.meta.url),'utf8');
+  assert.match(main,/ecosystemEntries\(worlds, portfolio\?\.projects \|\| \[\], true, true\)/);
+  const products=readFileSync(new URL('../site/products.html',import.meta.url),'utf8');
+  assert.match(products,/href="https:\/\/chief\.jussco\.company\/"[^>]*>Visit Chief standalone/);
+  assert.match(products,/href="https:\/\/chief\.foundercontrolroom\.org\/"[^>]*>Visit Chief \(FCR edition\)/);
+  const llms=readFileSync(new URL('../site/llms.txt',import.meta.url),'utf8');
+  for(const [name,source,url] of cases){
+    assert.ok(llms.includes('FCR edition]('+url+')'),name+' distinct crawler link');
+  }
+  for(const url of ['https://chief.jussco.company/','https://promptos.jussco.company/','https://sol.jussco.company/'])
+    assert.ok(llms.includes('standalone edition]('+url+')'),url+' canonical crawler link');
+});
+
+test('all carousel emblems retain distinct local SVG identity and reduced-motion interaction', async () => {
+  const {emblemSvg,emblemFor}=await import('../site/assets/emblems.mjs');
+  const {worlds}=read('worlds'), {projects}=read('portfolio');
+  const entries=ecosystemEntries(worlds,projects,true,true);
+  const ids=new Set();
+  for(const entry of entries){
+    const svg=emblemSvg(entry.name);
+    assert.ok(svg,entry.name);
+    assert.match(svg,/viewBox="0 0 64 64"/);
+    assert.match(svg,/<linearGradient/);
+    assert.ok(svg.includes(emblemFor(entry.name).body),entry.name+' preserves the original motif');
+    assert.doesNotMatch(svg,/<radialGradient|<circle cx="32" cy="32" r="29.5"/);
+    assert.doesNotMatch(svg,/<(?:script|image)\b/i);
+    for(const [,id] of svg.matchAll(/id="([^"]+)"/g)){
+      assert.equal(ids.has(id),false,entry.name+' distinct gradient identifiers');
+      ids.add(id);
+    }
+  }
+  for(const [standalone,edition] of [['Chief AI','Chief AI (FCR edition)'],['PromptOS','PromptOS (FCR edition)'],['SolContinuity','SOL (FCR edition)']]){
+    assert.notEqual(emblemSvg(standalone),emblemSvg(edition));
+  }
+  const css=readFileSync(new URL('../site/assets/home-world.css',import.meta.url),'utf8');
+  assert.match(css,/@media\s*\(prefers-reduced-motion:reduce\)[\s\S]*?\.eco-tile>a[^}]*transform:none!important/);
+});
+
+// Include the asset contract in the existing required home-ecosystem CI invocation.
+import './cinematic-emblems.test.mjs';
