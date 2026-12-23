@@ -52,7 +52,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const runtime = {
     label: 'Production deployed · online',
     word: 'online',
-    basis: 'matched both public health and runtime identity endpoints; Railway production is online with 1/1 replica and zero recent failures, warnings or criticals',
+    basis: 'matched both public health and runtime identity endpoints',
     productEvidence: (sha) => 'StoryEngine main ' + sha + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on 2026-12-23. The runtime reports production mode, Railway Git release source, SQLite backend and explicit mounted-path persistence. Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
   };
   if (world.evidence?.status !== 'production-runtime-observed') blocked();
@@ -60,6 +60,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   const pinnedSha = loadStoryEngineReleasePin().expected_release_sha;
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
       world.label !== currentStatus || !world.evidence?.basis?.includes(runtime.basis) ||
+      !world.evidence?.basis?.includes('Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals') ||
       world.evidence?.mainSha !== pinnedSha ||
       !world.evidence?.basis?.includes('StoryEngine main commit ' + pinnedSha) ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
