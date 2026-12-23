@@ -302,7 +302,8 @@
       "portfolioStatus": "continuity-only",
       "publicLabel": "In development · runtime unverified",
       "featured": true,
-      "description": "An intent-first property network connecting search, matching, evidence, people, services and outcome proof."
+      "description": "An intent-first property network connecting search, matching, evidence, people, services and outcome proof.",
+      "link": "https://www.ayure.us/"
     }
   ],
   "excludedFromPublicProjection": {

@@ -202,6 +202,10 @@ test('JussCo public payment policy does not advertise an unauthorized $1 introdu
 // ayure.us answered 200 while the portfolio claimed no front door; the Aegis
 // card linked a hostname with no DNS record. Dead doors are text, not links.
 test('eco doors match witnessed live state (Ayure live, Aegis not a dead link)', () => {
+  const data = JSON.parse(read('site/data/portfolio.json'));
+  const project = data.projects.find(p => p.slug === 'ayure');
+  assert.equal(project.link, 'https://www.ayure.us/');
+  assert.equal(project.publicLabel, 'In development · runtime unverified');
   const portfolio = read('site/portfolio.html');
   const ayure = portfolio.slice(portfolio.indexOf('data-slug="ayure"'));
   const ayureCard = ayure.slice(0, ayure.indexOf('</article>'));
