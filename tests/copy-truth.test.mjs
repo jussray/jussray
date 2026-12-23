@@ -30,12 +30,12 @@ test('contact and privacy name the Stripe manual rail and JussPay truth', () => 
 });
 
 test('privacy carries banked inquiry terms', () => {
-  assert.match(privacy, /deleted within 90 days/i);
+  assert.match(privacy, /retain inquiry records only as long as reasonably needed/i);
+  assert.doesNotMatch(privacy, /deleted within 90 days/i);
   assert.match(privacy, /marketing[^.]*opt in/i);
   assert.match(privacy, /do(es)? not sell inquiry/i);
   assert.match(privacy, /only to review and respond/i);
   assert.match(privacy, /request deletion/i);
-  assert.doesNotMatch(privacy, /kept only as long as reasonably needed/i);
 });
 
 test('$25 Health Check stays labeled proposed-only until ruled', () => {
