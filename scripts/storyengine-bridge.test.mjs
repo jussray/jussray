@@ -146,7 +146,7 @@ test('committed StoryEngine release pin tracks exact production runtime while ke
   // Exact production runtime SHA is verified; account authentication remains unverified.
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
   assert.equal(pin.claims.account_auth_verified, false);
-  assert.equal(pin.claims.provider_deployment_attested_by_jussco, true);
+  assert.equal(pin.claims.provider_deployment_attested_by_jussco, false);
 });
 
 
