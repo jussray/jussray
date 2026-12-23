@@ -31,7 +31,7 @@ test('lead lands pending_review draft_only, raw IP is not persisted',async()=>{
   };
   const r=await worker.fetch(request(),env);
   assert.equal(r.status,202);
-  assert.match(bound.at(-1),/confirm scope/);
+  assert.match(bound.at(-2),/confirm scope/);
   assert.ok(!bound.includes('203.0.113.9'));
   assert.match(rateKey,/^jussco-lead:[a-f0-9]{64}$/);
   assert.match(outreachDraft(validateLead(good)),/nothing is booked|Before anything/);
