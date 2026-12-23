@@ -216,7 +216,7 @@ test('Chief, PromptOS and SOL FCR editions are separate home-only surfaces witho
 });
 
 test('all carousel emblems retain distinct local SVG identity and reduced-motion interaction', async () => {
-  const {emblemSvg}=await import('../site/assets/emblems.mjs');
+  const {emblemSvg,emblemFor}=await import('../site/assets/emblems.mjs');
   const {worlds}=read('worlds'), {projects}=read('portfolio');
   const entries=ecosystemEntries(worlds,projects,true,true);
   const ids=new Set();
@@ -224,7 +224,9 @@ test('all carousel emblems retain distinct local SVG identity and reduced-motion
     const svg=emblemSvg(entry.name);
     assert.ok(svg,entry.name);
     assert.match(svg,/viewBox="0 0 64 64"/);
-    assert.match(svg,/radialGradient/);
+    assert.match(svg,/<linearGradient/);
+    assert.ok(svg.includes(emblemFor(entry.name).body),entry.name+' preserves the original motif');
+    assert.doesNotMatch(svg,/<radialGradient|<circle cx="32" cy="32" r="29.5"/);
     assert.doesNotMatch(svg,/<(?:script|image)\b/i);
     for(const [,id] of svg.matchAll(/id="([^"]+)"/g)){
       assert.equal(ids.has(id),false,entry.name+' distinct gradient identifiers');
@@ -237,3 +239,6 @@ test('all carousel emblems retain distinct local SVG identity and reduced-motion
   const css=readFileSync(new URL('../site/assets/home-world.css',import.meta.url),'utf8');
   assert.match(css,/@media\s*\(prefers-reduced-motion:reduce\)[\s\S]*?\.eco-tile>a[^}]*transform:none!important/);
 });
+
+// Include the asset contract in the existing required home-ecosystem CI invocation.
+import './cinematic-emblems.test.mjs';
