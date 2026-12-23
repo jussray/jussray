@@ -14,7 +14,7 @@ const services = read('services.html');
 
 test('no page claims JussPay collects services payments today', () => {
   for (const [name, text] of [['contact', contact], ['privacy', privacy], ['services', services]]) {
-    assert.doesNotMatch(text, /runs through JussPay only/i, name);
+    assert.doesNotMatch(text, /runs through JussPay/i, name);
     assert.doesNotMatch(text, /handled through JussPay/i, name);
     assert.doesNotMatch(text, /JussPay checkout (is )?(live|open|available)\b(?! only after)/i, name);
   }
@@ -34,7 +34,7 @@ test('privacy carries banked inquiry terms', () => {
   assert.doesNotMatch(privacy, /deleted within 90 days/i);
   assert.match(privacy, /marketing[^.]*opt in/i);
   assert.match(privacy, /do(es)? not sell inquiry/i);
-  assert.match(privacy, /only to review and respond/i);
+  assert.match(privacy, /purposes described above/i);
   assert.match(privacy, /request deletion/i);
 });
 
