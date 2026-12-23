@@ -56,7 +56,7 @@ test('product cards state gated/verified truth in copy', () => {
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
   assert.match(storyPin.expected_release_sha, /^[0-9a-f]{40}$/);
   assert.ok(storyCard.includes('StoryEngine main ' + storyPin.expected_release_sha
-    + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on ' + storyPinDate));
+    + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on ' + storyPinDate + '. Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.'));
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
