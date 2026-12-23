@@ -20,3 +20,16 @@ test('standalone Games Hub styles only its own chrome and leaves coming-soon act
   assert.match(game, /\.hero-actions \.action\.outline:not\(\.soon\)/);
   assert.match(game, /<body id="home" class="studio-world">/);
 });
+
+test('founder route preserves the approved public meaning and evidence-first copy', () => {
+  const page = read('founder.html');
+  assert.match(page, /<h1>I build what I wish existed\.<\/h1>/);
+  assert.match(page, /Juss stands for Just Use Self Sufficiency\. It is a reminder I gave myself: keep going\./);
+  assert.deepEqual([...page.matchAll(/<h2>([^<]+)<\/h2>/g)].map(x=>x[1]),
+    ['Why Juss &amp; Co exists','What I actually do','What we are building','The work is still becoming']);
+  assert.match(page, /<link rel="canonical" href="https:\/\/www\.jussco\.company\/founder\.html">/);
+  const main=page.slice(page.indexOf('<main'),page.indexOf('</main>'));
+  for (const href of ['/work.html','/portfolio.html','/services.html','https://github.com/jussray']) {
+    assert.ok(main.includes('href="'+href+'"'),href);
+  }
+});

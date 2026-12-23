@@ -448,7 +448,8 @@ html.studio-sky-ready .scenery-home.home-world.studio-world .studio-sky-layer {
 .scenery-home .scene-quote[data-wall="true"] .founder-quote figcaption { font-size: clamp(13px, 1.4vw, 19px); }
 .scenery-home.home-world.studio-world .page-footer {
   position: absolute;
-  right: var(--scene-edge);
+  left: max(var(--scene-edge), env(safe-area-inset-left, 0px));
+  right: auto;
   bottom: var(--scene-bottom);
   z-index: 12;
   min-height: 0;
@@ -459,8 +460,8 @@ html.studio-sky-ready .scenery-home.home-world.studio-world .studio-sky-layer {
 }
 .scenery-home .scene-link-content {
   position: absolute;
-  inset: auto 0 54px auto;
-  width: min(250px, calc(100vw - 2 * var(--scene-edge)));
+  inset: auto auto 54px 0;
+  width: min(250px, calc(100vw - max(var(--scene-edge), env(safe-area-inset-left, 0px)) - max(var(--scene-edge), env(safe-area-inset-right, 0px))));
   max-height: calc(100svh - 120px);
   display: grid;
   overflow: auto;
