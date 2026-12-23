@@ -118,7 +118,21 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   {
     const links=page.locator('.scene-links'); const cta=links.locator('.work-cta');
     say(!(await cta.isVisible()), `${vp.n}: secondary links do not cover the scenery`);
+    say(await links.locator('summary').evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+      const controls=[...document.querySelectorAll('.header-tools .scene-tools > summary, #ecoTrack, .scene-ecosystem .eco-nav')];
+      return rect.left>=0&&rect.left<=Math.max(32,innerWidth*.03)&&
+        rect.bottom<=innerHeight&&innerHeight-rect.bottom<=40&&rect.height>=44&&
+        controls.every(control=>!overlap(rect,control.getBoundingClientRect()));
+    }), `${vp.n}: Links occupies the bottom-left without covering the audio or carousel controls`);
     await links.locator('summary').click();
+    say(await links.locator('.scene-link-content').evaluate(panel=>{
+      const rect=panel.getBoundingClientRect();
+      const trigger=panel.parentElement.querySelector('summary').getBoundingClientRect();
+      return Math.abs(rect.left-trigger.left)<=1&&rect.left>=0&&rect.right<=innerWidth+1&&
+        rect.top>=0&&rect.bottom<=trigger.top;
+    }), `${vp.n}: Links glass opens upward from the left and stays in the viewport`);
     say(await cta.isVisible() && (await cta.boundingBox()).height>=44 &&
       await cta.getAttribute('href')==='/services.html',`${vp.n}: Work with Juss remains reachable in Links`);
     await links.locator('summary').click();
@@ -394,6 +408,16 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   for(const route of ['products.html','sites.html','founder.html','contact.html','portfolio.html','services.html','work.html','games/index.html','opportunity-engine.html','universe.html']){
     const res=await page.request.get(url+route);say(res.status()===200,`${vp.n}: ${route} returns 200`);
   }
+  await page.goto(url+'founder.html',{waitUntil:'load'});
+  say((await page.locator('main h1').innerText())==='I build what I wish existed.' &&
+    (await page.locator('main .text-panel > p').first().innerText()).includes('Just Use Self Sufficiency. It is a reminder I gave myself: keep going.'),
+    `${vp.n}: founder page keeps the approved personal identity and meaning`);
+  say(JSON.stringify(await page.locator('main h2').allTextContents())===JSON.stringify(['Why Juss & Co exists','What I actually do','What we are building','The work is still becoming']),
+    `${vp.n}: founder page preserves all four approved narrative sections`);
+  say((await page.locator('link[rel="canonical"]').getAttribute('href'))==='https://www.jussco.company/founder.html' &&
+    (await page.locator('main a[href="/work.html"], main a[href="/portfolio.html"], main a[href="/services.html"], main a[href="https://github.com/jussray"]').count())===4 &&
+    await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),
+    `${vp.n}: founder route, existing destinations and responsive layout remain intact`);
   await page.goto(url+'products.html',{waitUntil:'load'});
   const publicProducts = await page.content();
   say(!/<pre class="install-cmd"|git clone|npm link|npm install|href="https:\/\/github\.com\/jussray\/(?:juss-protect-me(?:-2)?|aegis|sarissa|medusa)(?:[/"#?])/i.test(publicProducts), `${vp.n}: public products omit security-suite installation instructions and direct source links`);
@@ -920,8 +944,15 @@ for (const vp of [{ n: 'ambience-desktop', w: 1440, h: 900 }, { n: 'ambience-mob
   say(step && await page.evaluate(()=>scrollY===0),'fountain: mouse wheel moves one carving without moving the lake');
   await page.setViewportSize({width:320,height:370});
   const toggle=page.locator('.scene-links > summary');
+  say(await toggle.evaluate(el=>{const r=el.getBoundingClientRect(), rail=document.querySelector('#ecoTrack').getBoundingClientRect();
+    return r.left<=32&&r.left>=0&&r.bottom<=innerHeight&&innerHeight-r.bottom<=40&&
+      (r.bottom<=rail.top||r.top>=rail.bottom||r.right<=rail.left||r.left>=rail.right);
+  }),'glass: short phone Links stays bottom-left clear of carousel');
   await toggle.click();
   const glass=page.locator('.scene-link-content');
+  say(await glass.evaluate(el=>{const r=el.getBoundingClientRect(), t=el.parentElement.querySelector('summary').getBoundingClientRect();
+    return Math.abs(r.left-t.left)<=1&&r.left>=0&&r.right<=innerWidth+1;
+  }),'glass: short phone Links opens from the left without horizontal overflow');
   await glass.hover();
   await page.mouse.wheel(0,640);
   // Wheel dispatch returns before Chromium has applied the asynchronous scroll.
