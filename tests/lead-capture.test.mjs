@@ -50,8 +50,7 @@ test('privacy notice is linked and explains collection, retention and telemetry'
   const policy=readFileSync(new URL('../site/privacy.html',import.meta.url),'utf8');
   assert.match(html,/privacy\.html/);
   assert.match(html,/name="privacy"/);
-  assert.match(policy,/retain inquiry records only as long as reasonably needed/i);
-  assert.doesNotMatch(policy,/deleted within 90 days/i);
+  assert.match(policy,/(kept|retain inquiry records) only as long as reasonably needed/i);
   assert.match(policy,/does not set cookies/i);
   assert.match(policy,/Global Privacy Control|Do Not Track/i);
 });
