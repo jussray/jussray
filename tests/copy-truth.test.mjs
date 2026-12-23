@@ -27,6 +27,8 @@ test('contact and privacy name the Stripe manual rail and JussPay truth', () => 
   assert.match(privacy, /JussPay[^.]*not yet live for checkout/i);
   assert.match(services, /Stripe invoice or payment link/i);
   assert.match(services, /no in-app checkout for services today/i);
+  assert.doesNotMatch(contact, /Launch Diagnosis\s+\$149 starting price/i);
+  assert.match(contact, /Pricing is confirmed in writing after scope review/i);
 });
 
 test('privacy carries banked inquiry terms', () => {
