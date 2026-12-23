@@ -20,7 +20,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production runtime stale · release blocked');
   assert.equal(byName('Think Tank').label, 'Front door stale · provider pilot disabled');
-  assert.equal(byName('StoryEngine').label, 'Production deployed · sleep-on-idle');
+  assert.equal(byName('StoryEngine').label, 'Production deployed · online');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Main CI green · runtime recheck pending');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');

@@ -203,7 +203,7 @@ test('public labels stay stable and the source bridge rejects stale card identit
   const project = portfolio.projects.find(item => item.slug === 'storyengine');
   const input = { worlds, portfolio, products: source('site/products.html'),
     sites: source('site/sites.html'), portfolioHtml: source('site/portfolio.html') };
-  assert.equal(story.label, 'Production deployed · sleep-on-idle');
+  assert.equal(story.label, 'Production deployed · online');
   assert.equal(project.publicLabel, story.label);
   assert.doesNotThrow(() => verifyCompanyStoryEngineSource(input));
   story.evidence.mainSha = '9079ad18c7e0df6320cbdae3c6cf37822204143c';

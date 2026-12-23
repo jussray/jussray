@@ -50,9 +50,9 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
   const runtime = {
-    label: 'Production deployed · sleep-on-idle',
-    word: 'sleep-on-idle',
-    basis: 'matched both public health and runtime identity endpoints',
+    label: 'Production deployed · online',
+    word: 'online',
+    basis: 'matched both public health and runtime identity endpoints; Railway production is online with 1/1 replica and zero recent failures, warnings or criticals',
     productEvidence: (sha) => 'StoryEngine main ' + sha + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on 2026-12-23. The runtime reports production mode, Railway Git release source, SQLite backend and explicit mounted-path persistence. Current-main GitHub CI: 35 successful, 0 failed, 12 skipped and 2 pending; production-domain Playwright has not been rerun on this SHA. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
   };
   if (world.evidence?.status !== 'production-runtime-observed') blocked();

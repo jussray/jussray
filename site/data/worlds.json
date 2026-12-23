@@ -201,7 +201,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "progress",
-      "label": "Production deployed · sleep-on-idle",
+      "label": "Production deployed · online",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -222,8 +222,8 @@
           "title": "fix(guardrails): update entrance locator after wordmark rename + recurrence guard",
           "mergedAt": "2026-12-23T06:44:07Z"
         },
-        "ci": "35/49 passed; 0 failed; 12 skipped; 2 pending",
-        "observedAt": "2026-12-23",
+        "ci": "9 exact-SHA workflow runs succeeded; Guardrails Playwright and Cloudflare Production Domain Proof passed",
+        "observedAt": "2026-12-23T21:57:56.029Z",
         "observationStatus": "observed"
       },
       "display": {
