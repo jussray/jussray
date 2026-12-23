@@ -652,7 +652,8 @@ for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'tablet', w: 834, h: 1
   const serviceText = await servicePage.locator('body').innerText();
   say(/Work with Juss Rayy/i.test(serviceText) && !/Sajay|Juss Digital/i.test(serviceText), `${vp.n}: current Juss identity only`);
   say(['$49','$149','$399'].every((x) => serviceText.includes(x)), `${vp.n}: three fixed-price service offers`);
-  say((await servicePage.locator('a[href^="/contact.html?intent="]').count()) === 3, `${vp.n}: three booking-form inquiry paths`);
+  const inquiryIntents = await servicePage.locator('a[href^="/contact.html?intent="]').evaluateAll(nodes => nodes.map(node => new URL(node.getAttribute('href'), 'https://www.jussco.company').searchParams.get('intent')));
+  say(JSON.stringify(inquiryIntents) === JSON.stringify(['quick-audit-49','fix-sprint-149','build-sprint-399','launch-diagnosis-149']), `${vp.n}: four exact booking-form inquiry paths`);
   say((await servicePage.locator('a[href^="mailto:founder@jussco.company"]').count()) >= 1, `${vp.n}: company email inquiry path remains`);
   const repairStages = await servicePage.locator('#repair-flow [data-repair-stage]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-repair-stage')));
   say(JSON.stringify(repairStages) === JSON.stringify(['scope','reproduce','local-proof','live-fix','live-proof','receipt']), `${vp.n}: local proof precedes authorized live fix and live readback`);
