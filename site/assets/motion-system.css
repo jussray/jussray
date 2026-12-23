@@ -21,6 +21,20 @@
     body.home-world .juss-reveal{animation:juss-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
   }
 }
+/* Services (body.company-secondary) wiring, 2026-12-22 animation audit:
+   motion-system.css was linked only on home and scoped to body.home-world,
+   so /services never animated. Same canon, opacity-only, content never
+   hidden waiting on animation; kill switch below governs. */
+@media (prefers-reduced-motion:no-preference){
+  body.company-secondary .hero>*{animation:juss-rise var(--juss-rise) var(--juss-ease) backwards}
+  body.company-secondary .hero>*:nth-child(2){animation-delay:.1s}
+  body.company-secondary a,body.company-secondary button{transition:opacity var(--juss-tap) var(--juss-ease)}
+  body.company-secondary a:hover,body.company-secondary button:hover{opacity:.88}
+  body.company-secondary a:active,body.company-secondary button:active{opacity:.75}
+  @supports (animation-timeline:view()){
+    body.company-secondary main>section:not(.hero){animation:juss-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+  }
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

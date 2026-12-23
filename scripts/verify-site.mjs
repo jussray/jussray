@@ -222,19 +222,22 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   }
   const gameCards = [{"name":"LUMORA","label":"Playable preview","link":{"url":"https://games.jussco.company/lumora/"}},{"name":"ChatQuest","label":"Playable prototype","link":{"url":"https://games.jussco.company/chatquest/"}},{"name":"Bip & Seek","label":"In development","link":{"url":"https://games.jussco.company/#bipseek-world"}},{"name":"Jungle Jinx","label":"In development","link":{"url":"https://games.jussco.company/#junglejinx-world"}},{"name":"Last Laugh","label":"Private prototype","link":{"url":"https://games.jussco.company/#lastlaugh-world"}}];
   expectedWorlds.push(...gameCards);
+  const editions=[['Chief AI (FCR edition)','https://chief.foundercontrolroom.org/'],['PromptOS (FCR edition)','https://promptos.foundercontrolroom.org/'],['SOL (FCR edition)','https://sol.foundercontrolroom.org/']];
+  expectedWorlds.push(...editions.map(([name,url])=>({name,label:'FCR edition · public welcome',st:'progress',link:{url}})));
   say(await page.locator('header .site-logo, #site-navigation a[href="/portfolio.html"], #site-navigation a[href="/founder.html"]').count()===0,
     `${vp.n}: homepage header omits the repeated brand, Portfolio and Founder`);
   const names=await page.locator('#ecoTrack .eco-tile').evaluateAll(tiles=>tiles.map(e=>e.dataset.name));
   const declaredSync=expectedWorlds.find(w=>w.name==='Sync Party');
   const referenceOrder=declaredSync?.st==='live' && declaredSync.label==='Live'
-    ? ['JussPay','Sync Party','Founder Control Room','Chief AI','PromptOS']
-    : ['JussPay','Founder Control Room','Chief AI','PromptOS'];
+    ? ['JussPay','Sync Party','Founder Control Room','Chief AI','Chief AI (FCR edition)','PromptOS','PromptOS (FCR edition)']
+    : ['JussPay','Founder Control Room','Chief AI','Chief AI (FCR edition)','PromptOS','PromptOS (FCR edition)'];
   say(JSON.stringify(names.slice(0,referenceOrder.length))===JSON.stringify(referenceOrder),`${vp.n}: JussPay leads, followed by live and priority projects (honest labels, no published rank)`);
   say(names.length===expectedWorlds.length&&new Set(names).size===names.length&&expectedWorlds.every(w=>names.includes(w.name)),`${vp.n}: every approved public identity and featured world appears exactly once`);
   const labels=await page.locator('#ecoTrack .eco-tile small').allTextContents();
   say(names.every((n,i)=>labels[i]===expectedWorlds.find(w=>w.name===n)?.label),`${vp.n}: band statuses equal founder-declared labels`);
   const links=await page.locator('#ecoTrack .eco-tile a').evaluateAll(a=>a.map(x=>[x.closest('.eco-tile').dataset.name,x.getAttribute('href')]));
   say(links.length === names.length && links.every(([n,h])=>{
+    const edition=editions.find(([name])=>name===n);if(edition)return h===edition[1];
     if (h==='/portfolio.html#map-title') return true;
     const source = expectedWorlds.find(w=>w.name===n)?.link?.url;
     return source && h===new URL(source).href && !h.includes('github.com');
@@ -352,7 +355,8 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say((await page.textContent('#atmoName'))===await page.evaluate(() => { const h=new Date().getHours(); return h>=5&&h<8?'Dawn':h>=8&&h<17?'Daylight':h>=17&&h<20?'Sunset':'Night'; })&&/\w{3} \d+ – \w{3} \d+/.test(await page.textContent('#seasonWindow')),`${vp.n}: opens on visitor local time with the live season window`);
   await page.click('#home-search-toggle');await page.fill('#home-search-input','PromptOS');
   await page.waitForFunction(()=>document.querySelectorAll('#home-search-results a').length>0,null,{timeout:5000});
-  say((await page.locator('#ecoTrack .eco-tile:not([hidden])').count())===1&&/1 in Our Ecosystem/.test(await page.textContent('#home-search-status')),`${vp.n}: header search filters Our Ecosystem`);
+  const promptTiles=await page.locator('#ecoTrack .eco-tile:not([hidden])').evaluateAll(nodes=>nodes.map(n=>[n.dataset.name,n.querySelector('a')?.getAttribute('href')]));
+  say(JSON.stringify(promptTiles)===JSON.stringify([['PromptOS','https://www.promptos.jussco.company/'],['PromptOS (FCR edition)','https://promptos.foundercontrolroom.org/']])&&/2 in Our Ecosystem/.test(await page.textContent('#home-search-status')),`${vp.n}: header search filters both exact PromptOS editions in Our Ecosystem`);
   const promptOSLink = worldsData.find(w => w.name === 'PromptOS')?.link?.url;
   say(promptOSLink === 'https://www.promptos.jussco.company', `${vp.n}: world registry keeps the verified public PromptOS destination`);
   say((await page.locator('#home-search-results a',{hasText:'PromptOS'}).getAttribute('href'))===new URL(promptOSLink).href,`${vp.n}: PromptOS search result uses the worlds.json link`);
@@ -652,7 +656,8 @@ for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'tablet', w: 834, h: 1
   const serviceText = await servicePage.locator('body').innerText();
   say(/Work with Juss Rayy/i.test(serviceText) && !/Sajay|Juss Digital/i.test(serviceText), `${vp.n}: current Juss identity only`);
   say(['$49','$149','$399'].every((x) => serviceText.includes(x)), `${vp.n}: three fixed-price service offers`);
-  say((await servicePage.locator('a[href^="/contact.html?intent="]').count()) === 3, `${vp.n}: three booking-form inquiry paths`);
+  const inquiryIntents = await servicePage.locator('a[href^="/contact.html?intent="]').evaluateAll(nodes => nodes.map(node => new URL(node.getAttribute('href'), 'https://www.jussco.company').searchParams.get('intent')));
+  say(JSON.stringify(inquiryIntents) === JSON.stringify(['quick-audit-49','fix-sprint-149','build-sprint-399','launch-diagnosis-149']), `${vp.n}: four exact booking-form inquiry paths`);
   say((await servicePage.locator('a[href^="mailto:founder@jussco.company"]').count()) >= 1, `${vp.n}: company email inquiry path remains`);
   const repairStages = await servicePage.locator('#repair-flow [data-repair-stage]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-repair-stage')));
   say(JSON.stringify(repairStages) === JSON.stringify(['scope','reproduce','local-proof','live-fix','live-proof','receipt']), `${vp.n}: local proof precedes authorized live fix and live readback`);
