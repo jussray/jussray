@@ -52,3 +52,17 @@ test('fountain artwork is homepage-only, with native controls and reduced-motion
     assert.doesNotMatch(html, /home-fountain-art/);
   }
 });
+
+test('Links is safely left-anchored; its panel opens upwards from the same edge', () => {
+  const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  const footer = css.match(/\.scenery-home\.home-world\.studio-world \.page-footer \{([^}]+)\}/)?.[1];
+  const panel = css.match(/\.scenery-home \.scene-link-content \{([^}]+)\}/)?.[1];
+  assert.ok(footer && panel);
+  assert.match(footer, /left:\s*max\(var\(--scene-edge\), env\(safe-area-inset-left, 0px\)\)/);
+  assert.match(footer, /right:\s*auto;/);
+  assert.match(footer, /bottom:\s*var\(--scene-bottom\)/);
+  assert.match(panel, /inset:\s*auto auto 54px 0;/);
+  assert.match(panel, /env\(safe-area-inset-left, 0px\).*env\(safe-area-inset-right, 0px\)/);
+  assert.match(html, /<div class="header-tools">[^]*?<details class="scene-tools">/);
+  assert.match(html, /<footer class="page-footer"><details class="scene-links"><summary class="scene-trigger" aria-controls="scene-link-content">Links<\/summary>/);
+});
