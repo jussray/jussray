@@ -53,7 +53,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
     label: 'Production deployed · online',
     word: 'online',
     basis: 'matched both public health and runtime identity endpoints; Railway production is online with 1/1 replica and zero recent failures, warnings or criticals',
-    productEvidence: (sha) => 'StoryEngine main ' + sha + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on 2026-12-23. The runtime reports production mode, Railway Git release source, SQLite backend and explicit mounted-path persistence. Current-main GitHub CI: 35 successful, 0 failed, 12 skipped and 2 pending; production-domain Playwright has not been rerun on this SHA. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
+    productEvidence: (sha) => 'StoryEngine main ' + sha + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on 2026-12-23. The runtime reports production mode, Railway Git release source, SQLite backend and explicit mounted-path persistence. Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
   };
   if (world.evidence?.status !== 'production-runtime-observed') blocked();
   const currentStatus = runtime.label;
