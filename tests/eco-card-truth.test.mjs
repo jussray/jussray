@@ -56,7 +56,7 @@ test('product cards state gated/verified truth in copy', () => {
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
   assert.match(storyPin.expected_release_sha, /^[0-9a-f]{40}$/);
   assert.ok(storyCard.includes('StoryEngine main ' + storyPin.expected_release_sha
-    + ' matched both public health and runtime identity endpoints on ' + storyPinDate));
+    + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on ' + storyPinDate));
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
@@ -146,8 +146,8 @@ test('portfolio cards report customer-visible limits without internal diagnostic
   assert.match(bySlug('juss-beautiful-hair').description, /No items are currently available to order; checkout has not opened/i);
   for(const p of projects) assert.doesNotMatch(p.description,/api_key|worker version|service binding|[a-f0-9]{40}/i);
   const story = worlds.find(world => world.name === 'StoryEngine');
-  assert.ok(story.evidence.basis.includes('StoryEngine main commit ' + storyPin.expected_release_sha));
-  assert.match(story.evidence.basis, /matched both public health and runtime identity endpoints on 2026-12-22/);
+  assert.ok(story.evidence.basis.includes('StoryEngine main ' + storyPin.expected_release_sha));
+  assert.ok(story.evidence.basis.includes('matched both public health and runtime identity endpoints on ' + storyPinDate));
   assert.match(story.evidence.basis, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/);
 });
 
