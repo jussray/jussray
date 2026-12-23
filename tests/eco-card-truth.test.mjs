@@ -146,7 +146,7 @@ test('portfolio cards report customer-visible limits without internal diagnostic
   assert.match(bySlug('juss-beautiful-hair').description, /No items are currently available to order; checkout has not opened/i);
   for(const p of projects) assert.doesNotMatch(p.description,/api_key|worker version|service binding|[a-f0-9]{40}/i);
   const story = worlds.find(world => world.name === 'StoryEngine');
-  assert.ok(story.evidence.basis.includes('StoryEngine main ' + storyPin.expected_release_sha));
+  assert.ok(story.evidence.basis.includes('StoryEngine main commit ' + storyPin.expected_release_sha));
   assert.ok(story.evidence.basis.includes('matched both public health and runtime identity endpoints on ' + storyPinDate));
   assert.match(story.evidence.basis, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/);
 });
