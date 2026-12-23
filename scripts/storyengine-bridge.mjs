@@ -61,7 +61,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
       world.label !== currentStatus || !world.evidence?.basis?.includes(runtime.basis) ||
       world.evidence?.mainSha !== pinnedSha ||
-      !world.evidence?.basis?.includes('StoryEngine main ' + pinnedSha) ||
+      !world.evidence?.basis?.includes('StoryEngine main commit ' + pinnedSha) ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
       project.publicLabel !== currentStatus) blocked();
