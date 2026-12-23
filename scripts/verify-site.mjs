@@ -363,7 +363,13 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const hrefFor=async(q,name)=>{await page.fill('#home-search-input',q);await page.waitForFunction(n=>[...document.querySelectorAll('#home-search-results a strong')].some(s=>s.textContent===n),name,{timeout:5000});return page.locator('#home-search-results a',{has:page.locator('strong',{hasText:new RegExp('^'+name+'$')})}).first().getAttribute('href');};
   say((await hrefFor('truth compass','Truth Compass'))==='/portfolio.html',`${vp.n}: portfolio-only projects open the portfolio, never a guessed link`);
   say((await hrefFor('lumora','LUMORA'))==='https://games.jussco.company/lumora/',`${vp.n}: search opens LUMORA preview`);
-  say((await page.locator('#ecoTrack .eco-tile:not([hidden])').count())===1 && (await page.locator('#ecoTrack .eco-tile:not([hidden]) img').getAttribute('src'))==='/assets/game-lumora.svg' && /LUMORA emblem: glow moon/.test(await page.locator('#ecoTrack .eco-tile:not([hidden]) .eco-badge.eco-emblem svg').getAttribute('aria-label')||''),`${vp.n}: Lumora retains its dedicated game illustration and adds its canon emblem`);
+  const lumoraTile=page.locator('#ecoTrack .eco-tile:not([hidden])');
+  const lumoraFallback=lumoraTile.locator('img:not(.eco-emblem-cinema)');
+  const lumoraEmblem=lumoraTile.locator('img.eco-emblem-cinema');
+  say((await lumoraTile.count())===1 && (await lumoraFallback.count())===1 && (await lumoraFallback.getAttribute('src'))==='/assets/game-lumora.svg' && /LUMORA emblem: glow moon/.test(await lumoraTile.locator('.eco-badge.eco-emblem svg').getAttribute('aria-label')||''),`${vp.n}: Lumora retains its dedicated game illustration and original canon emblem fallback`);
+  await lumoraEmblem.evaluate(img=>{img.loading='eager'});
+  await page.waitForFunction(()=>{const img=document.querySelector('#ecoTrack .eco-tile:not([hidden]) img.eco-emblem-cinema');return img?.complete&&img.naturalWidth===256&&img.naturalHeight===256},null,{timeout:5000});
+  say((await lumoraEmblem.count())===1 && (await lumoraEmblem.getAttribute('src'))==='/assets/cinematic-emblems/lumora.webp' && await lumoraEmblem.evaluate(img=>getComputedStyle(img).objectFit==='contain'&&getComputedStyle(img).opacity==='1'),`${vp.n}: Lumora uses the decoded undistorted cinematic logo while preserving its game fallback`);
   say((await hrefFor('chatquest','ChatQuest'))==='https://games.jussco.company/chatquest/',`${vp.n}: search opens ChatQuest prototype`);
   say((await hrefFor('storyengine','StoryEngine'))==='https://storyengine.jussco.company/',`${vp.n}: StoryEngine search opens its declared limited-access front door`);
   say((await hrefFor('contact','Contact'))==='/contact.html',`${vp.n}: search reaches site pages`);
