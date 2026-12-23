@@ -10,7 +10,7 @@
   "claims": {
     "public_runtime_exact_release_verified": true,
     "account_auth_verified": false,
-    "provider_deployment_attested_by_jussco": true,
+    "provider_deployment_attested_by_jussco": false,
     "cloudflare_homepage_html_parity_verified": false
   }
 }
