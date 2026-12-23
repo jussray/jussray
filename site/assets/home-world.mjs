@@ -1,6 +1,6 @@
 /* Homepage world stage: atmosphere by local time, opt-in ambient sound, and the
    "Our Ecosystem" band uses the approved worlds and public portfolio catalogs. */
-import {ecosystemEntries,ecosystemDestination,GAME_CARDS} from "./home-ecosystem.mjs";
+import {ecosystemEntries,ecosystemDestination,GAME_CARDS,ecosystemEmblemName} from "./home-ecosystem.mjs";
 import {emblemSvg} from "./emblems.mjs";
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
@@ -35,7 +35,7 @@ function tile(w) {
   const badge = document.createElement('span'); badge.className = 'eco-badge'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = initials(w.name);
   const game = GAME_CARDS.find(g => g.name === w.name);
   const gameArt = game?.art ? `/assets/game-${game.art}.svg` : null;
-  const emblem = emblemSvg(w.name);
+  const emblem = emblemSvg(w.name) || emblemSvg(ecosystemEmblemName(w.name));
   badge.textContent = '';
   if (gameArt) {
     const img = document.createElement("img"); img.src = gameArt; img.alt = ""; img.loading = "lazy"; badge.append(img);
@@ -109,7 +109,7 @@ function loadCatalog() {
     if (track && (!lastCatalog || lastCatalog[0] !== data || lastCatalog[1] !== portfolio)) {
       lastCatalog = [data, portfolio];
       const worlds = data?.worlds || [];
-      const entries = ecosystemEntries(worlds, portfolio?.projects || [], true);
+      const entries = ecosystemEntries(worlds, portfolio?.projects || [], true, true);
       if (entries.length) track.replaceChildren(...entries.map(tile));
       else track.innerHTML = '<li class="eco-loading">The ecosystem is unavailable right now. <a href="/portfolio.html">Open the portfolio</a>.</li>';
       const stamp = $('#publicSourceStatus');
