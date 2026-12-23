@@ -197,3 +197,19 @@ test('JussCo public payment policy does not advertise an unauthorized $1 introdu
   assert.match(readme, /no \$1 first-month trial or introductory offer is authorized/i);
   assert.doesNotMatch(readme, /require a \$1 first month/i);
 });
+
+// Recurrence guard (2026-12-22 lane1): eco copy must match witnessed doors.
+// ayure.us answered 200 while the portfolio claimed no front door; the Aegis
+// card linked a hostname with no DNS record. Dead doors are text, not links.
+test('eco doors match witnessed live state (Ayure live, Aegis not a dead link)', () => {
+  const portfolio = read('site/portfolio.html');
+  const ayure = portfolio.slice(portfolio.indexOf('data-slug="ayure"'));
+  const ayureCard = ayure.slice(0, ayure.indexOf('</article>'));
+  assert.match(ayureCard, /href="https:\/\/www\.ayure\.us\//);
+  assert.doesNotMatch(ayureCard, /No public front door yet/);
+  const sites = read('site/sites.html');
+  assert.doesNotMatch(sites, /href="https:\/\/aegis\.foundercontrolroom\.org/);
+  assert.match(sites, /<code>aegis\.foundercontrolroom\.org<\/code>/);
+  assert.match(sites, /href="https:\/\/junglejinx\.jussco\.company\//);
+  assert.match(sites, /href="https:\/\/lumora\.jussco\.company\//);
+});
