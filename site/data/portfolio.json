@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T21:10:21.874Z",
+  "generatedAt": "2026-12-23T21:57:56.029Z",
   "source": {
     "repository": "jussray/founder-control-room",
     "contract": "config/portfolio-identity-map.json",
@@ -208,7 +208,7 @@
       "category": "Creator software",
       "role": "Core creator software company",
       "portfolioStatus": "active",
-      "publicLabel": "Production deployed · sleep-on-idle",
+      "publicLabel": "Production deployed · online",
       "featured": true,
       "link": "https://storyengine.jussco.company/",
       "description": "A workspace for developing stories and organizing creative work. Its public site is available; signed-in creation and saving have not been independently verified."
@@ -302,7 +302,8 @@
       "portfolioStatus": "continuity-only",
       "publicLabel": "In development · runtime unverified",
       "featured": true,
-      "description": "An intent-first property network connecting search, matching, evidence, people, services and outcome proof."
+      "description": "An intent-first property network connecting search, matching, evidence, people, services and outcome proof.",
+      "link": "https://www.ayure.us/"
     }
   ],
   "excludedFromPublicProjection": {

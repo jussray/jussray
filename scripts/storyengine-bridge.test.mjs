@@ -137,12 +137,12 @@ test('committed StoryEngine release pin tracks exact production runtime while ke
   const pin = JSON.parse(source('config/storyengine-release.json'));
   assert.equal(pin.schema_version, 1);
   assert.equal(pin.origin, STORYENGINE_ORIGIN);
-  assert.equal(pin.expected_release_sha, 'ba51e1c2f0fc3978c3f40ecda7f42f5754235742');
+  assert.equal(pin.expected_release_sha, 'c080d5ab34b290db902ed1bb39715de24cabb72f');
   assert.equal(pin.source_repository, 'jussray/StoryEngine');
   assert.equal(pin.claims.public_runtime_exact_release_verified, true);
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
-  assert.equal(pin.verification.workflow, 'Canonical public health and runtime identity matched the exact GitHub main SHA');
-  assert.equal(pin.verification.observed_at, '2026-12-22');
+  assert.equal(pin.verification.workflow, 'Railway production deployment and anonymous health/runtime identity readback matched the exact GitHub main SHA');
+  assert.equal(pin.verification.observed_at, '2026-12-23');
   // Exact production runtime SHA is verified; account authentication remains unverified.
   assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
   assert.equal(pin.claims.account_auth_verified, false);
@@ -203,7 +203,7 @@ test('public labels stay stable and the source bridge rejects stale card identit
   const project = portfolio.projects.find(item => item.slug === 'storyengine');
   const input = { worlds, portfolio, products: source('site/products.html'),
     sites: source('site/sites.html'), portfolioHtml: source('site/portfolio.html') };
-  assert.equal(story.label, 'Production deployed · sleep-on-idle');
+  assert.equal(story.label, 'Production deployed · online');
   assert.equal(project.publicLabel, story.label);
   assert.doesNotThrow(() => verifyCompanyStoryEngineSource(input));
   story.evidence.mainSha = '9079ad18c7e0df6320cbdae3c6cf37822204143c';

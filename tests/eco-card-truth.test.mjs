@@ -20,7 +20,7 @@ test('all public eco labels match verified app state, never ahead of proof', () 
   assert.equal(byName('Chief AI').label, 'Worker deployed · production ProofMode Playwright skipped');
   assert.equal(byName('Founder Control Room').label, 'Production runtime stale · release blocked');
   assert.equal(byName('Think Tank').label, 'Front door stale · provider pilot disabled');
-  assert.equal(byName('StoryEngine').label, 'Production deployed · sleep-on-idle');
+  assert.equal(byName('StoryEngine').label, 'Production deployed · online');
   assert.equal(byName('StoryEngine').st, 'progress');
   assert.equal(byName('Sync Party').label, 'Main CI green · runtime recheck pending');
   assert.equal(byName('Bip Jr').label, 'Private build · runtime unverified');
@@ -56,7 +56,7 @@ test('product cards state gated/verified truth in copy', () => {
   assert.equal(byName('StoryEngine').evidence.status, 'production-runtime-observed');
   assert.match(storyPin.expected_release_sha, /^[0-9a-f]{40}$/);
   assert.ok(storyCard.includes('StoryEngine main ' + storyPin.expected_release_sha
-    + ' matched both public health and runtime identity endpoints on ' + storyPinDate));
+    + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on ' + storyPinDate + '. Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.'));
   assert.match(storyCard, /private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i);
   assert.doesNotMatch(storyCard, /service is live|checkout is open|paid access verified/i);
   assert.match(products, /No introductory offer is advertised through this site\./);
@@ -147,7 +147,7 @@ test('portfolio cards report customer-visible limits without internal diagnostic
   for(const p of projects) assert.doesNotMatch(p.description,/api_key|worker version|service binding|[a-f0-9]{40}/i);
   const story = worlds.find(world => world.name === 'StoryEngine');
   assert.ok(story.evidence.basis.includes('StoryEngine main commit ' + storyPin.expected_release_sha));
-  assert.match(story.evidence.basis, /matched both public health and runtime identity endpoints on 2026-12-22/);
+  assert.ok(story.evidence.basis.includes('matched both public health and runtime identity endpoints on ' + storyPinDate));
   assert.match(story.evidence.basis, /Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/);
 });
 
@@ -196,4 +196,24 @@ test('JussCo public payment policy does not advertise an unauthorized $1 introdu
   const readme = read('README.md');
   assert.match(readme, /no \$1 first-month trial or introductory offer is authorized/i);
   assert.doesNotMatch(readme, /require a \$1 first month/i);
+});
+
+// Recurrence guard (2026-12-22 lane1): eco copy must match witnessed doors.
+// ayure.us answered 200 while the portfolio claimed no front door; the Aegis
+// card linked a hostname with no DNS record. Dead doors are text, not links.
+test('eco doors match witnessed live state (Ayure live, Aegis not a dead link)', () => {
+  const data = JSON.parse(read('site/data/portfolio.json'));
+  const project = data.projects.find(p => p.slug === 'ayure');
+  assert.equal(project.link, 'https://www.ayure.us/');
+  assert.equal(project.publicLabel, 'In development · runtime unverified');
+  const portfolio = read('site/portfolio.html');
+  const ayure = portfolio.slice(portfolio.indexOf('data-slug="ayure"'));
+  const ayureCard = ayure.slice(0, ayure.indexOf('</article>'));
+  assert.match(ayureCard, /href="https:\/\/www\.ayure\.us\//);
+  assert.doesNotMatch(ayureCard, /No public front door yet/);
+  const sites = read('site/sites.html');
+  assert.doesNotMatch(sites, /href="https:\/\/aegis\.foundercontrolroom\.org/);
+  assert.match(sites, /<code>aegis\.foundercontrolroom\.org<\/code>/);
+  assert.match(sites, /href="https:\/\/junglejinx\.jussco\.company\//);
+  assert.match(sites, /href="https:\/\/lumora\.jussco\.company\//);
 });

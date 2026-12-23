@@ -201,7 +201,7 @@
       "name": "StoryEngine",
       "repo": "jussray/StoryEngine",
       "st": "progress",
-      "label": "Production deployed · sleep-on-idle",
+      "label": "Production deployed · online",
       "link": {
         "text": "Open StoryEngine (limited access)",
         "url": "https://storyengine.jussco.company/"
@@ -213,17 +213,17 @@
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
         "status": "production-runtime-observed",
-        "verifiedAt": "2026-12-22",
-        "basis": "StoryEngine main commit ba51e1c2f0fc3978c3f40ecda7f42f5754235742 matched both public health and runtime identity endpoints on 2026-12-22. The production service is active with one replica and a persistent volume; the Cloudflare Worker routes to the Railway origin. Exact production-domain health/runtime identity checks and Chromium Playwright passed on current main. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
-        "mainSha": "ba51e1c2f0fc3978c3f40ecda7f42f5754235742",
-        "mainDate": "2026-12-22T02:34:53Z",
+        "verifiedAt": "2026-12-23",
+        "basis": "StoryEngine main commit c080d5ab34b290db902ed1bb39715de24cabb72f is the exact latest Railway production deployment (SUCCESS). That SHA matched both public health and runtime identity endpoints on 2026-12-23. The runtime reports production mode, Railway Git release source, SQLite backend and explicit mounted-path persistence. Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
+        "mainSha": "c080d5ab34b290db902ed1bb39715de24cabb72f",
+        "mainDate": "2026-12-23T06:44:07Z",
         "latestMergedPr": {
-          "number": 240,
-          "title": "Focus the existing writer panel after verified creator sign-in",
-          "mergedAt": "2026-12-22T02:34:54Z"
+          "number": 243,
+          "title": "fix(guardrails): update entrance locator after wordmark rename + recurrence guard",
+          "mergedAt": "2026-12-23T06:44:07Z"
         },
-        "ci": "9/9 passed",
-        "observedAt": "2026-12-22T02:48:40.913Z",
+        "ci": "9 exact-SHA workflow runs succeeded; Guardrails Playwright and Cloudflare Production Domain Proof passed",
+        "observedAt": "2026-12-23T21:57:56.029Z",
         "observationStatus": "observed"
       },
       "display": {

@@ -50,18 +50,19 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
   if (worldItems.length !== 1 || portfolioItems.length !== 1) blocked();
   const world = worldItems[0], project = portfolioItems[0];
   const runtime = {
-    label: 'Production deployed · sleep-on-idle',
-    word: 'sleep-on-idle',
+    label: 'Production deployed · online',
+    word: 'online',
     basis: 'matched both public health and runtime identity endpoints',
-    productEvidence: (sha) => 'StoryEngine main ' + sha + ' matched both public health and runtime identity endpoints on 2026-12-22. The Railway production deployment and production-domain Playwright proof passed. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
+    productEvidence: (sha) => 'StoryEngine main ' + sha + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on 2026-12-23. Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
   };
   if (world.evidence?.status !== 'production-runtime-observed') blocked();
   const currentStatus = runtime.label;
   const pinnedSha = loadStoryEngineReleasePin().expected_release_sha;
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
       world.label !== currentStatus || !world.evidence?.basis?.includes(runtime.basis) ||
+      !world.evidence?.basis?.includes('Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals') ||
       world.evidence?.mainSha !== pinnedSha ||
-      !world.evidence?.basis?.includes('main commit ' + pinnedSha) ||
+      !world.evidence?.basis?.includes('StoryEngine main commit ' + pinnedSha) ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
       project.name !== 'StoryEngine' || project.link !== DESTINATION ||
       project.publicLabel !== currentStatus) blocked();

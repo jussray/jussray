@@ -2,10 +2,10 @@
   "schema_version": 1,
   "source_repository": "jussray/StoryEngine",
   "origin": "https://storyengine.jussco.company",
-  "expected_release_sha": "ba51e1c2f0fc3978c3f40ecda7f42f5754235742",
+  "expected_release_sha": "c080d5ab34b290db902ed1bb39715de24cabb72f",
   "verification": {
-    "workflow": "Canonical public health and runtime identity matched the exact GitHub main SHA",
-    "observed_at": "2026-12-22"
+    "workflow": "Railway production deployment and anonymous health/runtime identity readback matched the exact GitHub main SHA",
+    "observed_at": "2026-12-23"
   },
   "claims": {
     "public_runtime_exact_release_verified": true,
