@@ -395,8 +395,8 @@ test('an unrelated strict rule does not make a lax systematic rule strict',()=>{
 
 test('ruleset readback prefers Administration-read PAT, falls back fail-closed',()=>{
   assert.equal(rulesToken({RULESET_READ_TOKEN:'pat',GITHUB_TOKEN:'gha'}),'pat');
-  assert.equal(rulesToken({GITHUB_TOKEN:'gha'}),'gha');
-  assert.equal(rulesToken({RULESET_READ_TOKEN:'',GITHUB_TOKEN:'gha'}),'gha');
+  assert.equal(rulesToken({GITHUB_TOKEN:'gha'}),null);
+  assert.equal(rulesToken({RULESET_READ_TOKEN:'',GITHUB_TOKEN:'gha'}),null);
   assert.equal(rulesToken({}),null);
 });
 
