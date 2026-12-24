@@ -203,7 +203,10 @@ test('Chief, PromptOS and SOL FCR editions are separate home-only surfaces witho
   }
   assert.deepEqual(after.filter(e=>!cases.some(([name])=>e.name===name)),before);
   const main=readFileSync(new URL('../site/assets/home-world.mjs',import.meta.url),'utf8');
-  assert.match(main,/ecosystemEntries\(worlds, portfolio\?\.projects \|\| \[\], true, true\)/);
+  // Both validated catalogs are required before replacing the published fallback.
+  assert.match(main,/if \(!data \|\| !portfolio\) \{[\s\S]*?\} else \{\s*const worlds = data\.worlds;\s*const entries = ecosystemEntries\(worlds, portfolio\.projects, true, true\);/);
+  const fallbackGenerator=readFileSync(new URL('../scripts/render-home-ecosystem.mjs',import.meta.url),'utf8');
+  assert.match(fallbackGenerator,/ecosystemEntries\(worlds\.worlds,portfolio\.projects,true,true\)/);
   const products=readFileSync(new URL('../site/products.html',import.meta.url),'utf8');
   assert.match(products,/href="https:\/\/chief\.jussco\.company\/"[^>]*>Visit Chief standalone/);
   assert.match(products,/href="https:\/\/chief\.foundercontrolroom\.org\/"[^>]*>Visit Chief \(FCR edition\)/);

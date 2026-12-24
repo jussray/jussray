@@ -80,6 +80,8 @@ jobs:
         run: node scripts/verify-the-edit.mjs
       - name: Verify Fan Journals desktop, mobile, source and likeness boundaries in Chromium
         run: node scripts/verify-fan-journals.mjs
+      - name: Verify generated static homepage ecosystem fallback
+        run: node scripts/render-home-ecosystem.mjs --check
       - name: Verify exact-source site and Games locally in Chromium
         run: node scripts/verify-site.mjs
       - name: Verify Game Hub cinematic mobile controls and existing game boundaries

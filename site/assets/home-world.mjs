@@ -119,14 +119,18 @@ function loadCatalog() {
     const track = $('#ecoTrack');
     if (track && (!lastCatalog || lastCatalog[0] !== data || lastCatalog[1] !== portfolio)) {
       lastCatalog = [data, portfolio];
-      const worlds = data?.worlds || [];
-      const entries = ecosystemEntries(worlds, portfolio?.projects || [], true, true);
-      if (entries.length) track.replaceChildren(...entries.map(tile));
-      else track.innerHTML = '<li class="eco-loading">The ecosystem is unavailable right now. <a href="/portfolio.html">Open the portfolio</a>.</li>';
       const stamp = $('#publicSourceStatus');
+      // Keep the build-generated HTML visible until both approved catalogs are valid.
+      // A partial or failed request must never replace a complete static fallback.
       if (!data || !portfolio) {
-        if (stamp) stamp.textContent = 'Some product listings are unavailable right now.';
-      } else void annotatePublicSourceActivity(track, worlds);
+        if (stamp) stamp.textContent = 'Live catalog refresh unavailable · showing the published portfolio.';
+      } else {
+        const worlds = data.worlds;
+        const entries = ecosystemEntries(worlds, portfolio.projects, true, true);
+        if (entries.length) track.replaceChildren(...entries.map(tile));
+        else track.innerHTML = '<li class="eco-loading">The ecosystem is unavailable right now. <a href="/portfolio.html">Open the portfolio</a>.</li>';
+        void annotatePublicSourceActivity(track, worlds);
+      }
       track.dispatchEvent(new Event('catalogfilter'));
     }
     return [data, portfolio];
