@@ -11,6 +11,5 @@
     "simple": { "limit": 10, "period": 60 }
   }],
   "triggers": { "crons": ["*/15 * * * *"] },
-  // Secrets (wrangler secret put, never committed): LEAD_NOTIFY_WEBHOOK, LEAD_NOTIFY_TOKEN
   "routes": [{ "pattern": "www.jussco.company/api/leads", "zone_name": "jussco.company" }]
 }
