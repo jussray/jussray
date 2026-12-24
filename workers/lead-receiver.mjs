@@ -1,7 +1,6 @@
 // Juss & Co lead queue. Fail-closed: no DB or rate-limit binding -> 503.
 // Leads land as pending_review with draft_only outreach. Nothing auto-sends
-// to the lead. Founder notify (counts/ids only, no PII) fires only when
-// LEAD_NOTIFY_ENABLED="true" and a channel binding/secret is configured.
+// to the lead. Internal counts/IDs-only notifications require the explicit flag.
 export const CONTACT_CONFIG = Object.freeze({
   whatsappNumber: null,
   instagramBusiness: 'jussnco',
@@ -43,15 +42,40 @@ async function enforceRateLimit(request,env){
     return result?.success===true?0:result?.success===false?429:503;
   }catch{return 503;}
 }
+// Internal review notification only. An attempted request without durable
+// acknowledgement is uncertain; never automatically resend it. A stable
+// downstream key helps a receiver that independently supports idempotency,
+// but does not establish exactly-once delivery.
+const LEASE_MS=60_000, SEND_TIMEOUT_MS=10_000;
+// Choose exactly one channel before claiming. Never fail over after a send attempt.
+function notificationChannel(env){
+  if(env?.LEAD_NOTIFY_ENABLED!=='true'||typeof env?.DB?.prepare!=='function') return null;
+  if(env.LEAD_NOTIFY_EMAIL!=null){
+    const binding=env.LEAD_NOTIFY_EMAIL;
+    const from=env.LEAD_NOTIFY_FROM||'leads@jussco.company', to=env.LEAD_NOTIFY_TO||'founder@sekretbip.net';
+    const safeAddress=value=>typeof value==='string'&&/^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$/.test(value);
+    return typeof binding.send==='function'&&safeAddress(from)&&safeAddress(to)?{kind:'email',binding,from,to}:null;
+  }
+  try{
+    const url=new URL(env.LEAD_NOTIFY_WEBHOOK);
+    return url.protocol==='https:'&&!url.username&&!url.password&&
+      typeof env.LEAD_NOTIFY_TOKEN==='string'&&env.LEAD_NOTIFY_TOKEN.length>0?{kind:'webhook'}:null;
+  }catch{return null;}
+}
+async function boundedEmailSend(binding,message){
+  // Email binding cannot be aborted; a timeout is ambiguous and permanently held.
+  let timer;
+  try{
+    await Promise.race([Promise.resolve().then(()=>binding.send(message)),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('notification_unconfirmed')),SEND_TIMEOUT_MS);})]);
+  }finally{clearTimeout(timer);}
+}
 export function notifyPayload(leadId,intent,createdAt,pendingCount){
   // Counts/ids only: no name/contact/message ever leaves the store.
   return {event:'lead_pending_review',leadId,intent,createdAt,pendingCount:pendingCount??null};
 }
-async function sendNotifyEmail(env,payload){
-  const binding=env?.LEAD_NOTIFY_EMAIL;
-  if(!binding||typeof binding.send!=='function') return false;
-  const from=env.LEAD_NOTIFY_FROM||'leads@jussco.company';
-  const to=env.LEAD_NOTIFY_TO||'founder@sekretbip.net';
+async function sendNotifyEmail(env,payload,channel){
+  const {binding,from,to}=channel;
   const subject=`New Juss & Co lead #${payload.leadId} (${payload.intent}) pending review`;
   const body=[`A new services lead is waiting for founder review.`,'',
     `Lead id: ${payload.leadId}`,`Intent: ${payload.intent}`,
@@ -60,35 +84,60 @@ async function sendNotifyEmail(env,payload){
     'Counts/ids only by design: name/contact/message stay in the lead queue.',
     'Triage: review the pending_review queue, confirm scope in writing before any payment.'].filter(Boolean).join('\r\n');
   const raw=[`From: Juss & Co Leads <${from}>`,`To: <${to}>`,`Subject: ${subject}`,
-    'MIME-Version: 1.0','Content-Type: text/plain; charset=utf-8','',body].join('\r\n');
+    `Message-ID: <jussco-lead-notify-v1-${payload.leadId}@jussco.company>`, 'MIME-Version: 1.0','Content-Type: text/plain; charset=utf-8','',body].join('\r\n');
   const EmailMessage=env.EmailMessage||(await import('cloudflare:email')).EmailMessage;
-  await binding.send(new EmailMessage(from,to,raw));
-  return true;
+  await boundedEmailSend(binding,new EmailMessage(from,to,raw));
 }
-async function notifyLead(env,leadId,intent,createdAt){
-  if(env?.LEAD_NOTIFY_ENABLED!=='true'||!env?.DB) return;
-  let pendingCount=null;
-  try{ const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM leads WHERE status='pending_review'").first(); pendingCount=row?.n??null; }catch{}
-  const payload=notifyPayload(leadId,intent,createdAt,pendingCount);
-  let delivered=false;
-  try{ delivered=await sendNotifyEmail(env,payload); }catch{}
-  if(!delivered&&env?.LEAD_NOTIFY_WEBHOOK){
-    const send=env.fetch||fetch;
-    try{
-      const r=await send(env.LEAD_NOTIFY_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json',...(env.LEAD_NOTIFY_TOKEN?{Authorization:'Bearer '+env.LEAD_NOTIFY_TOKEN}:{})},body:JSON.stringify(payload)});
-      delivered=r?.ok===true;
+async function notifyLead(env,leadId){
+  const channel=notificationChannel(env);
+  if(!channel||!Number.isSafeInteger(leadId)||leadId<1) return;
+  const token=crypto.randomUUID(), now=new Date(), expires=new Date(now.getTime()+LEASE_MS).toISOString();
+  let claimed;
+  try{
+    // One SQL UPDATE is the atomic claim. No lookup followed by a separate write.
+    claimed=await env.DB.prepare(`UPDATE leads SET notify_state='sending',
+      notify_lease_token=?, notify_lease_expires_at=?, notify_attempts=notify_attempts+1
+      WHERE id=? AND status='pending_review' AND notified_at IS NULL AND notify_state='pending'
+      RETURNING id,intent,created_at`).bind(token,expires,leadId).first();
+    if(!claimed) return;
+    let pendingCount=null;
+    try{ const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM leads WHERE status='pending_review'").first(); pendingCount=row?.n??null; }catch{}
+    const payload=notifyPayload(claimed.id,claimed.intent,claimed.created_at,pendingCount);
+    if(channel.kind==='email') await sendNotifyEmail(env,payload,channel);
+    else{
+      const send=env.fetch||fetch;
+      const r=await send(env.LEAD_NOTIFY_WEBHOOK,{method:'POST',redirect:'error',
+        signal:AbortSignal.timeout(SEND_TIMEOUT_MS),headers:{
+        'Content-Type':'application/json',Authorization:'Bearer '+env.LEAD_NOTIFY_TOKEN,
+        'Idempotency-Key':'jussco-lead-notify-v1-'+claimed.id},body:JSON.stringify(payload)});
+      if(!r?.ok) throw Error('notification_unconfirmed');
+    }
+    // A late completion cannot modify an expired or superseded claim.
+    await env.DB.prepare(`UPDATE leads SET notify_state='sent',notified_at=?,
+      notify_lease_token=NULL,notify_lease_expires_at=NULL WHERE id=? AND notify_state='sending'
+      AND notify_lease_token=? AND notify_lease_expires_at>?`)
+      .bind(new Date().toISOString(),leadId,token,new Date().toISOString()).run();
+  }catch{
+    // Transport failure, non-2xx, or a post-send persistence failure is ambiguous.
+    // If the DB is also unavailable, the later sweep holds the expired lease.
+    if(claimed) try{
+      await env.DB.prepare(`UPDATE leads SET notify_state='uncertain',
+        notify_lease_token=NULL,notify_lease_expires_at=NULL
+        WHERE id=? AND notify_state='sending' AND notify_lease_token=?`).bind(leadId,token).run();
     }catch{}
   }
-  try{
-    if(delivered) await env.DB.prepare('UPDATE leads SET notified_at=? WHERE id=?').bind(new Date().toISOString(),leadId).run();
-    else await env.DB.prepare('UPDATE leads SET notify_attempts=notify_attempts+1 WHERE id=?').bind(leadId).run();
-  }catch{}
 }
 export default { async scheduled(event,env,ctx){
   if(!env?.DB||env?.LEAD_NOTIFY_ENABLED!=='true') return;
+  // Expiry is a hold, never a new send permission. Absent credentials do not
+  // prevent expired claims from becoming visible for manual reconciliation.
+  await env.DB.prepare(`UPDATE leads SET notify_state='uncertain',
+    notify_lease_token=NULL,notify_lease_expires_at=NULL
+    WHERE notify_state='sending' AND notify_lease_expires_at<=?`).bind(new Date().toISOString()).run();
+  if(!notificationChannel(env)) return;
   const cutoff=new Date(Date.now()-5*60*1000).toISOString();
-  const {results=[]}=await env.DB.prepare("SELECT id,intent,created_at FROM leads WHERE status='pending_review' AND notified_at IS NULL AND notify_attempts<12 AND created_at<? ORDER BY created_at LIMIT 20").bind(cutoff).all();
-  for(const row of results) await notifyLead(env,row.id,row.intent,row.created_at);
+  const {results=[]}=await env.DB.prepare("SELECT id FROM leads WHERE status='pending_review' AND notified_at IS NULL AND notify_state='pending' AND created_at<? ORDER BY created_at LIMIT 20").bind(cutoff).all();
+  for(const row of results) await notifyLead(env,row.id);
 }, async fetch(request,env,ctx){
   const url=new URL(request.url);
   if(url.pathname!=='/api/leads'||url.search) return ans(404,{error:'not_found'});
@@ -108,12 +157,15 @@ export default { async scheduled(event,env,ctx){
     if(result?.success!==true) return ans(503,{error:'lead_queue_unavailable'});
     if(result.meta?.changes===0){
       if(!lead.idempotencyKey) return ans(503,{error:'lead_queue_unavailable'});
-      const existing=await env.DB.prepare('SELECT id FROM leads WHERE idempotency_key=?').bind(lead.idempotencyKey).first();
-      if(!existing) return ans(503,{error:'lead_queue_unavailable'});
+      const existing=await env.DB.prepare(`SELECT CASE WHEN name=? AND contact=? AND intent=? AND message=? AND source=?
+        THEN 1 ELSE 0 END AS same_payload FROM leads WHERE idempotency_key=?`)
+        .bind(lead.name,lead.contact,lead.intent,lead.message,lead.source,lead.idempotencyKey).first();
+      if(!existing||![0,1].includes(existing.same_payload)) return ans(503,{error:'lead_queue_unavailable'});
+      if(existing.same_payload===0) return ans(409,{error:'conflicting_replay'});
       return ans(202,{status:'pending_review',duplicate:true,note:'Received for review. Nothing is booked or charged yet.'});
     }
     if(result.meta?.changes!==1) return ans(503,{error:'lead_queue_unavailable'});
-    const notify=notifyLead(env,result.meta.last_row_id??null,lead.intent,createdAt);
+    const notify=notifyLead(env,result.meta.last_row_id??null);
     if(ctx?.waitUntil) ctx.waitUntil(notify); else await notify;
   }catch{ return ans(503,{error:'lead_queue_unavailable'}); }
   return ans(202,{status:'pending_review',note:'Received for review. Nothing is booked or charged yet.'});
