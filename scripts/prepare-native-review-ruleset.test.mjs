@@ -138,6 +138,7 @@ test('planner repairs only required publishers and preserves native review setti
   const review=getRule(current,'pull_request').parameters;
   review.require_code_owner_review=true;
   review.require_last_push_approval=true;
+  review.dismiss_stale_reviews_on_push=true;
   getRule(current,'required_status_checks').parameters.required_status_checks=[
     {context:'Independent Review Evidence',integration_id:1}, {context:'vendor-check',integration_id:88},
   ];
@@ -158,7 +159,13 @@ test('Governance repair preserves the default-branch selector and adds both miss
   getRule(current,'pull_request').parameters.required_approving_review_count=0;
   const plan=planNativeRepair(current);
   assert.deepEqual(plan.payload.conditions,current.conditions);
-  assert.deepEqual(getRule(plan.payload,'pull_request').parameters,getRule(current,'pull_request').parameters);
+  assert.deepEqual(getRule(plan.payload,'pull_request').parameters,{
+    ...getRule(current,'pull_request').parameters,
+    required_approving_review_count:1,
+    require_last_push_approval:true,
+    dismiss_stale_reviews_on_push:true,
+    required_review_thread_resolution:true,
+  });
   assert.deepEqual(getRule(plan.payload,'required_deployments').parameters,getRule(current,'required_deployments').parameters);
   for(const type of ['deletion','non_fast_forward']) assert.equal(plan.payload.rules.filter(r=>r.type===type).length,1);
   assert.ok(plan.warnings.includes('Missing deletion protection will be enabled'));
