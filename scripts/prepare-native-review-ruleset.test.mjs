@@ -24,6 +24,8 @@ test('repair adds four systematic checks but preserves all other rules and produ
   const current=live();
   const plan=planNativeRepair(current);
   assert.deepEqual(getRule(plan.payload,'required_status_checks').parameters.required_status_checks.map(c=>c.context),REQUIRED_CONTEXTS);
+  assert.equal(getRule(plan.payload,'pull_request').parameters.required_approving_review_count,1);
+  assert.equal(getRule(plan.payload,'pull_request').parameters.require_last_push_approval,true);
   assert.deepEqual(getRule(plan.payload,'required_deployments').parameters,getRule(current,'required_deployments').parameters);
   assert.deepEqual(getRule(plan.payload,'code_scanning').parameters,getRule(current,'code_scanning').parameters);
   assert.deepEqual(plan.payload.conditions,{ref_name:{include:['refs/heads/Production','refs/heads/main'],exclude:[]}});
