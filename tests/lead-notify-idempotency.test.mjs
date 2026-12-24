@@ -108,3 +108,12 @@ test('post-send acknowledgement write failure holds uncertain and does not resen
  assert.equal((await worker.fetch(request(),env)).status,202);assert.equal(f.rows()[0].notify_state,'uncertain');
  f.sql.prepare('UPDATE leads SET created_at=?').run(old);await worker.scheduled({},env,{});assert.equal(n,1);
 });
+
+test('explicitly disabled notification never claims or sends, including scheduled sweep',async t=>{
+  const f=fixture(t);let sends=0;
+  const env={...configured(f.env,async()=>{sends++;return new Response('ok')}),LEAD_NOTIFY_ENABLED:'false'};
+  assert.equal((await worker.fetch(request(),env)).status,202);
+  f.sql.prepare('UPDATE leads SET created_at=?').run(old);
+  await worker.scheduled({},env,{});
+  assert.equal(sends,0);assert.equal(f.rows()[0].notify_state,'pending');assert.equal(f.rows()[0].notify_attempts,0);
+});
