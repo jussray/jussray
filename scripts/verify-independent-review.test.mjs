@@ -400,32 +400,25 @@ test('ruleset readback prefers Administration-read PAT, falls back fail-closed',
   assert.equal(rulesToken({}),null);
 });
 
-test('founder auto-merge press satisfies the review half (Ray 2026-12-15 ruling)',()=>{
-  // pr() carries auto_merge enabled_by jussray; zero reviews still passes.
+test('founder auto-merge never substitutes for independent human approval',()=>{
   const pressed=reviewGateDecision({pull:pr(),reviews:[],expectedHead:H});
-  assert.equal(pressed.ok,true);
-  assert.equal(pressed.reviewMode,'founder-auto-merge');
-  assert.equal(pressed.founderReview,'founder-auto-merge');
-  // Another account's press is not the founder press.
-  const other={...pr(),auto_merge:{enabled_by:{login:'someone'}}};
-  assert.equal(reviewGateDecision({pull:other,reviews:[],expectedHead:H}).ok,false);
-  // No press and no approval still fails closed.
-  assert.equal(reviewGateDecision({pull:{...pr(),auto_merge:null},reviews:[],expectedHead:H}).ok,false);
-  // Independent approval without any press still passes unchanged.
+  assert.equal(pressed.ok,false);
+  assert.match(pressed.errors.join(';'),/Missing independent human approval on exact head/);
+  assert.equal(pressed.reviewMode,'independent-human-exact-head');
   const independent=reviewGateDecision({pull:{...pr(),auto_merge:null},reviews:[approval('independent')],expectedHead:H});
   assert.equal(independent.ok,true);
   assert.equal(independent.reviewMode,'independent-human-exact-head');
 });
-test('founder press never overrides structural blocks or requested changes',()=>{
-  const veto=[{...approval('two'),state:'CHANGES_REQUESTED'}];
+test('independent human approval still cannot override structural blocks or requested changes',()=>{
+  const veto=[{...approval('two'),state:'CHANGES_REQUESTED'},approval('one')];
   assert.equal(reviewGateDecision({pull:pr(),reviews:veto,expectedHead:H}).ok,false);
-  assert.equal(reviewGateDecision({pull:{...pr(),draft:true},reviews:[],expectedHead:H}).ok,false);
-  assert.equal(reviewGateDecision({pull:{...pr(),state:'closed'},reviews:[],expectedHead:H}).ok,false);
-  assert.equal(reviewGateDecision({pull:{...pr(),base:{ref:'dev'}},reviews:[],expectedHead:H}).ok,false);
-  assert.equal(reviewGateDecision({pull:{...pr(),head:{sha:OLD}},reviews:[],expectedHead:H}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),draft:true},reviews:[approval('one')],expectedHead:H}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),state:'closed'},reviews:[approval('one')],expectedHead:H}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),base:{ref:'dev'}},reviews:[approval('one')],expectedHead:H}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),head:{sha:OLD}},reviews:[approval('one')],expectedHead:H}).ok,false);
   assert.equal(reviewGateDecision({pull:pr(),reviews:null,expectedHead:H}).ok,false);
 });
-test('end-to-end gate passes on founder press with zero reviews',async()=>{
+test('end-to-end gate rejects founder auto-merge with zero independent reviews',async()=>{
   const api=async url=>({ok:true,json:async()=>{
     if(url.includes('/rulesets?'))return [{id:123,enforcement:'active',target:'branch'}];
     if(url.endsWith('/rulesets/123'))return enforcedRule;
@@ -433,8 +426,5 @@ test('end-to-end gate passes on founder press with zero reviews',async()=>{
     return pr();
   }});
   const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'181',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake'};
-  const result=await runReviewGate(env,api);
-  assert.equal(result.ok,true);
-  assert.equal(result.reviewMode,'founder-auto-merge');
-  assert.equal(result.releaseAuthorized,false);
+  await assert.rejects(()=>runReviewGate(env,api),/Missing independent human approval on exact head/);
 });
