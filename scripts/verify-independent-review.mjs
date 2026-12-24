@@ -307,7 +307,7 @@ export function assertReviewGates(review, governance) {
 // supplies that readback when present; without it the redaction is recorded
 // as a receipt warning and configured protections are still verified.
 export function rulesToken(env) {
-  return env?.RULESET_READ_TOKEN || env?.GITHUB_TOKEN || null;
+  return env?.RULESET_READ_TOKEN || null;
 }
 
 export async function runReviewGate(env=process.env,request=fetch){
