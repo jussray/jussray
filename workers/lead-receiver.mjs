@@ -41,20 +41,63 @@ async function enforceRateLimit(request,env){
     return result?.success===true?0:result?.success===false?429:503;
   }catch{return 503;}
 }
-async function notifyLead(env,leadId,intent,createdAt){
-  if(!env?.LEAD_NOTIFY_WEBHOOK||!env?.DB) return;
-  const send=env.fetch||fetch;
+// Internal review notification only. An attempted request without durable
+// acknowledgement is uncertain; never automatically resend it. A stable
+// downstream key helps a receiver that independently supports idempotency,
+// but does not establish exactly-once delivery.
+const LEASE_MS=60_000, SEND_TIMEOUT_MS=10_000;
+function notificationConfigured(env){
   try{
-    const r=await send(env.LEAD_NOTIFY_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json',...(env.LEAD_NOTIFY_TOKEN?{Authorization:'Bearer '+env.LEAD_NOTIFY_TOKEN}:{})},body:JSON.stringify({event:'lead_pending_review',leadId,intent,createdAt})});
-    if(r?.ok) await env.DB.prepare('UPDATE leads SET notified_at=? WHERE id=?').bind(new Date().toISOString(),leadId).run();
-    else await env.DB.prepare('UPDATE leads SET notify_attempts=notify_attempts+1 WHERE id=?').bind(leadId).run();
-  }catch{ try{await env.DB.prepare('UPDATE leads SET notify_attempts=notify_attempts+1 WHERE id=?').bind(leadId).run();}catch{} }
+    const url=new URL(env?.LEAD_NOTIFY_WEBHOOK);
+    return url.protocol==='https:'&&!url.username&&!url.password&&
+      typeof env.LEAD_NOTIFY_TOKEN==='string'&&env.LEAD_NOTIFY_TOKEN.length>0&&
+      typeof env?.DB?.prepare==='function';
+  }catch{return false;}
+}
+async function notifyLead(env,leadId){
+  if(!notificationConfigured(env)||!Number.isSafeInteger(leadId)||leadId<1) return;
+  const token=crypto.randomUUID(), now=new Date(), expires=new Date(now.getTime()+LEASE_MS).toISOString();
+  let claimed;
+  try{
+    // One SQL UPDATE is the atomic claim. No lookup followed by a separate write.
+    claimed=await env.DB.prepare(`UPDATE leads SET notify_state='sending',
+      notify_lease_token=?, notify_lease_expires_at=?, notify_attempts=notify_attempts+1
+      WHERE id=? AND status='pending_review' AND notified_at IS NULL AND notify_state='pending'
+      RETURNING id,intent,created_at`).bind(token,expires,leadId).first();
+    if(!claimed) return;
+    const send=env.fetch||fetch;
+    const r=await send(env.LEAD_NOTIFY_WEBHOOK,{method:'POST',redirect:'error',
+      signal:AbortSignal.timeout(SEND_TIMEOUT_MS),headers:{
+      'Content-Type':'application/json',Authorization:'Bearer '+env.LEAD_NOTIFY_TOKEN,
+      'Idempotency-Key':'jussco-lead-notify-v1-'+claimed.id},
+      body:JSON.stringify({event:'lead_pending_review',leadId:claimed.id,intent:claimed.intent,createdAt:claimed.created_at})});
+    if(!r?.ok) throw Error('notification_unconfirmed');
+    // A late completion cannot modify an expired or superseded claim.
+    await env.DB.prepare(`UPDATE leads SET notify_state='sent',notified_at=?,
+      notify_lease_token=NULL,notify_lease_expires_at=NULL WHERE id=? AND notify_state='sending'
+      AND notify_lease_token=? AND notify_lease_expires_at>?`)
+      .bind(new Date().toISOString(),leadId,token,new Date().toISOString()).run();
+  }catch{
+    // Transport failure, non-2xx, or a post-send persistence failure is ambiguous.
+    // If the DB is also unavailable, the later sweep holds the expired lease.
+    if(claimed) try{
+      await env.DB.prepare(`UPDATE leads SET notify_state='uncertain',
+        notify_lease_token=NULL,notify_lease_expires_at=NULL
+        WHERE id=? AND notify_state='sending' AND notify_lease_token=?`).bind(leadId,token).run();
+    }catch{}
+  }
 }
 export default { async scheduled(event,env,ctx){
-  if(!env?.DB||!env?.LEAD_NOTIFY_WEBHOOK) return;
+  if(!env?.DB) return;
+  // Expiry is a hold, never a new send permission. Absent credentials do not
+  // prevent expired claims from becoming visible for manual reconciliation.
+  await env.DB.prepare(`UPDATE leads SET notify_state='uncertain',
+    notify_lease_token=NULL,notify_lease_expires_at=NULL
+    WHERE notify_state='sending' AND notify_lease_expires_at<=?`).bind(new Date().toISOString()).run();
+  if(!notificationConfigured(env)) return;
   const cutoff=new Date(Date.now()-5*60*1000).toISOString();
-  const {results=[]}=await env.DB.prepare("SELECT id,intent,created_at FROM leads WHERE status='pending_review' AND notified_at IS NULL AND notify_attempts<12 AND created_at<? ORDER BY created_at LIMIT 20").bind(cutoff).all();
-  for(const row of results) await notifyLead(env,row.id,row.intent,row.created_at);
+  const {results=[]}=await env.DB.prepare("SELECT id FROM leads WHERE status='pending_review' AND notified_at IS NULL AND notify_state='pending' AND created_at<? ORDER BY created_at LIMIT 20").bind(cutoff).all();
+  for(const row of results) await notifyLead(env,row.id);
 }, async fetch(request,env,ctx){
   const url=new URL(request.url);
   if(url.pathname!=='/api/leads'||url.search) return ans(404,{error:'not_found'});
@@ -74,12 +117,15 @@ export default { async scheduled(event,env,ctx){
     if(result?.success!==true) return ans(503,{error:'lead_queue_unavailable'});
     if(result.meta?.changes===0){
       if(!lead.idempotencyKey) return ans(503,{error:'lead_queue_unavailable'});
-      const existing=await env.DB.prepare('SELECT id FROM leads WHERE idempotency_key=?').bind(lead.idempotencyKey).first();
-      if(!existing) return ans(503,{error:'lead_queue_unavailable'});
+      const existing=await env.DB.prepare(`SELECT CASE WHEN name=? AND contact=? AND intent=? AND message=? AND source=?
+        THEN 1 ELSE 0 END AS same_payload FROM leads WHERE idempotency_key=?`)
+        .bind(lead.name,lead.contact,lead.intent,lead.message,lead.source,lead.idempotencyKey).first();
+      if(!existing||![0,1].includes(existing.same_payload)) return ans(503,{error:'lead_queue_unavailable'});
+      if(existing.same_payload===0) return ans(409,{error:'conflicting_replay'});
       return ans(202,{status:'pending_review',duplicate:true,note:'Received for review. Nothing is booked or charged yet.'});
     }
     if(result.meta?.changes!==1) return ans(503,{error:'lead_queue_unavailable'});
-    const notify=notifyLead(env,result.meta.last_row_id??null,lead.intent,createdAt);
+    const notify=notifyLead(env,result.meta.last_row_id??null);
     if(ctx?.waitUntil) ctx.waitUntil(notify); else await notify;
   }catch{ return ans(503,{error:'lead_queue_unavailable'}); }
   return ans(202,{status:'pending_review',note:'Received for review. Nothing is booked or charged yet.'});
