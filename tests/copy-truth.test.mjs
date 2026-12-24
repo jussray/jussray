@@ -40,6 +40,9 @@ test('privacy carries banked inquiry terms', () => {
   assert.match(privacy, /request deletion/i);
 });
 
-test('$25 Health Check stays labeled proposed-only until ruled', () => {
-  if (/Health Check/i.test(services)) assert.match(services, /Proposed service only/i);
+test('$25 Health Check is live on the manual rail (Ray ruling 2026-12-23)', () => {
+  assert.match(services, /Introductory option · \$25/i);
+  assert.doesNotMatch(services, /Proposed service only/i);
+  assert.match(services, /50% deposit/i);
+  assert.match(services, /refundable in full until work starts/i);
 });
