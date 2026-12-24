@@ -78,6 +78,8 @@ jobs:
         run: node --test scripts/public-resources.test.mjs
       - name: Verify The Edit desktop mobile and print PDF in Chromium
         run: node scripts/verify-the-edit.mjs
+      - name: Verify Fan Journals desktop, mobile, source and likeness boundaries in Chromium
+        run: node scripts/verify-fan-journals.mjs
       - name: Verify exact-source site and Games locally in Chromium
         run: node scripts/verify-site.mjs
       - name: Verify Game Hub cinematic mobile controls and existing game boundaries
