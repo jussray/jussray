@@ -23,3 +23,6 @@ The `Lead receiver release preflight` checks the exact candidate, lead flow and 
 ## Outreach queue (agent drafts, founder approves)
 Review: `SELECT id,created_at,name,contact,intent,message,outreach_draft FROM leads WHERE status='pending_review' ORDER BY created_at;`
 Review/edit the draft and approve the exact outreach before sending. Keep private one-to-one outreach away from anyone under 18; a parent/guardian should handle family-related inquiries.
+
+## Founder lead-notify (2026-12-23, Ray authorized)
+On insert, when `LEAD_NOTIFY_ENABLED="true"`, the receiver emails the founder triage inbox via the `LEAD_NOTIFY_EMAIL` send_email binding (verified destination) and/or `LEAD_NOTIFY_WEBHOOK`. Payload is counts/ids only (lead id, intent, received time, pending count) — name/contact/message never leave the queue. Notify failure never fails the 202; `notified_at`/`notify_attempts` track delivery and the */15 cron retries unnotified pending leads (max 12 attempts). Rollback: set `LEAD_NOTIFY_ENABLED` to `false` (receiver returns to queue-only behavior) or revert the carrier commit. Guard: `node tests/lead-notify.test.mjs` + hourly services-leads-watch D1 counts-only read.

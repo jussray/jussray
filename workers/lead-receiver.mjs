@@ -1,5 +1,7 @@
 // Juss & Co lead queue. Fail-closed: no DB or rate-limit binding -> 503.
-// Leads land as pending_review with draft_only outreach. Nothing auto-sends.
+// Leads land as pending_review with draft_only outreach. Nothing auto-sends
+// to the lead. Founder notify (counts/ids only, no PII) fires only when
+// LEAD_NOTIFY_ENABLED="true" and a channel binding/secret is configured.
 export const CONTACT_CONFIG = Object.freeze({
   whatsappNumber: null,
   instagramBusiness: 'jussnco',
@@ -41,17 +43,49 @@ async function enforceRateLimit(request,env){
     return result?.success===true?0:result?.success===false?429:503;
   }catch{return 503;}
 }
+export function notifyPayload(leadId,intent,createdAt,pendingCount){
+  // Counts/ids only: no name/contact/message ever leaves the store.
+  return {event:'lead_pending_review',leadId,intent,createdAt,pendingCount:pendingCount??null};
+}
+async function sendNotifyEmail(env,payload){
+  const binding=env?.LEAD_NOTIFY_EMAIL;
+  if(!binding||typeof binding.send!=='function') return false;
+  const from=env.LEAD_NOTIFY_FROM||'leads@jussco.company';
+  const to=env.LEAD_NOTIFY_TO||'founder@sekretbip.net';
+  const subject=`New Juss & Co lead #${payload.leadId} (${payload.intent}) pending review`;
+  const body=[`A new services lead is waiting for founder review.`,'',
+    `Lead id: ${payload.leadId}`,`Intent: ${payload.intent}`,
+    `Received: ${payload.createdAt}`,
+    payload.pendingCount==null?'':`Pending review count: ${payload.pendingCount}`,'',
+    'Counts/ids only by design: name/contact/message stay in the lead queue.',
+    'Triage: review the pending_review queue, confirm scope in writing before any payment.'].filter(Boolean).join('\r\n');
+  const raw=[`From: Juss & Co Leads <${from}>`,`To: <${to}>`,`Subject: ${subject}`,
+    'MIME-Version: 1.0','Content-Type: text/plain; charset=utf-8','',body].join('\r\n');
+  const EmailMessage=env.EmailMessage||(await import('cloudflare:email')).EmailMessage;
+  await binding.send(new EmailMessage(from,to,raw));
+  return true;
+}
 async function notifyLead(env,leadId,intent,createdAt){
-  if(!env?.LEAD_NOTIFY_WEBHOOK||!env?.DB) return;
-  const send=env.fetch||fetch;
+  if(env?.LEAD_NOTIFY_ENABLED!=='true'||!env?.DB) return;
+  let pendingCount=null;
+  try{ const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM leads WHERE status='pending_review'").first(); pendingCount=row?.n??null; }catch{}
+  const payload=notifyPayload(leadId,intent,createdAt,pendingCount);
+  let delivered=false;
+  try{ delivered=await sendNotifyEmail(env,payload); }catch{}
+  if(!delivered&&env?.LEAD_NOTIFY_WEBHOOK){
+    const send=env.fetch||fetch;
+    try{
+      const r=await send(env.LEAD_NOTIFY_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json',...(env.LEAD_NOTIFY_TOKEN?{Authorization:'Bearer '+env.LEAD_NOTIFY_TOKEN}:{})},body:JSON.stringify(payload)});
+      delivered=r?.ok===true;
+    }catch{}
+  }
   try{
-    const r=await send(env.LEAD_NOTIFY_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json',...(env.LEAD_NOTIFY_TOKEN?{Authorization:'Bearer '+env.LEAD_NOTIFY_TOKEN}:{})},body:JSON.stringify({event:'lead_pending_review',leadId,intent,createdAt})});
-    if(r?.ok) await env.DB.prepare('UPDATE leads SET notified_at=? WHERE id=?').bind(new Date().toISOString(),leadId).run();
+    if(delivered) await env.DB.prepare('UPDATE leads SET notified_at=? WHERE id=?').bind(new Date().toISOString(),leadId).run();
     else await env.DB.prepare('UPDATE leads SET notify_attempts=notify_attempts+1 WHERE id=?').bind(leadId).run();
-  }catch{ try{await env.DB.prepare('UPDATE leads SET notify_attempts=notify_attempts+1 WHERE id=?').bind(leadId).run();}catch{} }
+  }catch{}
 }
 export default { async scheduled(event,env,ctx){
-  if(!env?.DB||!env?.LEAD_NOTIFY_WEBHOOK) return;
+  if(!env?.DB||env?.LEAD_NOTIFY_ENABLED!=='true') return;
   const cutoff=new Date(Date.now()-5*60*1000).toISOString();
   const {results=[]}=await env.DB.prepare("SELECT id,intent,created_at FROM leads WHERE status='pending_review' AND notified_at IS NULL AND notify_attempts<12 AND created_at<? ORDER BY created_at LIMIT 20").bind(cutoff).all();
   for(const row of results) await notifyLead(env,row.id,row.intent,row.created_at);
