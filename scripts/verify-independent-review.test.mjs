@@ -127,7 +127,7 @@ test('end-to-end systematic review verifies policy but never founder authorizati
     if(url.includes('/actions/runs?'))return {workflow_runs:[]};
     return pr();
   }});
-  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'28',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake'};
+  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'28',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
   const result=await runReviewGate(env,api);
   assert.equal(result.nativeRulesetEnforced,true);
   assert.equal(result.releaseAuthorized,false);
@@ -147,7 +147,7 @@ test('concurrent PR head movement invalidates a previously approved exact-head r
     prReads++;
     return prReads===1?pr():{...pr(),head:{sha:OLD}};
   }});
-  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'28',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake'};
+  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'28',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
   await assert.rejects(()=>runReviewGate(env,api),/changed during evaluation/);
   assert.equal(prReads,2);
   const wrongBase=async url=>({ok:true,json:async()=>{
@@ -305,7 +305,7 @@ test('a draft PR reports its true reason, not a false mid-run change, and still 
       prReads++;
       return convertedMidRun&&prReads===1?pr():{...pr(),draft:true};
     }});
-    const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'88',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake'};
+    const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'88',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
     await assert.rejects(()=>runReviewGate(env,api),(error)=>{
       assert.match(error.message,/PR must be open and ready for review/);
       assert.doesNotMatch(error.message,/changed during evaluation/);
@@ -425,6 +425,6 @@ test('end-to-end gate rejects founder auto-merge with zero independent reviews',
     if(url.includes('/reviews?'))return [];
     return pr();
   }});
-  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'181',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake'};
+  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'181',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
   await assert.rejects(()=>runReviewGate(env,api),/Missing independent human approval on exact head/);
 });
