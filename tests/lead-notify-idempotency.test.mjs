@@ -12,15 +12,15 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const old=new Date(Date.now()-600_000).toISOString();
 function fixture(t,{schema=read('workers/lead-schema.sql')}={}){
   const sql=new DatabaseSync(':memory:');sql.exec(schema);t.after(()=>sql.close());
-  const DB={prepare(query){return {bind(...args){return {
+  const DB={prepare(query){const bind=(...args)=>({
     async run(){const r=sql.prepare(query).run(...args);return {success:true,meta:{changes:Number(r.changes),last_row_id:Number(r.lastInsertRowid)}};},
     async first(){return sql.prepare(query).get(...args)??null;},
     async all(){return {results:sql.prepare(query).all(...args)};}
-  };}};}};
+  });return {bind,...bind()};}};
   return {sql,DB,rows:()=>sql.prepare('SELECT * FROM leads').all(),
     env:{DB,LEAD_RATE_LIMITER:{limit:async()=>({success:true})}}};
 }
-function configured(env,send){return {...env,LEAD_NOTIFY_WEBHOOK:'https://notify.example/hook',LEAD_NOTIFY_TOKEN:'fixture-only',fetch:send};}
+function configured(env,send){return {...env,LEAD_NOTIFY_ENABLED:'true',LEAD_NOTIFY_WEBHOOK:'https://notify.example/hook',LEAD_NOTIFY_TOKEN:'fixture-only',fetch:send};}
 test('same key replay vs conflicting normalized payload, one durable row, no PII response',async t=>{
   const f=fixture(t);let sends=0;
   const env=configured(f.env,async()=>{sends++;return new Response('ok')});

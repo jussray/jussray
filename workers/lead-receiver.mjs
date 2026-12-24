@@ -1,5 +1,6 @@
 // Juss & Co lead queue. Fail-closed: no DB or rate-limit binding -> 503.
-// Leads land as pending_review with draft_only outreach. Nothing auto-sends.
+// Leads land as pending_review with draft_only outreach. Nothing auto-sends
+// to the lead. Internal counts/IDs-only notifications require the explicit flag.
 export const CONTACT_CONFIG = Object.freeze({
   whatsappNumber: null,
   instagramBusiness: 'jussnco',
@@ -46,16 +47,50 @@ async function enforceRateLimit(request,env){
 // downstream key helps a receiver that independently supports idempotency,
 // but does not establish exactly-once delivery.
 const LEASE_MS=60_000, SEND_TIMEOUT_MS=10_000;
-function notificationConfigured(env){
+// Choose exactly one channel before claiming. Never fail over after a send attempt.
+function notificationChannel(env){
+  if(env?.LEAD_NOTIFY_ENABLED!=='true'||typeof env?.DB?.prepare!=='function') return null;
+  if(env.LEAD_NOTIFY_EMAIL!=null){
+    const binding=env.LEAD_NOTIFY_EMAIL;
+    const from=env.LEAD_NOTIFY_FROM||'leads@jussco.company', to=env.LEAD_NOTIFY_TO||'founder@sekretbip.net';
+    const safeAddress=value=>typeof value==='string'&&/^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$/.test(value);
+    return typeof binding.send==='function'&&safeAddress(from)&&safeAddress(to)?{kind:'email',binding,from,to}:null;
+  }
   try{
-    const url=new URL(env?.LEAD_NOTIFY_WEBHOOK);
+    const url=new URL(env.LEAD_NOTIFY_WEBHOOK);
     return url.protocol==='https:'&&!url.username&&!url.password&&
-      typeof env.LEAD_NOTIFY_TOKEN==='string'&&env.LEAD_NOTIFY_TOKEN.length>0&&
-      typeof env?.DB?.prepare==='function';
-  }catch{return false;}
+      typeof env.LEAD_NOTIFY_TOKEN==='string'&&env.LEAD_NOTIFY_TOKEN.length>0?{kind:'webhook'}:null;
+  }catch{return null;}
+}
+async function boundedEmailSend(binding,message){
+  // Email binding cannot be aborted; a timeout is ambiguous and permanently held.
+  let timer;
+  try{
+    await Promise.race([Promise.resolve().then(()=>binding.send(message)),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('notification_unconfirmed')),SEND_TIMEOUT_MS);})]);
+  }finally{clearTimeout(timer);}
+}
+export function notifyPayload(leadId,intent,createdAt,pendingCount){
+  // Counts/ids only: no name/contact/message ever leaves the store.
+  return {event:'lead_pending_review',leadId,intent,createdAt,pendingCount:pendingCount??null};
+}
+async function sendNotifyEmail(env,payload,channel){
+  const {binding,from,to}=channel;
+  const subject=`New Juss & Co lead #${payload.leadId} (${payload.intent}) pending review`;
+  const body=[`A new services lead is waiting for founder review.`,'',
+    `Lead id: ${payload.leadId}`,`Intent: ${payload.intent}`,
+    `Received: ${payload.createdAt}`,
+    payload.pendingCount==null?'':`Pending review count: ${payload.pendingCount}`,'',
+    'Counts/ids only by design: name/contact/message stay in the lead queue.',
+    'Triage: review the pending_review queue, confirm scope in writing before any payment.'].filter(Boolean).join('\r\n');
+  const raw=[`From: Juss & Co Leads <${from}>`,`To: <${to}>`,`Subject: ${subject}`,
+    `Message-ID: <jussco-lead-notify-v1-${payload.leadId}@jussco.company>`, 'MIME-Version: 1.0','Content-Type: text/plain; charset=utf-8','',body].join('\r\n');
+  const EmailMessage=env.EmailMessage||(await import('cloudflare:email')).EmailMessage;
+  await boundedEmailSend(binding,new EmailMessage(from,to,raw));
 }
 async function notifyLead(env,leadId){
-  if(!notificationConfigured(env)||!Number.isSafeInteger(leadId)||leadId<1) return;
+  const channel=notificationChannel(env);
+  if(!channel||!Number.isSafeInteger(leadId)||leadId<1) return;
   const token=crypto.randomUUID(), now=new Date(), expires=new Date(now.getTime()+LEASE_MS).toISOString();
   let claimed;
   try{
@@ -65,13 +100,18 @@ async function notifyLead(env,leadId){
       WHERE id=? AND status='pending_review' AND notified_at IS NULL AND notify_state='pending'
       RETURNING id,intent,created_at`).bind(token,expires,leadId).first();
     if(!claimed) return;
-    const send=env.fetch||fetch;
-    const r=await send(env.LEAD_NOTIFY_WEBHOOK,{method:'POST',redirect:'error',
-      signal:AbortSignal.timeout(SEND_TIMEOUT_MS),headers:{
-      'Content-Type':'application/json',Authorization:'Bearer '+env.LEAD_NOTIFY_TOKEN,
-      'Idempotency-Key':'jussco-lead-notify-v1-'+claimed.id},
-      body:JSON.stringify({event:'lead_pending_review',leadId:claimed.id,intent:claimed.intent,createdAt:claimed.created_at})});
-    if(!r?.ok) throw Error('notification_unconfirmed');
+    let pendingCount=null;
+    try{ const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM leads WHERE status='pending_review'").first(); pendingCount=row?.n??null; }catch{}
+    const payload=notifyPayload(claimed.id,claimed.intent,claimed.created_at,pendingCount);
+    if(channel.kind==='email') await sendNotifyEmail(env,payload,channel);
+    else{
+      const send=env.fetch||fetch;
+      const r=await send(env.LEAD_NOTIFY_WEBHOOK,{method:'POST',redirect:'error',
+        signal:AbortSignal.timeout(SEND_TIMEOUT_MS),headers:{
+        'Content-Type':'application/json',Authorization:'Bearer '+env.LEAD_NOTIFY_TOKEN,
+        'Idempotency-Key':'jussco-lead-notify-v1-'+claimed.id},body:JSON.stringify(payload)});
+      if(!r?.ok) throw Error('notification_unconfirmed');
+    }
     // A late completion cannot modify an expired or superseded claim.
     await env.DB.prepare(`UPDATE leads SET notify_state='sent',notified_at=?,
       notify_lease_token=NULL,notify_lease_expires_at=NULL WHERE id=? AND notify_state='sending'
@@ -88,13 +128,13 @@ async function notifyLead(env,leadId){
   }
 }
 export default { async scheduled(event,env,ctx){
-  if(!env?.DB) return;
+  if(!env?.DB||env?.LEAD_NOTIFY_ENABLED!=='true') return;
   // Expiry is a hold, never a new send permission. Absent credentials do not
   // prevent expired claims from becoming visible for manual reconciliation.
   await env.DB.prepare(`UPDATE leads SET notify_state='uncertain',
     notify_lease_token=NULL,notify_lease_expires_at=NULL
     WHERE notify_state='sending' AND notify_lease_expires_at<=?`).bind(new Date().toISOString()).run();
-  if(!notificationConfigured(env)) return;
+  if(!notificationChannel(env)) return;
   const cutoff=new Date(Date.now()-5*60*1000).toISOString();
   const {results=[]}=await env.DB.prepare("SELECT id FROM leads WHERE status='pending_review' AND notified_at IS NULL AND notify_state='pending' AND created_at<? ORDER BY created_at LIMIT 20").bind(cutoff).all();
   for(const row of results) await notifyLead(env,row.id);
