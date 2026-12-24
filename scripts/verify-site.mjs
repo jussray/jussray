@@ -1294,6 +1294,24 @@ for (const [mode, vp] of [['loaded', { width: 1440, height: 900 }], ['loaded', {
   }
 }
 
+// The published HTML must remain useful when both approved catalogs are unavailable.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.route('**/data/worlds.json', route => route.fulfill({ status: 503, body: 'unavailable' }));
+  await page.route('**/data/portfolio.json', route => route.fulfill({ status: 503, body: 'unavailable' }));
+  await page.goto(url, { waitUntil: 'load' });
+  const track = page.locator('#ecoTrack');
+  await page.waitForFunction(() => document.querySelector('#publicSourceStatus')?.textContent.includes('showing the published portfolio'));
+  say(await track.locator('.eco-tile').count() > 0, 'catalog outage retains build-generated ecosystem tiles');
+  say(await track.locator('.eco-loading').count() === 0, 'catalog outage never exposes the loading placeholder');
+  say(await track.locator('[data-name="Se\'kret Bip"]').count() === 1, 'static fallback retains Se’kret Bip identity');
+  say(errors.length === 0, 'catalog outage has no uncaught browser errors');
+  await context.close();
+}
+
 // The contact form must never fall back to putting inquiry details in a URL.
 for (const { width, height, javaScriptEnabled } of [
   { width: 390, height: 844, javaScriptEnabled: false },
