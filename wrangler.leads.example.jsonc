@@ -11,7 +11,6 @@
     "simple": { "limit": 10, "period": 60 }
   }],
   "send_email": [{ "name": "LEAD_NOTIFY_EMAIL", "destination_address": "founder@sekretbip.net" }],
-  "vars": { "LEAD_NOTIFY_ENABLED": "false", "LEAD_NOTIFY_FROM": "leads@jussco.company", "LEAD_NOTIFY_TO": "founder@sekretbip.net" },
   "triggers": { "crons": ["*/15 * * * *"] },
   "routes": [{ "pattern": "www.jussco.company/api/leads", "zone_name": "jussco.company" }]
 }
