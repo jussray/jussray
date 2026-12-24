@@ -13,6 +13,8 @@ I take paid engagements with agreed scope, deliverables and verification. No gua
 
 [Discuss a project](https://jussco.company) · [LinkedIn](https://www.linkedin.com/in/juss-rayy-13ba691a1)
 
-Each Juss & Co product is independently governed; availability is confirmed product by product.
+Each Juss & Co product is independently governed; availability is confirmed product by product. No $1 first-month trial or introductory offer is authorized.
+
+[Company source and availability reference](JUSS_AND_CO.md)
 
 Copyright © 2024–2026 Juss Ray. All rights reserved. First-party profile and site material is governed by [LICENSE](LICENSE). Portfolio repositories retain their own licenses and applicable third-party terms; SolContinuity's Apache-2.0 material is not proprietary.
