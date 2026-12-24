@@ -17,10 +17,10 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&
 const badges={'Mood Board':'MB','Visual Makeover':'VM',"Se'kret Bip":'SK',SolContinuity:'SOL','Juss Beautiful Hair':'JBH'};
 const labels={'Sync Party':'SYNC',SolContinuity:'SOL','Truth Weaver Counsel':'Truth Weaver','SleepWealth Agent':'SleepWealth','Juss Beautiful Hair':'JBH'};
 const tiles=entries.map(world=>{const destination=ecosystemDestination(world),label=labels[world.name]||world.name;
- const initials=badges[world.name]||world.name.replace(/[’']/g,'').split(/\\s+/).filter(Boolean).slice(0,2).map(word=>word[0]).join('').toUpperCase();
+ const initials=badges[world.name]||world.name.replace(/[’']/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0]).join('').toUpperCase();
  const name=world.name==='Founder Control Room'?'<strong class="eco-compact-label" data-compact="FCR"><span class="eco-full-label">Founder Control Room</span></strong>':'<strong>'+esc(label)+'</strong>';
  const rel=destination.url.startsWith('https:')?' rel="noopener noreferrer"':'';
- return '<li class="eco-tile" data-st="'+esc(world.st||'')+'" data-name="'+esc(world.name)+'"><a href="'+esc(destination.url)+'"'+rel+' aria-label="'+esc(world.name+': '+(world.label||'Status pending')+'. '+destination.text)+'"><span class="eco-badge" aria-hidden="true">'+esc(initials)+'</span>'+name+'<small>'+esc(world.label||'Status pending')+'</small></a></li>';}).join('\\n');
+ return '<li class="eco-tile" data-st="'+esc(world.st||'')+'" data-name="'+esc(world.name)+'"><a href="'+esc(destination.url)+'"'+rel+' aria-label="'+esc(world.name+': '+(world.label||'Status pending')+'. '+destination.text)+'"><span class="eco-badge" aria-hidden="true">'+esc(initials)+'</span>'+name+'<small>'+esc(world.label||'Status pending')+'</small></a></li>';}).join('\n');
 const generated=html.slice(0,open+start.length)+tiles+html.slice(close);
 if(process.argv.includes('--check')){if(generated!==html){console.error('Static ecosystem fallback is stale. Run node scripts/render-home-ecosystem.mjs --write');process.exit(1);}console.log('Static ecosystem fallback matches approved catalogs.');}
 else if(process.argv.includes('--write')){await writeFile(path,generated);console.log('Generated '+entries.length+' static ecosystem tiles.');}
