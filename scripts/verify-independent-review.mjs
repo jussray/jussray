@@ -77,23 +77,10 @@ export function reviewDecision({pull, reviews, expectedHead}) {
     reviewMode:'independent-human-exact-head'};
 }
 
-// Ray's press is the approval (2026-12-15 ruling: "me pressing auto merge
-// should be enough"). The review half passes on EITHER an independent human
-// approval on the exact head OR the founder's provider-authored auto-merge
-// press. Structural failures (draft/closed/wrong base/moved head/missing
-// evidence) and an unresolved CHANGES_REQUESTED veto either path.
+// Auto-merge is a scheduling mechanism, not an independent review.
+// Every PR requires one non-author human approval on the exact current head.
 export function reviewGateDecision({pull, reviews, expectedHead}) {
-  const independent=reviewDecision({pull,reviews,expectedHead});
-  if (independent.ok) return independent;
-  const founder=founderDecision({signals:[],expectedHead,
-    autoMergeEnabled:pull?.auto_merge!=null,
-    autoMergeEnabledBy:pull?.auto_merge?.enabled_by?.login});
-  const blocking=independent.errors.filter(e=>e!=='Missing independent human approval on exact head');
-  if (founder.ok && blocking.length===0)
-    return {ok:true,errors:[],approvedCount:independent.approvedCount,
-      founderReview:'founder-auto-merge',exactHead:expectedHead,
-      reviewMode:'founder-auto-merge'};
-  return independent;
+  return reviewDecision({pull, reviews, expectedHead});
 }
 
 // Trust pin: change only after authenticated provider evidence ties the numeric App ID to FCR.
