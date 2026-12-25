@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdir, readFile, realpath, stat } from 'node:fs/promises';
-import { resolve, sep } from 'node:path';
+import { resolve, sep, extname } from 'node:path';
 import { chromium } from 'playwright';
 
 // A source/asset smoke test, NOT a production deployment or physical GPU test.
@@ -13,12 +14,24 @@ const assetRoot = await realpath(resolve('site/games'));
 const gameFile = resolve(assetRoot, 'steel-city/index.html');
 assert.equal((await stat(gameFile)).isFile(), true);
 const game = await readFile(gameFile, 'utf8');
+// Exact owner-authored public source from jussray/steel-city main
+// 941922b414eaa9a0b1d103c9e0e6fa043ef6c54f. A future mirror update
+// must reconcile both bytes and the source commit, not relabel stale art.
+const sha256 = data => createHash('sha256').update(data).digest('hex');
+const sourceHash = '2040f13e0fe8684ecba1c40ca5eab79fa2e6693f19db9c44d5884d3591a3769e';
+const skylineHash = 'dd4c060e82f3ebd2e2a7230dbec4cec87eb58df08ba19d04fc2d4489423e6fba';
+const skyline = await readFile(resolve(assetRoot, 'steel-city/assets/pittsburgh-night-skyline.jpg'));
+assert.equal(sha256(await readFile(gameFile)), sourceHash, 'Source mirror diverged from reviewed public Steel City main');
+assert.equal(sha256(skyline), skylineHash, 'Approved skyline asset bytes diverged');
+const embedded = game.match(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)/);
+assert.ok(embedded, 'Approved embedded title art missing');
+assert.deepEqual(Buffer.from(embedded[1], 'base64'), skyline, 'Exported skyline must equal original title art');
 assert.match(game, /const sagaStages\s*=/);
 assert.match(game, /const sagaNeighbors\s*=/);
 assert.match(game, /__steelCityDebug/);
 assert.match(game, /id="moveJoystick"/, 'Analog joystick missing from current build');
 assert.match(game, /cinematic-geometry-v3/, 'Latest playable renderer missing');
-assert.ok(!game.includes('assets/pittsburgh-night-skyline.jpg'), 'Preview must not request an unshipped image');
+assert.ok(game.includes('assets/pittsburgh-night-skyline.jpg'), 'Current source must load the shipped original skyline');
 assert.ok(game.length > 100_000, 'unexpected truncated game source');
 
 const server = createServer(async (req, res) => {
@@ -27,7 +40,10 @@ const server = createServer(async (req, res) => {
     const relative = path === '/' ? 'index.html' : path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1);
     const full = await realpath(resolve(assetRoot, relative));
     if (!full.startsWith(`${assetRoot}${sep}`) || !(await stat(full)).isFile()) throw Error('not_found');
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+    const mime = {'.html':'text/html; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json','.xml':'application/xml'};
+    const contentType = mime[extname(full)];
+    if (!contentType) throw Error('unsupported_asset');
+    res.writeHead(200, { 'Content-Type': contentType, 'X-Content-Type-Options': 'nosniff' });
     res.end(await readFile(full));
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -38,7 +54,7 @@ await new Promise((done, reject) => server.once('error', reject).listen(0, '127.
 const port = server.address().port;
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   for (const [label, width, height] of [['desktop', 1280, 760], ['mobile-emulated', 390, 844]]) {
     const page = await browser.newPage({ viewport: { width, height } });
     const errors = [];
@@ -46,6 +62,10 @@ try {
     const hub = await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
     assert.equal(hub?.status(), 200, 'existing Games Hub route regressed');
     assert.match(await page.title(), /Juss.*Co.*Games/i);
+    const skylineResponse = await page.request.get(`http://127.0.0.1:${port}/steel-city/assets/pittsburgh-night-skyline.jpg`);
+    assert.equal(skylineResponse.status(), 200, 'Original skyline asset route missing');
+    assert.equal(skylineResponse.headers()['content-type'], 'image/jpeg');
+    assert.equal(sha256(await skylineResponse.body()), skylineHash, 'HTTP skyline differs from authored asset');
     const response = await page.goto(`http://127.0.0.1:${port}/steel-city/`, { waitUntil: 'domcontentloaded' });
     assert.equal(response?.status(), 200, 'Steel City preview route unavailable');
     await page.waitForFunction(() => typeof window.__steelCityDebug === 'function');
