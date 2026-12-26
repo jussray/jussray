@@ -63,7 +63,10 @@ export function planNativeRepair(live) {
     rules:[
       ...stableRules(live.rules).map(rule=>rule.type==='required_status_checks'
         ? {type:rule.type,parameters:{...rule.parameters,required_status_checks:[...existing,...extra]}}
-        : rule),
+        : rule.type==='pull_request'
+          ? {type:rule.type,parameters:{...rule.parameters,required_approving_review_count:1,
+              require_last_push_approval:true,dismiss_stale_reviews_on_push:true,required_review_thread_resolution:true}}
+          : rule),
       ...(!types.includes('deletion') ? [{type:'deletion'}] : []),
       ...(!types.includes('non_fast_forward') ? [{type:'non_fast_forward'}] : []),
     ],
