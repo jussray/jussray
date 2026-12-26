@@ -6,8 +6,7 @@ on:
     paths:
       - 'docs/**'
       - 'README.md'
-      - 'tests/revenue-page.spec.cjs'
-      - 'tests/profile-page.spec.cjs'
+      - 'tests/**'
       - 'playwright.config.cjs'
       - '.github/workflows/revenue-page.yml'
       - '.github/workflows/pages.yml'
@@ -16,8 +15,7 @@ on:
     paths:
       - 'docs/**'
       - 'README.md'
-      - 'tests/revenue-page.spec.cjs'
-      - 'tests/profile-page.spec.cjs'
+      - 'tests/**'
       - 'playwright.config.cjs'
       - '.github/workflows/revenue-page.yml'
       - '.github/workflows/pages.yml'
@@ -56,6 +54,9 @@ jobs:
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+
+      - name: Run local Node source contracts
+        run: node --test tests/*.test.mjs
 
       - name: Run local real-browser proof
         shell: bash

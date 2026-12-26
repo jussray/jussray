@@ -192,10 +192,38 @@ test('no public overclaim strings remain (2026-12-20 lane 2)', () => {
   assert.doesNotMatch(read('site/data/portfolio.json'), /Published build/);
 });
 
-test('JussCo public payment policy does not advertise an unauthorized $1 introductory offer', () => {
+// The founder's signed README policy authorizes a future offer, not live
+// billing. Keep the older dated deployment evidence and checkout gates intact.
+function assertComingSoonOffer(readme, publicSite, paymentEvidence) {
+  assert.match(readme, /^Each Juss & Co product is independently governed; availability is confirmed product by product\. A \$1 first-month trial and introductory offer is authorized and coming soon\.$/m);
+  assert.doesNotMatch(readme, /(?:require a \$1 first month|\$1 (?:first[- ]month )?(?:trial|offer) (?:is )?(?:live|active|available now)|checkout (?:is )?open)/i);
+  assert.match(publicSite, /No introductory offer is advertised through this site\./);
+  assert.match(publicSite, /No live charges are authorized through this site/);
+  assert.match(publicSite, /approved product and price catalog is empty/i);
+  assert.doesNotMatch(publicSite, /href="[^"]*\/checkout|data-payment-token|<form[^>]*payment/i);
+  assert.equal(paymentEvidence.status, 'checkout-gated-live-approval-missing');
+  assert.match(paymentEvidence.basis, /APPROVED_PLANS is empty/i);
+  assert.match(paymentEvidence.basis, /INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false/);
+}
+
+test('founder-authorized coming-soon $1 offer does not activate public checkout', () => {
+  assertComingSoonOffer(read('README.md'), products, byName('JussPay').evidence);
+});
+
+test('coming-soon policy rejects live claims and activated checkout evidence', () => {
   const readme = read('README.md');
-  assert.match(readme, /no \$1 first-month trial or introductory offer is authorized/i);
-  assert.doesNotMatch(readme, /require a \$1 first month/i);
+  const evidence = byName('JussPay').evidence;
+  for (const modified of [
+    readme.replace('authorized and coming soon', 'live and available now'),
+    readme + '\nA $1 first-month trial is available now.',
+    readme + '\nYou require a $1 first month.',
+    readme + '\nCheckout is open.',
+  ]) assert.throws(() => assertComingSoonOffer(modified, products, evidence));
+  assert.throws(() => assertComingSoonOffer(readme, products + '<a href="/checkout">Buy</a>', evidence));
+  assert.throws(() => assertComingSoonOffer(readme, products, {...evidence, status: 'live-checkout'}));
+  assert.throws(() => assertComingSoonOffer(readme, products, {
+    ...evidence, basis: evidence.basis.replace('LIVE_INTRODUCTORY_OFFERS_ENABLED=false', 'LIVE_INTRODUCTORY_OFFERS_ENABLED=true'),
+  }));
 });
 
 // Recurrence guard (2026-12-22 lane1): eco copy must match witnessed doors.
