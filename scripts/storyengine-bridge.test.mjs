@@ -137,14 +137,20 @@ test('committed StoryEngine release pin tracks exact production runtime while ke
   const pin = JSON.parse(source('config/storyengine-release.json'));
   assert.equal(pin.schema_version, 1);
   assert.equal(pin.origin, STORYENGINE_ORIGIN);
-  assert.equal(pin.expected_release_sha, 'c080d5ab34b290db902ed1bb39715de24cabb72f');
+  assert.equal(pin.expected_release_sha, '1e9fb4f4dba2e761e1025c7e98d8e15684d70183');
   assert.equal(pin.source_repository, 'jussray/StoryEngine');
   assert.equal(pin.claims.public_runtime_exact_release_verified, true);
-  assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
+  assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, true);
   assert.equal(pin.verification.workflow, 'Railway production deployment and anonymous health/runtime identity readback matched the exact GitHub main SHA');
-  assert.equal(pin.verification.observed_at, '2026-12-23');
-  // Exact production runtime SHA is verified; account authentication remains unverified.
-  assert.equal(pin.claims.cloudflare_homepage_html_parity_verified, false);
+  assert.equal(pin.verification.observed_at, '2026-12-27');
+  // Exact HTML/media bytes and current runtime are verified; neither owner pixel acceptance nor customer auth or client delivery is inferred.
+  assert.equal(pin.verification.homepage_html.native_git_blob_sha, '787a69e33812d60b964dedcbb12e57d665b4e735');
+  assert.equal(pin.verification.entrance_video.sha256, '2b49c39e2df2ca8cac36e4bd2985198d13b746c7d33d72e5df27dd317e5abc4d');
+  assert.equal(pin.verification.poster.native_git_blob_sha, '39286810ab7586836fca5262a03a0db990107bf5');
+  assert.equal(pin.verification.production_domain_proof_run, 52057867502);
+  assert.equal(pin.verification.exact_main_workflows_passed, 9);
+  assert.equal(pin.claims.owner_visual_acceptance_verified, false);
+  assert.equal(pin.claims.client_review_copy_delivery_verified, false);
   assert.equal(pin.claims.account_auth_verified, false);
   assert.equal(pin.claims.provider_deployment_attested_by_jussco, false);
 });
@@ -152,7 +158,7 @@ test('committed StoryEngine release pin tracks exact production runtime while ke
 
 test('superseded production identities cannot satisfy the refreshed observed release pin', () => {
   const expectedReleaseSha = loadStoryEngineReleasePin().expected_release_sha;
-  const previous = '7728f76c23e6dea809bbac65ab4713989ac5d217';
+  const previous = 'c080d5ab34b290db902ed1bb39715de24cabb72f';
   assert.throws(() => inspectPublicStoryEngine(
     { ...health, release_sha: previous }, { ...runtime, release_sha: previous }, { expectedReleaseSha }
   ), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
@@ -208,4 +214,17 @@ test('public labels stay stable and the source bridge rejects stale card identit
   assert.doesNotThrow(() => verifyCompanyStoryEngineSource(input));
   story.evidence.mainSha = '9079ad18c7e0df6320cbdae3c6cf37822204143c';
   assert.throws(() => verifyCompanyStoryEngineSource(input), /PUBLIC_STORYENGINE_PROOF_BLOCKED/);
+});
+
+test('fresh receipt rejects mismatched live/native bytes, stale visual acceptance and fabricated account authority', () => {
+  const current=loadStoryEngineReleasePin();
+  for (const edit of [
+    {...current, verification:{...current.verification,observed_at:'2026-02-31'}},
+    {...current, verification:{...current.verification,entrance_video:{...current.verification.entrance_video,public_git_blob_sha:'a'.repeat(40)}}},
+    {...current, verification:{...current.verification,poster:{...current.verification.poster,sha256:'missing'}}},
+    {...current, verification:{...current.verification,exact_main_workflows_passed:8}},
+    {...current, claims:{...current.claims,account_auth_verified:true}},
+    {...current, claims:{...current.claims,owner_visual_acceptance_verified:true}},
+    {...current, claims:{...current.claims,client_review_copy_delivery_verified:true}}
+  ]) assert.throws(()=>loadStoryEngineReleasePin(JSON.stringify(edit)),/PUBLIC_STORYENGINE_PROOF_BLOCKED/);
 });
