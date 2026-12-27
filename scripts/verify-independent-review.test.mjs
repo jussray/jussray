@@ -434,4 +434,5 @@ test('end-to-end gate rejects founder auto-merge with zero independent reviews',
 test('workflow passes the repository identity to the trusted checker',()=>{
   const workflow=readFileSync('.github/workflows/independent-review-evidence.yml','utf8');
   assert.match(workflow,/GITHUB_REPOSITORY:\s*\$\{\{\s*github\.repository\s*\}\}/);
+  assert.match(workflow,/RULESET_READ_TOKEN:\s*\$\{\{\s*secrets\.RULESET_READ_TOKEN\s*\}\}/);
 });
