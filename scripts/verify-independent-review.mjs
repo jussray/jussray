@@ -3,7 +3,11 @@
 // Runs from trusted main checkout, never from an unreviewed PR branch.
 import { pathToFileURL } from 'node:url';
 
-// Independent review policy: a PR author cannot approve her own PR. Require one non-author human approval on the exact current head.
+// Founder review (Juss, 2026-11-09; /approve comment path removed 2026-12-15 by her ruling
+// "me pressing auto merge should be enough"): Juss is the independent reviewer. GitHub forbids
+// a PR author approving her own PR, and every PR here is opened from her account, so her signal
+// is enabling auto-merge in the GitHub UI after the head was pushed (disabling it withdraws that).
+// Actions made through an app (Claude, Codex, bots) carry performed_via_github_app and never count.
 export const FOUNDER='jussray';
 export const GITHUB_ACTIONS_APP_ID = 15368;
 export const REQUIRED_CONTEXTS = Object.freeze([
@@ -42,7 +46,7 @@ export function founderDecision({signals, expectedHead, autoMergeEnabled, autoMe
   return {ok:false,via:null,reason:'Missing founder Auto-merge authorization for this PR (enable auto-merge in GitHub)'};
 }
 
-export function reviewDecision({pull, reviews, expectedHead}) {
+export function reviewDecision({pull, reviews, expectedHead, founderReview=false}) {
   const errors=[];
   if (!/^[0-9a-f]{40}$/.test(expectedHead || '')) errors.push('Missing exact expected head SHA');
   if (pull?.state !== 'open' || pull?.draft) errors.push('PR must be open and ready for review');
@@ -67,14 +71,23 @@ export function reviewDecision({pull, reviews, expectedHead}) {
   const blocked=[...decisive.values()].some(r=>r.state==='CHANGES_REQUESTED');
   if (blocked) errors.push('An independent reviewer has unresolved requested changes');
   const approved=[...decisive.entries()].filter(([_,r])=>r.state==='APPROVED' && r.sha===expectedHead).map(([name])=>name);
-  if (approved.length<1) errors.push('Missing independent human approval on exact head');
-  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:null,exactHead:expectedHead,
-    reviewMode:'independent-human-exact-head'};
+  // The founder cannot approve her own PR through GitHub's review API.
+  // Her provider-authored auto-merge state is the approved founder review signal.
+  if (approved.length<1 && !founderReview) errors.push('Missing founder auto-merge authorization or independent human approval on exact head');
+  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:founderReview?'founder-auto-merge':null,exactHead:expectedHead,
+    reviewMode:founderReview?'founder-auto-merge':'independent-human-exact-head'};
 }
 
-// Auto-merge is a scheduling mechanism, not a substitute for independent human review.
+// GitHub's current PR auto_merge.enabled_by field is provider-authored evidence
+// that the founder enabled auto-merge in the UI. It is not inferred from comments or app actions.
 export function reviewGateDecision({pull, reviews, expectedHead}) {
-  return reviewDecision({pull, reviews, expectedHead});
+  const founder=founderDecision({
+    signals:[],
+    expectedHead,
+    autoMergeEnabled:Boolean(pull?.auto_merge),
+    autoMergeEnabledBy:pull?.auto_merge?.enabled_by?.login,
+  });
+  return reviewDecision({pull, reviews, expectedHead, founderReview:founder.ok});
 }
 
 // Trust pin: change only after authenticated provider evidence ties the numeric App ID to FCR.
@@ -321,7 +334,7 @@ export async function runReviewGate(env=process.env,request=fetch){
   }
   if (latest?.draft!==false) throw new Error('GitHub merge authority not verified: PR must be open and ready for review');
   assertReviewGates(result,rules);
-  console.log('SYSTEMATIC REVIEW POLICY READBACK VERIFIED: '+sha.slice(0,12)+' via '+result.reviewMode+((rules.warnings||[]).length?' WARNINGS: '+rules.warnings.join('; '):''));
+  console.log('SYSTEMATIC REVIEW POLICY READBACK VERIFIED: '+sha.slice(0,12)+' via '+result.reviewMode+(result.founderReview?' ('+result.founderReview+')':'')+((rules.warnings||[]).length?' WARNINGS: '+rules.warnings.join('; '):''));
   return {...result,nativeRulesetEnforced:true,releaseAuthorized:false};
 }
 
