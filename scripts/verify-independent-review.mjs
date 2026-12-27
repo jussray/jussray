@@ -68,7 +68,7 @@ export function reviewDecision({pull, reviews, expectedHead}) {
   if (blocked) errors.push('An independent reviewer has unresolved requested changes');
   const approved=[...decisive.entries()].filter(([_,r])=>r.state==='APPROVED' && r.sha===expectedHead).map(([name])=>name);
   if (approved.length<1) errors.push('Missing independent human approval on exact head');
-  return {ok:errors.length===0,errors,approvedCount:approved.length,exactHead:expectedHead,
+  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:null,exactHead:expectedHead,
     reviewMode:'independent-human-exact-head'};
 }
 
