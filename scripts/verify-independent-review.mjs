@@ -301,13 +301,12 @@ export function assertReviewGates(review, governance) {
   throw new Error('GitHub merge authority not verified: '+describe('FOUNDER_REVIEW',review)+'; '+describe('NATIVE_GOVERNANCE',governance));
 }
 
-// GitHub redacts bypass_actors from ruleset reads unless the token carries
-// repository Administration read, which the Actions GITHUB_TOKEN cannot hold.
-// A dedicated fine-grained PAT secret (Administration: read, this repo only)
-// supplies that readback when present; without it the redaction is recorded
-// as a receipt warning and configured protections are still verified.
+// Prefer an optional Administration-read credential for complete bypass-actor
+// readback. Otherwise use the workflow's existing read-only GITHUB_TOKEN. GitHub
+// may redact bypass_actors for that token; rulesetDecision records the redaction
+// as a warning while still verifying every visible configured protection.
 export function rulesToken(env) {
-  return env?.RULESET_READ_TOKEN || null;
+  return env?.RULESET_READ_TOKEN || env?.GITHUB_TOKEN || null;
 }
 
 export async function runReviewGate(env=process.env,request=fetch){
