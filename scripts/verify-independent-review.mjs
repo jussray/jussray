@@ -325,14 +325,15 @@ export async function runReviewGate(env=process.env,request=fetch){
   const evidence=await getReviewEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   if (evidence.pull?.base?.repo?.full_name && evidence.pull.base.repo.full_name!==repo)
     throw new Error('PR base repository differs from authorized target repository');
-  const result=reviewGateDecision({pull:evidence.pull,reviews:evidence.reviews,expectedHead:sha});
+  const founderEvidence=await getFounderEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   const rules=rulesetDecision(await getRulesEvidence({repo,token:rulesToken(env),request}));
-  // Guard against concurrent pushes between first PR readback and final witness.
+  // Re-read provider-owned PR state after evidence collection; withdrawn authorization must not pass.
   const latest=await apiGet('https://api.github.com/repos/'+repo+'/pulls/'+number,env.GITHUB_TOKEN,request);
   if (latest?.head?.sha!==sha || latest?.state!=='open' || latest?.base?.ref!=='main' || (latest?.base?.repo?.full_name && latest.base.repo.full_name!==repo)) {
     throw new Error('PR head or review authority changed during evaluation; evidence is stale');
   }
   if (latest?.draft!==false) throw new Error('GitHub merge authority not verified: PR must be open and ready for review');
+  const result=reviewGateDecision({pull:latest,reviews:evidence.reviews,expectedHead:sha,signals:founderEvidence.signals});
   assertReviewGates(result,rules);
   console.log('SYSTEMATIC REVIEW POLICY READBACK VERIFIED: '+sha.slice(0,12)+' via '+result.reviewMode+(result.founderReview?' ('+result.founderReview+')':'')+((rules.warnings||[]).length?' WARNINGS: '+rules.warnings.join('; '):''));
   return {...result,nativeRulesetEnforced:true,releaseAuthorized:false};
