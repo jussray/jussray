@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate,reviewGateDecision,rulesToken} from './verify-independent-review.mjs';
 
 const H='a'.repeat(40),OLD='b'.repeat(40);
@@ -427,4 +428,10 @@ test('end-to-end gate rejects founder auto-merge with zero independent reviews',
   }});
   const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'181',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
   await assert.rejects(()=>runReviewGate(env,api),/Missing independent human approval on exact head/);
+});
+
+
+test('workflow passes the repository identity to the trusted checker',()=>{
+  const workflow=readFileSync('.github/workflows/independent-review-evidence.yml','utf8');
+  assert.match(workflow,/GITHUB_REPOSITORY:\s*\$\{\{\s*github\.repository\s*\}\}/);
 });
