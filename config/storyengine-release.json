@@ -2,15 +2,46 @@
   "schema_version": 1,
   "source_repository": "jussray/StoryEngine",
   "origin": "https://storyengine.jussco.company",
-  "expected_release_sha": "c080d5ab34b290db902ed1bb39715de24cabb72f",
+  "expected_release_sha": "1e9fb4f4dba2e761e1025c7e98d8e15684d70183",
   "verification": {
     "workflow": "Railway production deployment and anonymous health/runtime identity readback matched the exact GitHub main SHA",
-    "observed_at": "2026-12-23"
+    "observed_at": "2026-12-27",
+    "exact_main_workflows_passed": 9,
+    "production_domain_proof_run": 52057867502,
+    "guardrails_playwright_run": 52057867539,
+    "control_room_test_ledger_run": 52057867561,
+    "railway_health": {
+      "state": "online",
+      "running": 1,
+      "total": 1,
+      "recent_failures": 0,
+      "lookback_hours": 8,
+      "warnings": 0,
+      "criticals": 0
+    },
+    "homepage_html": {
+      "native_git_blob_sha": "787a69e33812d60b964dedcbb12e57d665b4e735",
+      "public_git_blob_sha": "787a69e33812d60b964dedcbb12e57d665b4e735"
+    },
+    "entrance_video": {
+      "native_git_blob_sha": "4f2a805cfa3d9a581ef40fcd1d4ca7acb92a8922",
+      "public_git_blob_sha": "4f2a805cfa3d9a581ef40fcd1d4ca7acb92a8922",
+      "sha256": "2b49c39e2df2ca8cac36e4bd2985198d13b746c7d33d72e5df27dd317e5abc4d",
+      "bytes": 1843357
+    },
+    "poster": {
+      "native_git_blob_sha": "39286810ab7586836fca5262a03a0db990107bf5",
+      "public_git_blob_sha": "39286810ab7586836fca5262a03a0db990107bf5",
+      "sha256": "25592061f3ec0647831916e36272683c3f4273b8105a522ba8c089aca6892a3c",
+      "bytes": 527695
+    }
   },
   "claims": {
     "public_runtime_exact_release_verified": true,
     "account_auth_verified": false,
     "provider_deployment_attested_by_jussco": false,
-    "cloudflare_homepage_html_parity_verified": false
+    "cloudflare_homepage_html_parity_verified": true,
+    "owner_visual_acceptance_verified": false,
+    "client_review_copy_delivery_verified": false
   }
 }

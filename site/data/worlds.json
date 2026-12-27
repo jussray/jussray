@@ -213,17 +213,17 @@
       "legacyRoutingNote": "Earlier shared contact candidate: support@jussco.company; not verified for delivery.",
       "evidence": {
         "status": "production-runtime-observed",
-        "verifiedAt": "2026-12-23",
-        "basis": "StoryEngine main commit c080d5ab34b290db902ed1bb39715de24cabb72f is the exact latest Railway production deployment (SUCCESS). That SHA matched both public health and runtime identity endpoints on 2026-12-23. The runtime reports production mode, Railway Git release source, SQLite backend and explicit mounted-path persistence. Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
-        "mainSha": "c080d5ab34b290db902ed1bb39715de24cabb72f",
-        "mainDate": "2026-12-23T06:44:07Z",
+        "verifiedAt": "2026-12-27",
+        "basis": "StoryEngine main commit 1e9fb4f4dba2e761e1025c7e98d8e15684d70183 is the exact latest observed Railway production deployment (SUCCESS). That SHA matched both public health and runtime identity endpoints on 2026-12-27. The runtime reports production mode, Railway Git release source, SQLite backend and explicit mounted-path persistence. Railway production is online with 1/1 replica, zero failures in the observed eight-hour window, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. The live homepage HTML, original entrance video and poster match their native source bytes; the original entrance browser checks passed. Owner visual acceptance and real client review-copy delivery are unverified. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.",
+        "mainSha": "1e9fb4f4dba2e761e1025c7e98d8e15684d70183",
+        "mainDate": "2026-12-27T04:38:36Z",
         "latestMergedPr": {
-          "number": 243,
-          "title": "fix(guardrails): update entrance locator after wordmark rename + recurrence guard",
-          "mergedAt": "2026-12-23T06:44:07Z"
+          "number": 251,
+          "title": "fix: restore the original immersive StoryEngine entrance",
+          "mergedAt": "2026-12-27T04:38:36Z"
         },
-        "ci": "9 exact-SHA workflow runs succeeded; Guardrails Playwright and Cloudflare Production Domain Proof passed",
-        "observedAt": "2026-12-23T21:57:56.029Z",
+        "ci": "9 exact-SHA workflow runs succeeded; Guardrails Playwright, Cloudflare Production Domain Proof and Control Room Test Ledger passed",
+        "observedAt": "2026-12-27T04:51:02Z",
         "observationStatus": "observed"
       },
       "display": {

@@ -23,6 +23,28 @@ export function loadStoryEngineReleasePin(raw = readFileSync(
       pin.origin !== STORYENGINE_ORIGIN ||
       typeof pin.expected_release_sha !== 'string' ||
       !SHA.test(pin.expected_release_sha)) blocked();
+  const v = pin.verification, claims = pin.claims;
+  const observed = v?.observed_at;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(observed || '') ||
+      !Number.isFinite(Date.parse(observed)) || new Date(observed).toISOString().slice(0,10) !== observed ||
+      claims?.public_runtime_exact_release_verified !== true || claims.account_auth_verified !== false ||
+      claims.provider_deployment_attested_by_jussco !== false) blocked();
+  const h = v.railway_health;
+  if (h?.state !== 'online' || ![h.running,h.total,h.recent_failures,h.lookback_hours,h.warnings,h.criticals].every(n => Number.isSafeInteger(n) && n >= 0) ||
+      h.running < 1 || h.running > h.total || h.lookback_hours < 1 ||
+      v.exact_main_workflows_passed !== 9 ||
+      ![v.production_domain_proof_run,v.guardrails_playwright_run,v.control_room_test_ledger_run].every(n=>Number.isSafeInteger(n)&&n>0)) blocked();
+  // HTML/media byte parity is not visual approval. The source receipt binds
+  // both observations to the same native object identifier; it does not itself probe a provider.
+  if (claims.cloudflare_homepage_html_parity_verified !== true ||
+      claims.owner_visual_acceptance_verified !== false || claims.client_review_copy_delivery_verified !== false) blocked();
+  for (const item of [v.homepage_html,v.entrance_video,v.poster]) {
+    if (typeof item?.native_git_blob_sha !== 'string' || !SHA.test(item.native_git_blob_sha) ||
+        item.public_git_blob_sha !== item.native_git_blob_sha) blocked();
+  }
+  for (const item of [v.entrance_video,v.poster]) {
+    if (typeof item.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(item.sha256) || !Number.isSafeInteger(item.bytes) || item.bytes<=0) blocked();
+  }
   return pin;
 }
 
@@ -44,6 +66,24 @@ function selectedCard(document, marker, elementEnd) {
   return document.slice(start, end + elementEnd.length);
 }
 
+function railwayHealthCopy(pin) {
+  const h = pin.verification.railway_health;
+  const count = n => n === 0 ? 'zero' : String(n);
+  const window = h.lookback_hours === 8 ? 'eight-hour' : h.lookback_hours + '-hour';
+  return 'Railway production is online with ' + h.running + '/' + h.total + ' replica' +
+    (h.total === 1 ? '' : 's') + ', ' + count(h.recent_failures) +
+    ' failures in the observed ' + window + ' window, ' + count(h.warnings) +
+    ' warnings and ' + count(h.criticals) + ' criticals.';
+}
+const ENTRANCE_PARITY_COPY = 'The live homepage HTML, original entrance video and poster match their native source bytes; the original entrance browser checks passed.';
+export function storyEngineProductEvidence(pin = loadStoryEngineReleasePin()) {
+  return 'StoryEngine main ' + pin.expected_release_sha + ' is the exact latest observed Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on ' +
+    pin.verification.observed_at + '. ' + railwayHealthCopy(pin) +
+    ' Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. ' +
+    ENTRANCE_PARITY_COPY +
+    ' Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.';
+}
+
 export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, sites, portfolioHtml } = {}) {
   const worldItems = worlds?.worlds?.filter(item => item?.name === 'StoryEngine') || [];
   const portfolioItems = portfolio?.projects?.filter(item => item?.slug === 'storyengine') || [];
@@ -53,14 +93,17 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
     label: 'Production deployed · online',
     word: 'online',
     basis: 'matched both public health and runtime identity endpoints',
-    productEvidence: (sha) => 'StoryEngine main ' + sha + ' is the exact latest Railway production deployment (SUCCESS), and both public health and runtime identity endpoints report the same SHA on 2026-12-23. Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals. Nine exact-SHA GitHub workflow runs completed successfully, including Guardrails Playwright and Cloudflare Production Domain Proof. Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified.',
   };
   if (world.evidence?.status !== 'production-runtime-observed') blocked();
   const currentStatus = runtime.label;
-  const pinnedSha = loadStoryEngineReleasePin().expected_release_sha;
+  const pin = loadStoryEngineReleasePin(), pinnedSha = pin.expected_release_sha;
   if (world.repo !== 'jussray/StoryEngine' || world.st !== 'progress' ||
       world.label !== currentStatus || !world.evidence?.basis?.includes(runtime.basis) ||
-      !world.evidence?.basis?.includes('Railway production is online with 1/1 replica, zero recent failures, zero warnings and zero criticals') ||
+      world.evidence?.verifiedAt !== pin.verification.observed_at ||
+      !world.evidence?.basis?.includes(runtime.basis + ' on ' + pin.verification.observed_at) ||
+      !world.evidence?.basis?.includes(railwayHealthCopy(pin)) ||
+      !world.evidence?.basis?.includes(ENTRANCE_PARITY_COPY) ||
+      !world.evidence?.basis?.includes('Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified') ||
       world.evidence?.mainSha !== pinnedSha ||
       !world.evidence?.basis?.includes('StoryEngine main commit ' + pinnedSha) ||
       world.link?.url !== DESTINATION || !/limited access/i.test(world.link?.text || '') ||
@@ -75,7 +118,7 @@ export function verifyCompanyStoryEngineSource({ worlds, portfolio, products, si
     : '';
   const listing = selectedCard(portfolioHtml, 'data-slug="storyengine"', '</article>');
   if (!product.includes('href="' + DESTINATION + '"') ||
-      !product.includes(runtime.productEvidence(pinnedSha)) ||
+      !product.includes(storyEngineProductEvidence(pin)) ||
       !new RegExp('Creator software[^<]*Access limited[^<]*' + runtime.word, 'i').test(product) ||
       !/Private workspace sign-in, paid entitlements and production JussPay delivery remain unverified/i.test(product) ||
       !listing.includes('href="' + DESTINATION + '"') ||
