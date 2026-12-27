@@ -14,7 +14,7 @@ test('requires an independent human approval on the exact current head',()=>{
   const result=decide([]);
   assert.equal(result.ok,false);
   assert.equal(result.approvedCount,0);
-  assert.match(result.errors.join(';'),/Missing independent human approval on exact head/);
+  assert.match(result.errors.join(';'),/Missing founder auto-merge authorization or independent human approval on exact head/);
   const reviewed=decide([approval('independent')]);
   assert.equal(reviewed.ok,true);
   assert.equal(reviewed.approvedCount,1);
@@ -236,10 +236,10 @@ test('wrong head, wrong actor, app attribution and disabled auto-merge fail clos
   assert.equal(founderDecision({signals:[sig('auto_merge_enabled',at)],expectedHead:H,autoMergeEnabled:false}).ok,false);
 });
 test('founder-enabled auto-merge is never evidence of independent review',()=>{
-  const r=reviewGateDecision({pull:pr(),reviews:[],expectedHead:H});
+  const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:{signals:[]}});
   assert.equal(r.ok,false);
-  assert.ok(r.errors.includes('Missing independent human approval on exact head'));
-  assert.equal(r.reviewMode,'independent-human-exact-head');
+  assert.ok(r.errors.includes('Missing founder auto-merge authorization or independent human approval on exact head'));
+  assert.equal(r.founderReview,null);
 });
 test('auto-merge enabled by another actor or disabled does not count as founder authorization',()=>{
   const other={...pr(),auto_merge:{enabled_by:{login:'automation[bot]'}}};
@@ -401,10 +401,16 @@ test('ruleset readback prefers optional Administration-read PAT and otherwise us
   assert.equal(rulesToken({}),null);
 });
 
-test('founder auto-merge never substitutes for independent human review',()=>{
+test('founder auto-merge press is the founder review signal',()=>{
   const pressed=reviewGateDecision({pull:pr(),reviews:[],expectedHead:H});
-  assert.equal(pressed.ok,false);
-  assert.match(pressed.errors.join(';'),/Missing independent human approval on exact head/);
+  assert.equal(pressed.ok,true);
+  assert.equal(pressed.founderReview,'founder-auto-merge');
+  assert.equal(pressed.reviewMode,'founder-auto-merge');
+  const notEnabled=reviewGateDecision({pull:{...pr(),auto_merge:null},reviews:[],expectedHead:H});
+  assert.equal(notEnabled.ok,false);
+  assert.match(notEnabled.errors.join(';'),/Missing founder auto-merge authorization/);
+  const wrongActor=reviewGateDecision({pull:{...pr(),auto_merge:{enabled_by:{login:'automation[bot]'}}},reviews:[],expectedHead:H});
+  assert.equal(wrongActor.ok,false);
   const independent=reviewGateDecision({pull:{...pr(),auto_merge:null},reviews:[approval('independent')],expectedHead:H});
   assert.equal(independent.ok,true);
   assert.equal(independent.reviewMode,'independent-human-exact-head');
@@ -418,15 +424,18 @@ test('founder auto-merge does not override structural blocks or requested change
   assert.equal(reviewGateDecision({pull:{...pr(),head:{sha:OLD}},reviews:[],expectedHead:H}).ok,false);
   assert.equal(reviewGateDecision({pull:pr(),reviews:null,expectedHead:H}).ok,false);
 });
-test('end-to-end gate rejects founder auto-merge without independent human approval',async()=>{
+test('end-to-end gate accepts provider-confirmed founder auto-merge without a second review',async()=>{
   const api=async url=>({ok:true,json:async()=>{
     if(url.includes('/rulesets?'))return [{id:123,enforcement:'active',target:'branch'}];
     if(url.endsWith('/rulesets/123'))return enforcedRule;
     if(url.includes('/reviews?'))return [];
     return pr();
   }});
-  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'181',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake'};
-  await assert.rejects(()=>runReviewGate(env,api),/Missing independent human approval on exact head/);
+  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'181',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
+  const result=await runReviewGate(env,api);
+  assert.equal(result.ok,true);
+  assert.equal(result.founderReview,'founder-auto-merge');
+  assert.equal(result.releaseAuthorized,false);
 });
 
 test('workflow passes the repository identity to the trusted checker',()=>{
