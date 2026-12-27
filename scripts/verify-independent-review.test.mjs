@@ -128,7 +128,7 @@ test('end-to-end systematic review verifies policy but never founder authorizati
     if(url.includes('/actions/runs?'))return {workflow_runs:[]};
     return pr();
   }});
-  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'28',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
+  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'28',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake'};
   const result=await runReviewGate(env,api);
   assert.equal(result.nativeRulesetEnforced,true);
   assert.equal(result.releaseAuthorized,false);
@@ -394,10 +394,10 @@ test('an unrelated strict rule does not make a lax systematic rule strict',()=>{
 });
 
 
-test('ruleset readback prefers Administration-read PAT, falls back fail-closed',()=>{
+test('ruleset readback prefers optional Administration-read PAT and otherwise uses scoped Actions token',()=>{
   assert.equal(rulesToken({RULESET_READ_TOKEN:'pat',GITHUB_TOKEN:'gha'}),'pat');
-  assert.equal(rulesToken({GITHUB_TOKEN:'gha'}),null);
-  assert.equal(rulesToken({RULESET_READ_TOKEN:'',GITHUB_TOKEN:'gha'}),null);
+  assert.equal(rulesToken({GITHUB_TOKEN:'gha'}),'gha');
+  assert.equal(rulesToken({RULESET_READ_TOKEN:'',GITHUB_TOKEN:'gha'}),'gha');
   assert.equal(rulesToken({}),null);
 });
 
