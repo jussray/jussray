@@ -14,7 +14,7 @@ test('requires an independent human approval on the exact current head',()=>{
   const result=decide([]);
   assert.equal(result.ok,false);
   assert.equal(result.approvedCount,0);
-  assert.match(result.errors.join(';'),/Missing independent human approval on exact head/);
+  assert.match(result.errors.join(';'),/Missing founder auto-merge authorization or independent human approval on exact head/);
   const reviewed=decide([approval('independent')]);
   assert.equal(reviewed.ok,true);
   assert.equal(reviewed.approvedCount,1);
@@ -238,7 +238,7 @@ test('wrong head, wrong actor, app attribution and disabled auto-merge fail clos
 test('founder-enabled auto-merge is never evidence of independent review',()=>{
   const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:{signals:[]}});
   assert.equal(r.ok,false);
-  assert.ok(r.errors.includes('Missing independent human approval on exact head'));
+  assert.ok(r.errors.includes('Missing founder auto-merge authorization or independent human approval on exact head'));
   assert.equal(r.founderReview,null);
 });
 test('auto-merge enabled by another actor or disabled does not count as founder authorization',()=>{
