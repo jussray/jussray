@@ -5,10 +5,10 @@ from pathlib import Path
 
 REQUIRED = ("Scope", "Verification", "Evidence", "Limits", "Rollback")
 HEADING_ALIASES = {
-    "Scope": ("Scope", "Reality"),
-    "Verification": ("Verification", "Proof"),
-    "Evidence": ("Evidence", "Proof"),
-    "Limits": ("Limits", "Risk"),
+    "Scope": ("Scope", "Reality", "Focused repair on this existing PR"),
+    "Verification": ("Verification", "Proof", "Current exact-head evidence"),
+    "Evidence": ("Evidence", "Proof", "Current exact-head evidence"),
+    "Limits": ("Limits", "Risk", "Bootstrap boundary"),
     "Rollback": ("Rollback",),
 }
 
