@@ -333,6 +333,9 @@ export async function runReviewGate(env=process.env,request=fetch){
     throw new Error('PR head or review authority changed during evaluation; evidence is stale');
   }
   if (latest?.draft!==false) throw new Error('GitHub merge authority not verified: PR must be open and ready for review');
+  if (result.founderReview==='founder-auto-merge' &&
+      String(latest?.auto_merge?.enabled_by?.login||'').toLowerCase()!==FOUNDER)
+    throw new Error('Founder auto-merge authorization was withdrawn during evaluation; evidence is stale');
   assertReviewGates(result,rules);
   console.log('SYSTEMATIC REVIEW POLICY READBACK VERIFIED: '+sha.slice(0,12)+' via '+result.reviewMode+(result.founderReview?' ('+result.founderReview+')':'')+((rules.warnings||[]).length?' WARNINGS: '+rules.warnings.join('; '):''));
   return {...result,nativeRulesetEnforced:true,releaseAuthorized:false};
