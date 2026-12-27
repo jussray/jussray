@@ -429,6 +429,7 @@ test('end-to-end gate accepts provider-confirmed founder auto-merge without a se
     if(url.includes('/rulesets?'))return [{id:123,enforcement:'active',target:'branch'}];
     if(url.endsWith('/rulesets/123'))return enforcedRule;
     if(url.includes('/reviews?'))return [];
+    if(url.includes('/timeline?'))return [];
     return pr();
   }});
   const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'181',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
