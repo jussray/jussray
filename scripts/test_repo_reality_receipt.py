@@ -106,5 +106,40 @@ class ReceiptTests(unittest.TestCase):
                 self.assertEqual(result['checks']['checkout']['observationError'], 'CHECKOUT_OBSERVATION_UNAVAILABLE')
                 self.assertEqual(result['checks']['pr_evidence']['status'], 'UNKNOWN')
 
+    def test_current_metadata_receipt_never_falls_back_to_stale_event(self):
+        body = "\n\n".join("### " + label + "\nSubstantive scoped explanation."
+                           for label in ("Scope", "Verification", "Evidence", "Limits", "Rollback"))
+        with tempfile.TemporaryDirectory() as directory:
+            previous = Path.cwd()
+            try:
+                os.chdir(directory)
+                Path("event.json").write_text(json.dumps({"pull_request": {"body": ""}}))
+                current = {"number": 160, "state": "open", "head": {"sha": HEAD},
+                           "base": {"repo": {"full_name": "jussray/jussray"}}, "body": body}
+                Path("metadata.json").write_text(json.dumps(current))
+                env = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_EVENT_PATH": "event.json",
+                       "PR_METADATA_PATH": "metadata.json", "PR_NUMBER": "160",
+                       "GITHUB_REPOSITORY": "jussray/jussray", "EXPECTED_HEAD_SHA": HEAD,
+                       "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "2",
+                       "EVIDENCE_PREFLIGHT_OUTCOME": "success"}
+                with patch.dict(os.environ, env, clear=True), patch(
+                    "scripts.repo_reality_receipt.subprocess.run",
+                    return_value=subprocess.CompletedProcess([], 0, HEAD, "")):
+                    main()
+                    receipt = json.loads(Path("artifacts/repo-reality-receipt.json").read_text())
+                    self.assertEqual(receipt["checks"]["pr_evidence"]["status"], "VERIFIED")
+                    self.assertIn("current PR metadata", receipt["checks"]["pr_evidence"]["source"])
+                    # Even a good stale event may not stand in for mismatched current metadata.
+                    Path("event.json").write_text(json.dumps({"pull_request": {"body": body}}))
+                    Path("metadata.json").write_text(json.dumps({**current, "head": {"sha": OTHER}}))
+                    with self.assertRaises(SystemExit):
+                        main()
+                    receipt = json.loads(Path("artifacts/repo-reality-receipt.json").read_text())
+                    self.assertEqual(receipt["checks"]["pr_evidence"]["status"], "FAILED")
+                    self.assertEqual(receipt["checks"]["pr_evidence"]["observationError"], "PR_METADATA_UNAVAILABLE")
+                    self.assertFalse(receipt["authorizesMerge"])
+            finally:
+                os.chdir(previous)
+
 if __name__ == '__main__':
     unittest.main()
