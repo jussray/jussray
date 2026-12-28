@@ -29,3 +29,11 @@ Repository: jussray/jussray. Exact base main `175847fb49a5c90b20ba1170d10ebe8791
 ## 2026-12-28 - PR #160 backup preserved
 
 Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. Ported current PR metadata repair with exact-head binding, matching receipt, all original emblems and newer approved variants preserved. 29/29 Python checks after two prepatch errors; 30/30 visual source and 61/61 evidence fixture checks. Native linear history prevents non-force two-parent merge; founder approved new draft successor only. Hosted exact-head/review remain pending. Rollback: revert successor through protected review; original #160 and historic commits stay open and untouched.
+
+
+## 2026-12-28 — services payment direction and launch truth
+- Base: `a548aabc883c2b250980b9e8aff363f9d651f0e7`. Public services/contact/privacy copy asserted a direct Stripe invoice/link rail contrary to the founder's current intended JussPay-exclusive payment route. Existing lead receiver still only queues reviewed inquiries. Profile also advertised a forthcoming authorized $1 trial without live proof.
+- Fix: distinguish inquiry, written scope and paid activation; name JussPay as intended exclusive route, explicitly retain unavailable checkout. Remove the unproved upcoming trial claim; preserve sandbox-only proposal. Existing prices, inquiry form, privacy protections, deposit/refund policy, account and payment switches remain unchanged.
+- Proof: exact native source blobs matched; isolated local focused tests baseline 29/31 (two new regression failures), candidate 31/31, zero skipped. No hosted or runtime proof claimed; no provider calls or payments.
+- Rollback: revert the future reviewed fix commit, without changing payment activation or dropping the lead queue.
+- Next gate: independent review, exact-head hosted CI, separate authenticated merchant scope-to-order authorization and JussPay settlement proof. Founder feedback: all payments through JussPay, including apps; price/scope in writing first.
