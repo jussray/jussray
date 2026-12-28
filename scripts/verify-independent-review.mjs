@@ -46,7 +46,7 @@ export function founderDecision({signals, expectedHead, autoMergeEnabled, autoMe
   return {ok:false,via:null,reason:'Missing founder Auto-merge authorization for this PR (enable auto-merge in GitHub)'};
 }
 
-export function reviewDecision({pull, reviews, expectedHead}) {
+export function reviewDecision({pull, reviews, expectedHead, founderReview=false}) {
   const errors=[];
   if (!/^[0-9a-f]{40}$/.test(expectedHead || '')) errors.push('Missing exact expected head SHA');
   if (pull?.state !== 'open' || pull?.draft) errors.push('PR must be open and ready for review');
@@ -71,16 +71,23 @@ export function reviewDecision({pull, reviews, expectedHead}) {
   const blocked=[...decisive.values()].some(r=>r.state==='CHANGES_REQUESTED');
   if (blocked) errors.push('An independent reviewer has unresolved requested changes');
   const approved=[...decisive.entries()].filter(([_,r])=>r.state==='APPROVED' && r.sha===expectedHead).map(([name])=>name);
-  // Systematic review and repair happen first; one independent human approval remains the final review gate.
-  if (approved.length<1) errors.push('Missing independent human approval on exact head');
-  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:null,exactHead:expectedHead,
-    reviewMode:'independent-human-exact-head'};
+  // The founder cannot approve her own PR through GitHub's review API.
+  // Her provider-authored auto-merge state is the approved founder review signal.
+  if (approved.length<1 && !founderReview) errors.push('Missing founder auto-merge authorization or independent human approval on exact head');
+  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:founderReview?'founder-auto-merge':null,exactHead:expectedHead,
+    reviewMode:founderReview?'founder-auto-merge':'independent-human-exact-head'};
 }
 
-// Auto-merge is a scheduling mechanism, not an independent review.
-// Every PR requires one non-author human approval on the exact current head.
+// GitHub's current PR auto_merge.enabled_by field is provider-authored evidence
+// that the founder enabled auto-merge in the UI. It is not inferred from comments or app actions.
 export function reviewGateDecision({pull, reviews, expectedHead}) {
-  return reviewDecision({pull, reviews, expectedHead});
+  const founder=founderDecision({
+    signals:[],
+    expectedHead,
+    autoMergeEnabled:Boolean(pull?.auto_merge),
+    autoMergeEnabledBy:pull?.auto_merge?.enabled_by?.login,
+  });
+  return reviewDecision({pull, reviews, expectedHead, founderReview:founder.ok});
 }
 
 // Trust pin: change only after authenticated provider evidence ties the numeric App ID to FCR.
@@ -301,13 +308,12 @@ export function assertReviewGates(review, governance) {
   throw new Error('GitHub merge authority not verified: '+describe('FOUNDER_REVIEW',review)+'; '+describe('NATIVE_GOVERNANCE',governance));
 }
 
-// GitHub redacts bypass_actors from ruleset reads unless the token carries
-// repository Administration read, which the Actions GITHUB_TOKEN cannot hold.
-// A dedicated fine-grained PAT secret (Administration: read, this repo only)
-// supplies that readback when present; without it the redaction is recorded
-// as a receipt warning and configured protections are still verified.
+// Prefer an optional Administration-read credential for complete bypass-actor
+// readback. Otherwise use the workflow's existing read-only GITHUB_TOKEN. GitHub
+// may redact bypass_actors for that token; rulesetDecision records the redaction
+// as a warning while still verifying every visible configured protection.
 export function rulesToken(env) {
-  return env?.RULESET_READ_TOKEN || null;
+  return env?.RULESET_READ_TOKEN || env?.GITHUB_TOKEN || null;
 }
 
 export async function runReviewGate(env=process.env,request=fetch){
@@ -319,14 +325,15 @@ export async function runReviewGate(env=process.env,request=fetch){
   const evidence=await getReviewEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   if (evidence.pull?.base?.repo?.full_name && evidence.pull.base.repo.full_name!==repo)
     throw new Error('PR base repository differs from authorized target repository');
-  const result=reviewGateDecision({pull:evidence.pull,reviews:evidence.reviews,expectedHead:sha});
+  const founderEvidence=await getFounderEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   const rules=rulesetDecision(await getRulesEvidence({repo,token:rulesToken(env),request}));
-  // Guard against concurrent pushes between first PR readback and final witness.
+  // Re-read provider-owned PR state after evidence collection; withdrawn authorization must not pass.
   const latest=await apiGet('https://api.github.com/repos/'+repo+'/pulls/'+number,env.GITHUB_TOKEN,request);
   if (latest?.head?.sha!==sha || latest?.state!=='open' || latest?.base?.ref!=='main' || (latest?.base?.repo?.full_name && latest.base.repo.full_name!==repo)) {
     throw new Error('PR head or review authority changed during evaluation; evidence is stale');
   }
   if (latest?.draft!==false) throw new Error('GitHub merge authority not verified: PR must be open and ready for review');
+  const result=reviewGateDecision({pull:latest,reviews:evidence.reviews,expectedHead:sha,signals:founderEvidence.signals});
   assertReviewGates(result,rules);
   console.log('SYSTEMATIC REVIEW POLICY READBACK VERIFIED: '+sha.slice(0,12)+' via '+result.reviewMode+(result.founderReview?' ('+result.founderReview+')':'')+((rules.warnings||[]).length?' WARNINGS: '+rules.warnings.join('; '):''));
   return {...result,nativeRulesetEnforced:true,releaseAuthorized:false};

@@ -16,6 +16,17 @@ class EvidenceTests(unittest.TestCase):
         body = "## REALITY\nCurrent repository scope and observed state.\n## FIX\nThe focused source repair is recorded here.\n## RISK\nOutstanding risks remain explicit.\n## ROLLBACK\nThe focused changes can be reverted safely."
         self.assertEqual(missing_sections(body), ["Verification", "Evidence"])
 
+
+    def test_current_pr198_section_names_satisfy_the_existing_evidence_contract(self):
+        body = "\n\n".join((
+            "## Root cause\nThe original gate needs repository identity and trusted native-ruleset evidence.",
+            "## Focused repair on this existing PR\nThe focused candidate changes are recorded here.",
+            "## Current exact-head evidence\nThe current SHA and exact workflow outcomes are recorded here.",
+            "## Bootstrap boundary\nThe trusted-main checker remains the authority and must not be bypassed.",
+            "## Rollback\nThe focused changes can be reverted safely.",
+        ))
+        self.assertEqual(missing_sections(body), [])
+
     def test_original_failure(self):
         self.assertEqual(missing_sections("Documentation only."), ["Scope", "Verification", "Evidence", "Limits", "Rollback"])
 

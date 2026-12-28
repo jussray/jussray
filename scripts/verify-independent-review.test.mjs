@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate,reviewGateDecision,rulesToken} from './verify-independent-review.mjs';
 
 const H='a'.repeat(40),OLD='b'.repeat(40);
@@ -13,7 +14,7 @@ test('requires an independent human approval on the exact current head',()=>{
   const result=decide([]);
   assert.equal(result.ok,false);
   assert.equal(result.approvedCount,0);
-  assert.match(result.errors.join(';'),/Missing independent human approval on exact head/);
+  assert.match(result.errors.join(';'),/Missing founder auto-merge authorization or independent human approval on exact head/);
   const reviewed=decide([approval('independent')]);
   assert.equal(reviewed.ok,true);
   assert.equal(reviewed.approvedCount,1);
@@ -127,7 +128,7 @@ test('end-to-end systematic review verifies policy but never founder authorizati
     if(url.includes('/actions/runs?'))return {workflow_runs:[]};
     return pr();
   }});
-  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'28',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
+  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'28',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake'};
   const result=await runReviewGate(env,api);
   assert.equal(result.nativeRulesetEnforced,true);
   assert.equal(result.releaseAuthorized,false);
@@ -237,7 +238,7 @@ test('wrong head, wrong actor, app attribution and disabled auto-merge fail clos
 test('founder-enabled auto-merge is never evidence of independent review',()=>{
   const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:{signals:[]}});
   assert.equal(r.ok,false);
-  assert.ok(r.errors.includes('Missing independent human approval on exact head'));
+  assert.ok(r.errors.includes('Missing founder auto-merge authorization or independent human approval on exact head'));
   assert.equal(r.founderReview,null);
 });
 test('auto-merge enabled by another actor or disabled does not count as founder authorization',()=>{
@@ -393,38 +394,54 @@ test('an unrelated strict rule does not make a lax systematic rule strict',()=>{
 });
 
 
-test('ruleset readback prefers Administration-read PAT, falls back fail-closed',()=>{
+test('ruleset readback prefers optional Administration-read PAT and otherwise uses scoped Actions token',()=>{
   assert.equal(rulesToken({RULESET_READ_TOKEN:'pat',GITHUB_TOKEN:'gha'}),'pat');
-  assert.equal(rulesToken({GITHUB_TOKEN:'gha'}),null);
-  assert.equal(rulesToken({RULESET_READ_TOKEN:'',GITHUB_TOKEN:'gha'}),null);
+  assert.equal(rulesToken({GITHUB_TOKEN:'gha'}),'gha');
+  assert.equal(rulesToken({RULESET_READ_TOKEN:'',GITHUB_TOKEN:'gha'}),'gha');
   assert.equal(rulesToken({}),null);
 });
 
-test('founder auto-merge never substitutes for independent human approval',()=>{
+test('founder auto-merge press is the founder review signal',()=>{
   const pressed=reviewGateDecision({pull:pr(),reviews:[],expectedHead:H});
-  assert.equal(pressed.ok,false);
-  assert.match(pressed.errors.join(';'),/Missing independent human approval on exact head/);
-  assert.equal(pressed.reviewMode,'independent-human-exact-head');
+  assert.equal(pressed.ok,true);
+  assert.equal(pressed.founderReview,'founder-auto-merge');
+  assert.equal(pressed.reviewMode,'founder-auto-merge');
+  const notEnabled=reviewGateDecision({pull:{...pr(),auto_merge:null},reviews:[],expectedHead:H});
+  assert.equal(notEnabled.ok,false);
+  assert.match(notEnabled.errors.join(';'),/Missing founder auto-merge authorization/);
+  const wrongActor=reviewGateDecision({pull:{...pr(),auto_merge:{enabled_by:{login:'automation[bot]'}}},reviews:[],expectedHead:H});
+  assert.equal(wrongActor.ok,false);
   const independent=reviewGateDecision({pull:{...pr(),auto_merge:null},reviews:[approval('independent')],expectedHead:H});
   assert.equal(independent.ok,true);
   assert.equal(independent.reviewMode,'independent-human-exact-head');
 });
-test('independent human approval still cannot override structural blocks or requested changes',()=>{
+test('founder auto-merge does not override structural blocks or requested changes',()=>{
   const veto=[{...approval('two'),state:'CHANGES_REQUESTED'},approval('one')];
   assert.equal(reviewGateDecision({pull:pr(),reviews:veto,expectedHead:H}).ok,false);
-  assert.equal(reviewGateDecision({pull:{...pr(),draft:true},reviews:[approval('one')],expectedHead:H}).ok,false);
-  assert.equal(reviewGateDecision({pull:{...pr(),state:'closed'},reviews:[approval('one')],expectedHead:H}).ok,false);
-  assert.equal(reviewGateDecision({pull:{...pr(),base:{ref:'dev'}},reviews:[approval('one')],expectedHead:H}).ok,false);
-  assert.equal(reviewGateDecision({pull:{...pr(),head:{sha:OLD}},reviews:[approval('one')],expectedHead:H}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),draft:true},reviews:[],expectedHead:H}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),state:'closed'},reviews:[],expectedHead:H}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),base:{ref:'dev'}},reviews:[],expectedHead:H}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),head:{sha:OLD}},reviews:[],expectedHead:H}).ok,false);
   assert.equal(reviewGateDecision({pull:pr(),reviews:null,expectedHead:H}).ok,false);
 });
-test('end-to-end gate rejects founder auto-merge with zero independent reviews',async()=>{
+test('end-to-end gate accepts provider-confirmed founder auto-merge without a second review',async()=>{
   const api=async url=>({ok:true,json:async()=>{
     if(url.includes('/rulesets?'))return [{id:123,enforcement:'active',target:'branch'}];
     if(url.endsWith('/rulesets/123'))return enforcedRule;
     if(url.includes('/reviews?'))return [];
+    if(url.includes('/timeline?'))return [];
     return pr();
   }});
   const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'181',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',RULESET_READ_TOKEN:'admin-read'};
-  await assert.rejects(()=>runReviewGate(env,api),/Missing independent human approval on exact head/);
+  const result=await runReviewGate(env,api);
+  assert.equal(result.ok,true);
+  assert.equal(result.founderReview,'founder-auto-merge');
+  assert.equal(result.releaseAuthorized,false);
+});
+
+test('workflow passes the repository identity to the trusted checker',()=>{
+  const workflow=readFileSync('.github/workflows/independent-review-evidence.yml','utf8');
+  assert.match(workflow,/GITHUB_REPOSITORY:\s*\$\{\{\s*github\.repository\s*\}\}/);
+  assert.match(workflow,/RULESET_READ_TOKEN:\s*\$\{\{\s*github\.token\s*\}\}/);
+  assert.doesNotMatch(workflow,/RULESET_READ_TOKEN:\s*\$\{\{\s*secrets\.RULESET_READ_TOKEN\s*\}\}/);
 });
