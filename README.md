@@ -11,9 +11,15 @@ I turn ideas and stalled products into focused implementations with clear accept
 
 I take paid engagements with agreed scope, deliverables and verification. No guaranteed outcomes or invented launch claims.
 
-[Discuss a project](https://jussco.company) · [LinkedIn](https://www.linkedin.com/in/juss-rayy-13ba691a1)
+### Start with a focused paid engagement
 
-Each Juss & Co product is independently governed; availability is confirmed product by product. A $1 first-month trial and introductory offer is authorized and coming soon.
+- **Quick Audit — $49:** one bounded problem, evidence-backed diagnosis and a repair plan.
+- **Fix Sprint — $149:** reproduce, implement and verify one agreed repair; live changes require permission.
+- **Build Sprint — $399:** one scoped feature or workflow, integration checks and a rollback receipt.
+
+[Request a service](https://www.jussco.company/services.html) · [LinkedIn](https://www.linkedin.com/in/juss-rayy-13ba691a1)
+
+Scope and price are confirmed in writing before any booking or payment. Each Juss & Co product is independently governed; availability is confirmed product by product. Product and licensing pilots are by inquiry only. JussPay is intended for payment reconciliation and marketplace integrations; live checkout and paid fulfillment are not verified.
 
 [Company source and availability reference](JUSS_AND_CO.md)
 

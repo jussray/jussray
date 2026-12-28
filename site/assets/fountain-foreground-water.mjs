@@ -1,5 +1,5 @@
-// Motion laid onto the two precise artwork plates, never onto the stone rim
-// or the mermaid. Reduced motion and data-saving do not start an animation.
+// Motion is registered to the two precise artwork plates. The stone rim and
+// real controls stay fixed. Reduced motion and data-saving do not start motion.
 const desktop=[
   'M317 207Q312 239 314 260','M330 200Q327 237 328 261','M374 199Q366 239 367 256',
   'M400 195Q390 229 397 260','M441 203Q439 237 440 260','M459 210Q462 233 463 262',
@@ -15,6 +15,54 @@ const phone=[
   'M247 425Q258 463 263 501'
 ];
 const ns='http://www.w3.org/2000/svg';
+// Source-art motion: sample the exact approved plate, with stationary feathered
+// masks so only existing pixels move. Coordinates use each plate's viewBox.
+const artRegions={
+  landscape:[
+    ['mermaid-tail',735,436,82,36,6.8],['mermaid-hair',935,322,43,63,7.4],
+    ['distant-waterfall',339,183,13,26,1.9],['distant-waterfall',619,245,24,72,2.2],
+    ['floating-lotus',56,431,48,30,5.7],['floating-lotus',211,522,99,40,6.5],
+    ['floating-lotus',815,522,96,40,7.1],['floating-lotus',951,438,49,30,6.1]
+  ],
+  portrait:[
+    ['mermaid-tail',245,588,76,34,6.8],['mermaid-hair',426,473,29,58,7.4],
+    ['distant-waterfall',91,339,14,30,1.9],['distant-waterfall',261,371,18,48,2.2],
+    ['floating-lotus',24,596,25,21,5.7],['floating-lotus',57,724,90,43,6.5],
+    ['floating-lotus',375,724,86,43,7.1],['floating-lotus',421,595,34,27,6.1]
+  ]
+};
+function svgNode(tag,attrs={}){
+  const el=document.createElementNS(ns,tag);
+  for(const [name,value] of Object.entries(attrs))el.setAttribute(name,String(value));
+  return el;
+}
+function artPane(kind,width,height){
+  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,preserveAspectRatio:'none'});
+  svg.classList.add('fountain-art-'+kind);
+  const defs=svgNode('defs'),plateId='fountain-motion-plate-'+kind;
+  const plate=svgNode('image',{id:plateId,width,height,preserveAspectRatio:'none',
+    'data-plate-src':`/assets/juss-fountain-foreground${kind==='portrait'?'-portrait':''}.webp`});
+  defs.append(plate);
+  const gradient=svgNode('radialGradient',{id:'fountain-motion-feather-'+kind});
+  gradient.append(svgNode('stop',{offset:'0%','stop-color':'white'}),
+    svgNode('stop',{offset:'73%','stop-color':'white'}),
+    svgNode('stop',{offset:'100%','stop-color':'white','stop-opacity':0}));
+  defs.append(gradient);
+  svg.append(defs);
+  for(const [index,[type,cx,cy,rx,ry,seconds]] of artRegions[kind].entries()){
+    const id=`fountain-motion-mask-${kind}-${index}`;
+    const mask=svgNode('mask',{id,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',
+      x:cx-rx,y:cy-ry,width:rx*2,height:ry*2});
+    mask.append(svgNode('ellipse',{cx,cy,rx,ry,fill:`url(#fountain-motion-feather-${kind})`}));
+    defs.append(mask);
+    const region=svgNode('g',{mask:`url(#${id})`}),sample=svgNode('use',{href:'#'+plateId});
+    sample.classList.add('scene-art-sample',type);
+    sample.style.setProperty('--art-duration',seconds+'s');
+    sample.style.setProperty('--art-delay',(-index*.73).toFixed(2)+'s');
+    region.append(sample);svg.append(region);
+  }
+  return svg;
+}
 function pane(kind,box,streams,reflections,splashes) {
   const svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox',box);
@@ -55,6 +103,13 @@ function mount(){
   sky.append(originalLeft);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const connection=navigator.connection;
+  const portraitMedia=matchMedia('(max-width: 700px)');
+  const art=document.createElement('div');
+  art.className='fountain-art-motion';
+  art.setAttribute('aria-hidden','true');
+  const landscapeArt=artPane('landscape',1000,563),portraitArt=artPane('portrait',450,800);
+  art.append(landscapeArt,portraitArt);
+  sky.append(art);
   const water=document.createElement('div');
   water.className='fountain-water';
   water.setAttribute('aria-hidden','true');
@@ -76,7 +131,15 @@ function mount(){
   function sync(){
     const allowed=!reduced.matches&&!connection?.saveData;
     water.hidden=!allowed;
+    art.hidden=!allowed;
     water.toggleAttribute('data-paused',paused||document.hidden);
+    art.toggleAttribute('data-paused',paused||document.hidden);
+    for(const [svg,active] of [[landscapeArt,!portraitMedia.matches],[portraitArt,portraitMedia.matches]]){
+      const plate=svg.querySelector('image');
+      const href=plate.getAttribute('data-plate-src');
+      if(allowed&&active){ if(plate.getAttribute('href')!==href)plate.setAttribute('href',href); }
+      else plate.removeAttribute('href');
+    }
     button.hidden=false;
     button.disabled=!allowed;
     button.textContent=!allowed?'Scene motion unavailable':paused?'Play scene motion':'Pause scene motion';
@@ -84,6 +147,7 @@ function mount(){
   }
   button.addEventListener('click',()=>{paused=!paused;sync()});
   reduced.addEventListener('change',sync);
+  portraitMedia.addEventListener('change',sync);
   connection?.addEventListener?.('change',sync);
   document.addEventListener('visibilitychange',sync);
   sync();

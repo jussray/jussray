@@ -324,9 +324,20 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(startBackDisabled && endHasChangedHighlight, `${vp.n}: carousel keyboard, endpoints, and highlight follow the visible cards`);
   await keyboardTrack.blur();
   await page.emulateMedia({reducedMotion:'no-preference'});
-  say(await page.locator('.header-tools > :is(button,details)').count()===4 &&
+  say(await page.locator('.header-tools > :is(button,details,a)').count()===4 &&
     await page.locator('.header-tools .scene-tools > summary').count()===1,
     `${vp.n}: upper-right group retains search, audio, notifications and account`);
+  const accountPage = await ctx.newPage();
+  const accountDestination = 'https://foundercontrolroom.org/welcome';
+  await accountPage.route(accountDestination, route => route.fulfill({status:200,contentType:'text/html',body:'<h1>FCR member entrance fixture</h1>'}));
+  await accountPage.goto(url);
+  const accountLink = accountPage.getByRole('link',{name:'My Juss — sign in to Founder Control Room'});
+  say(await accountLink.getAttribute('href')===accountDestination && await accountLink.isVisible(),
+    `${vp.n}: My Juss is the existing FCR public member entrance`);
+  await Promise.all([accountPage.waitForURL(accountDestination),accountLink.click()]);
+  say(await accountPage.getByRole('heading',{name:'FCR member entrance fixture'}).isVisible(),
+    `${vp.n}: clicking My Juss opens the FCR destination in the same tab (fixture only)`);
+  await accountPage.close();
   if(vp.n==='desktop') {
     const quoteTrigger = page.locator('#scene-quote > summary');
     const quote=await page.locator('.founder-quote').boundingBox();
@@ -687,11 +698,11 @@ for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'tablet', w: 834, h: 1
   say(/Work with Juss Rayy/i.test(serviceText) && !/Sajay|Juss Digital/i.test(serviceText), `${vp.n}: current Juss identity only`);
   say(['$49','$149','$399'].every((x) => serviceText.includes(x)), `${vp.n}: three fixed-price service offers`);
   const inquiryIntents = await servicePage.locator('a[href^="/contact.html?intent="]').evaluateAll(nodes => nodes.map(node => new URL(node.getAttribute('href'), 'https://www.jussco.company').searchParams.get('intent')));
-  say(JSON.stringify(inquiryIntents) === JSON.stringify(['quick-audit-49','fix-sprint-149','build-sprint-399','launch-diagnosis-149','health-check-25']), `${vp.n}: five exact booking-form inquiry paths`);
+  say(JSON.stringify(inquiryIntents) === JSON.stringify(['quick-audit-49','fix-sprint-149','build-sprint-399','launch-diagnosis-149','chief','other']), `${vp.n}: six exact reviewed inquiry paths`);
   say((await servicePage.locator('a[href^="mailto:founder@jussco.company"]').count()) >= 1, `${vp.n}: company email inquiry path remains`);
   const repairStages = await servicePage.locator('#repair-flow [data-repair-stage]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-repair-stage')));
   say(JSON.stringify(repairStages) === JSON.stringify(['scope','reproduce','local-proof','live-fix','live-proof','receipt']), `${vp.n}: local proof precedes authorized live fix and live readback`);
-  say((await servicePage.locator('#health-check .tag').isVisible()) && /^Introductory option · \$25$/i.test((await servicePage.locator('#health-check .tag').innerText()).trim()), `${vp.n}: health check is a separate live manual-rail offer`);
+  say((await servicePage.locator('#pilot-inquiries .tag').isVisible()) && /By inquiry/i.test(await servicePage.locator('#pilot-inquiries .tag').innerText()) && !/\$25\b|Introductory option/i.test(serviceText), `${vp.n}: pilot inquiries remain unpriced and retired offer is absent`);
   say((await servicePage.locator('#repair-flow a[href="#start"]').count()) === 1, `${vp.n}: repair request uses existing inquiry route`);
   const repairWorkspace = servicePage.locator('#repair-flow a[href="https://foundercontrolroom.org/control-room/github-workspace.html"]');
   say(await repairWorkspace.count() === 1 && await repairWorkspace.getAttribute('referrerpolicy') === 'no-referrer' && await repairWorkspace.isVisible(), `${vp.n}: authorized operator workspace has a fixed destination and no customer payload`);
@@ -1030,11 +1041,12 @@ for (const [width,height] of [[390,844],[1440,900]]) {
   await ctx.close();
 }
 
-// Verify motion on the newly composed waterfall, not the old film plate.
+// Verify motion on the exact foreground artwork and water, never the old film.
 for (const width of [390, 1440]) {
+ for (const route of ['', 'scenery/']) {
   const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'no-preference'});
   const page=await ctx.newPage();
-  await page.goto(url,{waitUntil:'load'});
+  await page.goto(url+route,{waitUntil:'load'});
   const water=page.locator('.fountain-water');
   await water.waitFor();
   const selector=width===390?'.fountain-water-portrait':'.fountain-water-landscape';
@@ -1049,22 +1061,47 @@ for (const width of [390, 1440]) {
       count('water-splash')>=6 && count('water-reflection')>=6 &&
       animated('water-stream') && animated('water-splash') && animated('water-reflection');
   });
-  say(layers, `${width}: painted water has layered falling droplets, impact arcs and lake reflections`);
+  say(layers, `${width}: ${route||'/'} painted water has layered falling droplets, impact arcs and lake reflections`);
+  const art=page.locator('.fountain-art-motion');
+  const artSelector=width===390?'.fountain-art-portrait':'.fountain-art-landscape';
+  const artPane=art.locator(artSelector);
+  await artPane.waitFor();
+  const artKinds=['mermaid-tail','mermaid-hair','distant-waterfall','floating-lotus'];
+  const original=width===390?'/assets/juss-fountain-foreground-portrait.webp':'/assets/juss-fountain-foreground.webp';
+  say(await artPane.locator('image').getAttribute('href')===original,
+      `${width}: ${route||'/'} motion uses the exact approved artwork, not a substitute film`);
+  for(const kind of artKinds){
+    const target=artPane.locator('.'+kind).first();
+    const initial=await target.evaluate(el=>getComputedStyle(el).transform);
+    await page.waitForFunction(({selector,initial})=>
+      getComputedStyle(document.querySelector(selector)).transform!==initial,
+      {selector:artSelector+' .'+kind,initial});
+  }
+  say(await art.evaluate(el=>getComputedStyle(el).pointerEvents==='none'),
+      `${width}: ${route||'/'} mermaid, waterfall and lotus move without intercepting controls`);
   say(await water.evaluate(el=>getComputedStyle(el).pointerEvents==='none'),
       `${width}: synchronized waterfall motion does not intercept the carousel`);
-  await page.locator('.scene-tools > summary').click();
+  if(!route)await page.locator('.scene-tools > summary').click();
   await page.locator('#fountain-motion').click();
   say(await water.locator(selector).evaluate(svg=>[...svg.querySelectorAll('.water-stream,.water-splash,.water-reflection')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
       `${width}: pause stops every water layer without disabling the existing ambience`);
+  say(await artPane.evaluate(svg=>[...svg.querySelectorAll('.scene-art-sample')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
+      `${width}: ${route||'/'} pauses source-art motion as well as water`);
   await page.locator('#fountain-motion').click();
   say(await active.evaluate(el=>getComputedStyle(el).animationPlayState==='running'),
       `${width}: resume restarts water motion`);
+  say(await artPane.evaluate(svg=>[...svg.querySelectorAll('.scene-art-sample')].every(el=>getComputedStyle(el).animationPlayState==='running')),
+      `${width}: ${route||'/'} resumes source-art motion`);
   await page.emulateMedia({reducedMotion:'reduce'});
   await water.waitFor({state:'hidden'});
+  await art.waitFor({state:'hidden'});
+  say(await artPane.locator('image').getAttribute('href')===null,
+      `${width}: ${route||'/'} reduced motion releases the motion-only image`);
   const still=width===390?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp';
-  say(await page.locator('.studio-sky-layer').first().evaluate((el,asset)=>getComputedStyle(el).backgroundImage.includes(asset),still),
+  say(route?await page.locator('.studio-sky').evaluate((el,asset)=>getComputedStyle(el,'::before').backgroundImage.includes(asset),still):await page.locator('.studio-sky-layer').first().evaluate((el,asset)=>getComputedStyle(el).backgroundImage.includes(asset),still),
       `${width}: reduced motion retains the matching still`);
   await ctx.close();
+ }
 }
 
 // Real local time changes while the page stays open, even with reduced motion.

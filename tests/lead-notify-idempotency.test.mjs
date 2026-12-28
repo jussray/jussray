@@ -93,13 +93,13 @@ test('static guard: client disables during POST and sends idempotency key', () =
     'disable must precede the POST');
 });
 
-test('$25 live manual + deposit/refund policy copy truth', () => {
+test('only approved manual offers and preserved deposit/refund copy', () => {
   const svc = readFileSync(new URL('../site/services.html', import.meta.url), 'utf8');
   const contact = readFileSync(new URL('../site/contact.html', import.meta.url), 'utf8');
-  assert.match(svc, /Introductory option · \$25/);
+  assert.doesNotMatch(svc, /Introductory option|\$25\b/);
   assert.doesNotMatch(svc, /Proposed service only/);
   assert.match(svc, /50% deposit/); assert.match(svc, /refundable in full until work starts/);
-  assert.match(contact, /value="health-check-25"/);
+  assert.doesNotMatch(contact, /value="health-check-25"/);
 });
 
 test('post-send acknowledgement write failure holds uncertain and does not resend',async t=>{

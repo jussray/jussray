@@ -6,6 +6,9 @@ export function mailtoFallback(lead){
   const body=encodeURIComponent(`Name: ${lead.name}\nContact: ${lead.contact}\nIntent: ${lead.intent}\n\n${lead.message}`);
   return `mailto:founder@jussco.company?subject=${subject}&body=${body}`;
 }
+export function resolveInquiryIntent(requested, allowed){
+  return allowed.includes(requested) ? requested : 'other';
+}
 export async function hasLeadReceipt(response){
   if(response.status!==202||response.redirected||
      !/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type')||'')) return false;
@@ -21,7 +24,8 @@ if(typeof document!=='undefined'){
     if(!fields||!status) throw new Error('Lead form controls unavailable');
     let idempotencyKey=crypto.randomUUID();
     const params=new URLSearchParams(location.search);
-    const intent=params.get('intent'); if(intent) form.elements.intent.value=intent;
+    const intent=params.get('intent');
+    if(intent) form.elements.intent.value=resolveInquiryIntent(intent, Array.from(form.elements.intent.options, o=>o.value));
     form.addEventListener('submit',async(e)=>{
       e.preventDefault(); if(!form.reportValidity()) return;
       const d=new FormData(form);

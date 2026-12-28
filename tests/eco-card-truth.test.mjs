@@ -192,10 +192,11 @@ test('no public overclaim strings remain (2026-12-20 lane 2)', () => {
   assert.doesNotMatch(read('site/data/portfolio.json'), /Published build/);
 });
 
-// The founder's signed README policy authorizes a future offer, not live
-// billing. Keep the older dated deployment evidence and checkout gates intact.
-function assertComingSoonOffer(readme, publicSite, paymentEvidence) {
-  assert.match(readme, /^Each Juss & Co product is independently governed; availability is confirmed product by product\. A \$1 first-month trial and introductory offer is authorized and coming soon\.$/m);
+// Current manual scope does not authorize an introductory offer or live billing.
+// Keep the older dated deployment evidence and checkout gates intact.
+function assertCheckoutGated(readme, publicSite, paymentEvidence) {
+  assert.match(readme, /Each Juss & Co product is independently governed; availability is confirmed product by product\./);
+  assert.doesNotMatch(readme, /\$1\b/);
   assert.doesNotMatch(readme, /(?:require a \$1 first month|\$1 (?:first[- ]month )?(?:trial|offer) (?:is )?(?:live|active|available now)|checkout (?:is )?open)/i);
   assert.match(publicSite, /No introductory offer is advertised through this site\./);
   assert.match(publicSite, /No live charges are authorized through this site/);
@@ -206,22 +207,22 @@ function assertComingSoonOffer(readme, publicSite, paymentEvidence) {
   assert.match(paymentEvidence.basis, /INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false/);
 }
 
-test('founder-authorized coming-soon $1 offer does not activate public checkout', () => {
-  assertComingSoonOffer(read('README.md'), products, byName('JussPay').evidence);
+test('profile manual offers do not activate public checkout', () => {
+  assertCheckoutGated(read('README.md'), products, byName('JussPay').evidence);
 });
 
-test('coming-soon policy rejects live claims and activated checkout evidence', () => {
+test('manual services policy rejects introductory offers and activated checkout evidence', () => {
   const readme = read('README.md');
   const evidence = byName('JussPay').evidence;
   for (const modified of [
-    readme.replace('authorized and coming soon', 'live and available now'),
+    readme + '\nA $1 first-month trial is coming soon.',
     readme + '\nA $1 first-month trial is available now.',
     readme + '\nYou require a $1 first month.',
     readme + '\nCheckout is open.',
-  ]) assert.throws(() => assertComingSoonOffer(modified, products, evidence));
-  assert.throws(() => assertComingSoonOffer(readme, products + '<a href="/checkout">Buy</a>', evidence));
-  assert.throws(() => assertComingSoonOffer(readme, products, {...evidence, status: 'live-checkout'}));
-  assert.throws(() => assertComingSoonOffer(readme, products, {
+  ]) assert.throws(() => assertCheckoutGated(modified, products, evidence));
+  assert.throws(() => assertCheckoutGated(readme, products + '<a href="/checkout">Buy</a>', evidence));
+  assert.throws(() => assertCheckoutGated(readme, products, {...evidence, status: 'live-checkout'}));
+  assert.throws(() => assertCheckoutGated(readme, products, {
     ...evidence, basis: evidence.basis.replace('LIVE_INTRODUCTORY_OFFERS_ENABLED=false', 'LIVE_INTRODUCTORY_OFFERS_ENABLED=true'),
   }));
 });

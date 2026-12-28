@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import worker,{validateLead,outreachDraft,CONTACT_CONFIG} from '../workers/lead-receiver.mjs';
-import {hasLeadReceipt,mailtoFallback,WHATSAPP_NUMBER} from '../site/assets/lead-capture.mjs';
+import {hasLeadReceipt,mailtoFallback,WHATSAPP_NUMBER,resolveInquiryIntent} from '../site/assets/lead-capture.mjs';
 import {readFileSync} from 'node:fs';
 const good={name:'Ada Lovelace',contact:'ada@example.com',intent:'quick-audit-49',message:'site down',adultAttestation:true,privacyAcknowledged:true};
 const headers={'Content-Type':'application/json','Origin':'https://www.jussco.company','CF-Connecting-IP':'203.0.113.9'};
@@ -95,4 +95,11 @@ test('contact must be an email or realistically formatted phone, not merely cont
   for(const contact of ['ada+audit@example.com','1234567','+1 (814) 555-0100','814-555-0100']){
     assert.ok(validateLead({...good,contact}),contact);
   }
+});
+
+test('stale or unknown offer links fall back to unpriced inquiry, not a different priced service',()=>{
+  const options=['quick-audit-49','fix-sprint-149','build-sprint-399','other'];
+  assert.equal(resolveInquiryIntent('quick-audit-49',options),'quick-audit-49');
+  assert.equal(resolveInquiryIntent('health-check-25',options),'other');
+  assert.equal(resolveInquiryIntent('unrecognized',options),'other');
 });
