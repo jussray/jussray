@@ -192,11 +192,11 @@ test('no public overclaim strings remain (2026-12-20 lane 2)', () => {
   assert.doesNotMatch(read('site/data/portfolio.json'), /Published build/);
 });
 
-// The founder's signed README policy authorizes a future offer, not live
-// billing. Keep the older dated deployment evidence and checkout gates intact.
-function assertComingSoonOffer(readme, publicSite, paymentEvidence) {
-  assert.match(readme, /^Each Juss & Co product is independently governed; availability is confirmed product by product\. A \$1 first-month trial and introductory offer is authorized and coming soon\.$/m);
-  assert.doesNotMatch(readme, /(?:require a \$1 first month|\$1 (?:first[- ]month )?(?:trial|offer) (?:is )?(?:live|active|available now)|checkout (?:is )?open)/i);
+// The signed README policy permits sandbox-only proposals, not a live or
+// promised introductory offer. Keep dated deployment evidence and checkout gates intact.
+function assertSandboxOnlyOffer(readme, publicSite, paymentEvidence) {
+  assert.match(readme, /^Each Juss & Co product is independently governed; availability is confirmed product by product\. A \$1 first-month trial is not currently offered; any proposal remains sandbox-only until founder-approved launch and verified billing\.$/m);
+  assert.doesNotMatch(readme, /(?:require a \$1 first month|\$1 (?:first[- ]month )?(?:trial|offer) (?:is )?(?:live|active|available now)|checkout (?:is )?open|\$1 first[- ]month trial and introductory offer is authorized and coming soon)/i);
   assert.match(publicSite, /No introductory offer is advertised through this site\./);
   assert.match(publicSite, /No live charges are authorized through this site/);
   assert.match(publicSite, /approved product and price catalog is empty/i);
@@ -206,22 +206,24 @@ function assertComingSoonOffer(readme, publicSite, paymentEvidence) {
   assert.match(paymentEvidence.basis, /INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false/);
 }
 
-test('founder-authorized coming-soon $1 offer does not activate public checkout', () => {
-  assertComingSoonOffer(read('README.md'), products, byName('JussPay').evidence);
+test('sandbox-only $1 proposal neither advertises authorization nor activates public checkout', () => {
+  assertSandboxOnlyOffer(read('README.md'), products, byName('JussPay').evidence);
 });
 
-test('coming-soon policy rejects live claims and activated checkout evidence', () => {
+test('sandbox-only policy rejects unsupported authorization, live claims and activated checkout evidence', () => {
   const readme = read('README.md');
   const evidence = byName('JussPay').evidence;
   for (const modified of [
-    readme.replace('authorized and coming soon', 'live and available now'),
+    readme.replace('is not currently offered; any proposal remains sandbox-only until founder-approved launch and verified billing', 'and introductory offer is authorized and coming soon'),
+    readme.replace('is not currently offered; any proposal remains sandbox-only until founder-approved launch and verified billing', 'is live and available now'),
+    readme + '\nA $1 first-month trial and introductory offer is authorized and coming soon.',
     readme + '\nA $1 first-month trial is available now.',
     readme + '\nYou require a $1 first month.',
     readme + '\nCheckout is open.',
-  ]) assert.throws(() => assertComingSoonOffer(modified, products, evidence));
-  assert.throws(() => assertComingSoonOffer(readme, products + '<a href="/checkout">Buy</a>', evidence));
-  assert.throws(() => assertComingSoonOffer(readme, products, {...evidence, status: 'live-checkout'}));
-  assert.throws(() => assertComingSoonOffer(readme, products, {
+  ]) assert.throws(() => assertSandboxOnlyOffer(modified, products, evidence));
+  assert.throws(() => assertSandboxOnlyOffer(readme, products + '<a href="/checkout">Buy</a>', evidence));
+  assert.throws(() => assertSandboxOnlyOffer(readme, products, {...evidence, status: 'live-checkout'}));
+  assert.throws(() => assertSandboxOnlyOffer(readme, products, {
     ...evidence, basis: evidence.basis.replace('LIVE_INTRODUCTORY_OFFERS_ENABLED=false', 'LIVE_INTRODUCTORY_OFFERS_ENABLED=true'),
   }));
 });

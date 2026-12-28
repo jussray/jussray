@@ -37,3 +37,9 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Proof: exact native source blobs matched; isolated local focused tests baseline 29/31 (two new regression failures), candidate 31/31, zero skipped. No hosted or runtime proof claimed; no provider calls or payments.
 - Rollback: revert the future reviewed fix commit, without changing payment activation or dropping the lead queue.
 - Next gate: independent review, exact-head hosted CI, separate authenticated merchant scope-to-order authorization and JussPay settlement proof. Founder feedback: all payments through JussPay, including apps; price/scope in writing first.
+
+## 2026-12-28 — #201 introductory-offer source-contract repair
+- Base: `96c5aa2a35e53e6d82cbd06a2df50731408d933e`. Public site browser proof 52394234838 / job 162066237911 and Juss & Co site browser proof 52394234464 / job 162066237345 failed on the old coming-soon $1 assertion after approved README truth correction.
+- Fix: align the existing source guard with the exact approved sandbox-only proposal, reject the previous unsupported authorization and retain live charge, checkout and catalog gates. No offer, price, activation, payment, or runtime source change.
+- Proof: the first native Node command reproduced 143/144 before repair and 144/144 afterward (no skips). The second native source-contract command also rerun in a network-isolated local snapshot; hosted exact-head CI and independent approval remain required.
+- Rollback: revert the test-only correction through the protected review lane. Do not restore unsupported offer copy or disable the checkout guard.
