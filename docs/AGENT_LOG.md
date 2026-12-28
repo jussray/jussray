@@ -53,3 +53,7 @@ Repository: jussray/jussray. Exact base main `175847fb49a5c90b20ba1170d10ebe8791
 - Exact main a147868b original artwork preserved. Existing live water controller excluded mermaid, falls and lotus motion. Reuse original source pixels with localized masks for both viewports. Existing pause/reduced-motion/data-saver behavior preserved. 3 failing regressions before; 39/39 adjacent scene tests after. Hosted browser pixel/geometry proof pending. Rollback: reverse the focused changes. No publishing.
 
 - Personal hero motion: separate v3 asset coordinates for the exterior waterfall, lotus, fountain and mermaid; preserve original portrait/desk/text and source art. Actual source layers respect reduced motion and data saver. Focused tests 3/3. Visual browser run still required.
+
+## 2026-12-28 - Exact-head browser regression repair (#199)
+
+Native runs 52290491763 and 52290491785 failed on 7d69bc6f: directory EISDIR, asynchronous reduced-motion cleanup, and inaccessible exact atmosphere selector labels. Reproduced the server failure and failed source label guard; minimal repair retains assertions and approved artwork. Five focused regressions pass locally and independent exact-source review passed. Exact-head checkout binds the browser receipt to the tested candidate; current main was ancestor and the synthetic merge tree had no file delta. Fresh hosted browser CI, required contexts and founder review remain unresolved. Rollback via reviewed revert of this source-only candidate, preserve branch and data.

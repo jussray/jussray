@@ -226,9 +226,9 @@
       <div class="profile-controls">
         <p>Visual preferences only. Automatic daylight uses this device's clock; no location is requested. Your choices stay in this visit unless you choose to remember them here.</p>
         <div class="profile-settings-grid">
-          <label for="profile-daypart">Daylight <select id="profile-daypart"><option value="auto">Auto (local clock)</option><option value="dawn">Dawn</option><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label>
-          <label for="profile-season">Season <select id="profile-season"><option value="auto">Auto (calendar)</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
-          <label for="profile-mood">Colour mood <select id="profile-mood"><option value="violet">Violet</option><option value="rose">Rose</option><option value="amber">Amber</option><option value="emerald">Emerald</option><option value="sky">Sky</option></select></label>
+          <label for="profile-daypart"><span id="profile-daypart-label">Daylight</span> <select id="profile-daypart" aria-labelledby="profile-daypart-label"><option value="auto">Auto (local clock)</option><option value="dawn">Dawn</option><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label>
+          <label for="profile-season"><span id="profile-season-label">Season</span> <select id="profile-season" aria-labelledby="profile-season-label"><option value="auto">Auto (calendar)</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+          <label for="profile-mood"><span id="profile-mood-label">Colour mood</span> <select id="profile-mood" aria-labelledby="profile-mood-label"><option value="violet">Violet</option><option value="rose">Rose</option><option value="amber">Amber</option><option value="emerald">Emerald</option><option value="sky">Sky</option></select></label>
           <label for="profile-intensity">Visual intensity <input id="profile-intensity" type="range" min="0" max="100" step="1" value="70"></label>
         </div>
         <label class="profile-setting-check"><input id="profile-reduce" type="checkbox"> Reduce motion (device settings always apply)</label>

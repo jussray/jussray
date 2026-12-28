@@ -23,3 +23,9 @@ test('adaptive preferences use bounded local clock and explicit expiring consent
   assert.equal(a.readPreference(storage,1000+a.TTL_MS).remember,false);
   assert.equal(v,undefined);
 });
+test('select controls have exact accessible names independent of all option text',()=>{
+  for(const [id,label] of [['daypart','Daylight'],['season','Season'],['mood','Colour mood']]){
+    assert.ok(html.includes('<span id="profile-'+id+'-label">'+label+'</span>'));
+    assert.ok(html.includes('<select id="profile-'+id+'" aria-labelledby="profile-'+id+'-label">'));
+  }
+});
