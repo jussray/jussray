@@ -182,6 +182,21 @@ try {
     assert.equal(await gamePage.locator('#world').isVisible(),true,'forest canvas is visible');
     assert.equal(await gamePage.locator('#multiplayer').isDisabled(),true,'multiplayer remains locked');
     assert.equal(await gamePage.locator('#game-hub-back').getAttribute('href'),'/','game links back to Games Hub');
+    // The authored welcome is a real modal: enter using the same control as a player.
+    const enterLumora = async (method) => {
+      const welcome=gamePage.locator('#lumora-welcome[open]');
+      const enter=welcome.locator('#lumora-enter');
+      await welcome.waitFor({state:'visible'});
+      await enter.waitFor({state:'visible'});
+      assert.equal(await enter.textContent(),'Enter the forest','native welcome retains its real entry control');
+      await gamePage.waitForFunction(()=>document.activeElement?.id==='lumora-enter');
+      if(method==='keyboard') await gamePage.keyboard.press('Enter');
+      else await enter.click();
+      await welcome.waitFor({state:'detached'});
+      await gamePage.waitForFunction(()=>document.activeElement?.id==='world');
+      assert.equal(await gamePage.locator('#world').isVisible(),true,'actual forest is available after entry');
+    };
+    await enterLumora(label==='mobile'||label==='compact'?'pointer':'keyboard');
     await gamePage.keyboard.down('ArrowRight');
     await gamePage.locator('#trace-nearby').waitFor({state:'visible'});
     await gamePage.keyboard.up('ArrowRight');
@@ -201,6 +216,7 @@ try {
     assert.equal(await gamePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'LUMORA has no horizontal overflow at '+label);
     await gamePage.screenshot({path:'proof/site/lumora-'+label+'.png',fullPage:false});
     await gamePage.reload({waitUntil:'load'});
+    await enterLumora('keyboard');
     assert.equal(await gamePage.locator('#progress').textContent(),'1 / 12 symbols traced','progress persists locally after reload');
     assert.equal(await gamePage.locator('#stars').textContent(),'10','saved stars restore after reload');
     assert.equal(await gamePage.locator('#journey').evaluate(el=>el.value),1,'chapter progress survives reload');
