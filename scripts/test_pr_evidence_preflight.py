@@ -1,4 +1,5 @@
 import unittest
+from scripts import pr_evidence_preflight
 from scripts.pr_evidence_preflight import missing_sections
 
 class EvidenceTests(unittest.TestCase):
@@ -79,6 +80,20 @@ class EvidenceTests(unittest.TestCase):
     def test_shorter_fence_cannot_close_longer_fence(self):
         body = "````markdown\n```\n### Verification\nThis is only a template.\n````"
         self.assertIn("Verification", missing_sections(body))
+
+    def test_current_metadata_requires_exact_pr_identity(self):
+        head = "a" * 40
+        body = "\n\n".join("### " + label + "\nSubstantive scoped explanation."
+                           for label in ("Scope", "Verification", "Evidence", "Limits", "Rollback"))
+        payload = {"number": 160, "state": "open", "head": {"sha": head},
+                   "base": {"repo": {"full_name": "jussray/jussray"}}, "body": body}
+        args = {"repository": "jussray/jussray", "number": "160", "expected_head": head}
+        self.assertEqual(missing_sections(pr_evidence_preflight.current_pr_body(payload, **args)), [])
+        for variant in ({"number": 161}, {"number": True}, {"state": "closed"},
+                        {"head": {"sha": "b" * 40}}, {"base": {"repo": {"full_name": "other/repo"}}},
+                        {"body": 42}, {"head": None}):
+            with self.subTest(variant=variant), self.assertRaises(ValueError):
+                pr_evidence_preflight.current_pr_body({**payload, **variant}, **args)
 
 if __name__ == "__main__":
     unittest.main()

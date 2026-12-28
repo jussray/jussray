@@ -25,3 +25,7 @@ Repository: jussray/jussray. Exact base main `175847fb49a5c90b20ba1170d10ebe8791
 - Rollback: revert the relevant focused change through the protected PR lane. No publishing, domain changes, external calls from the app, or user-account changes were made. No claim that the ChatGPT Site is synchronized; signed-in route could not be verified.
 
 - Founder-authored professional correspondence was consulted for public-safe themes: end-to-end product engineering, governed AI, runtime QA and evidence-led delivery. No private correspondence, contacts, partner claims or personal details included.
+
+## 2026-12-28 - PR #160 backup preserved
+
+Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. Ported current PR metadata repair with exact-head binding, matching receipt, all original emblems and newer approved variants preserved. 29/29 Python checks after two prepatch errors; 30/30 visual source and 61/61 evidence fixture checks. Native linear history prevents non-force two-parent merge; founder approved new draft successor only. Hosted exact-head/review remain pending. Rollback: revert successor through protected review; original #160 and historic commits stay open and untouched.

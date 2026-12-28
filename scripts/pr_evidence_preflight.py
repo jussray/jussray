@@ -1,5 +1,6 @@
 """Offline format check matching Repo Reality Evidence; not factual verification."""
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -47,11 +48,38 @@ def missing_sections(body):
             missing.append(label)
     return missing
 
+def current_pr_body(payload, *, repository, number, expected_head):
+    """Validate current provider metadata against the exact checked-out PR head."""
+    if (not isinstance(payload, dict) or not re.fullmatch(r"[1-9][0-9]*", str(number))
+            or not isinstance(expected_head, str) or not re.fullmatch(r"[0-9a-f]{40}", expected_head)
+            or not isinstance(payload.get("number"), int) or isinstance(payload.get("number"), bool)
+            or payload["number"] != int(number) or payload.get("state") != "open"):
+        raise ValueError("invalid current PR metadata")
+    try:
+        if payload["head"]["sha"] != expected_head or payload["base"]["repo"]["full_name"] != repository:
+            raise ValueError("current metadata does not match exact PR head and repository")
+        body = payload["body"]
+    except (KeyError, TypeError):
+        raise ValueError("invalid current PR metadata") from None
+    if body is not None and not isinstance(body, str):
+        raise ValueError("invalid current PR body")
+    return body or ""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("body_file", type=Path)
+    parser.add_argument("--current-head")
+    parser.add_argument("--repository")
+    parser.add_argument("--number")
     args = parser.parse_args()
-    missing = missing_sections(args.body_file.read_text(encoding="utf-8"))
+    body = args.body_file.read_text(encoding="utf-8")
+    if any((args.current_head, args.repository, args.number)):
+        if not all((args.current_head, args.repository, args.number)):
+            parser.error("current PR metadata requires head, repository and number")
+        body = current_pr_body(json.loads(body), repository=args.repository,
+                               number=args.number, expected_head=args.current_head)
+    missing = missing_sections(body)
     if missing:
         raise SystemExit("PR evidence sections missing or uninformative: " + ", ".join(missing))
     print("PR has all five nonempty evidence sections. Claims remain unverified.")
