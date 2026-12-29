@@ -67,9 +67,12 @@ test('GET-only API rejects arbitrary host/redirect and sanitizes errors',async()
  const malformed=createReadOnlyApi('fixture',async()=>({ok:true,json:async()=>{throw Error('sample-sensitive-data');}}));
  await assert.rejects(malformed('/pulls/1'),e=>e.message==='PROVIDER RESPONSE INVALID');
 });
-test('trusted workflow gate uses pinned base, read-only checks permission, bootstrap fails closed, exact scope tests run',()=>{
+test('stage one leaves phase collector unmounted until trusted main, preserves independent review and executes source tests',()=>{
  const w=readFileSync(new URL('../.github/workflows/independent-review-evidence.yml',import.meta.url),'utf8');
- assert.match(w,/name: Phase-aware premerge proof/);assert.match(w,/ref: \$\{\{ github.event.pull_request.base.sha \}\}/);assert.match(w,/checks: read/);assert.match(w,/Trusted phase collector not installed on protected main; bootstrap BLOCKED/);assert.doesNotMatch(w,/pull_request_target/);
+ assert.doesNotMatch(w,/name: Phase-aware premerge proof/);
+ assert.match(w,/name: Independent Review Evidence/);assert.match(w,/ref: main/);
+ assert.match(w,/Require current-head founder review or independent human approval/);
+ assert.match(w,/node scripts\/verify-independent-review.mjs/);assert.doesNotMatch(w,/pull_request_target/);
  const r=readFileSync(new URL('../.github/workflows/repo-reality.yml',import.meta.url),'utf8');assert.match(r,/node --test scripts\/phase-release-contract.node-test.mjs scripts\/phase-release-collector.node-test.mjs/);
  const qr=readFileSync(new URL('../.github/workflows/qr-proof.yml',import.meta.url),'utf8');assert.match(qr,/push:\n    branches: \[main, feat\/scan-jussco-qr-assets-20261019\]\n    paths: \['site\/assets\/qr\/\*\*','site\/data\/qr-links.json','site\/index.html','scripts\/verify-qr.mjs','\.github\/workflows\/qr-proof.yml'\]\n  pull_request:\n    branches: \[main\]\npermissions:/);assert.match(qr,/run: node scripts\/verify-qr.mjs/);
 });

@@ -61,37 +61,3 @@ jobs:
           # Require the independently-reviewed fail-closed module API on main.
           node --input-type=module -e "import { reviewDecision, rulesetDecision } from './scripts/verify-independent-review.mjs'; if (typeof reviewDecision !== 'function' || typeof rulesetDecision !== 'function') process.exit(1)"
           node scripts/verify-independent-review.mjs
-
-  phase:
-    name: Phase-aware premerge proof
-    needs: unit
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    permissions:
-      contents: read
-      pull-requests: read
-      checks: read
-      actions: read
-    steps:
-      # Candidate code is never executed in this provider-readback job.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '24'
-      - name: Observe exact current PR phase without granting merge or release
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PHASE_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
-          PHASE_EXPECTED_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$PHASE_EXPECTED_BASE"
-          if [[ ! -f scripts/phase-release-collector.mjs || ! -f scripts/phase-release-contract.mjs ]]; then
-            echo "::error::Trusted phase collector not installed on protected main; bootstrap BLOCKED."
-            exit 1
-          fi
-          node scripts/phase-release-collector.mjs
