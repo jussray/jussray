@@ -70,6 +70,8 @@ jobs:
         run: node --test tests/atmosphere.test.mjs tests/home-ambience.test.mjs tests/game-hub-audio.test.mjs
       - name: Test anonymous public entrance probe (offline)
         run: node --test scripts/verify-public-entrances.test.mjs
+      - name: Verify company support guide and original referral boundaries
+        run: node --test tests/company-support.test.mjs tests/public-feedback.test.mjs
       - name: Verify source/provider proof responsibility boundary
         run: node --test scripts/site-proof-boundary.test.mjs
       - name: Validate future provider readback against new Game Hub and source authority
