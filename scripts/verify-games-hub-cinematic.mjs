@@ -182,6 +182,21 @@ try {
     assert.equal(await gamePage.locator('#world').isVisible(),true,'forest canvas is visible');
     assert.equal(await gamePage.locator('#multiplayer').isDisabled(),true,'multiplayer remains locked');
     assert.equal(await gamePage.locator('#game-hub-back').getAttribute('href'),'/','game links back to Games Hub');
+    // The authored welcome is a real modal: enter using the same control as a player.
+    const enterLumora = async (method) => {
+      const welcome=gamePage.locator('#lumora-welcome[open]');
+      const enter=welcome.locator('#lumora-enter');
+      await welcome.waitFor({state:'visible'});
+      await enter.waitFor({state:'visible'});
+      assert.equal(await enter.textContent(),'Enter the forest','native welcome retains its real entry control');
+      await gamePage.waitForFunction(()=>document.activeElement?.id==='lumora-enter');
+      if(method==='keyboard') await gamePage.keyboard.press('Enter');
+      else await enter.click();
+      await welcome.waitFor({state:'detached'});
+      await gamePage.waitForFunction(()=>document.activeElement?.id==='world');
+      assert.equal(await gamePage.locator('#world').isVisible(),true,'actual forest is available after entry');
+    };
+    await enterLumora(label==='mobile'||label==='compact'?'pointer':'keyboard');
     await gamePage.keyboard.down('ArrowRight');
     await gamePage.locator('#trace-nearby').waitFor({state:'visible'});
     await gamePage.keyboard.up('ArrowRight');
@@ -195,15 +210,18 @@ try {
     await gamePage.mouse.move(traceBox.x+guide[0][0]*traceBox.width/260,traceBox.y+guide[0][1]*traceBox.height/260); await gamePage.mouse.down();
     for(let segment=1;segment<guide.length;segment++){const from=guide[segment-1],to=guide[segment];for(let step=1;step<=10;step++){const f=step/10;await gamePage.mouse.move(traceBox.x+(from[0]+(to[0]-from[0])*f)*traceBox.width/260,traceBox.y+(from[1]+(to[1]-from[1])*f)*traceBox.height/260);}}
     await gamePage.mouse.up();
-    await gamePage.waitForFunction(()=>document.querySelector('#progress').textContent==='1 / 12 symbols traced',null,{timeout:4000});
+    await gamePage.waitForFunction(()=>document.querySelector('#progress').textContent==='1 / 12 traced',null,{timeout:4000});
     assert.equal(await gamePage.locator('#stars').textContent(),'10','tracing awards ten stars');
     assert.equal(await gamePage.locator('#journey').evaluate(el=>el.value),1,'chapter progress reflects the earned star reward');
+    assert.equal(await gamePage.locator('#journey').getAttribute('aria-valuetext'),'1 of 12 symbols traced');
     assert.equal(await gamePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'LUMORA has no horizontal overflow at '+label);
     await gamePage.screenshot({path:'proof/site/lumora-'+label+'.png',fullPage:false});
     await gamePage.reload({waitUntil:'load'});
-    assert.equal(await gamePage.locator('#progress').textContent(),'1 / 12 symbols traced','progress persists locally after reload');
+    await enterLumora('keyboard');
+    assert.equal(await gamePage.locator('#progress').textContent(),'1 / 12 traced','progress persists locally after reload');
     assert.equal(await gamePage.locator('#stars').textContent(),'10','saved stars restore after reload');
     assert.equal(await gamePage.locator('#journey').evaluate(el=>el.value),1,'chapter progress survives reload');
+    assert.equal(await gamePage.locator('#journey').getAttribute('aria-valuetext'),'1 of 12 symbols traced');
     assert.deepEqual(gameErrors,[],'LUMORA has no page script errors');
     await gamePage.close();
     await page.screenshot({path:'proof/site/game-hub-'+label+'.png',fullPage:false});
