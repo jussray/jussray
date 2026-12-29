@@ -13,7 +13,7 @@ I take paid engagements with agreed scope, deliverables and verification. No gua
 
 [Discuss a project](https://jussco.company) · [LinkedIn](https://www.linkedin.com/in/juss-rayy-13ba691a1)
 
-Each Juss & Co product is independently governed; availability is confirmed product by product. A $1 first-month trial is not currently offered; any proposal remains sandbox-only until founder-approved launch and verified billing.
+Each Juss & Co product is independently governed; availability is confirmed product by product. A one-time $1 first-month offer is founder-approved for eligible first-time accounts on approved products; availability remains pending product-specific founder-approved launch and verified billing. This profile does not collect payments or establish live checkout.
 
 [Company source and availability reference](JUSS_AND_CO.md)
 

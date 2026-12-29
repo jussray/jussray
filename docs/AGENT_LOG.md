@@ -59,3 +59,9 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Fix: align the existing source guard with the exact approved sandbox-only proposal, reject the previous unsupported authorization and retain live charge, checkout and catalog gates. No offer, price, activation, payment, or runtime source change.
 - Proof: the first native Node command reproduced 143/144 before repair and 144/144 afterward (no skips). The second native source-contract command also rerun in a network-isolated local snapshot; hosted exact-head CI and independent approval remain required.
 - Rollback: revert the test-only correction through the protected review lane. Do not restore unsupported offer copy or disable the checkout guard.
+
+## 2026-12-29 — eligible first-month pricing decision versus activation
+- Base: `e0e16a766a5222e5bf2e4ee5494b3dfd87c70de6`. Founder corrected the previous no-$1 instruction: approved eligible one-time first-month pricing remains included, not automatically live.
+- Fix: correct profile decision wording and exact source guards; retain product-specific eligibility, launch approval, verified billing and no payment through the profile. No numeric price change, checkout activation, public release or provider call.
+- Proof: exact local unit suite; independent review, exact-head hosted CI and production readback remain separate.
+- Rollback: revert the reviewed profile-only commit if authorized. Do not change billing, live switch or offer eligibility.
