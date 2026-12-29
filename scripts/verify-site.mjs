@@ -408,6 +408,17 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   for(const route of ['products.html','sites.html','founder.html','contact.html','portfolio.html','services.html','work.html','games/index.html','opportunity-engine.html','universe.html']){
     const res=await page.request.get(url+route);say(res.status()===200,`${vp.n}: ${route} returns 200`);
   }
+  await page.goto(url+'support.html',{waitUntil:'load'});
+  const supportInput=page.locator('#support-guide-input'), supportAsk=page.locator('#support-ask');
+  say(await supportInput.isVisible() && await supportAsk.isEnabled(), `${vp.n}: company support guide is accessible`);
+  const supportRequests=[];
+  const observeSupportRequest=request=>supportRequests.push(request.url());
+  page.on('request',observeSupportRequest);
+  await supportInput.fill('Games feedback');
+  await supportAsk.click();
+  say(/game hub/i.test(await page.locator('#support-guide-reply').innerText()) && await page.locator('#support-guide-link').getAttribute('href')==='https://games.jussco.company/' && await supportInput.inputValue()==='', `${vp.n}: company guide answers and links without sending the entered text`);
+  say(supportRequests.length===0 && await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), `${vp.n}: local support has no network requests or horizontal overflow`);
+  page.off('request',observeSupportRequest);
   await page.goto(url+'founder.html',{waitUntil:'load'});
   say((await page.locator('main h1').innerText())==='I build what I wish existed.' &&
     (await page.locator('main .text-panel > p').first().innerText()).includes('Just Use Self Sufficiency. It is a reminder I gave myself: keep going.'),

@@ -9,15 +9,25 @@
   <link rel="stylesheet" href="/assets/landing-pages.css">
   <link rel="stylesheet" href="/assets/studio-world.css">
   <link rel="stylesheet" href="/assets/secondary-brand.css">
+  <link rel="stylesheet" href="/assets/company-support-guide.css">
+  <script type="module" src="/assets/company-support-guide.mjs"></script>
 </head>
-<body class="studio-world company-secondary">
+<body class="studio-world company-secondary company-mermaid-support">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header"><a href="/" class="site-logo">Juss &amp; Co</a><nav class="site-nav" aria-label="Primary"><a href="/">Home</a><a href="/products.html">Products</a><a href="https://games.jussco.company/">Games</a><a href="/support.html" aria-current="page">Support</a></nav></header>
+  <header class="site-header"><a href="/" class="site-logo">Juss &amp; Co</a><nav class="site-nav" aria-label="Primary"><a href="/">Home</a><a href="/products.html">Products</a><a href="https://games.jussco.company/">Games</a><a href="/founder.html">Founder</a><a href="/contact.html">Contact</a><a href="/support.html" aria-current="page">Support</a></nav></header>
   <main id="main" class="page-main">
     <section class="page-head">
       <span class="kicker">Juss &amp; Co · Help</span>
       <h1>Feedback &amp; support</h1>
       <p>Tell us which product or store you were using and what didn’t work. Use the product’s own support route where one is available.</p>
+    </section>
+    <section class="text-panel glass support-guide" aria-labelledby="support-guide-title">
+      <h2 id="support-guide-title">Talk to the Juss &amp; Co support guide</h2>
+      <p>Interactive product and support directions, not a human or general-purpose AI. Your question stays on this device and is not saved or sent. Please do not enter personal details.</p>
+      <div class="guide-actions" aria-label="Suggested support topics"><button type="button" data-support-topic="Products">Products</button><button type="button" data-support-topic="Games">Games</button><button type="button" data-support-topic="Payment">Payment</button><button type="button" data-support-topic="Ayure">Ayure</button><button type="button" data-support-topic="Founder">Founder</button><button type="button" data-support-topic="Contact">Contact</button></div>
+      <div class="guide-controls"><label for="support-guide-input">What can we help with?</label><input id="support-guide-input" type="text" maxlength="250" required autocomplete="off" placeholder="e.g. payment, games or a product"><button id="support-ask" type="button">Ask the guide</button></div>
+      <div class="guide-answer"><p id="support-guide-reply" role="status" aria-live="polite">Welcome. Ask about products, games, payments, Ayure, founder or contact.</p><a id="support-guide-link" href="/support.html#support-routes">Support routes</a></div>
+      <div class="guide-actions"><button id="support-speak" type="button" disabled>Speak answer</button><span id="support-speech-status" role="status">Text support is available. Local audio is optional.</span></div>
     </section>
     <section class="text-panel glass" aria-labelledby="support-routes">
       <h2 id="support-routes">Find the right place</h2>
