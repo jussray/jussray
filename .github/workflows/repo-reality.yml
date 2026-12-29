@@ -45,6 +45,8 @@ jobs:
           node-version: '24'
       - name: Verify shared provider check observation contract
         run: node --test scripts/audit-required-checks.node-test.mjs
+      - name: Verify phase classification and read-only collector contracts
+        run: node --test scripts/phase-release-contract.node-test.mjs scripts/phase-release-collector.node-test.mjs
       - name: Verify historical workflow attempt observation contract
         run: node --test scripts/observe-workflow-attempts.node-test.mjs
       - name: Verify observed merge receipt contract
