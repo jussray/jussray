@@ -2,10 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// Both-rails copy truth (Ray ruling 2026-12-23): Stripe manual invoice/link
-// collects services payments today; JussPay is not yet live for checkout.
-// JussPay collection copy may return only in the PR that proves catalog
-// non-empty + entitlement + a witnessed live collection.
+// Founder direction 2026-12-28: use JussPay as the intended exclusive
+// services payment route. Keep checkout and collection unavailable until proved;
+// inquiry, written scope and actual payment are distinct states.
 const read = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8')
   .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const contact = read('contact.html');
@@ -20,12 +19,13 @@ test('no page claims JussPay collects services payments today', () => {
   }
 });
 
-test('contact and privacy name the Stripe manual rail and JussPay truth', () => {
-  assert.match(contact, /Stripe invoice or payment link/i);
-  assert.match(contact, /JussPay[^.]*not yet live for checkout/i);
-  assert.match(privacy, /Stripe invoice or payment link/i);
-  assert.match(privacy, /JussPay[^.]*not yet live for checkout/i);
-  assert.match(services, /Stripe invoice or payment link/i);
+test('all inquiry pages identify JussPay as the intended exclusive payment route, not an active checkout', () => {
+  for (const [name, text] of [['contact', contact], ['privacy', privacy], ['services', services]]) {
+    assert.match(text, /JussPay is the intended exclusive payment route for services/i, name);
+    assert.match(text, /JussPay checkout for services is not yet live/i, name);
+    assert.doesNotMatch(text, /Stripe invoice or payment link|checkout\.stripe\.com|buy\.stripe\.com/i, name);
+    assert.match(text, /scope and price are confirmed in writing/i, name);
+  }
   assert.match(services, /no in-app checkout for services today/i);
   assert.doesNotMatch(contact, /Launch Diagnosis\s+\$149 starting price/i);
   assert.match(contact, /Pricing is confirmed in writing after scope review/i);
@@ -40,9 +40,15 @@ test('privacy carries banked inquiry terms', () => {
   assert.match(privacy, /request deletion/i);
 });
 
-test('$25 Health Check is live on the manual rail (Ray ruling 2026-12-23)', () => {
+test('existing Health Check pricing and Build Sprint refund terms are unchanged', () => {
   assert.match(services, /Introductory option · \$25/i);
   assert.doesNotMatch(services, /Proposed service only/i);
   assert.match(services, /50% deposit/i);
   assert.match(services, /refundable in full until work starts/i);
+});
+
+test('profile does not advertise an unapproved live $1 trial', () => {
+  const profile = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.doesNotMatch(profile, /\$1 first-month trial and introductory offer is authorized and coming soon/i);
+  assert.match(profile, /A \$1 first-month trial is not currently offered/i);
 });
