@@ -324,9 +324,11 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(startBackDisabled && endHasChangedHighlight, `${vp.n}: carousel keyboard, endpoints, and highlight follow the visible cards`);
   await keyboardTrack.blur();
   await page.emulateMedia({reducedMotion:'no-preference'});
-  say(await page.locator('.header-tools > :is(button,details)').count()===4 &&
-    await page.locator('.header-tools .scene-tools > summary').count()===1,
-    `${vp.n}: upper-right group retains search, audio, notifications and account`);
+  say(await page.locator('.header-tools > :is(button,details,a.hdr-btn.account)').count()===4 &&
+    await page.locator('.header-tools .scene-tools > summary').count()===1 &&
+    await page.locator('.header-tools > a.hdr-btn.account[href="https://foundercontrolroom.org/welcome"]').count()===1 &&
+    await page.locator('.header-tools > a.hdr-btn.account').getAttribute('aria-label')==='My Juss — sign in to Founder Control Room',
+    `${vp.n}: upper-right group retains search, audio, notifications and real FCR account entrance`);
   if(vp.n==='desktop') {
     const quoteTrigger = page.locator('#scene-quote > summary');
     const quote=await page.locator('.founder-quote').boundingBox();

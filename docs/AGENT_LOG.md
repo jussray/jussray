@@ -67,3 +67,5 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Rollback: reviewed revert of this source-only candidate; no domain/route/provider/secret/billing changes or public release.
 
 - Concurrent #204 (7e61984b) independently added a local support draft but this source snapshot reports an unsigned head. Preserve it and its HOLD; this signed candidate is a source-only successor carrying the same visitor support, quick topics, safer local-only speech and the added actual company navigation/discovery. Reconcile before approving either; do not merge duplicate lanes.
+
+- Hosted exact head bb578f0 run 52627332794: 776/778 browser assertions passed, including desktop/mobile support answer, no request and no overflow. Two legacy header assertions counted only button/details, excluding the intentionally real FCR account anchor. The successor counts that exact anchor and demands its approved href and explicit label without relaxing the original group count. No route or eligibility changes; re-run full hosted browser proof.
