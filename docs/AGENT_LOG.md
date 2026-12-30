@@ -93,3 +93,9 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Fix: correct profile decision wording and exact source guards; retain product-specific eligibility, launch approval, verified billing and no payment through the profile. No numeric price change, checkout activation, public release or provider call.
 - Proof: exact local unit suite; independent review, exact-head hosted CI and production readback remain separate.
 - Rollback: revert the reviewed profile-only commit if authorized. Do not change billing, live switch or offer eligibility.
+
+## 2026-12-30 — #207 conflict resolve (prefer PR company files; do not close)
+- Founder: do not close #207; fix conflicts; prefer PR side on company files.
+- Reality: exact-file compare vs main `6125549c` — services CTA, glass near-opaque panels, jusspay root (not /support), company-page-defects + sync-three-games tests already present on main. Dirty state was behind-history only.
+- Fix: clean successor branch from current main documenting resolution. Original #207 left open. No product/domain page view change. No payment activation.
+- Rollback: delete this successor branch or revert its single log commit; original #207 untouched.
