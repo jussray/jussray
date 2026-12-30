@@ -59,3 +59,15 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Fix: align the existing source guard with the exact approved sandbox-only proposal, reject the previous unsupported authorization and retain live charge, checkout and catalog gates. No offer, price, activation, payment, or runtime source change.
 - Proof: the first native Node command reproduced 143/144 before repair and 144/144 afterward (no skips). The second native source-contract command also rerun in a network-isolated local snapshot; hosted exact-head CI and independent approval remain required.
 - Rollback: revert the test-only correction through the protected review lane. Do not restore unsupported offer copy or disable the checkout guard.
+
+## 2026-12-29 — company support guide candidate
+- Exact base e0e16a766a5222e5bf2e4ee5494b3dfd87c70de6. Founder requests a fully usable company hub, product/game/founder/contact/support navigation and talking support, with all individual product pages and domains preserved.
+- Add a company-only local interactive routing guide and opt-in speech synthesis of fixed replies; no question transmission, recording, storage, AI-provider integration, automatic email, payment, or product page edits. Original support links remain intact.
+- Local Node 22.16.0 focused test: 10/10 passing, zero skipped (module and test blobs checked after push). Hosted full CI, real browser voice, current production and separate independent review remain unverified.
+- Rollback: keep draft unmerged; revert the isolated candidate through normal reviewed change if needed. No route, domain, secret, billing or deployment mutation.
+
+## 2026-12-29 — #204 stale spoken reply regression repair
+- Base: `7e61984b9d2f40f92b020c123d53009ca27cbf77`. Selecting a new support topic left the previous spoken reply playing.
+- Fix: cancel guide-initiated playback when changing the reply; preserve text support if cancellation is unavailable. No AI-provider integration, network requests, design or individual product changes.
+- Proof: local Node 22.16.0, original module/test Git blob hashes matched; original suite 10/10, added regression reproduced 10/11, repaired focused suite 11/11, no skips. Candidate module blob 622b914012d70dbaed2f65fdc77a4b525cf7eef0 and test blob 79ee7e0830cede326ff58efd16f007b25d7a6a9b. Full checkout unavailable (local DNS resolution failed); hosted CI, independent review and actual browser speech remain unverified.
+- Rollback: `git revert <commit-containing-this-entry>` through normal reviewed PR lane. Founder feedback: existing product designs and routes must be preserved; no unauthorized provider spending or release.

@@ -19,6 +19,16 @@
       <h1>Feedback &amp; support</h1>
       <p>Tell us which product or store you were using and what didn’t work. Use the product’s own support route where one is available.</p>
     </section>
+    <section class="text-panel glass" aria-labelledby="company-support-title" data-company-support>
+      <h2 id="company-support-title">Ask the company support guide</h2>
+      <p>Automated, browser-based routing help, not a live human or AI agent. Ask about a product or choose a topic. Please do not enter private information.</p>
+      <p><button type="button" data-support-topic="products">Products</button> <button type="button" data-support-topic="games">Games</button> <button type="button" data-support-topic="founder">Founder</button> <button type="button" data-support-topic="contact">Contact</button> <button type="button" data-support-topic="payment">Payment support</button></p>
+      <p><label for="company-support-question">Your question</label> <input id="company-support-question" data-support-input type="text" maxlength="160" autocomplete="off"> <button type="button" data-support-ask>Ask</button></p>
+      <p data-support-answer role="status" aria-live="polite">Choose a topic to find the right support destination.</p>
+      <p><a data-support-link hidden>Open support destination</a></p>
+      <p><button type="button" data-support-speak>Read reply aloud</button> <span data-support-voice-status role="status"></span></p>
+      <noscript>Interactive help requires JavaScript. All original help links remain available below.</noscript>
+    </section>
     <section class="text-panel glass" aria-labelledby="support-routes">
       <h2 id="support-routes">Find the right place</h2>
       <ul>
@@ -35,5 +45,6 @@
     </section>
   </main>
   <footer class="page-footer"><span>© 2026 Juss &amp; Co.</span><a href="/portfolio.html">Portfolio</a></footer>
+  <script type="module" src="/assets/company-support.mjs"></script>
 </body>
 </html>
