@@ -88,3 +88,8 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Payment door corrected: jusspay.jussco.company/support verified 404 live, root is the live door (same direction as #207; dedupe at merge, no PR closed).
 - Proof: focused public-feedback suite green locally on exact #205 tree; hosted exact-head CI + founder auto-merge press remain the merge gate. Merged != deployed != live until live witness on www.jussco.company/support.
 - Rollback: revert this successor commit; flag literal returns to the pre-go-live guide state.
+## 2026-12-29 — eligible first-month pricing decision versus activation
+- Base: `e0e16a766a5222e5bf2e4ee5494b3dfd87c70de6`. Founder corrected the previous no-$1 instruction: approved eligible one-time first-month pricing remains included, not automatically live.
+- Fix: correct profile decision wording and exact source guards; retain product-specific eligibility, launch approval, verified billing and no payment through the profile. No numeric price change, checkout activation, public release or provider call.
+- Proof: exact local unit suite; independent review, exact-head hosted CI and production readback remain separate.
+- Rollback: revert the reviewed profile-only commit if authorized. Do not change billing, live switch or offer eligibility.

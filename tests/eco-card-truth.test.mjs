@@ -192,10 +192,10 @@ test('no public overclaim strings remain (2026-12-20 lane 2)', () => {
   assert.doesNotMatch(read('site/data/portfolio.json'), /Published build/);
 });
 
-// The signed README policy permits sandbox-only proposals, not a live or
-// promised introductory offer. Keep dated deployment evidence and checkout gates intact.
-function assertSandboxOnlyOffer(readme, publicSite, paymentEvidence) {
-  assert.match(readme, /^Each Juss & Co product is independently governed; availability is confirmed product by product\. A \$1 first-month trial is not currently offered; any proposal remains sandbox-only until founder-approved launch and verified billing\.$/m);
+// Founder-approved first-month terms do not establish an active checkout.
+// Preserve account eligibility, dated provider evidence and checkout gates.
+function assertApprovedOfferPending(readme, publicSite, paymentEvidence) {
+  assert.match(readme, /^Each Juss & Co product is independently governed; availability is confirmed product by product\. A one-time \$1 first-month offer is founder-approved for eligible first-time accounts on approved products; availability remains pending product-specific founder-approved launch and verified billing\. This profile does not collect payments or establish live checkout\.$/m);
   assert.doesNotMatch(readme, /(?:require a \$1 first month|\$1 (?:first[- ]month )?(?:trial|offer) (?:is )?(?:live|active|available now)|checkout (?:is )?open|\$1 first[- ]month trial and introductory offer is authorized and coming soon)/i);
   assert.match(publicSite, /No introductory offer is advertised through this site\./);
   assert.match(publicSite, /No live charges are authorized through this site/);
@@ -206,24 +206,26 @@ function assertSandboxOnlyOffer(readme, publicSite, paymentEvidence) {
   assert.match(paymentEvidence.basis, /INTRODUCTORY_OFFERS_ENABLED=false and LIVE_INTRODUCTORY_OFFERS_ENABLED=false/);
 }
 
-test('sandbox-only $1 proposal neither advertises authorization nor activates public checkout', () => {
-  assertSandboxOnlyOffer(read('README.md'), products, byName('JussPay').evidence);
+test('approved eligible first-month offer is distinct from live checkout', () => {
+  assertApprovedOfferPending(read('README.md'), products, byName('JussPay').evidence);
 });
 
-test('sandbox-only policy rejects unsupported authorization, live claims and activated checkout evidence', () => {
+test('approved offer policy rejects unsupported activation, eligibility expansion and live checkout evidence', () => {
   const readme = read('README.md');
   const evidence = byName('JussPay').evidence;
   for (const modified of [
-    readme.replace('is not currently offered; any proposal remains sandbox-only until founder-approved launch and verified billing', 'and introductory offer is authorized and coming soon'),
-    readme.replace('is not currently offered; any proposal remains sandbox-only until founder-approved launch and verified billing', 'is live and available now'),
+    readme.replace('is founder-approved for eligible first-time accounts on approved products; availability remains pending product-specific founder-approved launch and verified billing', 'and introductory offer is authorized and coming soon'),
+    readme.replace('is founder-approved for eligible first-time accounts on approved products; availability remains pending product-specific founder-approved launch and verified billing', 'is live and available now'),
+    readme.replace('eligible first-time accounts on approved products', 'all accounts on all products'),
+    readme.replace('A one-time $1 first-month offer', 'A recurring $1 offer'),
     readme + '\nA $1 first-month trial and introductory offer is authorized and coming soon.',
     readme + '\nA $1 first-month trial is available now.',
     readme + '\nYou require a $1 first month.',
     readme + '\nCheckout is open.',
-  ]) assert.throws(() => assertSandboxOnlyOffer(modified, products, evidence));
-  assert.throws(() => assertSandboxOnlyOffer(readme, products + '<a href="/checkout">Buy</a>', evidence));
-  assert.throws(() => assertSandboxOnlyOffer(readme, products, {...evidence, status: 'live-checkout'}));
-  assert.throws(() => assertSandboxOnlyOffer(readme, products, {
+  ]) assert.throws(() => assertApprovedOfferPending(modified, products, evidence));
+  assert.throws(() => assertApprovedOfferPending(readme, products + '<a href="/checkout">Buy</a>', evidence));
+  assert.throws(() => assertApprovedOfferPending(readme, products, {...evidence, status: 'live-checkout'}));
+  assert.throws(() => assertApprovedOfferPending(readme, products, {
     ...evidence, basis: evidence.basis.replace('LIVE_INTRODUCTORY_OFFERS_ENABLED=false', 'LIVE_INTRODUCTORY_OFFERS_ENABLED=true'),
   }));
 });
