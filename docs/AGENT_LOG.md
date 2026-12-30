@@ -81,3 +81,10 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Fix: retain sensitive-input protection first and existing consented destination links; choose explicit product context before generic terms; unqualified order/bundle or conflicting product matches request clarification. Keep guide local-only, no account/order/ticket access, provider calls, storage, public visual changes or cross-project changes. No payment, domain, route or release permission changed.
 - Proof: verified native source inputs; original focused suite plus new test cases baseline 4/7 (three confirmed failures), corrected 7/7 zero skipped. Five named-product cases, two unqualified orders, conflicting products and privacy priority exercised. No hosted or live claim.
 - Rollback: revert the reviewed three-file successor, preserving earlier signed #205 work. Independent review, exact-head hosted checks and founder HOLD release remain separate; no provider activation or merge/deploy authority granted.
+
+## 2026-12-29 — support bot go-live successor on #205 (Ray authorized)
+- Dedupe: #205 is the single carrier; #204 preserved, never closed. Staged fact-sheet guards ported into the #205 local guide: fact-sheet-only answers ($49/$149/$399 + $149 diagnosis, no $25), complaint/payment/off-sheet escalate to Ray, anti-grooming no-private-DM, Sauce Guard, crisis 988, alerts fail-closed key-names only (NOT ARMED, no destination value in code).
+- `SUPPORT_BOT_ENABLED=true` literal flipped on Ray's Dec 29 authorization; no query-string bypass. $0 local device voice retained; no provider/key/network/storage.
+- Payment door corrected: jusspay.jussco.company/support verified 404 live, root is the live door (same direction as #207; dedupe at merge, no PR closed).
+- Proof: focused public-feedback suite green locally on exact #205 tree; hosted exact-head CI + founder auto-merge press remain the merge gate. Merged != deployed != live until live witness on www.jussco.company/support.
+- Rollback: revert this successor commit; flag literal returns to the pre-go-live guide state.
