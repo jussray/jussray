@@ -17,6 +17,44 @@ export const REQUIRED_CONTEXTS = Object.freeze([
   'Repo Reality / exact-head',
 ]);
 
+// Standing authorization (Juss, 2026-10-30 merge authority; reaffirmed 2026-12-30
+// "code only / root-fix the ritual"): a PR meeting the FULL bar merges without a
+// per-PR press, so this check must not demand a second ritual on every PR. The
+// founder press above remains sufficient and immediate. Without it, this check
+// passes only on systematic proof: every other required context green on the
+// exact head (latest run governs; skipped/cancelled/failed/pending never count),
+// no unresolved requested changes, governance ruleset verified separately, and
+// the PR does not touch the authority gate itself. Gate-changing PRs always need
+// the founder press: standing authorization can never amend its own gate, and no
+// agent approval, comment, or app action counts on either path.
+export const STANDING_CONTEXTS = Object.freeze(REQUIRED_CONTEXTS.filter(c=>c!=='Independent Review Evidence'));
+const AUTHORITY_PATH = /^(\.github\/workflows\/|scripts\/(verify-independent-review|prepare-native-review-ruleset)(\.test)?\.mjs$|docs\/rulesets\/|docs\/REVIEW_(AND_RELEASE_GATE|RULESET_REPAIR)\.md$)/;
+export function isAuthorityPath(path){ return typeof path==='string' && AUTHORITY_PATH.test(path); }
+
+export function standingDecision({jobs,changedFiles,expectedHead}={}) {
+  const errors=[];
+  if (!/^[0-9a-f]{40}$/.test(expectedHead || '')) errors.push('Missing exact expected head SHA');
+  if (!Array.isArray(changedFiles) || !changedFiles.length) errors.push('Missing changed-file evidence');
+  else if (changedFiles.some(isAuthorityPath))
+    errors.push('Authority-gate change requires founder auto-merge press; standing authorization cannot amend its own gate');
+  if (!Array.isArray(jobs)) errors.push('Missing systematic check evidence');
+  const latest=new Map();
+  for (const j of Array.isArray(jobs)?jobs:[]) {
+    if (!STANDING_CONTEXTS.includes(j?.name) || j?.headSha!==expectedHead) continue;
+    const when=Date.parse(j?.startedAt||'');
+    if (!Number.isFinite(when)) continue;
+    const prior=latest.get(j.name);
+    if (!prior || when>=prior.when) latest.set(j.name,{...j,when});
+  }
+  for (const context of STANDING_CONTEXTS) {
+    const j=latest.get(context);
+    if (!j) errors.push('Standing proof missing required check on exact head: '+context);
+    else if (j.status!=='completed') errors.push('Standing proof pending required check on exact head: '+context);
+    else if (j.conclusion!=='success') errors.push('Standing proof required check not green on exact head: '+context+' ('+(j.conclusion||'unknown')+')');
+  }
+  return {ok:errors.length===0,errors,via:errors.length===0?'standing-authorization-systematic-proof':null};
+}
+
 function missingStrictCheckContexts(rules) {
   const strict = rules
     .filter(r => r.type === 'required_status_checks' && r.parameters?.strict_required_status_checks_policy === true)
@@ -46,7 +84,7 @@ export function founderDecision({signals, expectedHead, autoMergeEnabled, autoMe
   return {ok:false,via:null,reason:'Missing founder Auto-merge authorization for this PR (enable auto-merge in GitHub)'};
 }
 
-export function reviewDecision({pull, reviews, expectedHead, founderReview=false}) {
+export function reviewDecision({pull, reviews, expectedHead, founderReview=false, standingReview=false}) {
   const errors=[];
   if (!/^[0-9a-f]{40}$/.test(expectedHead || '')) errors.push('Missing exact expected head SHA');
   if (pull?.state !== 'open' || pull?.draft) errors.push('PR must be open and ready for review');
@@ -73,21 +111,58 @@ export function reviewDecision({pull, reviews, expectedHead, founderReview=false
   const approved=[...decisive.entries()].filter(([_,r])=>r.state==='APPROVED' && r.sha===expectedHead).map(([name])=>name);
   // The founder cannot approve her own PR through GitHub's review API.
   // Her provider-authored auto-merge state is the approved founder review signal.
-  if (approved.length<1 && !founderReview) errors.push('Missing founder auto-merge authorization or independent human approval on exact head');
-  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:founderReview?'founder-auto-merge':null,exactHead:expectedHead,
-    reviewMode:founderReview?'founder-auto-merge':'independent-human-exact-head'};
+  if (approved.length<1 && !founderReview && !standingReview) errors.push('Missing founder auto-merge authorization, independent human approval, or standing-authorization systematic proof on exact head');
+  return {ok:errors.length===0,errors,approvedCount:approved.length,founderReview:founderReview?'founder-auto-merge':null,
+    standingReview:standingReview?'standing-authorization-systematic-proof':null,exactHead:expectedHead,
+    reviewMode:founderReview?'founder-auto-merge':approved.length?'independent-human-exact-head':'standing-authorization-systematic-proof'};
 }
 
 // GitHub's current PR auto_merge.enabled_by field is provider-authored evidence
 // that the founder enabled auto-merge in the UI. It is not inferred from comments or app actions.
-export function reviewGateDecision({pull, reviews, expectedHead}) {
+export function reviewGateDecision({pull, reviews, expectedHead, standing=null}) {
   const founder=founderDecision({
     signals:[],
     expectedHead,
     autoMergeEnabled:Boolean(pull?.auto_merge),
     autoMergeEnabledBy:pull?.auto_merge?.enabled_by?.login,
   });
-  return reviewDecision({pull, reviews, expectedHead, founderReview:founder.ok});
+  return reviewDecision({pull, reviews, expectedHead, founderReview:founder.ok, standingReview:standing?.ok===true});
+}
+
+// Standing proof is read from provider state only: changed files plus Actions
+// jobs for the exact head (actions:read is already granted to this workflow).
+// Other required checks may still be running when this job starts, so poll a
+// bounded window instead of failing red and staying red after they go green.
+export async function getStandingEvidence({repo,number,expectedHead,token,request=fetch,
+  sleep=ms=>new Promise(r=>setTimeout(r,ms)),attempts=13,intervalMs=15_000}) {
+  const root='https://api.github.com/repos/'+repo;
+  const changedFiles=[];
+  for(let page=1;page<=30;page++){
+    const batch=await apiGet(root+'/pulls/'+number+'/files?per_page=100&page='+page,token,request);
+    if (!Array.isArray(batch)) throw new Error('PR files API returned non-list result');
+    for (const f of batch) { changedFiles.push(f?.filename); if (f?.previous_filename) changedFiles.push(f.previous_filename); }
+    if (batch.length<100) break;
+    if (page===30) throw new Error('PR files pagination exceeded safe limit; refusing incomplete evidence');
+  }
+  if (changedFiles.some(isAuthorityPath))
+    return standingDecision({jobs:[],changedFiles,expectedHead});
+  let decision=null;
+  for(let attempt=0;attempt<attempts;attempt++){
+    const jobs=[];
+    const runs=await apiGet(root+'/actions/runs?head_sha='+expectedHead+'&per_page=100',token,request);
+    for (const run of Array.isArray(runs?.workflow_runs)?runs.workflow_runs:[]) {
+      if (run?.head_sha!==expectedHead || !Number.isSafeInteger(run?.id)) continue;
+      const batch=await apiGet(root+'/actions/runs/'+run.id+'/jobs?per_page=100',token,request);
+      for (const j of Array.isArray(batch?.jobs)?batch.jobs:[])
+        jobs.push({name:j?.name,status:j?.status,conclusion:j?.conclusion,headSha:j?.head_sha||run.head_sha,startedAt:j?.started_at});
+    }
+    decision=standingDecision({jobs,changedFiles,expectedHead});
+    if (decision.ok) return decision;
+    // Terminal non-green with nothing pending is a real red: fail now, no ritual wait.
+    if (!decision.errors.some(e=>/pending|missing required check/.test(e))) return decision;
+    if (attempt<attempts-1) await sleep(intervalMs);
+  }
+  return decision;
 }
 
 // Trust pin: change only after authenticated provider evidence ties the numeric App ID to FCR.
@@ -325,15 +400,25 @@ export async function runReviewGate(env=process.env,request=fetch){
   const evidence=await getReviewEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   if (evidence.pull?.base?.repo?.full_name && evidence.pull.base.repo.full_name!==repo)
     throw new Error('PR base repository differs from authorized target repository');
-  const founderEvidence=await getFounderEvidence({repo,number,token:env.GITHUB_TOKEN,request});
   const rules=rulesetDecision(await getRulesEvidence({repo,token:rulesToken(env),request}));
+  // Founder press / independent approval pass immediately; standing proof is
+  // collected only when neither is present on the preliminary read.
+  let standing=null;
+  const preliminary=reviewGateDecision({pull:evidence.pull,reviews:evidence.reviews,expectedHead:sha});
+  // Only a sole missing-review failure can be cured by standing proof; structural
+  // failures (draft, stale head, requested changes) keep their true reason.
+  if (!preliminary.ok && preliminary.errors.length===1 && preliminary.errors[0].startsWith('Missing founder auto-merge authorization')) {
+    const attempts=Math.min(20,Math.max(1,Number(env.STANDING_POLL_ATTEMPTS)||13));
+    const intervalMs=Math.min(30_000,Math.max(0,Number(env.STANDING_POLL_INTERVAL_MS)||15_000));
+    standing=await getStandingEvidence({repo,number,expectedHead:sha,token:env.GITHUB_TOKEN,request,attempts,intervalMs});
+  }
   // Re-read provider-owned PR state after evidence collection; withdrawn authorization must not pass.
   const latest=await apiGet('https://api.github.com/repos/'+repo+'/pulls/'+number,env.GITHUB_TOKEN,request);
   if (latest?.head?.sha!==sha || latest?.state!=='open' || latest?.base?.ref!=='main' || (latest?.base?.repo?.full_name && latest.base.repo.full_name!==repo)) {
     throw new Error('PR head or review authority changed during evaluation; evidence is stale');
   }
   if (latest?.draft!==false) throw new Error('GitHub merge authority not verified: PR must be open and ready for review');
-  const result=reviewGateDecision({pull:latest,reviews:evidence.reviews,expectedHead:sha,signals:founderEvidence.signals});
+  const result=reviewGateDecision({pull:latest,reviews:evidence.reviews,expectedHead:sha,standing});
   assertReviewGates(result,rules);
   console.log('SYSTEMATIC REVIEW POLICY READBACK VERIFIED: '+sha.slice(0,12)+' via '+result.reviewMode+(result.founderReview?' ('+result.founderReview+')':'')+((rules.warnings||[]).length?' WARNINGS: '+rules.warnings.join('; '):''));
   return {...result,nativeRulesetEnforced:true,releaseAuthorized:false};
