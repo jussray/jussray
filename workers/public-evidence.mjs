@@ -1,4 +1,6 @@
 // First-party public GitHub activity. Not launch, revenue, or customer evidence.
+// Re-armed 2026-12-30: #210 worker change never deployed (release gate requires
+// main == target SHA; #211 moved main first, then its diff left this file unchanged).
 const PUBLIC_REPOS = Object.freeze([
   ["Se'kret Bip","jussray/Sekret-Bip"],
   ["Founder Control Room","jussray/founder-control-room"],
