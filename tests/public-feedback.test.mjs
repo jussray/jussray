@@ -5,7 +5,7 @@ const read=(name)=>readFileSync(new URL('../site/'+name,import.meta.url),'utf8')
 test('public feedback is a real referral page and never pretends to submit',()=>{
   const s=read('support.html');
   assert.match(s,/<h1>Feedback &amp; support<\/h1>/);
-  assert.match(s,/https:\/\/jusspay\.jussco\.company\/support/);
+  assert.doesNotMatch(s,/jusspay\.jussco\.company\/support/); assert.match(s,/https:\/\/jusspay\.jussco\.company\//);
   assert.match(s,/mailto:founder@jussco\.company/);
   assert.match(s,/Nothing is sent from this page/);
   assert.match(s,/not this inbox/);
