@@ -34,3 +34,19 @@
     transition: none;
   }
 }
+
+/* Glass never blocks words (2026-12-29): body copy on services/contact/founder
+   sat on ~0.32-0.44 alpha glass over bright water and failed readability.
+   Near-opaque dark backing behind text containers only; scene art unchanged. */
+.company-secondary :is(.text-panel, .page-head, .promise, .card, .step, .proof, .notice, .cta, .hero > div) {
+  background: linear-gradient(155deg, rgba(26,16,42,.94), rgba(13,8,28,.96));
+  color: #fff6e8;
+  border: 1px solid rgba(248,220,156,.38);
+  border-radius: 20px;
+  box-shadow: 0 10px 34px rgba(4,2,14,.42);
+}
+.company-secondary .hero > div { padding: clamp(18px,3vw,30px); }
+.company-secondary :is(.text-panel, .page-head, .promise, .card, .proof, .cta) :is(p, li) { color: #f3ead8; }
+@media (prefers-reduced-motion: reduce) {
+  .company-secondary :is(.text-panel, .page-head, .promise, .card, .step, .proof, .notice, .cta, .hero > div) { animation: none; transition: none; }
+}
