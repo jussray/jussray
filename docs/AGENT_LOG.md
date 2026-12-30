@@ -71,3 +71,11 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Fix: cancel guide-initiated playback when changing the reply; preserve text support if cancellation is unavailable. No AI-provider integration, network requests, design or individual product changes.
 - Proof: local Node 22.16.0, original module/test Git blob hashes matched; original suite 10/10, added regression reproduced 10/11, repaired focused suite 11/11, no skips. Candidate module blob 622b914012d70dbaed2f65fdc77a4b525cf7eef0 and test blob 79ee7e0830cede326ff58efd16f007b25d7a6a9b. Full checkout unavailable (local DNS resolution failed); hosted CI, independent review and actual browser speech remain unverified.
 - Rollback: `git revert <commit-containing-this-entry>` through normal reviewed PR lane. Founder feedback: existing product designs and routes must be preserved; no unauthorized provider spending or release.
+
+
+## 2026-12-30 — #204 Bip & Seek support routing correction
+- Reality: exact PR branch head before this repair was b691018371524ec471acb9766b6d36f3312c2ae8. Codex review found that the broad Se’kret Bip keyword matched “Bip & Seek” first, routing game questions to the journal app.
+- Fix: added a specific “Bip & Seek” / “Bip and Seek” route before the general Se’kret Bip route, pointing to the existing Games Hub. Added two focused resolver regression cases. No project page, domain route, payment, provider, or production deployment was changed.
+- Proof: source changes committed to the existing #204 branch as 18877892fb0c678e1eb3fb22abf1a50a93978187 and 1368e4c77fa1d02c53f976c81d1d69f2de390840. Hosted exact-head CI and independent review are pending; no local test result is claimed in this environment.
+- Rollback: revert the two focused commits on the existing branch; preserve the prior support route and test history.
+- Founder feedback: preserve existing product pages and domain views; make the company support path useful without exposing private product information or activating payments.
