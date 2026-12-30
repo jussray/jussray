@@ -36,7 +36,7 @@ export async function observePublicSources(fetcher=fetch, now=new Date()) {
 }
 export async function servePublicEvidence(request,{fetcher=fetch,cache=globalThis.caches?.default??null,ctx,now=new Date()}={}) {
   const url=new URL(request.url);
-  if(request.method!=="GET"||url.pathname!=="/api/public-evidence"||!HOSTS.has(url.origin)) {
+  if(!["GET","HEAD"].includes(request.method)||url.pathname!=="/api/public-evidence"||!HOSTS.has(url.origin)) {
     return new Response("Not found",{status:404,headers:{"Cache-Control":"no-store"}});
   }
   const cacheKey=new Request(url.origin+"/api/public-evidence");
@@ -44,11 +44,12 @@ export async function servePublicEvidence(request,{fetcher=fetch,cache=globalThi
     try {const cached=await cache.match(cacheKey);if(cached)return cached;}catch {}
   }
   const payload=await observePublicSources(fetcher,now);
-  const result=new Response(JSON.stringify(payload),{
+  const result=new Response(request.method==="HEAD"?null:JSON.stringify(payload),{
     headers:{
       "Content-Type":"application/json; charset=utf-8",
       "Cache-Control":"public, max-age=0, s-maxage=900",
-      "X-Content-Type-Options":"nosniff"
+      "X-Content-Type-Options":"nosniff",
+      "X-JussCo-Evidence-Schema":"jussco/public-evidence@v1"
     }
   });
   if(payload.sources.length&&cache&&ctx?.waitUntil) {
