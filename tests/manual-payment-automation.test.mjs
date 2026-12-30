@@ -84,3 +84,37 @@ test('handler ships disabled fail-closed; no key/store = no grant', async () => 
     { MANUAL_PAYMENT_AUTOMATION_ENABLED: 'true', MANUAL_PAYMENT_FOUNDER_KEY: 'x' })).status, 503); // no DB
   assert.equal((await worker.fetch(new Request('https://www.jussco.company/api/manual-payments/record'), {})).status, 405);
 });
+
+test('intake binding + delivery packet: scope-first needs lead-<id>, delivery queued tapped', async () => {
+  const store = memoryStore();
+  const orphan = await processManualPayment({ ...base, customerRef: 'walk-in-1' }, { store, now });
+  assert.equal(orphan.ok, false); assert.equal(orphan.reason, 'intake_ref_required_lead_id');
+  assert.equal(orphan.entitlement, null); assert.equal(store.size(), 0);
+  const r = await processManualPayment({ ...base, productId: 'workshop-b-79', amountCents: 7900,
+    paymentRef: 'pi_manual_ws1' }, { store, now });
+  assert.equal(r.ok, true);
+  assert.equal(r.delivery.intakeRef, 'lead-42');
+  assert.match(r.delivery.deliverable, /workshop seat/);
+  assert.deepEqual(r.delivery.inputsNeeded, ['project', 'seat_count']);
+  assert.equal(r.delivery.status, 'queued_awaiting_founder_tap');
+  assert.equal(r.delivery.sendAllowed, false);
+  assert.equal(r.nextGate, 'workshop:confirm_date_time_session_link');
+});
+
+test('counts witness: disabled/key-gated, counts only no PII fields', async () => {
+  const req = (k) => new Request('https://www.jussco.company/api/manual-payments/counts',
+    { headers: k ? { 'x-founder-key': k } : {} });
+  assert.equal((await worker.fetch(req('x'), {})).status, 503);
+  assert.equal((await worker.fetch(req('x'),
+    { MANUAL_PAYMENT_AUTOMATION_ENABLED: 'true', MANUAL_PAYMENT_FOUNDER_KEY: 'y' })).status, 403);
+  const db = { prepare: (sql) => ({ all: async () => ({ results:
+    sql.includes('leads') ? [{ intent: 'workshop-b-79', status: 'pending_review', n: 0 }]
+    : sql.includes('entitlements') ? [{ tier: 'paid', status: 'active', n: 0 }]
+    : [{ product_id: 'workshop-b-79', n: 0 }] }) }) };
+  const res = await worker.fetch(req('x'),
+    { MANUAL_PAYMENT_AUTOMATION_ENABLED: 'true', MANUAL_PAYMENT_FOUNDER_KEY: 'x', DB: db });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.countsOnly, true);
+  assert.equal(/name|contact|message/i.test(JSON.stringify(body)), false);
+});

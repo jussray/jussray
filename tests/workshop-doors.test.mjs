@@ -29,3 +29,11 @@ test('capture wires every form with its own source',()=>{
  assert.ok(cap.includes("querySelectorAll('[data-lead-form]')"));
  assert.ok(cap.includes('form.dataset.source'));
 });
+
+test('contact intake carries every distinct service+workshop intent',()=>{
+ const contact=readFileSync(new URL('../site/contact.html',import.meta.url),'utf8');
+ for(const v of ['quick-audit-49','fix-sprint-149','launch-diagnosis-149','build-sprint-399','workshop-a-399','workshop-b-79'])
+  assert.ok(contact.includes(`value="${v}"`),v);
+ assert.ok(contact.includes('Workshop <strong>$399 flat</strong>'));
+ assert.ok(contact.includes('manual through Stripe only after scope'));
+});

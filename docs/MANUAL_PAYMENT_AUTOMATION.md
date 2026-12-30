@@ -31,3 +31,20 @@ product/provider, PII-shaped customerRef, or future paidAt all fail closed.
 3. Route the worker on `/api/manual-payments/record`; witness GET 405,
    no-key POST 403, then record one real manual payment and tap the draft
    hash to send. Rollback: unset the enabled flag (fail-closed instantly).
+
+## Intake -> delivery chain (Dec 30 lane C)
+Intake forms (services workshop doors + contact select) carry distinct
+intents: quick-audit-49, fix-sprint-149, launch-diagnosis-149,
+build-sprint-399, workshop-a-399, workshop-b-79 -> POST /api/leads
+(pending_review, draft_only, nothing booked/charged). Founder confirms
+scope+price in writing, customer pays manually (Stripe now, JussPay
+later), founder records it here with customerRef = lead-<id> (required
+for scope-first products; orphan grants fail closed). Record returns
+receipt + entitlement + delivery packet (deliverable, inputsNeeded,
+nextGate, queued_awaiting_founder_tap) + hash-bound customer draft +
+founder alert (ids/key-names only). Delivery/send starts only on the
+founder tap on that exact draft hash.
+Counts witness: GET /api/manual-payments/counts (same disabled flag +
+founder key) returns counts by intent/status/product/tier only — no
+name/contact/message ever. No fake/test leads are submitted to prove
+capture; witness is form/intent presence + counts route + tests.
