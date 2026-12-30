@@ -65,3 +65,9 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Add a company-only local interactive routing guide and opt-in speech synthesis of fixed replies; no question transmission, recording, storage, AI-provider integration, automatic email, payment, or product page edits. Original support links remain intact.
 - Local Node 22.16.0 focused test: 10/10 passing, zero skipped (module and test blobs checked after push). Hosted full CI, real browser voice, current production and separate independent review remain unverified.
 - Rollback: keep draft unmerged; revert the isolated candidate through normal reviewed change if needed. No route, domain, secret, billing or deployment mutation.
+
+## 2026-12-29 — #204 stale spoken reply regression repair
+- Base: `7e61984b9d2f40f92b020c123d53009ca27cbf77`. Selecting a new support topic left the previous spoken reply playing.
+- Fix: cancel guide-initiated playback when changing the reply; preserve text support if cancellation is unavailable. No AI-provider integration, network requests, design or individual product changes.
+- Proof: local Node 22.16.0, original module/test Git blob hashes matched; original suite 10/10, added regression reproduced 10/11, repaired focused suite 11/11, no skips. Candidate module blob 622b914012d70dbaed2f65fdc77a4b525cf7eef0 and test blob 79ee7e0830cede326ff58efd16f007b25d7a6a9b. Full checkout unavailable (local DNS resolution failed); hosted CI, independent review and actual browser speech remain unverified.
+- Rollback: `git revert <commit-containing-this-entry>` through normal reviewed PR lane. Founder feedback: existing product designs and routes must be preserved; no unauthorized provider spending or release.

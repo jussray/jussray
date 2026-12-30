@@ -28,7 +28,12 @@ export function mountSupport(root) {
   const link = root.querySelector('[data-support-link]');
   const status = root.querySelector('[data-support-voice-status]');
   let current = null;
+  let reading = false;
   function respond(value) {
+    if (reading) {
+      try { globalThis.speechSynthesis?.cancel?.(); } catch { /* Keep text support usable. */ }
+      reading = false;
+    }
     current = resolveSupport(value);
     answer.textContent = current.message;
     link.textContent = current.label;
@@ -46,7 +51,8 @@ export function mountSupport(root) {
   }
   root.querySelector('[data-support-speak]').addEventListener('click', () => {
     if (!current) { status.textContent = 'Choose a topic or ask a question first.'; return; }
-    status.textContent = speakSupport(current.message) ? 'Reading the reply aloud.' : 'Voice is unavailable in this browser. The reply is shown above.';
+    reading = speakSupport(current.message);
+    status.textContent = reading ? 'Reading the reply aloud.' : 'Voice is unavailable in this browser. The reply is shown above.';
   });
 }
 if (typeof document !== 'undefined') {

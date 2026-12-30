@@ -43,3 +43,29 @@ test('mounted guide clears input, updates the safe link, and responds to Enter a
   topic.handlers.click();
   assert.equal(items['[data-support-link]'].href, 'https://games.jussco.company/');
 });
+test('changing topics stops a previously spoken reply', t => {
+  let playing = null;
+  class Utterance { constructor(text) { this.text = text; } }
+  const voice = { speak(u) { playing = u.text; }, cancel() { playing = null; } };
+  const priorVoice = Object.getOwnPropertyDescriptor(globalThis, 'speechSynthesis');
+  const priorUtterance = Object.getOwnPropertyDescriptor(globalThis, 'SpeechSynthesisUtterance');
+  Object.defineProperty(globalThis, 'speechSynthesis', { configurable: true, value: voice });
+  Object.defineProperty(globalThis, 'SpeechSynthesisUtterance', { configurable: true, value: Utterance });
+  t.after(() => {
+    for (const [name, descriptor] of [['speechSynthesis', priorVoice], ['SpeechSynthesisUtterance', priorUtterance]]) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+      else delete globalThis[name];
+    }
+  });
+  const node = () => ({ value: '', textContent: '', hidden: true, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } });
+  const items = Object.fromEntries(['input','answer','link','voice-status','ask','speak'].map(key => [`[data-support-${key}]`, node()]));
+  const topic = { ...node(), dataset: { supportTopic: 'games' } };
+  mountSupport({ querySelector: key => items[key], querySelectorAll: () => [topic] });
+  items['[data-support-input]'].value = 'founder';
+  items['[data-support-ask]'].handlers.click();
+  items['[data-support-speak]'].handlers.click();
+  assert.equal(playing, resolveSupport('founder').message);
+  topic.handlers.click();
+  assert.equal(playing, null);
+  assert.equal(items['[data-support-answer]'].textContent, resolveSupport('games').message);
+});
