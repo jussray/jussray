@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveSupport, speakSupport, mountSupport } from '../site/assets/company-support.mjs';
 const cases = [
+  ['Bip & Seek game help', 'https://games.jussco.company/'],
+  ['How do I play Bip and Seek?', 'https://games.jussco.company/'],
   ['parent journal help', 'https://sekretbip.net/'],
   ['payment refund', 'https://jusspay.jussco.company/support'],
   ['hair order', 'https://jussbeautifulhair.com/'],
