@@ -1,6 +1,8 @@
 // First-party public GitHub activity. Not launch, revenue, or customer evidence.
-// Re-armed 2026-12-30: #210 worker change never deployed (release gate requires
-// main == target SHA; #211 moved main first, then its diff left this file unchanged).
+// Re-armed 2026-12-30 (#214), re-armed again same day: release gate requires
+// main == target SHA and a Worker diff in that exact commit; #213/#215 moved
+// main after #214, so the guarded deploy never ran and no Worker exists yet.
+// Sentinel: tests/public-evidence-release-sentinel.test.mjs
 const PUBLIC_REPOS = Object.freeze([
   ["Se'kret Bip","jussray/Sekret-Bip"],
   ["Founder Control Room","jussray/founder-control-room"],
@@ -60,3 +62,4 @@ export async function servePublicEvidence(request,{fetcher=fetch,cache=globalThi
   return result;
 }
 export default {fetch(request,env,ctx){return servePublicEvidence(request,{ctx});}};
+
