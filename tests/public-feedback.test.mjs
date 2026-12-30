@@ -46,3 +46,26 @@ test('actual company guide sends nothing and routes to consented existing destin
  assert.doesNotMatch(src,/\b(fetch|localStorage|sessionStorage|XMLHttpRequest|sendBeacon)\s*\(/);
  assert.doesNotMatch(src,/innerHTML\s*=/);
 });
+
+test('an ambiguous order asks which product rather than guessing the hair store', async()=>{
+ const {answerSupport}=await import('../site/assets/company-support-guide.mjs');
+ for(const input of ['Where is my order?', 'My order has a billing issue']) {
+  const answer=answerSupport(input);
+  assert.equal(answer.href,'/support.html#support-routes');
+  assert.match(answer.text,/which product or store/i);
+  assert.match(answer.text,/cannot access.*orders/i);
+ }
+});
+test('named products win over generic order and billing terms, without account access',async()=>{
+ const {answerSupport}=await import('../site/assets/company-support-guide.mjs');
+ for(const [input,href] of [['My Bip order','https://sekretbip.net/'],['Ayure order','https://ayure.us/'],['game billing','https://games.jussco.company/'],['JBH refund','https://jussbeautifulhair.com/'],['JussPay order','https://jusspay.jussco.company/support']]) {
+  assert.equal(answerSupport(input).href,href,input);
+ }
+});
+test('conflicting project names request clarification and sensitive input remains blocked',async()=>{
+ const {answerSupport}=await import('../site/assets/company-support-guide.mjs');
+ const conflict=answerSupport('My Bip or JBH order');
+ assert.equal(conflict.href,'/support.html#support-routes');
+ assert.match(conflict.text,/which product or store/i);
+ assert.equal(answerSupport('My Bip password 123').href,'/support.html#safe-feedback');
+});
