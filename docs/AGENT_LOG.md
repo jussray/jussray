@@ -93,3 +93,4 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Fix: correct profile decision wording and exact source guards; retain product-specific eligibility, launch approval, verified billing and no payment through the profile. No numeric price change, checkout activation, public release or provider call.
 - Proof: exact local unit suite; independent review, exact-head hosted CI and production readback remain separate.
 - Rollback: revert the reviewed profile-only commit if authorized. Do not change billing, live switch or offer eligibility.
+- 2026-12-30 Lane C: company doors ecosystem/pricing/terms added (were 404-empty live); $1 terms on site; guard tests/company-doors.test.mjs. Retrigger after Independent Review Evidence cancelled without completed replacement (skipped-not-proven law).
