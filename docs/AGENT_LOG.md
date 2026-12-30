@@ -94,3 +94,6 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Proof: exact local unit suite; independent review, exact-head hosted CI and production readback remain separate.
 - Rollback: revert the reviewed profile-only commit if authorized. Do not change billing, live switch or offer eligibility.
 - 2026-12-30 Lane C: company doors ecosystem/pricing/terms added (were 404-empty live); $1 terms on site; guard tests/company-doors.test.mjs. Retrigger after Independent Review Evidence cancelled without completed replacement (skipped-not-proven law).
+
+## 2026-12-30 — Mermaid lake flow on company pages (Lane B)
+Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drifting water, surfacing mermaid tail, fireflies/stars, ripples) ported from the Sync game lake iterations into jussco.company company pages only: home, ecosystem, pricing, terms, services, founder (zero-image fixed with the mermaid fountain figure), contact, support, products, games. Project pages/domain views unchanged; reduced-motion/save-data static frame; glass readable; $1 stands, $25 display untouched. Guard: tests/mermaid-lake.test.mjs.
