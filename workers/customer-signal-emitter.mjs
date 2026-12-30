@@ -25,7 +25,15 @@ export function leadQueueSignal(pendingCount, at) {
 /** POST one aggregate event to the control-room ingestion endpoint.
  *  Fail-closed: no endpoint configured -> no send, returns 'unconfigured'.
  *  Uncertain sends are never auto-retried. */
-export async function emitSignal(env, signal, fetchImpl = fetch) {
+/** Entitlement gate (Ray Dec 30): no unpaid use of any piece. */
+export function hasEntitlement(entitlement) {
+  // Free tier = $1-intro entitled state via proper channels only;
+  // unpaid/no-intro denied fail-closed. Checks state, never charges.
+  return entitlement?.paid === true || entitlement?.introEntitled === true;
+}
+
+export async function emitSignal(env, signal, fetchImpl = fetch, entitlement) {
+  if (!hasEntitlement(entitlement)) return 'unpaid-denied';
   if (!signal) return 'no-signal';
   const url = env?.CONTROL_ROOM_SIGNAL_URL;
   if (typeof url !== 'string' || !url.startsWith('https://')) return 'unconfigured';
