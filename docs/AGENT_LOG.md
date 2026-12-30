@@ -79,3 +79,9 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 - Proof: source changes committed to the existing #204 branch as 18877892fb0c678e1eb3fb22abf1a50a93978187 and 1368e4c77fa1d02c53f976c81d1d69f2de390840. Hosted exact-head CI and independent review are pending; no local test result is claimed in this environment.
 - Rollback: revert the two focused commits on the existing branch; preserve the prior support route and test history.
 - Founder feedback: preserve existing product pages and domain views; make the company support path useful without exposing private product information or activating payments.
+
+
+## 2026-12-30 — #204 focused local verification update
+- The exact fetched module and test files at the existing branch head were reproduced in an isolated Node 22.16.0 test workspace. `node --test tests/company-support.test.mjs`: 13/13 passed, zero skipped, including both Bip & Seek variants and existing privacy/voice/control cases.
+- This is focused Node proof only. Hosted exact-head CI and real-browser Playwright remain missing; no deployment or merge is claimed.
+- Rollback: revert the preceding two support-routing commits and this log-only entry through the existing PR branch.
