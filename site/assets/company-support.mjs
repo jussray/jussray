@@ -1,4 +1,5 @@
 const routes = [
+  [/\bbip\s*(?:&|and)\s*seek\b/i, 'Games', 'Open the Games Hub to find Bip & Seek and its game-specific help.', 'https://games.jussco.company/'],
   [/\b(bip|journal|guardian|parent|teen)\b/i, 'Se’kret Bip', 'Use the app’s own help flow. Keep journal, teen and guardian information private.', 'https://sekretbip.net/'],
   [/\b(payment|payments|billing|refund|checkout|jusspay|charge|charged)\b/i, 'JussPay support', 'For an existing payment or account question, use JussPay support. Never include card or banking details.', 'https://jusspay.jussco.company/support'],
   [/\b(hair|jbh|order|shipping|store)\b/i, 'Juss Beautiful Hair', 'For an existing order, use the support contact on your order confirmation.', 'https://jussbeautifulhair.com/'],
