@@ -71,7 +71,10 @@ try {
     });
     await page.goto(base + "products.html", { waitUntil: "domcontentloaded" });
     check(await page.locator("#acquisition-interest").isVisible(), "public acquisition section renders at " + viewport.width + "px");
-    await page.locator('select[name="targetId"] option[value="founder-control-room"]').waitFor();
+    await page.waitForFunction(() => {
+      const select = document.querySelector('select[name="targetId"]');
+      return !!select && Array.from(select.options).some(option => option.value === "founder-control-room");
+    });
     check(await page.locator(".acquisition-target-card").count() === 2, "separate target cards render at " + viewport.width + "px");
     await page.locator('select[name="targetId"]').selectOption("founder-control-room");
     await page.locator('input[name="company"]').fill("Playwright Test Holdings");
