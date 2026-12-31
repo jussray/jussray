@@ -116,6 +116,16 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     `${vp.n}: carousel retains its navigation and a proper portfolio route`);
   say((await page.locator('a[href="https://games.jussco.company/"]').count())>=2,`${vp.n}: game hub remains independent`);
   {
+    const cta=page.locator('.fountain-actions > .work-cta');
+    say(await cta.count()===1 && await cta.isVisible() && await cta.getAttribute('href')==='/services.html' &&
+      await cta.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return r.height>=44 && r.left>=0 && r.right<=innerWidth+1 && r.top>=0 && r.bottom<=innerHeight+1 &&
+          !!hit && (hit===el || el.contains(hit));
+      }), `${vp.n}: above-fold services CTA is visible, in bounds and hit-testable`);
+  }
+  {
     const links=page.locator('.scene-links'); const cta=links.locator('.work-cta');
     say(!(await cta.isVisible()), `${vp.n}: secondary links do not cover the scenery`);
     say(await links.locator('summary').evaluate(el=>{
