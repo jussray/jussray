@@ -12,7 +12,8 @@ test('both doors exact prices, distinct CTA/source/intent',()=>{
 });
 test('truthful collection, no checkout claim, gaps named',()=>{
  assert.ok(svc.includes('Scope confirmed in writing before any payment'));
- assert.ok(svc.includes('manual through Stripe after we confirm your date'));
+ assert.ok(svc.includes('JussPay checkout is not yet available; no payment is collected through this form.'));
+ assert.ok(!svc.includes('manual through Stripe'));
  assert.ok(svc.includes('confirmed in writing before payment'));
  assert.ok(!/buy now|checkout now|pay now/i.test(svc.split('id="workshops"')[1].split('id="cloudflare')[0].replace(/no buy-now button/g,'')));
  assert.ok(svc.includes('not a guarantee of sales'));
@@ -35,5 +36,6 @@ test('contact intake carries every distinct service+workshop intent',()=>{
  for(const v of ['quick-audit-49','fix-sprint-149','launch-diagnosis-149','build-sprint-399','workshop-a-399','workshop-b-79'])
   assert.ok(contact.includes(`value="${v}"`),v);
  assert.ok(contact.includes('Workshop <strong>$399 flat</strong>'));
- assert.ok(contact.includes('manual through Stripe only after scope'));
+ assert.ok(contact.includes('JussPay is the intended exclusive payment route for services.'));
+ assert.ok(!contact.includes('manual through Stripe'));
 });
