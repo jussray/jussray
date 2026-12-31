@@ -57,10 +57,12 @@ function mount(){
  if(!SUPPORT_BOT_ENABLED){ask.disabled=true;input.disabled=true;reply.textContent='Support bot is not switched on yet. Use the routes below and Ray answers personally.';return;}
  const synth=window.speechSynthesis;
  function available(){return synth&&typeof window.SpeechSynthesisUtterance==='function'?localVoice(synth.getVoices()):null;}
- function readiness(){const voice=available();speak.disabled=!voice;speechStatus.textContent=voice?'Optional audio uses a local device voice.':'Local voice is unavailable on this device; text still works.';}
- function respond(){const result=answerSupport(input.value.trim());reply.textContent=result.text;link.href=result.href;link.textContent=result.label;input.value='';readiness();}
+ let activeSpeech=null;
+ function readiness(){const voice=available();speak.disabled=!voice&&!activeSpeech;speak.textContent=activeSpeech?'Stop audio':'Speak answer';speak.dataset.speaking=activeSpeech?'true':'false';speechStatus.textContent=activeSpeech?'Reading answer with local device voice.':voice?'Optional audio uses a local device voice.':'Local voice is unavailable on this device; text still works.';}
+ function stopAudio(){if(!activeSpeech)return;activeSpeech=null;synth.cancel();readiness();}
+ function respond(){stopAudio();const result=answerSupport(input.value.trim());reply.textContent=result.text;link.href=result.href;link.textContent=result.label;input.value='';readiness();}
  ask.addEventListener('click',respond);for(const topic of document.querySelectorAll('[data-support-topic]'))topic.addEventListener('click',()=>{input.value=topic.dataset.supportTopic;respond();});input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();respond();}});
- speak.addEventListener('click',()=>{const voice=available();if(!voice){readiness();return;}synth.cancel();const u=new SpeechSynthesisUtterance(reply.textContent);u.voice=voice;u.lang=voice.lang;u.onerror=()=>{speechStatus.textContent='Audio could not play. The answer remains available above.';};synth.speak(u);});
+ speak.addEventListener('click',()=>{if(activeSpeech){stopAudio();return;}const voice=available();if(!voice){readiness();return;}const u=new window.SpeechSynthesisUtterance(reply.textContent);u.voice=voice;u.lang=voice.lang;activeSpeech=u;readiness();function finish(failed){if(activeSpeech!==u)return;activeSpeech=null;readiness();if(failed)speechStatus.textContent='Audio could not play. The answer remains available above.';}u.onend=()=>finish(false);u.onerror=()=>finish(true);try{synth.speak(u);}catch{finish(true);}});
  if(synth&&typeof synth.addEventListener==='function')synth.addEventListener('voiceschanged',readiness);
  readiness();
 }
