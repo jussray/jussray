@@ -14,7 +14,7 @@ test('truthful collection, no checkout claim, gaps named',()=>{
  assert.ok(svc.includes('Scope confirmed in writing before any payment'));
  assert.ok(svc.includes('JussPay checkout is not yet available; no payment is collected through this form.'));
  assert.ok(!svc.includes('manual through Stripe'));
- assert.ok(svc.includes('confirmed in writing before payment'));
+ assert.ok(svc.includes('Date, time, and session link are confirmed in writing first. Payment can proceed only after JussPay settlement and receipt verification are approved.'));
  assert.ok(!/buy now|checkout now|pay now/i.test(svc.split('id="workshops"')[1].split('id="cloudflare')[0].replace(/no buy-now button/g,'')));
  assert.ok(svc.includes('not a guarantee of sales'));
  assert.ok(svc.includes('deleted within 90 days'));
