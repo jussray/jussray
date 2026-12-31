@@ -16,6 +16,7 @@ const DOORS = Object.freeze({text:'Doors: PromptOS promptos.jussco.company, Chie
 const WHAT = Object.freeze({text:'Juss & Co is Ray’s studio building an AI ecosystem: Se’kret Bip, Founder Control Room, Chief, PromptOS, StoryEngine and more.',href:'/',label:'Juss & Co home'});
 const HUMAN = Object.freeze({text:'Ray answers personally. Email general support with your name, best contact and what you need; nothing auto-sends from this page.',href:'/support.html#support-routes',label:'Talk to Ray'});
 const productRoutes = [
+ [/\b(founder control room|fcr)\b/i,{text:'For Founder Control Room, use its own product entrance and support flow. This guide cannot access your workspace or account.',href:'https://foundercontrolroom.org/',label:'Founder Control Room'}],
  [/\b(jusspay)\b/i,PAYMENT],
  [/\b(hair|jbh|wig)\b/i,{text:'For Juss Beautiful Hair, use the contact on your order confirmation. The store has separate support and order boundaries.',href:'https://jussbeautifulhair.com/',label:'Juss Beautiful Hair'}],
  [/\b(teen|journal|guardian|parent|bip)\b/i,{text:'For Se’kret Bip, use the app’s own help flow; keep teen, guardian and journal information private.',href:'https://sekretbip.net/',label:'Se’kret Bip'}],

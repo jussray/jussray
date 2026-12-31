@@ -97,3 +97,10 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 
 ## 2026-12-30 — Mermaid lake flow on company pages (Lane B)
 Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drifting water, surfacing mermaid tail, fireflies/stars, ripples) ported from the Sync game lake iterations into jussco.company company pages only: home, ecosystem, pricing, terms, services, founder (zero-image fixed with the mermaid fountain figure), contact, support, products, games. Project pages/domain views unchanged; reduced-motion/save-data static frame; glass readable; $1 stands, $25 display untouched. Guard: tests/mermaid-lake.test.mjs.
+
+## 2026-12-31 — Company support product routing
+- Base: d0dec45a0f42e391bff8b8b4cddc2204ddb9e842. The existing local support guide sent explicit Founder Control Room requests to the founder biography and failed to clarify conflicting FCR/Ayure requests.
+- Fix: recognize FCR as a named product before generic founder intents; retain privacy guards and existing product destinations. Add regression coverage to the native feedback suite and invoke it from site browser proof. No page, pricing, network, voice provider, payment or route setting changes.
+- Evidence: exact original guide Git blob 4ee563944a4414fef99e0644540fdb9cda140691; local Node 22.16.0 focused tests baseline 3/5, fixed 5/5, no skipped; corrected guide blob c3d234e05701de43e71193c7f6927df7cffd88a0. Full repository suite, hosted exact-head checks and live proof not yet observed.
+- Founder feedback: launch-first reversible repairs, preserve individual product/domain views, no fabricated live claims.
+- Rollback: revert this isolated commit via protected review. Do not force-push or modify provider settings.

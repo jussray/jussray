@@ -90,3 +90,12 @@ test('support bot go-live: flag on, fact-sheet only, guards escalate, no bypass'
  assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|XMLHttpRequest|sendBeacon/);
  assert.doesNotMatch(read('support.html'),/jusspay\.jussco\.company\/support/);
 });
+
+test('Founder Control Room resolves separately from the founder profile',async()=>{
+ const {answerSupport}=await import('../site/assets/company-support-guide.mjs');
+ assert.equal(answerSupport('Founder Control Room help').href,'https://foundercontrolroom.org/');
+ assert.equal(answerSupport('Founder').href,'/founder.html');
+ assert.match(answerSupport('Founder Control Room or Ayure').text,/which product or store/i);
+ assert.equal(answerSupport('Founder Control Room password').href,'/support.html#safe-feedback');
+ for(const [q,href] of [['Bip help','https://sekretbip.net/'],['Ayure help','https://ayure.us/'],['games','https://games.jussco.company/'],['JBH help','https://jussbeautifulhair.com/'],['JussPay help','https://jusspay.jussco.company/']])assert.equal(answerSupport(q).href,href);
+});
