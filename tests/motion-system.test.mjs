@@ -59,11 +59,18 @@ class Element extends Target {
 }
 function fixture({portrait=false,reduce=false,saveData=false}={}){
   const doc=new Target(),button=new Element('button'),sky=new Element('div'),reduced=new Target(),layout=new Target(),connection=new Target();
+  let visibility;
+  class VisibilityObserver {
+    constructor(callback,options){this.callback=callback;this.options=options;}
+    observe(target){this.target=target;visibility=this;}
+    disconnect(){}
+  }
   Object.assign(reduced,{matches:reduce});Object.assign(layout,{matches:portrait});Object.assign(connection,{saveData});
   Object.assign(doc,{hidden:false,querySelector:s=>s==='#fountain-motion'?button:sky,
     createElement:tag=>new Element(tag),createElementNS:(_ns,tag)=>new Element(tag)});
-  runInNewContext(controller,{document:doc,navigator:{connection},matchMedia:q=>q.includes('reduced-motion')?reduced:layout});
-  return {doc,button,sky,reduced,layout,connection,
+  runInNewContext(controller,{document:doc,navigator:{connection},matchMedia:q=>q.includes('reduced-motion')?reduced:layout,IntersectionObserver:VisibilityObserver});
+  visibility?.callback([{isIntersecting:true}]);
+  return {doc,button,sky,reduced,layout,connection,visibility,
     art:sky.children.find(x=>x.classes.has('fountain-art-motion')),water:sky.children.find(x=>x.classes.has('fountain-water'))};
 }
 const samples=(pane,name)=>pane.select(el=>el.classes.has(name));
@@ -96,6 +103,21 @@ test('existing pause, visibility and reduced motion apply to art and fountain wa
   f.reduced.matches=true;f.reduced.emit('change');assert.equal(f.art.hidden,true);assert.equal(f.water.hidden,true);
   assert.equal(f.button.disabled,true);assert.equal(plate(f.art.children[0]).getAttribute('href'),null);
   assert.match(artCss,/\.fountain-art-motion\[data-paused\] \.scene-art-sample\{animation-play-state:paused\}/);
+});
+test('viewport exit pauses the whole fountain scene and re-entry resumes it',()=>{
+  const f=fixture();assert.ok(f.visibility,'visibility observer missing');
+  assert.equal(f.visibility.options.rootMargin,'120px 0px');
+  assert.equal(f.visibility.target,f.sky);
+  f.visibility.callback([{isIntersecting:false}]);
+  assert.equal(f.art.getAttribute('data-paused'),'');
+  assert.equal(f.water.getAttribute('data-paused'),'');
+  assert.equal(f.button.textContent,'Play scene motion');
+  assert.equal(f.button.getAttribute('aria-pressed'),'false');
+  f.visibility.callback([{isIntersecting:true}]);
+  assert.equal(f.art.getAttribute('data-paused'),null);
+  assert.equal(f.water.getAttribute('data-paused'),null);
+  assert.equal(f.button.textContent,'Pause scene motion');
+  assert.equal(f.button.getAttribute('aria-pressed'),'true');
 });
 test('reduced motion and data saving avoid loading extra motion art',()=>{
   for(const options of [{reduce:true},{saveData:true}]){
