@@ -283,3 +283,35 @@ test('Portfolio shows the public JussPay preview, not a checkout, and rejects ra
   assert.equal(portfolioPublicCopyError({...row,previewUrl:'https://jusspay.jussco.company/account'}),'previewUrl');
   assert.equal(portfolioPublicCopyError({...row,conversation_history:'synthetic'}),'conversation_history');
 });
+
+ 
+// Offline regression only: replay the observed public FCR commit; no provider activation.
+for (const firstMethod of ['GET', 'HEAD']) {
+  test(`public evidence ${firstMethod}-first cache retains GET JSON and bodyless HEAD`, async () => {
+    const endpoint = 'https://www.jussco.company/api/public-evidence';
+    const observedSha = 'e898bd916c4337ec5c2477abfb3a13fbaf7afca6';
+    const date = '2027-01-01T00:27:55Z';
+    const replay = async url => {
+      if (!url.includes('/jussray/founder-control-room/')) throw new Error('not in recorded observation');
+      return Response.json([{sha: observedSha, commit: {committer: {date}}}]);
+    };
+    let stored;
+    const pending = [];
+    const cache = {
+      async match() { return stored?.clone(); },
+      async put(_key, response) { stored = response; }
+    };
+    const opts = {fetcher: replay, cache, ctx: {waitUntil(promise) { pending.push(promise); }}};
+    const first = await servePublicEvidence(new Request(endpoint, {method: firstMethod}), opts);
+    if (firstMethod === 'HEAD') assert.equal(await first.text(), '');
+    else assert.equal((await first.json()).schema, 'jussco/public-evidence@v1');
+    await Promise.all(pending);
+    assert.ok(stored, 'nonempty observations populate the cache');
+    const noUpstream = {...opts, fetcher: async () => { throw new Error('unexpected upstream read'); }};
+    const head = await servePublicEvidence(new Request(endpoint, {method: 'HEAD'}), noUpstream);
+    assert.equal(await head.text(), '');
+    assert.equal(head.headers.get('X-JussCo-Evidence-Schema'), 'jussco/public-evidence@v1');
+    const get = await servePublicEvidence(new Request(endpoint), noUpstream);
+    assert.equal((await get.json()).sources[0].sha, observedSha);
+  });
+}

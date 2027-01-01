@@ -20,6 +20,9 @@ assert.match(foreground,/prefers-reduced-motion:reduce[^}]*\.fountain-water\{dis
 assert.match(foreground,/\.fountain-water\[data-paused\] path\{animation-play-state:paused\}/,"pause stops all water path animations");
 assert.match(foreground,/\.fountain-water[^}]*pointer-events:none/s,"water cannot intercept controls");
 assert.match(water,/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/,"motion respects preference");
+assert.match(water,/2\.4\+\.32/,"water timing is deliberately slower and less mechanical");
+assert.match(foreground,/animation-name:fountain-ribbon/,"the continuous water ribbon has its own slow shimmer");
+assert.match(foreground,/@keyframes fountain-ribbon/,"ribbon shimmer keyframes are present");
 assert.match(water,/connection\?\.saveData/,"motion respects data saving");
 assert.match(water,/paused\|\|document\.hidden/,"hidden documents stop motion");
 assert.match(water,/button\.addEventListener\('click',\(\)=>\{paused=!paused;sync\(\)\}\)/,"the actual control changes motion state");

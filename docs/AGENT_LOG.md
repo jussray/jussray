@@ -97,3 +97,12 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 
 ## 2026-12-30 — Mermaid lake flow on company pages (Lane B)
 Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drifting water, surfacing mermaid tail, fireflies/stars, ripples) ported from the Sync game lake iterations into jussco.company company pages only: home, ecosystem, pricing, terms, services, founder (zero-image fixed with the mermaid fountain figure), contact, support, products, games. Project pages/domain views unchanged; reduced-motion/save-data static frame; glass readable; $1 stands, $25 display untouched. Guard: tests/mermaid-lake.test.mjs.
+
+
+## 2026-12-31 — #207 reconcile current main and public-evidence cache protocol
+- Reality: branch 4234f2a068bd90df764a1467097d60ba4dc254bf is 17 commits behind main d0dec45a0f42e391bff8b8b4cddc2204ddb9e842; all six original changes and the two added guard suites already appear in current main (newer main copy preserved). GitHub reported merge conflict and failed independent review, not a failing application test.
+- Change: retain current main tree, including all newer company/product views, and both parents; normalize HEAD and GET cache representation, clone canonical JSON before asynchronous cache write, return bodyless HEAD for cached and fresh responses; add both cache-order regressions to the existing portfolio-dynamic-truth suite.
+- Proof: exact main Worker blob 3846004d05e1e1346d898ac8b877aa00c1afb97f matched local Git hash. Isolated Node 22.16.0 regressions baseline 0/2, repaired 2/2, no skips. Test replays previously observed public commit metadata only, not live provider proof. Expected Worker blob 7931b75f8fb491412a189d509e44053b9add5e90. Full suite, independent review, hosted exact-head CI and production proof remain outstanding.
+- Rollback: after review, revert this branch integration commit relative to its current-main parent (git revert -m 2 <integration-commit>); do not force-push or drop prior branch history.
+- Founder feedback: reuse existing PRs, fix real defects, keep existing product pages/domains, no switches, spending, release or secret access without exact approval.
+- Approval: fresh exact-head founder promotion after complete proof; no deployment authorized by this entry.

@@ -27,8 +27,8 @@ function pane(kind,box,streams,reflections,splashes) {
     for(const [index,d] of paths.entries()){
       const p=document.createElementNS(ns,'path');
       p.setAttribute('d',d);p.classList.add(klass);
-      p.style.setProperty('--water-delay',(-.17*(index%7)).toFixed(2)+'s');
-      p.style.setProperty('--water-duration',(1.08+.17*(index%5)).toFixed(2)+'s');
+      p.style.setProperty('--water-delay',(-.31*(index%7)).toFixed(2)+'s');
+      p.style.setProperty('--water-duration',(2.4+.32*(index%5)).toFixed(2)+'s');
       svg.append(p);
     }
   }
