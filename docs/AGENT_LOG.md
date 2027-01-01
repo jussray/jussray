@@ -127,3 +127,12 @@ Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drif
 - Restored the two existing decorative image crops with empty alt text, aria-hidden, and non-interactive CSS already present on main. No new art or provider data added.
 - Exact-head source and browser checks must rerun on the new SHA; prior failures and in-progress runs are stale for the new head.
 - Rollback: revert this focused follow-up commit; leave PR #199 open.
+
+
+## 2027-01-01
+- Change: Added viewport-aware pause/resume to the existing fountain scene motion controller. Existing art plates, water layers, manual pause, document-visibility pause, reduced-motion behavior, and data-saving behavior are preserved. Added a focused regression test for leaving and re-entering the viewport.
+- Why: Stop decorative animation work when the actual scene is outside the viewport without changing the approved composition or replacing original artwork.
+- Evidence: Source commit `439c44a9bc0eda53aed8bbff55326b2b461b0b28`; regression-test commit `923ef9bcb0e48b96d30f1dcdd64c68bee85090a3`. Exact-head CI/Playwright receipt is MISSING as of this entry; predecessor-head results are not reused.
+- Rollback: Revert test commit `923ef9bcb0e48b96d30f1dcdd64c68bee85090a3`, then source commit `439c44a9bc0eda53aed8bbff55326b2b461b0b28`.
+- Founder feedback + reason: Founder approved realistic animation polish while preserving existing art and scene composition.
+- Approvals needed: PR merge and any live production deployment require separate exact-candidate founder approval.
