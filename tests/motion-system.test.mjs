@@ -30,8 +30,8 @@ for(const layer of ['water-ribbon','water-stream','water-splash','water-reflecti
 assert.doesNotMatch(fountain+foreground,/repeating-linear-gradient|animation: fountain-water|filter: blur\(/,"never fake moving water with stripes or blur");
 assert.match(css,/prefers-reduced-motion:reduce/,"kill switch missing");
 assert.match(css,/animation:none!important/,"kill switch must stop animation");
-assert.match(css,/@keyframes juss-rise\\{from\\{opacity:\\.(?:8|9)\\d*\\}to\\{opacity:1\\}\\}/,"rise must keep content visibly readable during stagger delay");
-assert.match(css,/@keyframes juss-reveal\\{from\\{opacity:\\.(?:8|9)\\d*\\}to\\{opacity:1\\}\\}/,"scroll reveal must remain readable throughout the reveal");
+assert.match(css,/@keyframes juss-rise\{from\{opacity:\.(?:8|9)\d*\}to\{opacity:1\}\}/,"rise must keep content visibly readable during stagger delay");
+assert.match(css,/@keyframes juss-reveal\{from\{opacity:\.(?:8|9)\d*\}to\{opacity:1\}\}/,"scroll reveal must remain readable throughout the reveal");
 assert.match(css,/cubic-bezier\(\.2,\.7,\.2,1\)/,"canon easing missing");
 assert.match(css,/@supports \(animation-timeline:view\(\)\)/,"scroll reveal must be @supports-gated");
 assert.doesNotMatch(css,/\.juss-reveal\{[^}]*opacity:0/,"reveal must not hide content by default");
