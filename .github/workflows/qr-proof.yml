@@ -4,7 +4,7 @@ on:
     branches: [main, feat/scan-jussco-qr-assets-20261019]
     paths: ['site/assets/qr/**','site/data/qr-links.json','site/index.html','scripts/verify-qr.mjs','.github/workflows/qr-proof.yml']
   pull_request:
-    paths: ['site/assets/qr/**','site/data/qr-links.json','site/index.html','scripts/verify-qr.mjs','.github/workflows/qr-proof.yml']
+    branches: [main]
 permissions:
   contents: read
 jobs:
