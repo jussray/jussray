@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate,reviewGateDecision,rulesToken} from './verify-independent-review.mjs';
+import {founderDecision,getFounderEvidence,reviewDecision,rulesetDecision,getReviewEvidence,getRulesEvidence,runReviewGate,reviewGateDecision,rulesToken,standingDecision,getStandingEvidence,STANDING_CONTEXTS} from './verify-independent-review.mjs';
 
 const H='a'.repeat(40),OLD='b'.repeat(40);
 const pr=()=>({state:'open',draft:false,user:{login:'jussray'},head:{sha:H},base:{ref:'main'},auto_merge:{enabled_by:{login:'jussray'}}});
@@ -14,7 +14,7 @@ test('requires an independent human approval on the exact current head',()=>{
   const result=decide([]);
   assert.equal(result.ok,false);
   assert.equal(result.approvedCount,0);
-  assert.match(result.errors.join(';'),/Missing founder auto-merge authorization or independent human approval on exact head/);
+  assert.match(result.errors.join(';'),/Missing founder auto-merge authorization, independent human approval, or standing-authorization systematic proof on exact head/);
   const reviewed=decide([approval('independent')]);
   assert.equal(reviewed.ok,true);
   assert.equal(reviewed.approvedCount,1);
@@ -238,7 +238,7 @@ test('wrong head, wrong actor, app attribution and disabled auto-merge fail clos
 test('founder-enabled auto-merge is never evidence of independent review',()=>{
   const r=reviewDecision({pull:pr(),reviews:[],expectedHead:H,founder:{signals:[]}});
   assert.equal(r.ok,false);
-  assert.ok(r.errors.includes('Missing founder auto-merge authorization or independent human approval on exact head'));
+  assert.ok(r.errors.includes('Missing founder auto-merge authorization, independent human approval, or standing-authorization systematic proof on exact head'));
   assert.equal(r.founderReview,null);
 });
 test('auto-merge enabled by another actor or disabled does not count as founder authorization',()=>{
@@ -444,4 +444,67 @@ test('workflow passes the repository identity to the trusted checker',()=>{
   assert.match(workflow,/GITHUB_REPOSITORY:\s*\$\{\{\s*github\.repository\s*\}\}/);
   assert.match(workflow,/RULESET_READ_TOKEN:\s*\$\{\{\s*github\.token\s*\}\}/);
   assert.doesNotMatch(workflow,/RULESET_READ_TOKEN:\s*\$\{\{\s*secrets\.RULESET_READ_TOKEN\s*\}\}/);
+});
+
+const greenJobs=()=>STANDING_CONTEXTS.map((name,i)=>({name,status:'completed',conclusion:'success',headSha:H,startedAt:'2026-12-30T00:0'+i+':00Z'}));
+test('standing authorization passes only on full systematic proof, no press needed',()=>{
+  const standing=standingDecision({jobs:greenJobs(),changedFiles:['services.html'],expectedHead:H});
+  assert.equal(standing.ok,true);
+  const r=reviewGateDecision({pull:{...pr(),auto_merge:null},reviews:[],expectedHead:H,standing});
+  assert.equal(r.ok,true);
+  assert.equal(r.reviewMode,'standing-authorization-systematic-proof');
+  assert.equal(r.founderReview,null);
+});
+test('standing proof fails closed: missing, pending, failed, skipped, cancelled, stale head',()=>{
+  for(const jobs of [greenJobs().slice(1),
+    greenJobs().map((j,i)=>i?j:{...j,status:'in_progress',conclusion:null}),
+    greenJobs().map((j,i)=>i?j:{...j,conclusion:'failure'}),
+    greenJobs().map((j,i)=>i?j:{...j,conclusion:'skipped'}),
+    greenJobs().map((j,i)=>i?j:{...j,conclusion:'cancelled'}),
+    greenJobs().map(j=>({...j,headSha:OLD}))])
+    assert.equal(standingDecision({jobs,changedFiles:['services.html'],expectedHead:H}).ok,false);
+  // Latest run governs: an older failure superseded by a newer success passes.
+  const rerun=[{...greenJobs()[0],conclusion:'failure',startedAt:'2026-12-29T23:00:00Z'},...greenJobs()];
+  assert.equal(standingDecision({jobs:rerun,changedFiles:['services.html'],expectedHead:H}).ok,true);
+});
+test('standing authorization can never amend its own gate',()=>{
+  for(const f of ['.github/workflows/independent-review-evidence.yml','scripts/verify-independent-review.mjs',
+    'scripts/verify-independent-review.test.mjs','docs/rulesets/README.md'])
+    assert.equal(standingDecision({jobs:greenJobs(),changedFiles:[f],expectedHead:H}).ok,false,f);
+  assert.equal(standingDecision({jobs:greenJobs(),changedFiles:[],expectedHead:H}).ok,false);
+});
+test('standing proof does not override requested changes or structural blocks',()=>{
+  const standing=standingDecision({jobs:greenJobs(),changedFiles:['services.html'],expectedHead:H});
+  const veto=[{...approval('two'),state:'CHANGES_REQUESTED'}];
+  assert.equal(reviewGateDecision({pull:{...pr(),auto_merge:null},reviews:veto,expectedHead:H,standing}).ok,false);
+  assert.equal(reviewGateDecision({pull:{...pr(),auto_merge:null,draft:true},reviews:[],expectedHead:H,standing}).ok,false);
+});
+test('standing evidence polls until other required checks finish, then passes',async()=>{
+  let polls=0;
+  const api=async url=>({ok:true,json:async()=>{
+    if(url.includes('/files?'))return [{filename:'services.html'}];
+    if(url.includes('/actions/runs?'))return {workflow_runs:[{id:7,head_sha:H}]};
+    if(url.includes('/jobs?')){ polls++;
+      return {jobs:greenJobs().map(j=>({name:j.name,status:polls<2?'in_progress':'completed',
+        conclusion:polls<2?null:'success',head_sha:H,started_at:j.startedAt}))}; }
+    throw new Error(url);
+  }});
+  const r=await getStandingEvidence({repo:'jussray/jussray',number:208,expectedHead:H,token:'fake',request:api,sleep:async()=>{},attempts:3,intervalMs:0});
+  assert.equal(r.ok,true); assert.equal(polls,2);
+});
+test('end-to-end gate passes on standing proof without founder press',async()=>{
+  const api=async url=>({ok:true,json:async()=>{
+    if(url.includes('/rulesets?'))return [{id:123,enforcement:'active',target:'branch'}];
+    if(url.endsWith('/rulesets/123'))return enforcedRule;
+    if(url.includes('/reviews?'))return [];
+    if(url.includes('/files?'))return [{filename:'services.html'}];
+    if(url.includes('/actions/runs?'))return {workflow_runs:[{id:7,head_sha:H}]};
+    if(url.includes('/jobs?'))return {jobs:greenJobs().map(j=>({name:j.name,status:'completed',conclusion:'success',head_sha:H,started_at:j.startedAt}))};
+    return {...pr(),auto_merge:null};
+  }});
+  const env={GITHUB_REPOSITORY:'jussray/jussray',PR_NUMBER:'208',PR_HEAD_SHA:H,GITHUB_TOKEN:'fake',STANDING_POLL_ATTEMPTS:'1'};
+  const result=await runReviewGate(env,api);
+  assert.equal(result.ok,true);
+  assert.equal(result.reviewMode,'standing-authorization-systematic-proof');
+  assert.equal(result.releaseAuthorized,false);
 });

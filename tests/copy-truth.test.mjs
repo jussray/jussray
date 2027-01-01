@@ -27,6 +27,9 @@ test('all inquiry pages identify JussPay as the intended exclusive payment route
     assert.match(text, /scope and price are confirmed in writing/i, name);
   }
   assert.match(services, /no in-app checkout for services today/i);
+  // Dec 30 law: manual Stripe now after written scope, JussPay later.
+  assert.match(services, /payment is manual through Stripe only after scope/i);
+  assert.match(contact, /payment is manual through Stripe only after scope/i);
   assert.doesNotMatch(contact, /Launch Diagnosis\s+\$149 starting price/i);
   assert.match(contact, /Pricing is confirmed in writing after scope review/i);
 });
@@ -47,8 +50,10 @@ test('existing Health Check pricing and Build Sprint refund terms are unchanged'
   assert.match(services, /refundable in full until work starts/i);
 });
 
-test('profile does not advertise an unapproved live $1 trial', () => {
+test('profile separates founder-approved first-month terms from live checkout', () => {
   const profile = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   assert.doesNotMatch(profile, /\$1 first-month trial and introductory offer is authorized and coming soon/i);
-  assert.match(profile, /A \$1 first-month trial is not currently offered/i);
+  assert.match(profile, /A one-time \$1 first-month offer is founder-approved for eligible first-time accounts on approved products; availability remains pending product-specific founder-approved launch and verified billing\./i);
+  assert.match(profile, /This profile does not collect payments or establish live checkout\./i);
+  assert.doesNotMatch(profile, /\$1 first-month trial is not currently offered|checkout is open/i);
 });

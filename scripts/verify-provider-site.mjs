@@ -38,9 +38,17 @@ export function extractScrapedRegistry(data) {
 export function verifyWorldRegistry(raw) {
   const parsed = JSON.parse(raw);
   const bip = parsed.worlds?.find(x => x.name === "Se'kret Bip");
-  if (!bip || bip.st !== 'soon' || bip.label !== 'Opening soon' ||
-      bip.held !== 'Opening soon · no public link yet' ||
-      bip.contact?.site !== 'https://sekretbip.net' || bip.link?.url) {
+  const canonicalWelcome = url => typeof url === 'string' && /^https:\/\/sekretbip\.net\/?$/.test(url);
+  // Keep the former fully closed state valid. An explicitly guardian-held,
+  // public welcome is not teen sign-up, paid access, or commercial release.
+  // This exact source hash is checked by the independent readback before this guard.
+  const closed = bip?.label === 'Opening soon' &&
+    bip.held === 'Opening soon · no public link yet' && !bip.link?.url;
+  const guardedWelcome = bip?.label === 'Pages + Workers deployed · guardian policy blocked' &&
+    bip.evidence?.status === 'guardian-policy-blocked' && !bip.held &&
+    bip.link?.text === 'Visit Se’kret Bip' && canonicalWelcome(bip.link.url);
+  if (!bip || bip.st !== 'soon' || !canonicalWelcome(bip.contact?.site) ||
+      !(closed || guardedWelcome)) {
     throw new Error('Se\'kret Bip must remain a clearly gated upcoming product');
   }
 }

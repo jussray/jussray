@@ -1,4 +1,8 @@
 // First-party public GitHub activity. Not launch, revenue, or customer evidence.
+// Re-armed 2026-12-30 (#214), re-armed again same day: release gate requires
+// main == target SHA and a Worker diff in that exact commit; #213/#215 moved
+// main after #214, so the guarded deploy never ran and no Worker exists yet.
+// Sentinel: tests/public-evidence-release-sentinel.test.mjs
 const PUBLIC_REPOS = Object.freeze([
   ["Se'kret Bip","jussray/Sekret-Bip"],
   ["Founder Control Room","jussray/founder-control-room"],
@@ -40,11 +44,12 @@ export async function servePublicEvidence(request,{fetcher=fetch,cache=globalThi
     return new Response("Not found",{status:404,headers:{"Cache-Control":"no-store"}});
   }
   const cacheKey=new Request(url.origin+"/api/public-evidence");
+  const forMethod=response=>request.method==="HEAD"?new Response(null,{status:response.status,statusText:response.statusText,headers:response.headers}):response;
   if(cache) {
-    try {const cached=await cache.match(cacheKey);if(cached)return cached;}catch {}
+    try {const cached=await cache.match(cacheKey);if(cached)return forMethod(cached);}catch {}
   }
   const payload=await observePublicSources(fetcher,now);
-  const result=new Response(request.method==="HEAD"?null:JSON.stringify(payload),{
+  const result=new Response(JSON.stringify(payload),{
     headers:{
       "Content-Type":"application/json; charset=utf-8",
       "Cache-Control":"public, max-age=0, s-maxage=900",
@@ -53,8 +58,10 @@ export async function servePublicEvidence(request,{fetcher=fetch,cache=globalThi
     }
   });
   if(payload.sources.length&&cache&&ctx?.waitUntil) {
-    ctx.waitUntil(Promise.resolve().then(()=>cache.put(cacheKey,result.clone())).catch(()=>{}));
+    const cacheResponse=result.clone();
+    ctx.waitUntil(Promise.resolve().then(()=>cache.put(cacheKey,cacheResponse)).catch(()=>{}));
   }
-  return result;
+  return forMethod(result);
 }
 export default {fetch(request,env,ctx){return servePublicEvidence(request,{ctx});}};
+
