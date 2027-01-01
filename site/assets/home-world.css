@@ -189,6 +189,8 @@ html[data-tod=dawn] .tod-art{background-image:url('/assets/ideas-sunset.webp');o
 .home-world .home-search{background:linear-gradient(160deg,#2a1d55,#17123c);z-index:46}
 
 .home-world .work-cta { display: none; }
+/* Restore only the intended above-fold services link; the footer keeps its existing disclosure. */
+.home-world .fountain-actions > .work-cta { display: inline-flex; max-width: 100%; white-space: normal; }
 .home-world .eco-badge { overflow: hidden; flex: none; }
 .home-world .eco-badge img { width: 100%; height: 100%; display: block; object-fit: cover; }
 @media (prefers-reduced-motion: no-preference) {

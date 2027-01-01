@@ -111,3 +111,12 @@ Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drif
 - Local Node 22.16.0 fixture: baseline 0/2 reproduction tests passed; repaired 3/3 focused tests passed, zero skipped. Candidate guide blob 23e9a979a7c051657fc0d5f44e277afb18013973; tests ee405a945892b6a6c5d9de2cf6d8c08ebbebd2b2. Syntax check passed. Real device speech, CSS browser proof, full suite and hosted exact-head CI remain separate.
 - Founder feedback: use existing JussPay infrastructure; immersive company-only visuals; repair old and new failures, affordable access and no unverified release claims.
 - Rollback: git revert the speech lifecycle commit on a reviewed repair branch; no force-push or production changes.
+
+
+## 2027-01-01 — Company successor: cache safety, CTA and realistic motion
+- Change: preserve bodyful cached GET responses while returning bodyless HEAD responses; restore the intended above-fold services CTA; slow existing water motion with variable timing and a separate ribbon shimmer; make the lake animation react to live reduced-motion, save-data and page-visibility changes.
+- Why: prevent HEAD cache poisoning, restore a visible and usable service route, and make existing scenes fluid without ignoring accessibility or wasting motion in hidden tabs.
+- Evidence: based on current main b466387e0240bd5eccc7e07a2114336ede9b6032; existing PR #221 cache/CTA changes and PR #207 motion changes consolidated into the existing successor. Added cache regression, source guards, desktop/mobile Playwright checks and motion tests. Exact-head CI pending.
+- Rollback: revert the focused successor commit on this existing branch; no force-push.
+- Founder feedback + reason: preserve original artwork, composition and assets; polish motion, never replace the scene; no fake production providers or production data.
+- Approvals needed: merge, production deployment, live publishing, Cloudflare security changes and payment activation remain founder-only.

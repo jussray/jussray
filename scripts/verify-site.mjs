@@ -116,6 +116,16 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
     `${vp.n}: carousel retains its navigation and a proper portfolio route`);
   say((await page.locator('a[href="https://games.jussco.company/"]').count())>=2,`${vp.n}: game hub remains independent`);
   {
+    const cta=page.locator('.fountain-actions > .work-cta');
+    say(await cta.count()===1 && await cta.isVisible() && await cta.getAttribute('href')==='/services.html' &&
+      await cta.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return r.height>=44 && r.left>=0 && r.right<=innerWidth+1 && r.top>=0 && r.bottom<=innerHeight+1 &&
+          !!hit && (hit===el || el.contains(hit));
+      }), `${vp.n}: above-fold services CTA is visible, in bounds and hit-testable`);
+  }
+  {
     const links=page.locator('.scene-links'); const cta=links.locator('.work-cta');
     say(!(await cta.isVisible()), `${vp.n}: secondary links do not cover the scenery`);
     say(await links.locator('summary').evaluate(el=>{
@@ -1052,22 +1062,26 @@ for (const width of [390, 1440]) {
   await water.waitFor();
   const selector=width===390?'.fountain-water-portrait':'.fountain-water-landscape';
   const active=water.locator(selector+' .water-stream').first();
+  const ribbon=water.locator(selector+' .water-ribbon').first();
   const before=await active.evaluate(el=>getComputedStyle(el).strokeDashoffset);
+  const ribbonBefore=await ribbon.evaluate(el=>getComputedStyle(el).strokeDashoffset);
   await page.waitForFunction(({selector,before})=>getComputedStyle(document.querySelector(selector)).strokeDashoffset!==before,
    {selector:selector+' .water-stream',before});
+  await page.waitForFunction(({selector,before})=>getComputedStyle(document.querySelector(selector)).strokeDashoffset!==before,
+   {selector:selector+' .water-ribbon',before:ribbonBefore});
   const layers=await water.locator(selector).evaluate(svg=>{
     const count=name=>svg.querySelectorAll('.'+name).length;
     const animated=name=>Array.from(svg.querySelectorAll('.'+name)).every(el=>getComputedStyle(el).animationName!=='none');
     return count('water-stream')>8 && count('water-ribbon')===count('water-stream') &&
       count('water-splash')>=6 && count('water-reflection')>=6 &&
-      animated('water-stream') && animated('water-splash') && animated('water-reflection');
+      animated('water-ribbon') && animated('water-stream') && animated('water-splash') && animated('water-reflection');
   });
   say(layers, `${width}: painted water has layered falling droplets, impact arcs and lake reflections`);
   say(await water.evaluate(el=>getComputedStyle(el).pointerEvents==='none'),
       `${width}: synchronized waterfall motion does not intercept the carousel`);
   await page.locator('.scene-tools > summary').click();
   await page.locator('#fountain-motion').click();
-  say(await water.locator(selector).evaluate(svg=>[...svg.querySelectorAll('.water-stream,.water-splash,.water-reflection')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
+  say(await water.locator(selector).evaluate(svg=>[...svg.querySelectorAll('.water-ribbon,.water-stream,.water-splash,.water-reflection')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
       `${width}: pause stops every water layer without disabling the existing ambience`);
   await page.locator('#fountain-motion').click();
   say(await active.evaluate(el=>getComputedStyle(el).animationPlayState==='running'),

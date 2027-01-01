@@ -45,10 +45,12 @@ export async function servePublicEvidence(request,{fetcher=fetch,cache=globalThi
   }
   const cacheKey=new Request(url.origin+"/api/public-evidence");
   if(cache) {
-    try {const cached=await cache.match(cacheKey);if(cached)return cached;}catch {}
+    try {const cached=await cache.match(cacheKey);if(cached)return request.method === 'HEAD' ? new Response(null,{status:cached.status,headers:cached.headers}) : cached;}catch {}
   }
   const payload=await observePublicSources(fetcher,now);
-  const result=new Response(request.method==="HEAD"?null:JSON.stringify(payload),{
+  // Keep one bodyful GET representation in the cache, regardless of whether
+  // the incoming request was HEAD. HEAD must never poison or expose that body.
+  const result=new Response(JSON.stringify(payload),{
     headers:{
       "Content-Type":"application/json; charset=utf-8",
       "Cache-Control":"public, max-age=0, s-maxage=900",
@@ -57,9 +59,10 @@ export async function servePublicEvidence(request,{fetcher=fetch,cache=globalThi
     }
   });
   if(payload.sources.length&&cache&&ctx?.waitUntil) {
-    ctx.waitUntil(Promise.resolve().then(()=>cache.put(cacheKey,result.clone())).catch(()=>{}));
+    const representation=result.clone();
+    ctx.waitUntil(Promise.resolve().then(()=>cache.put(cacheKey,representation)).catch(()=>{}));
   }
-  return result;
+  return request.method === 'HEAD' ? new Response(null,{status:result.status,headers:result.headers}) : result;
 }
 export default {fetch(request,env,ctx){return servePublicEvidence(request,{ctx});}};
 

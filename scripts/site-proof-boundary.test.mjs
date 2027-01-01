@@ -93,7 +93,7 @@ test('homepage and Games browser proof runs once per PR head without production 
     assert.ok(push.includes(`'${file}'`), `${file} still triggers a relevant main push`);
 
   }
-  assert.match(sourceWorkflow, /run: node --test tests\/atmosphere\.test\.mjs tests\/home-ambience\.test\.mjs/);
+  assert.match(sourceWorkflow, /run: node --test (?:tests\/motion-system\.test\.mjs tests\/mermaid-lake\.test\.mjs )?tests\/atmosphere\.test\.mjs tests\/home-ambience\.test\.mjs/);
   assert.match(sourceWorkflow, /run: node scripts\/verify-games-hub-cinematic\.mjs/);
   const release = readFileSync('.github/workflows/public-evidence-release.yml','utf8');
   assert.match(release, /workflow_run\.head_branch == 'main'/);

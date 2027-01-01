@@ -8,6 +8,11 @@ test('homepage above-fold services CTA with written-scope prices', () => {
   assert.match(actions, /href="\/services\.html"[^>]*>Work with Juss — \$49\/\$149\/\$399/);
   assert.match(actions, /scope in writing first/);
 });
+test('homepage services CTA overrides the legacy hide rule only in fountain actions', () => {
+  const css = read('site/assets/home-world.css');
+  assert.match(css, /\.home-world \.work-cta \{ display: none; \}/);
+  assert.match(css, /\.home-world \.fountain-actions > \.work-cta \{ display: inline-flex; max-width: 100%; white-space: normal; \}/);
+});
 test('glass behind words is near-opaque on company-secondary pages', () => {
   const css = read('site/assets/secondary-brand.css');
   assert.match(css, /\.company-secondary :is\(\.text-panel, \.page-head/);

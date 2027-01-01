@@ -22,9 +22,10 @@ function start() {
   document.body.prepend(canvas);
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    || navigator.connection?.saveData;
-  let w = 0, h = 0, raf = 0, stars = [], flies = [], ripples = [];
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = navigator.connection;
+  let reduced = motionQuery.matches || connection?.saveData === true;
+  let w = 0, h = 0, raf = 0, running = false, stars = [], flies = [], ripples = [];
   const rand = (a, b) => a + Math.random() * (b - a);
   function resize() {
     const dpr = Math.min(1.5, devicePixelRatio || 1);
@@ -105,15 +106,39 @@ function start() {
     }
     ctx.globalAlpha = 1;
   }
-  function loop(t) { draw(t); raf = requestAnimationFrame(loop); }
+  function stop() {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+  function loop(t) {
+    raf = 0;
+    if (!running || reduced || document.hidden) { stop(); return; }
+    draw(t);
+    raf = requestAnimationFrame(loop);
+  }
+  function syncMotion() {
+    reduced = motionQuery.matches || connection?.saveData === true;
+    if (reduced) {
+      stop();
+      ripples = [];
+      draw(4200);
+      return;
+    }
+    if (document.hidden) { stop(); return; }
+    if (!running) {
+      running = true;
+      raf = requestAnimationFrame(loop);
+    }
+  }
   let resizeTimer;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 160); }, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    if (reduced) return;
-    if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(loop);
-  });
+  if (motionQuery.addEventListener) motionQuery.addEventListener('change', syncMotion);
+  else motionQuery.addListener?.(syncMotion);
+  connection?.addEventListener?.('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
   resize();
-  if (!reduced) raf = requestAnimationFrame(loop);
+  syncMotion();
 }
 if (typeof document !== 'undefined' && document.body) start();
 else if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', start);
