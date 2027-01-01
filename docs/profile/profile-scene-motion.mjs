@@ -28,9 +28,10 @@ function mount(){
   }
   box.append(svg);picture.after(box);
   const os=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:900px)'),connection=navigator.connection;
+  let inView=typeof IntersectionObserver!=='function';
   function sync(){
     const active=!os.matches&&document.documentElement.dataset.profileMotion!=='reduced'&&!connection?.saveData;
-    box.hidden=!active;box.toggleAttribute('data-paused',document.hidden);
+    box.hidden=!active;box.toggleAttribute('data-paused',document.hidden||!inView);
     if(!active){plate.removeAttribute('href');return}
     const h=hero.getBoundingClientRect(),p=picture.getBoundingClientRect();
     if(!p.width||!p.height)return;
@@ -43,6 +44,13 @@ function mount(){
   document.addEventListener('visibilitychange',sync);img.addEventListener('load',sync);
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-profile-motion']});
   if(typeof ResizeObserver==='function')new ResizeObserver(sync).observe(picture);else window.addEventListener('resize',sync);
+  if(typeof IntersectionObserver==='function'){
+    const visibility=new IntersectionObserver(entries=>{
+      inView=entries.some(entry=>entry.isIntersecting);
+      sync();
+    },{rootMargin:'120px 0px'});
+    visibility.observe(hero);
+  }
   sync();
 }
 if(typeof document!=='undefined')mount();
