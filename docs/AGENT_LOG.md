@@ -114,3 +114,11 @@ Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drif
 - Rollback: Revert the focused motion and workflow commits on this branch through ordinary revert commits; do not force-push. Preserve the existing PR and all unrelated work.
 - Founder feedback + reason: Preserve original brand artwork and make animation natural, realistic, layered, and accessible; keep methods and unpublished materials private.
 - Approvals needed: Independent human review on exact current head; no merge, deployment, publishing, billing activation, DNS/Worker production change, or promotion authorized by this entry.
+
+## 2027-01-01 — shared scene pause controls Mermaid Lake
+- Change: Connect the existing `#fountain-motion` control to the Mermaid Lake canvas loop in `site/assets/mermaid-lake.mjs`. Preserve the current frame on resize while paused; expose non-secret motion state/frame counters for deterministic browser proof. Add regression assertions in `tests/mermaid-lake.test.mjs` and desktop/mobile Playwright checks in `scripts/verify-site.mjs`.
+- Why: The control paused the foreground fountain water but left the independent lake canvas animating. One control must pause and resume both systems without replacing artwork or changing composition.
+- Evidence: Branch `fix/company-page-defects-20261229c`; source commit `576f812dccac5f120e711678d101b8932d7615ad`; regression commit `6c57bd16fd00a735292766f84245096d6fc68b0f`; Playwright verifier commit `ffd4d96e9c89b7a8d70dfe76a3748516e39a6b7d`. Exact-head CI and desktop/mobile Playwright results are pending; no test pass is claimed yet.
+- Rollback: Revert the three focused commits in reverse order using ordinary revert commits; preserve the PR and unrelated history. No force-push.
+- Founder feedback + reason: Founder approved animation polish; preserve existing artwork and make motion realistic, layered, fluid, responsive and accessible.
+- Approvals needed: Exact-head CI/Playwright evidence first. No merge, production deployment, publishing, billing, DNS or Cloudflare setting change authorized by this source repair.
