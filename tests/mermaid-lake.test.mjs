@@ -54,6 +54,7 @@ test('shared scene control pauses and resumes the complete lake animation loop',
   assert.match(js,/userPaused = !userPaused/);
   assert.match(js,/document\.hidden \|\| userPaused/);
   assert.match(js,/canvas\.dataset\.motionState = 'paused'/);
+  assert.match(js,/canvas\.dataset\.motionState = 'reduced'/);
   assert.match(js,/canvas\.dataset\.motionState = 'running'/);
   assert.match(js,/canvas\.dataset\.motionFrame = String\(\+\+motionFrame\)/);
   assert.match(js,/else if \(userPaused\) draw\(lastFrameTime\)/);
