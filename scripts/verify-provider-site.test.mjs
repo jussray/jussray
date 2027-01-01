@@ -246,3 +246,26 @@ test('non-auth provider failures retain failure truth and never become success',
   await assert.rejects(() => cfRequest({ accountId: 'a'.repeat(32), token: 'fixture', endpoint: 'scrape', body: {url:'https://jussco.company/'}, fetchImpl: fake }),
     e => e.httpStatus === 503 && e.providerCodes[0] === 123);
 });
+
+test('native company world registry allows only guardian-held public Bip welcome', () => {
+  const registry = JSON.parse(readFileSync(new URL('../site/data/worlds.json', import.meta.url), 'utf8'));
+  const bip = registry.worlds.find(x => x.name === "Se'kret Bip");
+  assert.equal(bip.st, 'soon');
+  assert.equal(bip.evidence.status, 'guardian-policy-blocked');
+  assert.doesNotThrow(() => verifyWorldRegistry(JSON.stringify(registry)));
+  for (const mutate of [
+    x => { x.st = 'live'; },
+    x => { x.label = 'Live signup'; },
+    x => { x.evidence.status = 'verified'; },
+    x => { delete x.evidence; },
+    x => { x.link.url = 'https://sekretbip.net/signup'; },
+    x => { x.link.url = 'https://sekretbip.net/?override=1'; },
+    x => { x.link.url = 'https://sekretbip.net.evil.example/'; },
+    x => { x.link.text = 'Start paid signup'; },
+    x => { x.contact.site = 'https://evil.example/'; },
+  ]) {
+    const altered = JSON.parse(JSON.stringify(registry));
+    mutate(altered.worlds.find(x => x.name === "Se'kret Bip"));
+    assert.throws(() => verifyWorldRegistry(JSON.stringify(altered)), /gated upcoming product/);
+  }
+});

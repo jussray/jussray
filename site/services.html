@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="/assets/studio-world.css">
 <link rel="stylesheet" href="/assets/secondary-brand.css">
 <link rel="stylesheet" href="/assets/motion-system.css">
-</head>
+<link rel="stylesheet" href="/assets/mermaid-lake.css"><script type="module" src="/assets/mermaid-lake.mjs"></script></head>
 <body class="studio-world company-secondary">
 <div class="wrap">
   <header class="top">
@@ -42,6 +42,7 @@
         <p class="lede">Bring one website, store, automation, AI workflow, or software blocker. I’ll identify the highest-value cause that fits the agreed scope, reproduce the problem locally, test the focused repair, apply the authorized live update, and verify the path a real user actually touches.</p>
         <div class="actions">
           <a class="btn gold" href="#offers">Choose a sprint</a>
+          <a class="btn" href="#workshops">Workshops $399 / $79</a>
           <a class="btn" href="#proof">How I prove it</a>
         </div>
       </div>
@@ -97,6 +98,65 @@
       </div>
     </section>
 
+
+    <section id="workshops" aria-labelledby="workshops-title">
+      <div class="head"><h2 id="workshops-title">Workshops: build with AI, live.</h2><p>Bring your people. Leave knowing how to build with AI — for real, not just watching. Open to any founder, creator, team, or community group — pick the door that fits.</p></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+        <article class="card workshop-card" id="workshop-a">
+          <div class="tag">Workshop A · Group</div>
+          <div class="price">$399 flat</div>
+          <p>One live 90-minute session for up to 8 people, $399 flat for the whole group.</p>
+          <p><strong>Who it's for:</strong> a founder, creator, team, or community group with a product, service, or idea that needs a launch path — offer, page, content, and the order to do them in.</p>
+          <ul>
+            <li>One live 90-minute working session (up to 8 seats), your project worked live</li>
+            <li>Offer sharpened, launch sequence mapped, first content angles named</li>
+            <li>A written action list after the session — what to do first, second, third</li>
+            <li>Honest blockers named plainly: what will stop money, and what clears it</li>
+          </ul>
+          <p>What it's not: not a lecture series, not done-for-you building, not a guarantee of sales.</p>
+          <p class="rule">$399 flat. Scope confirmed in writing before any payment. JussPay checkout is not yet available; no payment is collected through this form. Date, time, and session link are confirmed in writing first. Payment can proceed only after JussPay settlement and receipt verification are approved.</p>
+          <form class="workshop-form" data-lead-form data-source="workshop-a" method="post" action="/api/leads">
+<fieldset data-lead-fields disabled style="border:0;padding:0;margin:0;min-width:0">
+<input type="hidden" name="intent" value="workshop-a-399">
+<label>Your name <input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
+<label>Email or phone <input name="contact" required maxlength="160" autocomplete="email"></label>
+<label>Your project and a day that works <textarea name="message" maxlength="2000" rows="4" placeholder="Your project, and a day that works. No passwords or payment details."></textarea></label>
+<label class="lead-check"><input type="checkbox" name="adult" value="yes" required> I am 18 or older, or a parent/guardian writing on behalf of my child.</label>
+<label class="lead-check"><input type="checkbox" name="privacy" value="yes" required> I have read the <a href="/privacy.html">privacy notice</a> and agree to this inquiry being used to respond to me. Respond-only; inquiries are deleted within 90 days.</label>
+<input name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button type="submit" class="btn gold">Reply WORKSHOP-A — $399 flat, scope in writing first</button>
+</fieldset><p role="status" aria-live="polite"></p></form>
+<p class="rule">Form unavailable? <a href="mailto:founder@jussco.company?subject=WORKSHOP-A">Email WORKSHOP-A instead</a>.</p>
+        </article>
+        <article class="card workshop-card" id="workshop-b">
+          <div class="tag">Workshop B · Per seat</div>
+          <div class="price">$79 per seat</div>
+          <p>One live 90-minute session, $79 per seat, 4 to 8 seats. Session runs when 4 seats are confirmed.</p>
+          <p><strong>Who it's for:</strong> founders, creators, and small teams with a product, service, or idea that needs a launch path — offer, page, content, and the order to do them in. Come solo or bring your people; each seat is one person.</p>
+          <ul>
+            <li>One live 90-minute working session (4–8 people), real projects worked live</li>
+            <li>Offer sharpened, launch sequence mapped, first content angles named</li>
+            <li>A written action list after the session — what to do first, second, third</li>
+            <li>Honest blockers named plainly: what will stop money, and what clears it</li>
+          </ul>
+          <p>What it's not: not a lecture series, not done-for-you building, not a guarantee of sales.</p>
+          <p class="rule">$79 per seat. Scope confirmed in writing before any payment. JussPay checkout is not yet available; no payment is collected through this form. Date, time, and session link are confirmed in writing first. Payment can proceed only after JussPay settlement and receipt verification are approved.</p>
+          <form class="workshop-form" data-lead-form data-source="workshop-b" method="post" action="/api/leads">
+<fieldset data-lead-fields disabled style="border:0;padding:0;margin:0;min-width:0">
+<input type="hidden" name="intent" value="workshop-b-79">
+<label>Your name <input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
+<label>Email or phone <input name="contact" required maxlength="160" autocomplete="email"></label>
+<label>Your project and how many seats <textarea name="message" maxlength="2000" rows="4" placeholder="Your project, and a day that works. No passwords or payment details."></textarea></label>
+<label class="lead-check"><input type="checkbox" name="adult" value="yes" required> I am 18 or older, or a parent/guardian writing on behalf of my child.</label>
+<label class="lead-check"><input type="checkbox" name="privacy" value="yes" required> I have read the <a href="/privacy.html">privacy notice</a> and agree to this inquiry being used to respond to me. Respond-only; inquiries are deleted within 90 days.</label>
+<input name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button type="submit" class="btn gold">Reply WORKSHOP-B — $79 per seat, scope in writing first</button>
+</fieldset><p role="status" aria-live="polite"></p></form>
+<p class="rule">Form unavailable? <a href="mailto:founder@jussco.company?subject=WORKSHOP-B">Email WORKSHOP-B instead</a>.</p>
+        </article>
+      </div>
+      <style>.workshop-form{margin-top:16px}.workshop-form label{display:block;margin:12px 0;color:#e0dcf5}.workshop-form input,.workshop-form textarea{display:block;width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid var(--line);background:rgba(6,6,28,.94);color:var(--cream);font:inherit}.workshop-form .lead-check input{display:inline;width:auto;margin-right:8px}.workshop-card{background:linear-gradient(180deg,rgba(17,16,59,.96),rgba(9,8,35,.97))}@media(prefers-reduced-motion:reduce){.workshop-card{animation:none!important;transition:none!important}}</style><script type="module" src="/assets/lead-capture.mjs"></script>
+    </section>
     <section id="cloudflare-supabase-launch-diagnosis" aria-labelledby="launch-diagnosis-title">
       <div class="head"><h2 id="launch-diagnosis-title">Cloudflare &amp; Supabase Launch Diagnosis</h2><p>For a release, authentication or database-access path that is not working as expected.</p></div>
       <div class="promise">
@@ -108,14 +168,14 @@
         <p class="rule">No automatic booking, checkout or charge. Scope and price are confirmed in writing before work begins. Do not send credentials or private customer data; arrange authorized access separately.</p>
       </div>
     </section>
-    <section id="pilot-inquiries" aria-labelledby="pilot-inquiries-title">
-      <div class="head"><h2 id="pilot-inquiries-title">Scoped pilots and product inquiries</h2><p>Need a specialized AI workflow, a product integration, or a licensing conversation?</p></div>
+    <section id="health-check" aria-labelledby="health-check-title">
+      <div class="head"><h2 id="health-check-title">Website Health Check</h2><p>A smaller starting point for a public website that needs attention.</p></div>
       <div class="promise">
-        <div class="tag">By inquiry · scope and terms agreed first</div>
-        <strong>Start with a real use case.</strong>
-        <p>Discuss Chief AI, a governed AI workflow, or an eligible marketplace integration. Availability and inventory are confirmed separately; inquiry does not reserve stock, activate a subscription, or collect payment. No vendor fee is quoted until terms are agreed.</p>
-        <div class="actions"><a class="btn gold" href="/contact.html?intent=chief">Ask about a Chief AI pilot</a><a class="btn" href="/contact.html?intent=other">Discuss product or licensing needs</a></div>
-        <div class="rule">No automatic booking, checkout or charge. Confirm deliverables, availability, access and terms in writing first.</div>
+        <div class="tag">Introductory option · $25</div>
+        <strong>Know the problem. Choose the repair.</strong>
+        <p>Review up to three public pages for usability, accessibility basics, navigation, links and performance observations. A health check is diagnostic only. Choose the existing Fix Sprint when you want the problem repaired.</p>
+        <div class="actions"><a class="btn gold" href="/contact.html?intent=health-check-25">Request the $25 Health Check</a><a class="btn" href="#repair-flow">See the repair process</a><a class="btn" href="#offers">Compare existing sprints</a></div>
+        <div class="rule">Scope and price are confirmed in writing first. JussPay is the intended exclusive payment route for services. JussPay checkout for services is not yet live. Stripe integration exists in JussPay, but live service checkout and settlement are not verified. PayPal Orders is sandbox-only, with no live customer route or payment proof. Shopify is coming soon and remains parked. No payment is collected until the JussPay checkout, settlement and receipt gates are verified and separately approved.</div>
       </div>
     </section>
     <section id="repair-flow" aria-labelledby="how-title">
@@ -154,7 +214,7 @@
       </div>
     </section>
 
-    <p class="notice"><strong>Payment truth:</strong> this page creates an inquiry path, not proof that payment was collected. When a services engagement is confirmed in writing, payment arrangements are handled with a separately issued Stripe invoice or payment link. There is no in-app checkout for services today; JussPay is intended for payment reconciliation; its checkout is not verified live and remains gated until the catalog, entitlements and actual payment outcome are proven. Scope, provider eligibility, identity, tax, contract, and payment requirements must be satisfied before a paid engagement is treated as active.</p>
+    <p class="notice"><strong>Payment truth:</strong> this page creates an inquiry path, not proof that payment was collected. Scope and price are confirmed in writing first. JussPay is the intended exclusive payment route for services. JussPay checkout for services is not yet live. Stripe integration exists in JussPay, but live service checkout and settlement are not verified. PayPal Orders is sandbox-only, with no live customer route or payment proof. Shopify is coming soon and remains parked. No payment is collected until the JussPay checkout, settlement and receipt gates are verified and separately approved. There is no in-app checkout for services today; delivery starts only after the payment and fulfillment gates named in the approved receipt. Scope, provider eligibility, identity, tax, contract, and payment requirements must be satisfied before a paid engagement is treated as active.</p>
   <section id="payment-policy"><div class="notice"><strong>Deposit &amp; refunds.</strong> The $399 Build Sprint starts with a 50% deposit; the balance is due on delivery. The deposit is refundable in full until work starts. Smaller services are paid in full before work starts and are refundable until work starts. If we cannot start, you are refunded in full.</div></section>
 </main>
 

@@ -2,15 +2,14 @@
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, appendFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createProofAssetHandler } from './site-proof-server.mjs';
-const ROOT = new URL('../site/', import.meta.url).pathname;
+import { extname, join } from 'node:path';
+const ROOT = new URL('../site/', import.meta.url).pathname; const MIME = { '.html': 'text/html', '.jpg': 'image/jpeg', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.xml': 'application/xml', '.pdf': 'application/pdf' };
 const WORLD_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/worlds.json'), 'utf8')); const EXPECTED_WORLDS = WORLD_REGISTRY.worlds.map((w) => w.name); const IDEA_WORLDS = WORLD_REGISTRY.worlds.filter((w) => w.display?.group === 'Ideas & systems').map((w) => w.name);
 const portfolio = JSON.parse(readFileSync(join(ROOT, 'data/portfolio.json'), 'utf8'));
 const systems = JSON.parse(readFileSync(join(ROOT, 'data/systems.json'), 'utf8'));
 const worlds = WORLD_REGISTRY;
 const CONNECTOR_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/connectors.json'), 'utf8')); const EXPECTED_CONNECTORS = CONNECTOR_REGISTRY.lanes.map((x) => x.name);
-const srv = createServer(createProofAssetHandler(ROOT));
+const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p === '/portfolio') p = '/portfolio.html'; const f = join(ROOT, p); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
 await new Promise((res) => srv.listen(0, '127.0.0.1', res)); const url = `http://127.0.0.1:${srv.address().port}/`; const universeUrl = url + 'universe.html';
 mkdirSync('proof/site', { recursive: true });
 const browser = await chromium.launch(); let failed = 0; let passed = 0;
@@ -325,20 +324,11 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   say(startBackDisabled && endHasChangedHighlight, `${vp.n}: carousel keyboard, endpoints, and highlight follow the visible cards`);
   await keyboardTrack.blur();
   await page.emulateMedia({reducedMotion:'no-preference'});
-  say(await page.locator('.header-tools > :is(button,details,a)').count()===4 &&
-    await page.locator('.header-tools .scene-tools > summary').count()===1,
-    `${vp.n}: upper-right group retains search, audio, notifications and account`);
-  const accountPage = await ctx.newPage();
-  const accountDestination = 'https://foundercontrolroom.org/welcome';
-  await accountPage.route(accountDestination, route => route.fulfill({status:200,contentType:'text/html',body:'<h1>FCR member entrance fixture</h1>'}));
-  await accountPage.goto(url);
-  const accountLink = accountPage.getByRole('link',{name:'My Juss — sign in to Founder Control Room'});
-  say(await accountLink.getAttribute('href')===accountDestination && await accountLink.isVisible(),
-    `${vp.n}: My Juss is the existing FCR public member entrance`);
-  await Promise.all([accountPage.waitForURL(accountDestination),accountLink.click()]);
-  say(await accountPage.getByRole('heading',{name:'FCR member entrance fixture'}).isVisible(),
-    `${vp.n}: clicking My Juss opens the FCR destination in the same tab (fixture only)`);
-  await accountPage.close();
+  say(await page.locator('.header-tools > :is(button,details,a.hdr-btn.account)').count()===4 &&
+    await page.locator('.header-tools .scene-tools > summary').count()===1 &&
+    await page.locator('.header-tools > a.hdr-btn.account[href="https://foundercontrolroom.org/welcome"]').count()===1 &&
+    await page.locator('.header-tools > a.hdr-btn.account').getAttribute('aria-label')==='My Juss — sign in to Founder Control Room',
+    `${vp.n}: upper-right group retains search, audio, notifications and real FCR account entrance`);
   if(vp.n==='desktop') {
     const quoteTrigger = page.locator('#scene-quote > summary');
     const quote=await page.locator('.founder-quote').boundingBox();
@@ -420,6 +410,17 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   for(const route of ['products.html','sites.html','founder.html','contact.html','portfolio.html','services.html','work.html','games/index.html','opportunity-engine.html','universe.html']){
     const res=await page.request.get(url+route);say(res.status()===200,`${vp.n}: ${route} returns 200`);
   }
+  await page.goto(url+'support.html',{waitUntil:'load'});
+  const supportInput=page.locator('#support-guide-input'), supportAsk=page.locator('#support-ask');
+  say(await supportInput.isVisible() && await supportAsk.isEnabled(), `${vp.n}: company support guide is accessible`);
+  const supportRequests=[];
+  const observeSupportRequest=request=>supportRequests.push(request.url());
+  page.on('request',observeSupportRequest);
+  await supportInput.fill('Games feedback');
+  await supportAsk.click();
+  say(/game hub/i.test(await page.locator('#support-guide-reply').innerText()) && await page.locator('#support-guide-link').getAttribute('href')==='https://games.jussco.company/' && await supportInput.inputValue()==='', `${vp.n}: company guide answers and links without sending the entered text`);
+  say(supportRequests.length===0 && await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), `${vp.n}: local support has no network requests or horizontal overflow`);
+  page.off('request',observeSupportRequest);
   await page.goto(url+'founder.html',{waitUntil:'load'});
   say((await page.locator('main h1').innerText())==='I build what I wish existed.' &&
     (await page.locator('main .text-panel > p').first().innerText()).includes('Just Use Self Sufficiency. It is a reminder I gave myself: keep going.'),
@@ -434,7 +435,7 @@ for (const vp of [{n:'desktop',w:1440,h:900},{n:'mobile',w:390,h:844}]) {
   const publicProducts = await page.content();
   say(!/<pre class="install-cmd"|git clone|npm link|npm install|href="https:\/\/github\.com\/jussray\/(?:juss-protect-me(?:-2)?|aegis|sarissa|medusa)(?:[/"#?])/i.test(publicProducts), `${vp.n}: public products omit security-suite installation instructions and direct source links`);
   say((await page.locator('.install-card').count())===5, `${vp.n}: five security product summaries remain discoverable`);
-  say((await page.locator('.feature-card').count())===7,`${vp.n}: all seven featured products on product page`);
+  say((await page.locator('section[aria-label="Featured products"] > .feature-grid > .feature-card').count())===7,`${vp.n}: all seven featured products on product page`);
   say((await page.locator('.feature-card').filter({has: page.getByRole('heading', {name:'StoryEngine'})}).locator('a.action').getAttribute('href'))==='https://storyengine.jussco.company/',`${vp.n}: StoryEngine product card opens the declared limited-access front door`);
    say((await page.locator('.feature-card a[href="/opportunity-engine.html"]').count())===1,`${vp.n}: Opportunity Engine is a discoverable product route`);
   await page.goto(url+'sites.html',{waitUntil:'load'});
@@ -699,11 +700,11 @@ for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'tablet', w: 834, h: 1
   say(/Work with Juss Rayy/i.test(serviceText) && !/Sajay|Juss Digital/i.test(serviceText), `${vp.n}: current Juss identity only`);
   say(['$49','$149','$399'].every((x) => serviceText.includes(x)), `${vp.n}: three fixed-price service offers`);
   const inquiryIntents = await servicePage.locator('a[href^="/contact.html?intent="]').evaluateAll(nodes => nodes.map(node => new URL(node.getAttribute('href'), 'https://www.jussco.company').searchParams.get('intent')));
-  say(JSON.stringify(inquiryIntents) === JSON.stringify(['quick-audit-49','fix-sprint-149','build-sprint-399','launch-diagnosis-149','chief','other']), `${vp.n}: six exact reviewed inquiry paths`);
+  say(JSON.stringify(inquiryIntents) === JSON.stringify(['quick-audit-49','fix-sprint-149','build-sprint-399','launch-diagnosis-149','health-check-25']), `${vp.n}: five exact booking-form inquiry paths`);
   say((await servicePage.locator('a[href^="mailto:founder@jussco.company"]').count()) >= 1, `${vp.n}: company email inquiry path remains`);
   const repairStages = await servicePage.locator('#repair-flow [data-repair-stage]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-repair-stage')));
   say(JSON.stringify(repairStages) === JSON.stringify(['scope','reproduce','local-proof','live-fix','live-proof','receipt']), `${vp.n}: local proof precedes authorized live fix and live readback`);
-  say((await servicePage.locator('#pilot-inquiries .tag').isVisible()) && /By inquiry/i.test(await servicePage.locator('#pilot-inquiries .tag').innerText()) && !/\$25\b|Introductory option/i.test(serviceText), `${vp.n}: pilot inquiries remain unpriced and retired offer is absent`);
+  say((await servicePage.locator('#health-check .tag').isVisible()) && /^Introductory option · \$25$/i.test((await servicePage.locator('#health-check .tag').innerText()).trim()), `${vp.n}: health check is a separate live manual-rail offer`);
   say((await servicePage.locator('#repair-flow a[href="#start"]').count()) === 1, `${vp.n}: repair request uses existing inquiry route`);
   const repairWorkspace = servicePage.locator('#repair-flow a[href="https://foundercontrolroom.org/control-room/github-workspace.html"]');
   say(await repairWorkspace.count() === 1 && await repairWorkspace.getAttribute('referrerpolicy') === 'no-referrer' && await repairWorkspace.isVisible(), `${vp.n}: authorized operator workspace has a fixed destination and no customer payload`);

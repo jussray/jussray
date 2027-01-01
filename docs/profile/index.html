@@ -6,14 +6,11 @@
   <meta name="theme-color" content="#090a10" />
   <meta name="description" content="Juss Rayy is a founder, product builder, and systems architect building human-centered products, founder-controlled AI systems, creator tools, and commerce experiments." />
   <meta name="robots" content="index,follow" />
-  <meta name="referrer" content="no-referrer" />
   <meta property="og:title" content="Juss Rayy | Founder, Product & Systems Architect" />
   <meta property="og:description" content="A public map of what Juss Rayy is building now, the projects behind it, and the proof that connects the work." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://jussray.github.io/jussray/profile/" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.jussco.company/assets/juss-fountain-foreground.webp" />
-  <meta property="og:image" content="https://www.jussco.company/assets/juss-fountain-foreground.webp" />
+  <meta name="twitter:card" content="summary" />
   <link rel="canonical" href="https://jussray.github.io/jussray/profile/" />
   <title>Juss Rayy | Founder, Product & Systems Architect</title>
   <script type="application/ld+json">
@@ -32,12 +29,12 @@
   <style>
     :root{
       color-scheme:dark;
-      --bg:#151023;
-      --panel:rgba(22,15,40,.88);
-      --panel-2:rgba(27,18,48,.91);
+      --bg:#090a10;
+      --panel:#11131d;
+      --panel-2:#151827;
       --text:#f8f8fb;
       --muted:#aab2c2;
-      --line:rgba(255,223,174,.29);
+      --line:rgba(255,255,255,.11);
       --purple:#8d78ff;
       --blue:#55a7ff;
       --orange:#ff9d42;
@@ -122,137 +119,34 @@
     .linkrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:17px;background:var(--panel-2);text-decoration:none;font-weight:800}
     .linkrow small{color:var(--muted);font-weight:650;text-align:right}
     footer{padding:54px 0 20px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-    /* Extend the existing company homepage canvas rather than inventing artwork.
-       The personal profile keeps its own content, scroll and link destinations. */
-    .profile-scene{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(15,9,32,.32),rgba(15,9,32,.68)),url("https://www.jussco.company/assets/juss-fountain-foreground.webp") center / cover no-repeat}
-    .wrap{position:relative;z-index:1}
-    .hero{min-height:calc(82svh - 74px);align-items:center}
-    .hero h1,.hero .lede,.hero .eyebrow{text-shadow:0 2px 12px #100a22,0 1px 3px #100a22}
-    .hero .gradient{background:none;-webkit-text-fill-color:#fff0d1;color:#fff0d1}
-    .eyebrow,.tag,.hero-card .kicker{color:#ffd98a}
-    .brand,.hero h1,h2{font-family:Georgia,"Times New Roman",serif}
-    .hero-card,.contact-card,.card.flagship{background:linear-gradient(155deg,rgba(32,20,63,.90),rgba(16,9,30,.86));border-color:rgba(255,223,174,.42)}
-    .card,.now-item,.proof-item,.hero-card,.contact-card{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-    .button.primary{background:linear-gradient(150deg,#fff0c0,#e4ad60);color:#25162c;box-shadow:0 12px 36px rgba(16,9,30,.30)}
-    .button,.navlinks a{min-height:44px;display:inline-flex;align-items:center}
-    .journey{margin:0;padding:0;list-style:none;display:grid;gap:9px}
-    .journey li{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px 18px}
-    .journey time{display:block;color:#ffd98a;font-size:.8rem;font-weight:800}
-    .journey p{margin:.35rem 0 0;color:var(--muted)}
-    .journey a{color:#fff0d1;text-underline-offset:.18em}
-    @media(max-width:700px){.profile-scene{background-image:linear-gradient(180deg,rgba(15,9,32,.35),rgba(15,9,32,.73)),url("https://www.jussco.company/assets/juss-fountain-foreground-portrait.webp")}.hero{min-height:0}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.navlinks a,.button{transition:none}.navlinks a:hover,.button:hover{transform:none}}
     @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:42px}.now-grid,.proof-grid{grid-template-columns:1fr}.ecosystem{grid-template-columns:1fr}.hero-card{max-width:680px}.card{min-height:0}}
-    @media(max-width:650px){.wrap{padding:18px}.hero{padding-top:34px}h1{font-size:clamp(3rem,16vw,5rem)}.section-head{align-items:start;flex-direction:column}.links,.rules{grid-template-columns:1fr}.linkrow{align-items:flex-start}.contact-card{padding:22px}}
-    .profile-scene{transition:filter .35s ease}
-    .profile-scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 75% 18%,rgba(var(--profile-glow,150,95,255),calc(.18 * var(--profile-intensity,.7))),transparent 55%),linear-gradient(170deg,rgba(var(--profile-season-glow,239,247,255),calc(.10 * var(--profile-intensity,.7))),transparent 62%);pointer-events:none}
-    html[data-profile-daypart=dawn] .profile-scene{filter:brightness(.92) saturate(.85)}
-    html[data-profile-daypart=day] .profile-scene{filter:brightness(1.05) saturate(.95)}
-    html[data-profile-daypart=sunset] .profile-scene{filter:brightness(1) saturate(1.08)}
-    html[data-profile-daypart=night] .profile-scene{filter:brightness(.85) saturate(.94)}
-    #profile-preferences{max-width:720px;margin:0 0 0 auto;padding:0;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
-    #profile-preferences[hidden]{display:none}
-    #profile-preferences summary{cursor:pointer;min-height:44px;padding:12px 18px;color:#ffd98a;font-weight:800}
-    .profile-controls{padding:0 18px 18px}
-    .profile-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .profile-settings-grid label{display:flex;flex-direction:column;gap:5px;color:#fff0d1}
-    .profile-settings-grid select{min-height:44px;max-width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:#241640;color:#fff0d1;font:inherit}
-    .profile-settings-grid input[type=range]{width:100%;min-height:44px}
-    .profile-setting-check{display:flex;align-items:center;min-height:44px;gap:9px}
-    .profile-setting-check input{width:21px;height:21px;accent-color:#e4ad60}
-    #profile-reset{font:inherit;color:#fff0d1;cursor:pointer}
-    #profile-atmosphere-status{display:block;margin:8px 0;color:#ffd98a}
-    html[data-profile-motion=reduced]{scroll-behavior:auto}
-    html[data-profile-motion=reduced] :is(.profile-scene,.navlinks a,.button){transition:none!important;animation:none!important;transform:none!important}
-    @media(prefers-reduced-motion:reduce){.profile-scene{transition:none!important}}
-    @media(max-width:650px){nav{display:flex;align-items:flex-start;flex-direction:column;gap:12px;padding-bottom:16px}.navlinks{justify-content:flex-start;gap:6px}.navlinks a{min-height:44px;padding:8px 11px}.profile-settings-grid{grid-template-columns:1fr}#profile-preferences{margin-left:0}}
-    /* Approved-direction portrait scene: a continuous landscape on desktop
-       with real HTML copy on the right, and unobstructed art above copy on phones. */
-    #top.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:44% minmax(0,56%);grid-template-rows:auto auto;align-content:center;align-items:center;gap:16px 0;min-height:min(760px,88svh);padding:50px 28px;overflow:hidden;border-radius:25px;background:#170f28}
-    .hero-visual{position:absolute;inset:0;z-index:-1;display:block;overflow:hidden;pointer-events:none}
-    .hero-visual img{width:100%;height:100%;display:block;object-fit:cover;object-position:42% 50%}
-    #top.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 95% 10%,rgba(var(--profile-glow,150,95,255),calc(.15 * var(--profile-intensity,.7))),transparent 43%),linear-gradient(90deg,transparent 32%,rgba(17,10,28,.08) 41%,rgba(17,10,28,.80) 53%,rgba(17,10,28,.91) 100%)}
-    .hero-copy{grid-column:2;min-width:0;position:relative;padding-left:17px}
-    #top.hero h1{font-size:clamp(2.35rem,4.15vw,4.15rem);line-height:1.04;letter-spacing:-.042em;margin:.5rem 0 1rem}
-    #top.hero .lede{font-size:clamp(.98rem,1.45vw,1.17rem);color:#fff2dd}
-    #top.hero .hero-actions{gap:8px;margin-top:17px}
-    #top.hero .hero-actions .button{font-size:.88rem}
-    #top.hero .hero-card{grid-column:2;min-width:0;margin-left:17px;padding:16px 18px;background:rgba(25,14,45,.68)}
-    #top.hero .hero-card .mini{margin-top:8px;padding-top:8px}
-    /* Same v3 hero pixels, clipped only to the exterior scenery. */
-    .profile-scene-motion{position:absolute;z-index:-1;overflow:hidden;pointer-events:none}
-    .profile-scene-motion[hidden]{display:none}
-    .profile-scene-motion svg{position:absolute;display:block;overflow:hidden}
-    .profile-motion-sample{animation:profile-water-drift 2.6s linear infinite alternate}
-    .profile-motion-sample.lotus{animation:profile-lotus-drift 6.9s ease-in-out infinite alternate}
-    .profile-motion-sample.tail{animation:profile-tail-drift 7.4s ease-in-out infinite alternate}
-    .profile-scene-motion[data-paused] .profile-motion-sample{animation-play-state:paused}
-    @keyframes profile-water-drift{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
-    @keyframes profile-lotus-drift{from{transform:translate(-2.5px,1px)}to{transform:translate(2.5px,-2px)}}
-    @keyframes profile-tail-drift{from{transform:translate(-2px,2px)}to{transform:translate(2px,-2px)}}
-    @media(max-width:900px){.profile-scene-motion{z-index:0}}
-    html[data-profile-motion=reduced] .profile-scene-motion{display:none!important}
-    @media(prefers-reduced-motion:reduce){.profile-scene-motion{display:none!important}}
-
-    @media(max-width:900px){
-      #top.hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:0;padding:0;min-height:0;overflow:hidden}
-      #top.hero::after{content:none}
-      .hero-visual{position:relative;grid-column:1;aspect-ratio:1672/941;width:100%;z-index:0}
-      .hero-visual img{object-fit:contain;object-position:center}
-      .hero-copy{grid-column:1;padding:24px 18px 18px}
-      #top.hero h1{font-size:clamp(2rem,7.2vw,3.8rem)}
-      #top.hero .hero-card{grid-column:1;margin:0 18px 18px}
-    }
+    @media(max-width:650px){.wrap{padding:18px}.navlinks a:nth-child(2),.navlinks a:nth-child(3){display:none}.hero{padding-top:34px}h1{font-size:clamp(3rem,16vw,5rem)}.section-head{align-items:start;flex-direction:column}.links,.rules{grid-template-columns:1fr}.linkrow{align-items:flex-start}.contact-card{padding:22px}}
   </style>
-  <script type="module" src="./profile-atmosphere.mjs"></script>
-  <script type="module" src="./profile-scene-motion.mjs"></script>
 </head>
 <body>
-  <div class="profile-scene" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to main content</a>
   <div class="wrap">
     <nav aria-label="Primary">
       <a class="brand" href="#top"><span class="mark" aria-hidden="true">J</span><span>Juss Rayy</span></a>
       <div class="navlinks">
-        <a href="#journey">Journey</a>
         <a href="#now">Now</a>
         <a href="#projects">Projects</a>
         <a href="#proof">Proof</a>
         <a href="#connect">Connect</a>
       </div>
     </nav>
-    <details id="profile-preferences" hidden>
-      <summary>Adaptive atmosphere</summary>
-      <div class="profile-controls">
-        <p>Visual preferences only. Automatic daylight uses this device's clock; no location is requested. Your choices stay in this visit unless you choose to remember them here.</p>
-        <div class="profile-settings-grid">
-          <label for="profile-daypart"><span id="profile-daypart-label">Daylight</span> <select id="profile-daypart" aria-labelledby="profile-daypart-label"><option value="auto">Auto (local clock)</option><option value="dawn">Dawn</option><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label>
-          <label for="profile-season"><span id="profile-season-label">Season</span> <select id="profile-season" aria-labelledby="profile-season-label"><option value="auto">Auto (calendar)</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
-          <label for="profile-mood"><span id="profile-mood-label">Colour mood</span> <select id="profile-mood" aria-labelledby="profile-mood-label"><option value="violet">Violet</option><option value="rose">Rose</option><option value="amber">Amber</option><option value="emerald">Emerald</option><option value="sky">Sky</option></select></label>
-          <label for="profile-intensity">Visual intensity <input id="profile-intensity" type="range" min="0" max="100" step="1" value="70"></label>
-        </div>
-        <label class="profile-setting-check"><input id="profile-reduce" type="checkbox"> Reduce motion (device settings always apply)</label>
-        <label class="profile-setting-check"><input id="profile-remember" type="checkbox"> Remember these preferences on this site for 7 days</label>
-        <button id="profile-reset" class="button" type="button">Reset visual preferences</button>
-        <output id="profile-atmosphere-status" role="status" aria-live="polite"></output>
-      </div>
-    </details>
 
     <main id="main">
       <header class="hero" id="top">
-        <picture class="hero-visual">
-          <source media="(max-width:900px)" srcset="./assets/founder-studio-hero-small.webp" type="image/webp">
-          <img src="./assets/founder-studio-hero.webp" width="1672" height="941" alt="Illustrated founder at a desk beside a panoramic fountain view" fetchpriority="high" decoding="async">
-        </picture>
-        <div class="hero-copy">
+        <div>
           <div class="eyebrow">Founder · Product &amp; Systems Architect</div>
           <h1><span class="gradient">I build human-centered products and founder-controlled systems.</span></h1>
           <p class="lede">I turn intent into working systems, then make the evidence earn the claim. This is the public map of what I’m building now: products, AI operating layers, creator infrastructure, commerce work, and the proof that connects them.</p>
           <div class="hero-actions">
             <a class="button primary" href="#projects">Explore my work</a>
             <a class="button" href="#now">What I’m building now</a>
-            <a class="button warm" href="https://www.jussco.company/services.html">Work with me ↗</a>
-            <a class="button" href="https://www.jussco.company/founder.html">Company founder page ↗</a>
+            <a class="button warm" href="../">Work with me ↗</a>
           </div>
         </div>
         <aside class="hero-card" aria-label="Operating thesis">
@@ -261,20 +155,6 @@
           <div class="mini">Activity is not accomplishment. Execution truth is not outcome truth. Historical truth stays immutable; current truth gets re-observed.</div>
         </aside>
       </header>
-
-      <section id="journey" aria-labelledby="journey-heading">
-        <div class="section-head">
-          <h2 id="journey-heading">My journey, still unfolding</h2>
-          <p>Juss stands for Just Use Self Sufficiency: start with what you have, learn the rest, and take responsibility for the result.</p>
-        </div>
-        <ol class="journey">
-          <li><time datetime="2024">2024</time><p>My first business work was Juss Beautiful Hair. The storefront taught me that making something reliable and sustainable matters more than simply putting it online.</p></li>
-          <li><time datetime="2026-06-29">June 29, 2026</time><p>Se’kret Bip's <a href="https://github.com/jussray/Sekret-Bip/commit/9387fba20095052679d0088054427366cb5c9884">dated design record</a> documents a distinct, privacy-conscious product direction.</p></li>
-          <li><time datetime="2026-07-18">July–September 2026</time><p>Founder Control Room evolved from a <a href="https://github.com/jussray/founder-control-room/commit/e4d16dc336688060bc7d73dae1b388ec5220a802">founder-facing frontend</a> to a <a href="https://github.com/jussray/founder-control-room/commit/e2e44f2247c06760c7eac4303098ea1201e77af7">cinematic visual identity</a>. These are dated implementation records, not commercial launch claims.</p></li>
-          <li><time datetime="2026-09">September 2026</time><p>I proposed the Johnstown AI Center to help small businesses, residents and aspiring founders build practical AI skills through a measurable pilot. The proposal is not an operating center or endorsed partnership.</p></li>
-          <li><time datetime="2026-12">December 2026</time><p>I'm focused on reliable releases, real customer outcomes and practical work. <a href="https://www.jussco.company/creative-history.html">Explore the documented company creative history</a>.</p></li>
-        </ol>
-      </section>
 
       <section id="now" aria-labelledby="now-heading">
         <div class="section-head">
@@ -290,12 +170,12 @@
           <article class="now-item">
             <span class="status">Active system</span>
             <h3>Founder Control Room</h3>
-            <p>A founder-facing workspace to keep accountable decisions and release progress visible.</p>
+            <p>The founder execution and evidence layer: approvals, repository truth, verification, release state, and rollback records.</p>
           </article>
           <article class="now-item">
             <span class="status">Active creator stack</span>
             <h3>StoryEngine / L99</h3>
-            <p>StoryEngine is a creator-facing product in development, supported by underlying creation and continuity work.</p>
+            <p>StoryEngine is the creator-facing product; L99 is the execution, provenance, state, recovery, and release runtime beneath it.</p>
           </article>
         </div>
       </section>
@@ -317,7 +197,7 @@
           <article class="card flagship">
             <div class="tag system">Founder systems</div>
             <h3>Founder Control Room</h3>
-            <p>A founder-controlled workspace for accountable decisions, verified releases and project progress.</p>
+            <p>A founder-controlled execution and evidence surface for approvals, verification, release state, repository truth, and rollback.</p>
             <div class="meta"><span class="pill">Active development</span><span class="pill">Public repo</span></div>
             <div class="actions"><a class="button primary" href="https://foundercontrolroom.org" rel="noopener noreferrer">Open public surface ↗</a><a class="button" href="https://github.com/jussray/founder-control-room" rel="noopener noreferrer">Source ↗</a></div>
           </article>
@@ -333,7 +213,7 @@
           <article class="card">
             <div class="tag system">AI operating contracts</div>
             <h3>PromptOS + Goalfix</h3>
-            <p>Reusable AI product research and operating guidance for accountable, useful workflows.</p>
+            <p>Reusable prompt and agent operating contracts for efficient repair, controlled execution, smaller reversible changes, and evidence-based behavior.</p>
             <div class="meta"><span class="pill">Public repo</span><span class="pill">Operating layer</span></div>
             <div class="actions"><a class="button" href="https://github.com/jussray/promptos" rel="noopener noreferrer">View PromptOS ↗</a></div>
           </article>
@@ -341,7 +221,7 @@
           <article class="card">
             <div class="tag">Creator infrastructure</div>
             <h3>StoryEngine / L99</h3>
-            <p>A creator-product direction for writing, creating, preparing, publishing, distributing and selling works; these capabilities are not claimed commercially available.</p>
+            <p>A creator-product architecture for writing, creating, preparing, publishing, distributing, and selling works, with L99 handling provenance, recovery, orchestration, and release controls.</p>
             <div class="meta"><span class="pill">Active development</span><span class="pill">Public repo</span></div>
             <div class="actions"><a class="button" href="https://github.com/jussray/StoryEngine" rel="noopener noreferrer">View source ↗</a></div>
           </article>
@@ -410,8 +290,7 @@
           <h2 id="connect-heading">Find the lane that matches why you came.</h2>
           <p>For a focused audit or build, use the service path. For partnerships and collaboration, message me on LinkedIn. If you want to inspect the work first, start with GitHub. No fake booking funnel, no unverified contact form.</p>
           <div class="actions">
-            <a class="button primary" href="https://www.jussco.company/services.html">Focused services ↗</a>
-            <a class="button" href="https://www.jussco.company/founder.html">Company founder page ↗</a>
+            <a class="button primary" href="../">Focused services ↗</a>
             <a class="button" href="https://www.linkedin.com/in/juss-rayy-13ba691a1" rel="noopener noreferrer">Message on LinkedIn ↗</a>
             <a class="button" href="https://github.com/jussray" rel="noopener noreferrer">Explore GitHub ↗</a>
             <a class="button warm" href="https://buymeacoffee.com/jussrayy" rel="noopener noreferrer">Support the work ↗</a>

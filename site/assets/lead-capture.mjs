@@ -6,9 +6,6 @@ export function mailtoFallback(lead){
   const body=encodeURIComponent(`Name: ${lead.name}\nContact: ${lead.contact}\nIntent: ${lead.intent}\n\n${lead.message}`);
   return `mailto:founder@jussco.company?subject=${subject}&body=${body}`;
 }
-export function resolveInquiryIntent(requested, allowed){
-  return allowed.includes(requested) ? requested : 'other';
-}
 export async function hasLeadReceipt(response){
   if(response.status!==202||response.redirected||
      !/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type')||'')) return false;
@@ -16,22 +13,20 @@ export async function hasLeadReceipt(response){
   catch { return false; }
 }
 if(typeof document!=='undefined'){
-  const form=document.querySelector('[data-lead-form]');
-  if(form){
+  for(const form of document.querySelectorAll('[data-lead-form]')){
     const fields=form.querySelector('[data-lead-fields]');
-    const fallback=document.querySelector('[data-lead-unavailable]');
+    const fallback=form.closest('section')?.querySelector('[data-lead-unavailable]')||document.querySelector('[data-lead-unavailable]');
     const status=form.querySelector('[role="status"]');
     if(!fields||!status) throw new Error('Lead form controls unavailable');
     let idempotencyKey=crypto.randomUUID();
     const params=new URLSearchParams(location.search);
-    const intent=params.get('intent');
-    if(intent) form.elements.intent.value=resolveInquiryIntent(intent, Array.from(form.elements.intent.options, o=>o.value));
+    const intent=params.get('intent'); if(intent&&form.elements.intent&&form.elements.intent.tagName==='SELECT') form.elements.intent.value=intent;
     form.addEventListener('submit',async(e)=>{
       e.preventDefault(); if(!form.reportValidity()) return;
       const d=new FormData(form);
       const lead={name:String(d.get('name')).trim(),contact:String(d.get('contact')).trim(),
         intent:String(d.get('intent')),message:String(d.get('message')||'').trim(),
-        source:'jussco-contact',idempotencyKey,adultAttestation:d.get('adult')==='yes',privacyAcknowledged:d.get('privacy')==='yes',company_website:String(d.get('company_website')||'')};
+        source:form.dataset.source||'jussco-contact',idempotencyKey,adultAttestation:d.get('adult')==='yes',privacyAcknowledged:d.get('privacy')==='yes',company_website:String(d.get('company_website')||'')};
       fields.disabled=true;
       status.textContent='Sending for review…';
       try{

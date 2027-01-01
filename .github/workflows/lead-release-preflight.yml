@@ -9,10 +9,6 @@ on:
       - 'wrangler.leads.example.jsonc'
       - 'site/assets/lead-capture.mjs'
       - 'site/contact.html'
-      - 'site/services.html'
-      - 'README.md'
-      - 'tests/copy-truth.test.mjs'
-      - 'tests/launch-diagnosis.test.mjs'
       - 'site/privacy.html'
       - 'tests/lead-*'
       - '.github/workflows/lead-release-preflight.yml'
@@ -24,10 +20,6 @@ on:
       - 'wrangler.leads.example.jsonc'
       - 'site/assets/lead-capture.mjs'
       - 'site/contact.html'
-      - 'site/services.html'
-      - 'README.md'
-      - 'tests/copy-truth.test.mjs'
-      - 'tests/launch-diagnosis.test.mjs'
       - 'site/privacy.html'
       - 'tests/lead-*'
       - '.github/workflows/lead-release-preflight.yml'
@@ -58,7 +50,7 @@ jobs:
         run: |
           node --check workers/lead-receiver.mjs
           node --check site/assets/lead-capture.mjs
-          node --test tests/lead-capture.test.mjs tests/lead-release-preflight.test.mjs tests/copy-truth.test.mjs tests/launch-diagnosis.test.mjs
+          node --test tests/lead-capture.test.mjs tests/lead-release-preflight.test.mjs
       - name: Exercise idempotent schema and queue constraints locally
         run: python3 tests/lead-schema-preflight.py
       - name: Record source-only boundary

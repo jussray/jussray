@@ -90,17 +90,6 @@ function mount(){
   const button=document.querySelector('#fountain-motion');
   const sky=document.querySelector('body[data-foreground-fountain] > .studio-sky');
   if(!button||!sky)return false;
-  // Photo details are independent of motion preferences and never take focus.
-  const originalLeft=document.createElement('div');
-  originalLeft.className='fountain-source-left';
-  originalLeft.setAttribute('aria-hidden','true');
-  for(const [name,height] of [['bank',278],['water',248]]){
-    const image=document.createElement('img');
-    image.src='/assets/juss-original-left-'+name+'.webp';
-    image.alt='';image.width=196;image.height=height;image.decoding='async';
-    originalLeft.append(image);
-  }
-  sky.append(originalLeft);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const connection=navigator.connection;
   const portraitMedia=matchMedia('(max-width: 700px)');

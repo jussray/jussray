@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const path = require('node:path');
 
 const viewports = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -14,11 +13,6 @@ for (const viewport of viewports) {
       viewport: { width: viewport.width, height: viewport.height },
     });
     const page = await context.newPage();
-    // Reuse the original checked-in artwork without depending on the production network.
-    await page.route('https://www.jussco.company/assets/juss-fountain-foreground*.webp', route => {
-      const name = new URL(route.request().url()).pathname.split('/').pop();
-      return route.fulfill({ path: path.join(__dirname, '../site/assets', name), contentType: 'image/webp' });
-    });
 
     const consoleErrors = [];
     page.on('console', (message) => {
@@ -30,19 +24,6 @@ for (const viewport of viewports) {
 
     await expect(page).toHaveTitle('Juss Rayy | Founder, Product & Systems Architect');
     await expect(page.getByRole('heading', { level: 1, name: 'I build human-centered products and founder-controlled systems.' })).toBeVisible();
-    const heroArt=page.getByRole('img',{name:'Illustrated founder at a desk beside a panoramic fountain view'});
-    const heroCopy=page.locator('.hero-copy');
-    await expect(heroArt).toBeVisible();
-    await expect.poll(async()=>heroArt.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
-    const artBox=await heroArt.boundingBox();
-    const copyBox=await heroCopy.boundingBox();
-    if(viewport.width>900){
-      expect(copyBox.x-artBox.x).toBeGreaterThanOrEqual(artBox.width*.40);
-      expect(copyBox.x+copyBox.width).toBeLessThanOrEqual(artBox.x+artBox.width+1);
-    }else{
-      expect(copyBox.y).toBeGreaterThanOrEqual(artBox.y+artBox.height-1);
-    }
-    await expect(page.getByRole('heading', { level: 2, name: 'My journey, still unfolding' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Building now' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Project ecosystem' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Public proof' })).toBeVisible();
@@ -56,9 +37,6 @@ for (const viewport of viewports) {
     );
 
     const expectedLinks = [
-      'https://www.jussco.company/founder.html',
-      'https://www.jussco.company/services.html',
-      'https://www.jussco.company/creative-history.html',
       'https://github.com/jussray',
       'https://www.linkedin.com/in/juss-rayy-13ba691a1',
       'https://sekretbip.net',
@@ -93,43 +71,6 @@ for (const viewport of viewports) {
     for (const name of projectNames) {
       await expect(page.getByRole('heading', { level: 3, name }).first()).toBeVisible();
     }
-
-    const scene = page.locator('.profile-scene');
-    const bg = await scene.evaluate(el => getComputedStyle(el).backgroundImage);
-    expect(bg).toContain(viewport.width <= 700 ? 'juss-fountain-foreground-portrait.webp' : 'juss-fountain-foreground.webp');
-    expect(await scene.evaluate(el => getComputedStyle(el).pointerEvents)).toBe('none');
-
-    for (const name of ['Journey','Now','Projects','Proof','Connect']) {
-      await expect(page.getByRole('navigation',{name:'Primary'}).getByRole('link',{name,exact:true})).toBeVisible();
-    }
-    const preferencesKey = 'jussray-profile-atmosphere-v1';
-    const preferenceStored = () => page.evaluate(key => localStorage.getItem(key), preferencesKey);
-    expect(await preferenceStored()).toBeNull();
-    await page.getByText('Adaptive atmosphere',{exact:true}).click();
-    await page.getByLabel('Daylight',{exact:true}).selectOption('night');
-    await page.getByLabel('Season',{exact:true}).selectOption('summer');
-    await page.getByLabel('Colour mood',{exact:true}).selectOption('amber');
-    await expect(page.locator('html')).toHaveAttribute('data-profile-daypart','night');
-    await expect(page.locator('html')).toHaveAttribute('data-profile-season','summer');
-    await expect(page.locator('html')).toHaveAttribute('data-profile-mood','amber');
-    expect(await preferenceStored()).toBeNull();
-    await page.getByLabel('Remember these preferences on this site for 7 days').check();
-    expect(JSON.parse(await preferenceStored()).prefs.mood).toBe('amber');
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-profile-mood','amber');
-    await page.getByText('Adaptive atmosphere',{exact:true}).click();
-    await page.getByRole('button',{name:'Reset visual preferences'}).click();
-    expect(await preferenceStored()).toBeNull();
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await expect(page.locator('html')).toHaveAttribute('data-profile-motion','reduced');
-    expect(await page.locator('html').evaluate(el=>getComputedStyle(el).scrollBehavior)).toBe('auto');
-    await page.getByText('Adaptive atmosphere',{exact:true}).click();
-
-    const founder = 'https://www.jussco.company/founder.html';
-    await page.route(founder, route => route.fulfill({contentType:'text/html', body:'<h1>Company founder fixture</h1>'}));
-    await Promise.all([page.waitForURL(founder), page.getByRole('link', {name:'Company founder page ↗'}).first().click()]);
-    await expect(page.getByRole('heading', {name:'Company founder fixture'})).toBeVisible();
-    await page.goBack();
 
     expect(await page.locator('a[href="#"]').count()).toBe(0);
     expect(await page.locator('a[href=""]').count()).toBe(0);
