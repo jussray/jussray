@@ -7,6 +7,7 @@
 User-agent: *
 Content-Signal: search=yes, ai-input=no, ai-train=no, use=reference
 Allow: /
+Disallow: /acquisition-review.html
 
 User-agent: GPTBot
 Disallow: /
