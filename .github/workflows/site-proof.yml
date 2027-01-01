@@ -67,7 +67,7 @@ jobs:
       - name: Test systematic review decision and native ruleset contract (read-only)
         run: node --test scripts/verify-independent-review.test.mjs scripts/prepare-native-review-ruleset.test.mjs
       - name: Test automatic seasonal atmosphere and shared audio contracts
-        run: node --test tests/motion-system.test.mjs tests/atmosphere.test.mjs tests/home-ambience.test.mjs tests/game-hub-audio.test.mjs
+        run: node --test tests/motion-system.test.mjs tests/mermaid-lake.test.mjs tests/atmosphere.test.mjs tests/home-ambience.test.mjs tests/game-hub-audio.test.mjs
       - name: Test anonymous public entrance probe (offline)
         run: node --test scripts/verify-public-entrances.test.mjs
       - name: Verify source/provider proof responsibility boundary
