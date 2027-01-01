@@ -129,12 +129,14 @@ function mount(){
   ]));
   sky.append(water);
   let paused=false;
+  let inView=typeof IntersectionObserver!=='function';
   function sync(){
     const allowed=!reduced.matches&&!connection?.saveData;
     water.hidden=!allowed;
     art.hidden=!allowed;
-    water.toggleAttribute('data-paused',paused||document.hidden);
-    art.toggleAttribute('data-paused',paused||document.hidden);
+    const motionPaused=paused||document.hidden||!inView;
+    water.toggleAttribute('data-paused',motionPaused);
+    art.toggleAttribute('data-paused',motionPaused);
     for(const [svg,active] of [[landscapeArt,!portraitMedia.matches],[portraitArt,portraitMedia.matches]]){
       const plate=svg.querySelector('image');
       const href=plate.getAttribute('data-plate-src');
@@ -143,14 +145,21 @@ function mount(){
     }
     button.hidden=false;
     button.disabled=!allowed;
-    button.textContent=!allowed?'Scene motion unavailable':paused?'Play scene motion':'Pause scene motion';
-    button.setAttribute('aria-pressed',String(allowed&&!paused));
+    button.textContent=!allowed?'Scene motion unavailable':motionPaused?'Play scene motion':'Pause scene motion';
+    button.setAttribute('aria-pressed',String(allowed&&!motionPaused));
   }
   button.addEventListener('click',()=>{paused=!paused;sync()});
   reduced.addEventListener('change',sync);
   portraitMedia.addEventListener('change',sync);
   connection?.addEventListener?.('change',sync);
   document.addEventListener('visibilitychange',sync);
+  if(typeof IntersectionObserver==='function'){
+    const visibility=new IntersectionObserver(entries=>{
+      inView=entries.some(entry=>entry.isIntersecting);
+      sync();
+    },{rootMargin:'120px 0px'});
+    visibility.observe(document.querySelector('main')||sky);
+  }
   sync();
   return true;
 }
