@@ -36,3 +36,10 @@ test('personal hero animates only exterior scene and obeys motion preferences',(
   assert.equal(sceneFit(836,470,true).height,470);
   const cover=sceneFit(700,550,false);assert.ok(cover.left<0&&cover.width>700);
 });
+const motionSource=readFileSync(new URL('../docs/profile/profile-scene-motion.mjs',import.meta.url),'utf8');
+test('personal hero pauses scene animation when it leaves the viewport',()=>{
+  assert.match(motionSource,/let inView=typeof IntersectionObserver!=='function'/);
+  assert.match(motionSource,/box\.toggleAttribute\('data-paused',document\.hidden\|\|!inView\)/);
+  assert.match(motionSource,/new IntersectionObserver\(entries=>\{[\s\S]*?inView=entries\.some\(entry=>entry\.isIntersecting\);[\s\S]*?sync\(\);[\s\S]*?\},\{rootMargin:'120px 0px'\}\)/);
+  assert.match(motionSource,/visibility\.observe\(hero\)/);
+});
