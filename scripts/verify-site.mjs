@@ -1052,22 +1052,26 @@ for (const width of [390, 1440]) {
   await water.waitFor();
   const selector=width===390?'.fountain-water-portrait':'.fountain-water-landscape';
   const active=water.locator(selector+' .water-stream').first();
+  const ribbon=water.locator(selector+' .water-ribbon').first();
   const before=await active.evaluate(el=>getComputedStyle(el).strokeDashoffset);
+  const ribbonBefore=await ribbon.evaluate(el=>getComputedStyle(el).strokeDashoffset);
   await page.waitForFunction(({selector,before})=>getComputedStyle(document.querySelector(selector)).strokeDashoffset!==before,
    {selector:selector+' .water-stream',before});
+  await page.waitForFunction(({selector,before})=>getComputedStyle(document.querySelector(selector)).strokeDashoffset!==before,
+   {selector:selector+' .water-ribbon',before:ribbonBefore});
   const layers=await water.locator(selector).evaluate(svg=>{
     const count=name=>svg.querySelectorAll('.'+name).length;
     const animated=name=>Array.from(svg.querySelectorAll('.'+name)).every(el=>getComputedStyle(el).animationName!=='none');
     return count('water-stream')>8 && count('water-ribbon')===count('water-stream') &&
       count('water-splash')>=6 && count('water-reflection')>=6 &&
-      animated('water-stream') && animated('water-splash') && animated('water-reflection');
+      animated('water-ribbon') && animated('water-stream') && animated('water-splash') && animated('water-reflection');
   });
   say(layers, `${width}: painted water has layered falling droplets, impact arcs and lake reflections`);
   say(await water.evaluate(el=>getComputedStyle(el).pointerEvents==='none'),
       `${width}: synchronized waterfall motion does not intercept the carousel`);
   await page.locator('.scene-tools > summary').click();
   await page.locator('#fountain-motion').click();
-  say(await water.locator(selector).evaluate(svg=>[...svg.querySelectorAll('.water-stream,.water-splash,.water-reflection')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
+  say(await water.locator(selector).evaluate(svg=>[...svg.querySelectorAll('.water-ribbon,.water-stream,.water-splash,.water-reflection')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
       `${width}: pause stops every water layer without disabling the existing ambience`);
   await page.locator('#fountain-motion').click();
   say(await active.evaluate(el=>getComputedStyle(el).animationPlayState==='running'),

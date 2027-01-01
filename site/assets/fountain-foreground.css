@@ -29,26 +29,29 @@ html body[data-foreground-fountain].fountain-home .fountain-water {
   animation-delay:var(--water-delay,0s);
 }
 .fountain-water .water-ribbon{
-  stroke:#ffcb72;stroke-width:2.1;opacity:.13;
+  stroke:#ffcb72;stroke-width:2.1;stroke-dasharray:24 42 12 64;opacity:.13;
+  animation-name:fountain-ribbon;animation-duration:calc(var(--water-duration,2.4s)*2.8);
+  animation-timing-function:ease-in-out;animation-iteration-count:infinite;
 }
 .fountain-water .water-stream{
   stroke:#fff5d6;stroke-width:1.05;stroke-dasharray:2 8 5 15 3 17;
-  opacity:.52;animation-name:fountain-flow;animation-duration:var(--water-duration,1.2s);
+  opacity:.52;animation-name:fountain-flow;animation-duration:var(--water-duration,2.4s);
   animation-timing-function:linear;animation-iteration-count:infinite;
 }
 .fountain-water .water-stream:nth-of-type(3n){stroke:#ffe19b;stroke-width:.8;opacity:.42}
 .fountain-water .water-splash{
   stroke:#fff0b8;stroke-width:1.05;stroke-dasharray:3 6 9 18;
-  opacity:.18;animation-name:fountain-splash;animation-duration:calc(var(--water-duration,1.2s)*1.7);
+  opacity:.18;animation-name:fountain-splash;animation-duration:calc(var(--water-duration,2.4s)*1.7);
   animation-timing-function:ease-out;animation-iteration-count:infinite;
 }
 .fountain-water .water-reflection{
   stroke:#ffdf92;stroke-width:.9;stroke-dasharray:5 16 13 31;opacity:.2;
-  animation-name:fountain-reflect;animation-duration:calc(var(--water-duration,1.2s)*3);
+  animation-name:fountain-reflect;animation-duration:calc(var(--water-duration,2.4s)*3);
   animation-timing-function:ease-in-out;animation-iteration-count:infinite;
 }
 .fountain-water[data-paused] path{animation-play-state:paused}
-@keyframes fountain-flow{to{stroke-dashoffset:-50}}
+@keyframes fountain-flow{0%{stroke-dashoffset:0;opacity:.38}50%{opacity:.62}100%{stroke-dashoffset:-50;opacity:.38}}
+@keyframes fountain-ribbon{0%,100%{stroke-dashoffset:0;opacity:.08}50%{stroke-dashoffset:-42;opacity:.22}}
 @keyframes fountain-splash{0%,100%{stroke-dashoffset:14;opacity:.12}45%{opacity:.55}85%{stroke-dashoffset:-18;opacity:.18}}
 @keyframes fountain-reflect{0%,100%{stroke-dashoffset:12;opacity:.12}50%{stroke-dashoffset:-24;opacity:.45}}
 html body[data-foreground-fountain].fountain-home.scenery-home.home-world.studio-world .scene-ecosystem[data-fountain-rim] {
