@@ -25,7 +25,11 @@ function start() {
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const connection = navigator.connection;
   let reduced = motionQuery.matches || connection?.saveData === true;
+  const motionControl = document.querySelector('#fountain-motion');
+  let userPaused = false, lastFrameTime = 4200, motionFrame = 0;
   let w = 0, h = 0, raf = 0, running = false, stars = [], flies = [], ripples = [];
+  canvas.dataset.motionState = 'static';
+  canvas.dataset.motionFrame = '0';
   const rand = (a, b) => a + Math.random() * (b - a);
   function resize() {
     const dpr = Math.min(1.5, devicePixelRatio || 1);
@@ -35,8 +39,10 @@ function start() {
     stars = Array.from({ length: Math.min(110, w / 12) }, () => ({ x: Math.random() * w, y: Math.random() * h * .5, r: rand(.6, 1.8), p: rand(0, 6.28) }));
     flies = Array.from({ length: 26 }, () => ({ x: Math.random() * w, y: rand(h * .45, h * .95), p: rand(0, 6.28), s: rand(.12, .4) }));
     if (reduced) draw(4200);
+    else if (userPaused) draw(lastFrameTime);
   }
   function draw(t) {
+    lastFrameTime = t;
     const horizon = h * .58, moonX = w * .78, moonY = h * .16, moonR = Math.min(38, w * .04 + 15);
     ctx.clearRect(0, 0, w, h);
     const sky = ctx.createLinearGradient(0, 0, 0, horizon);
@@ -113,8 +119,9 @@ function start() {
   }
   function loop(t) {
     raf = 0;
-    if (!running || reduced || document.hidden) { stop(); return; }
+    if (!running || reduced || document.hidden || userPaused) { stop(); return; }
     draw(t);
+    canvas.dataset.motionFrame = String(++motionFrame);
     raf = requestAnimationFrame(loop);
   }
   function syncMotion() {
@@ -125,12 +132,18 @@ function start() {
       draw(4200);
       return;
     }
-    if (document.hidden) { stop(); return; }
+    if (document.hidden) { stop(); canvas.dataset.motionState = 'hidden'; return; }
+    if (userPaused) { stop(); canvas.dataset.motionState = 'paused'; return; }
     if (!running) {
       running = true;
+      canvas.dataset.motionState = 'running';
       raf = requestAnimationFrame(loop);
     }
   }
+  motionControl?.addEventListener('click', () => {
+    userPaused = !userPaused;
+    syncMotion();
+  });
   let resizeTimer;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 160); }, { passive: true });
   if (motionQuery.addEventListener) motionQuery.addEventListener('change', syncMotion);
