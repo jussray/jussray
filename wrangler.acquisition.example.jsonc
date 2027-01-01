@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "jussco-acquisition",
+  "main": "workers/acquisition.mjs",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "www.jussco.company/api/acquisition/*",
+      "zone_name": "jussco.company"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "ACQUISITION_CONTROL", "class_name": "AcquisitionControl" },
+      { "name": "ACQUISITION_TARGETS", "class_name": "AcquisitionTarget" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["AcquisitionControl", "AcquisitionTarget"]
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "ACQUISITION_READ_LIMITER",
+      "namespace_id": "REPLACE_WITH_NEW_READ_LIMITER_NAMESPACE_ID",
+      "simple": { "limit": 30, "period": 60 }
+    },
+    {
+      "name": "ACQUISITION_WRITE_LIMITER",
+      "namespace_id": "REPLACE_WITH_NEW_WRITE_LIMITER_NAMESPACE_ID",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+  "vars": {
+    "ACQUISITION_FROM_EMAIL": "[SET_VERIFIED_SENDER_EMAIL]",
+    "ACQUISITION_FOUNDER_EMAIL": "[SET_PRIVATE_FOUNDER_NOTIFICATION_EMAIL]",
+    "ACQUISITION_ADMIN_EMAIL": "[SET_CLOUDFLARE_ACCESS_ADMIN_EMAIL]",
+    "ACCESS_TEAM_DOMAIN": "[SET_CLOUDFLARE_ACCESS_TEAM_DOMAIN]",
+    "ACCESS_AUD": "[SET_CLOUDFLARE_ACCESS_APPLICATION_AUD]",
+    "ACQUISITION_ALLOW_ENABLE": "false",
+    "ACQUISITION_RETENTION_APPROVED": "false"
+  }
+}

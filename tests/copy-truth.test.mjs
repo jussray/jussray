@@ -10,6 +10,7 @@ const read = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url),
 const contact = read('contact.html');
 const privacy = read('privacy.html');
 const services = read('services.html');
+const pricing = read('pricing.html');
 
 test('no page claims JussPay collects services payments today', () => {
   for (const [name, text] of [['contact', contact], ['privacy', privacy], ['services', services]]) {
@@ -27,11 +28,23 @@ test('all inquiry pages identify JussPay as the intended exclusive payment route
     assert.match(text, /scope and price are confirmed in writing/i, name);
   }
   assert.match(services, /no in-app checkout for services today/i);
-  // Dec 30 law: manual Stripe now after written scope, JussPay later.
-  assert.match(services, /payment is manual through Stripe only after scope/i);
-  assert.match(contact, /payment is manual through Stripe only after scope/i);
+  assert.doesNotMatch(services, /manual through Stripe/i);
+  assert.doesNotMatch(contact, /manual through Stripe/i);
+  assert.doesNotMatch(pricing, /manual through Stripe/i);
   assert.doesNotMatch(contact, /Launch Diagnosis\s+\$149 starting price/i);
   assert.match(contact, /Pricing is confirmed in writing after scope review/i);
+});
+
+
+test('public pricing truthfully distinguishes JussPay, Stripe, PayPal and parked Shopify', () => {
+  for (const [name, text] of [['pricing', pricing], ['contact', contact], ['services', services]]) {
+    assert.match(text, /JussPay is the intended exclusive payment route for services/i, name);
+    assert.match(text, /Stripe integration exists in JussPay/i, name);
+    assert.match(text, /PayPal Orders is sandbox-only/i, name);
+    assert.match(text, /Shopify is coming soon and remains parked/i, name);
+    assert.match(text, /No payment is collected until the JussPay checkout/i, name);
+  }
+  assert.doesNotMatch(pricing, /manual through Stripe/i);
 });
 
 test('privacy carries banked inquiry terms', () => {

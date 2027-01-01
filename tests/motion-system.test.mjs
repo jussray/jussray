@@ -20,6 +20,9 @@ assert.match(foreground,/prefers-reduced-motion:reduce[^}]*\.fountain-water\{dis
 assert.match(foreground,/\.fountain-water\[data-paused\] path\{animation-play-state:paused\}/,"pause stops all water path animations");
 assert.match(foreground,/\.fountain-water[^}]*pointer-events:none/s,"water cannot intercept controls");
 assert.match(water,/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/,"motion respects preference");
+assert.match(water,/2\.4\+\.32/,"water timing is deliberately slower and less mechanical");
+assert.match(foreground,/animation-name:fountain-ribbon/,"the continuous water ribbon has its own slow shimmer");
+assert.match(foreground,/@keyframes fountain-ribbon/,"ribbon shimmer keyframes are present");
 assert.match(water,/connection\?\.saveData/,"motion respects data saving");
 assert.match(water,/paused\|\|document\.hidden/,"hidden documents stop motion");
 assert.match(water,/button\.addEventListener\('click',\(\)=>\{paused=!paused;sync\(\)\}\)/,"the actual control changes motion state");
@@ -27,6 +30,8 @@ for(const layer of ['water-ribbon','water-stream','water-splash','water-reflecti
 assert.doesNotMatch(fountain+foreground,/repeating-linear-gradient|animation: fountain-water|filter: blur\(/,"never fake moving water with stripes or blur");
 assert.match(css,/prefers-reduced-motion:reduce/,"kill switch missing");
 assert.match(css,/animation:none!important/,"kill switch must stop animation");
+assert.match(css,/@keyframes juss-rise\{from\{opacity:\.(?:8|9)\d*\}to\{opacity:1\}\}/,"rise must keep content visibly readable during stagger delay");
+assert.match(css,/@keyframes juss-reveal\{from\{opacity:\.(?:8|9)\d*\}to\{opacity:1\}\}/,"scroll reveal must remain readable throughout the reveal");
 assert.match(css,/cubic-bezier\(\.2,\.7,\.2,1\)/,"canon easing missing");
 assert.match(css,/@supports \(animation-timeline:view\(\)\)/,"scroll reveal must be @supports-gated");
 assert.doesNotMatch(css,/\.juss-reveal\{[^}]*opacity:0/,"reveal must not hide content by default");

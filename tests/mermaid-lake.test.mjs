@@ -30,6 +30,17 @@ test('motion law: reduced-motion + save-data static, hidden pause, words never b
   assert.match(css,/prefers-reduced-motion:reduce/);
   assert.match(css,/prefers-reduced-transparency:reduce/);
 });
+test('lake motion follows live reduced-motion, data-saving and visibility changes',()=>{
+  const js=get('site/assets/mermaid-lake.mjs');
+  assert.match(js,/const motionQuery = matchMedia/);
+  assert.match(js,/motionQuery\.addEventListener\('change', syncMotion\)/);
+  assert.match(js,/motionQuery\.addListener\?\.\(syncMotion\)/);
+  assert.match(js,/connection\?\.addEventListener\?\.\('change', syncMotion\)/);
+  assert.match(js,/document\.addEventListener\('visibilitychange', syncMotion\)/);
+  assert.match(js,/function syncMotion\(\)/);
+  assert.match(js,/function stop\(\)/);
+  assert.match(js,/ripples = \[\];\s*draw\(4200\)/);
+});
 test('founder page is no longer zero-image and prices are untouched',()=>{
   const founder=get('site/founder.html');
   assert.match(founder,/<img src="\/assets\/juss-mermaid-fountain\.webp"[^>]+alt="[^"]+"/);
