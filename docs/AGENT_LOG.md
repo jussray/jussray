@@ -97,3 +97,17 @@ Audited old 01c258bb vs current a147868b: 20 conflict files including add/add. P
 
 ## 2026-12-30 — Mermaid lake flow on company pages (Lane B)
 Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drifting water, surfacing mermaid tail, fireflies/stars, ripples) ported from the Sync game lake iterations into jussco.company company pages only: home, ecosystem, pricing, terms, services, founder (zero-image fixed with the mermaid fountain figure), contact, support, products, games. Project pages/domain views unchanged; reduced-motion/save-data static frame; glass readable; $1 stands, $25 display untouched. Guard: tests/mermaid-lake.test.mjs.
+
+## 2026-12-31 — Company support product routing
+- Base: d0dec45a0f42e391bff8b8b4cddc2204ddb9e842. The existing local support guide sent explicit Founder Control Room requests to the founder biography and failed to clarify conflicting FCR/Ayure requests.
+- Fix: recognize FCR as a named product before generic founder intents; retain privacy guards and existing product destinations. Add regression coverage to the native feedback suite and invoke it from site browser proof. No page, pricing, network, voice provider, payment or route setting changes.
+- Evidence: exact original guide Git blob 4ee563944a4414fef99e0644540fdb9cda140691; corrected guide blob c3d234e05701de43e71193c7f6927df7cffd88a0 verified in remote tree. Correction (2026-12-31): earlier local 3/5 and 5/5 counts were unsupported and are withdrawn. Hosted site browser proof run 52959615045 at 19003dabcc0ca960c09a3bc0320d906adaff04b3 passed, including step 27 public support guide routing and privacy boundaries. Independent Review Evidence run 52959614929 failed on the same head. New head and production parity require separate proof.
+- Founder feedback: launch-first reversible repairs, preserve individual product/domain views, no fabricated live claims.
+- Rollback: revert this isolated commit via protected review. Do not force-push or modify provider settings.
+
+## 2026-12-31 — Local speech lifecycle repair (PR #223)
+- Base: efb2892bbe9bc18c7e4edda036ab62d613f75c37; exact guide blob c3d234e05701de43e71193c7f6927df7cffd88a0 reconstructed and checked with git hash-object. New questions previously left old speech active; no stop control or stale callback isolation.
+- Fix: cancel previous local utterance on new question, expose stop control, ignore callbacks for superseded utterances, retain local-only voice and existing product links. Scoped gold-lit speech state, preserving company scene and all product/domain views. No provider, payment, route, publishing or deployment activation.
+- Local Node 22.16.0 fixture: baseline 0/2 reproduction tests passed; repaired 3/3 focused tests passed, zero skipped. Candidate guide blob 23e9a979a7c051657fc0d5f44e277afb18013973; tests ee405a945892b6a6c5d9de2cf6d8c08ebbebd2b2. Syntax check passed. Real device speech, CSS browser proof, full suite and hosted exact-head CI remain separate.
+- Founder feedback: use existing JussPay infrastructure; immersive company-only visuals; repair old and new failures, affordable access and no unverified release claims.
+- Rollback: git revert the speech lifecycle commit on a reviewed repair branch; no force-push or production changes.
