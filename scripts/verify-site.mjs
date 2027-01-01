@@ -1073,9 +1073,19 @@ for (const width of [390, 1440]) {
   await page.locator('#fountain-motion').click();
   say(await water.locator(selector).evaluate(svg=>[...svg.querySelectorAll('.water-ribbon,.water-stream,.water-splash,.water-reflection')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
       `${width}: pause stops every water layer without disabling the existing ambience`);
+  const lake = page.locator('.mermaid-lake-canvas');
+  const lakePaused = await lake.getAttribute('data-motion-state') === 'paused';
+  const lakeFrameAtPause = Number(await lake.getAttribute('data-motion-frame'));
+  await page.clock.fastForward(250);
+  const lakeFrameWhilePaused = Number(await lake.getAttribute('data-motion-frame'));
+  say(lakePaused && lakeFrameWhilePaused === lakeFrameAtPause,
+      `${width}: scene pause freezes the complete lake animation frame`);
   await page.locator('#fountain-motion').click();
-  say(await active.evaluate(el=>getComputedStyle(el).animationPlayState==='running'),
-      `${width}: resume restarts water motion`);
+  await page.clock.fastForward(100);
+  const lakeResumed = await lake.getAttribute('data-motion-state') === 'running' &&
+    Number(await lake.getAttribute('data-motion-frame')) > lakeFrameWhilePaused;
+  say(lakeResumed && await active.evaluate(el=>getComputedStyle(el).animationPlayState==='running'),
+      `${width}: resume restarts both lake and foreground water motion`);
   await page.emulateMedia({reducedMotion:'reduce'});
   await water.waitFor({state:'hidden'});
   const still=width===390?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp';
