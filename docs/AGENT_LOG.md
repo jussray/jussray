@@ -119,3 +119,11 @@ Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drif
 - Verification: focused motion regression and exact-head desktop/mobile Playwright checks added to the existing site-proof lane. Hosted exact-head results pending; no pass is claimed before those runs complete.
 - Limits: source-only candidate. No merge, deployment, DNS, payment, provider, production credential, cookie, or public product change.
 - Rollback: revert the focused merge commit on this existing PR branch; keep the PR open.
+
+
+## 2027-01-01 — Motion candidate source-contract repair
+
+- Exact-head public source suite found one regression (212/213): the focused reconciliation omitted the existing left-bank/water reference layer required by the approved composition contract.
+- Restored the two existing decorative image crops with empty alt text, aria-hidden, and non-interactive CSS already present on main. No new art or provider data added.
+- Exact-head source and browser checks must rerun on the new SHA; prior failures and in-progress runs are stale for the new head.
+- Rollback: revert this focused follow-up commit; leave PR #199 open.

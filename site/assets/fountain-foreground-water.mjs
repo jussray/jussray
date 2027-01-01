@@ -90,6 +90,18 @@ function mount(){
   const button=document.querySelector('#fountain-motion');
   const sky=document.querySelector('body[data-foreground-fountain] > .studio-sky');
   if(!button||!sky)return false;
+  // Preserve the two existing lossless reference crops as decorative scenery.
+  // They remain separate from the animated plate and never intercept controls.
+  const originalLeft=document.createElement('div');
+  originalLeft.className='fountain-source-left';
+  originalLeft.setAttribute('aria-hidden','true');
+  for(const [name,height] of [['bank',278],['water',248]]){
+    const image=document.createElement('img');
+    image.src='/assets/juss-original-left-'+name+'.webp';
+    image.alt='';image.width=196;image.height=height;image.decoding='async';
+    originalLeft.append(image);
+  }
+  sky.append(originalLeft);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const connection=navigator.connection;
   const portraitMedia=matchMedia('(max-width: 700px)');
