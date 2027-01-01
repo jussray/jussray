@@ -128,6 +128,7 @@ function start() {
     reduced = motionQuery.matches || connection?.saveData === true;
     if (reduced) {
       stop();
+      canvas.dataset.motionState = 'reduced';
       ripples = [];
       draw(4200);
       return;
