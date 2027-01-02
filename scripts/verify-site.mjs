@@ -1,7 +1,7 @@
 // Exact-source Playwright proof for the Juss & Co site. Production reachability belongs to verify-provider-site.mjs.
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, mkdirSync, appendFileSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, mkdirSync, appendFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 const ROOT = new URL('../site/', import.meta.url).pathname; const MIME = { '.html': 'text/html', '.jpg': 'image/jpeg', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.xml': 'application/xml', '.pdf': 'application/pdf' };
 const WORLD_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/worlds.json'), 'utf8')); const EXPECTED_WORLDS = WORLD_REGISTRY.worlds.map((w) => w.name); const IDEA_WORLDS = WORLD_REGISTRY.worlds.filter((w) => w.display?.group === 'Ideas & systems').map((w) => w.name);
@@ -9,7 +9,7 @@ const portfolio = JSON.parse(readFileSync(join(ROOT, 'data/portfolio.json'), 'ut
 const systems = JSON.parse(readFileSync(join(ROOT, 'data/systems.json'), 'utf8'));
 const worlds = WORLD_REGISTRY;
 const CONNECTOR_REGISTRY = JSON.parse(readFileSync(join(ROOT, 'data/connectors.json'), 'utf8')); const EXPECTED_CONNECTORS = CONNECTOR_REGISTRY.lanes.map((x) => x.name);
-const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p === '/portfolio') p = '/portfolio.html'; const f = join(ROOT, p); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
+const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p === '/portfolio') p = '/portfolio.html'; let f = join(ROOT, p); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html'); if (!existsSync(f) || !statSync(f).isFile()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
 await new Promise((res) => srv.listen(0, '127.0.0.1', res)); const url = `http://127.0.0.1:${srv.address().port}/`; const universeUrl = url + 'universe.html';
 mkdirSync('proof/site', { recursive: true });
 const browser = await chromium.launch(); let failed = 0; let passed = 0;
@@ -1043,11 +1043,12 @@ for (const [width,height] of [[390,844],[1440,900]]) {
   await ctx.close();
 }
 
-// Verify motion on the newly composed waterfall, not the old film plate.
+// Verify motion on the exact foreground artwork and water, never the old film.
 for (const width of [390, 1440]) {
+ for (const route of ['', 'scenery/']) {
   const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'no-preference'});
   const page=await ctx.newPage();
-  await page.goto(url,{waitUntil:'load'});
+  await page.goto(url+route,{waitUntil:'load'});
   const water=page.locator('.fountain-water');
   await water.waitFor();
   const selector=width===390?'.fountain-water-portrait':'.fountain-water-landscape';
@@ -1062,22 +1063,49 @@ for (const width of [390, 1440]) {
       count('water-splash')>=6 && count('water-reflection')>=6 &&
       animated('water-stream') && animated('water-splash') && animated('water-reflection');
   });
-  say(layers, `${width}: painted water has layered falling droplets, impact arcs and lake reflections`);
+  say(layers, `${width}: ${route||'/'} painted water has layered falling droplets, impact arcs and lake reflections`);
+  const art=page.locator('.fountain-art-motion');
+  const artSelector=width===390?'.fountain-art-portrait':'.fountain-art-landscape';
+  const artPane=art.locator(artSelector);
+  await artPane.waitFor();
+  const artKinds=['mermaid-tail','mermaid-hair','distant-waterfall','floating-lotus'];
+  const original=width===390?'/assets/juss-fountain-foreground-portrait.webp':'/assets/juss-fountain-foreground.webp';
+  say(await artPane.locator('image').getAttribute('href')===original,
+      `${width}: ${route||'/'} motion uses the exact approved artwork, not a substitute film`);
+  for(const kind of artKinds){
+    const target=artPane.locator('.'+kind).first();
+    const initial=await target.evaluate(el=>getComputedStyle(el).transform);
+    await page.waitForFunction(({selector,initial})=>
+      getComputedStyle(document.querySelector(selector)).transform!==initial,
+      {selector:artSelector+' .'+kind,initial});
+  }
+  say(await art.evaluate(el=>getComputedStyle(el).pointerEvents==='none'),
+      `${width}: ${route||'/'} mermaid, waterfall and lotus move without intercepting controls`);
   say(await water.evaluate(el=>getComputedStyle(el).pointerEvents==='none'),
       `${width}: synchronized waterfall motion does not intercept the carousel`);
-  await page.locator('.scene-tools > summary').click();
+  if(!route)await page.locator('.scene-tools > summary').click();
   await page.locator('#fountain-motion').click();
   say(await water.locator(selector).evaluate(svg=>[...svg.querySelectorAll('.water-stream,.water-splash,.water-reflection')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
       `${width}: pause stops every water layer without disabling the existing ambience`);
+  say(await artPane.evaluate(svg=>[...svg.querySelectorAll('.scene-art-sample')].every(el=>getComputedStyle(el).animationPlayState==='paused')),
+      `${width}: ${route||'/'} pauses source-art motion as well as water`);
   await page.locator('#fountain-motion').click();
   say(await active.evaluate(el=>getComputedStyle(el).animationPlayState==='running'),
       `${width}: resume restarts water motion`);
+  say(await artPane.evaluate(svg=>[...svg.querySelectorAll('.scene-art-sample')].every(el=>getComputedStyle(el).animationPlayState==='running')),
+      `${width}: ${route||'/'} resumes source-art motion`);
   await page.emulateMedia({reducedMotion:'reduce'});
   await water.waitFor({state:'hidden'});
+  await art.waitFor({state:'hidden'});
+  // CSS may hide immediately; await the media-query change handler releasing every plate.
+  await page.waitForFunction(() => [...document.querySelectorAll('.fountain-art-motion image')].every(plate => !plate.hasAttribute('href')), undefined, {timeout: 5000});
+  say(await artPane.locator('image').getAttribute('href')===null,
+      `${width}: ${route||'/'} reduced motion releases the motion-only image`);
   const still=width===390?'juss-fountain-foreground-portrait.webp':'juss-fountain-foreground.webp';
-  say(await page.locator('.studio-sky-layer').first().evaluate((el,asset)=>getComputedStyle(el).backgroundImage.includes(asset),still),
+  say(route?await page.locator('.studio-sky').evaluate((el,asset)=>getComputedStyle(el,'::before').backgroundImage.includes(asset),still):await page.locator('.studio-sky-layer').first().evaluate((el,asset)=>getComputedStyle(el).backgroundImage.includes(asset),still),
       `${width}: reduced motion retains the matching still`);
   await ctx.close();
+ }
 }
 
 // Real local time changes while the page stays open, even with reduced motion.

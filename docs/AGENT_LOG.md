@@ -111,3 +111,28 @@ Canvas lake flow (dusk violet-rose sky, golden moon + shimmer path, layered drif
 - Local Node 22.16.0 fixture: baseline 0/2 reproduction tests passed; repaired 3/3 focused tests passed, zero skipped. Candidate guide blob 23e9a979a7c051657fc0d5f44e277afb18013973; tests ee405a945892b6a6c5d9de2cf6d8c08ebbebd2b2. Syntax check passed. Real device speech, CSS browser proof, full suite and hosted exact-head CI remain separate.
 - Founder feedback: use existing JussPay infrastructure; immersive company-only visuals; repair old and new failures, affordable access and no unverified release claims.
 - Rollback: git revert the speech lifecycle commit on a reviewed repair branch; no force-push or production changes.
+
+
+## 2027-01-01 — Existing fountain artwork motion polish (#199)
+
+- Scope: preserve the current landscape and portrait artwork plates; add feathered, source-image motion for the existing mermaid tail/hair, distant waterfalls and lotuses. Keep the stone rim, carousel, text, routes and underlying art unchanged. The existing pause control now governs art and water together; reduced-motion, data-saver, hidden-tab and viewport changes are covered.
+- Verification: focused motion regression and exact-head desktop/mobile Playwright checks added to the existing site-proof lane. Hosted exact-head results pending; no pass is claimed before those runs complete.
+- Limits: source-only candidate. No merge, deployment, DNS, payment, provider, production credential, cookie, or public product change.
+- Rollback: revert the focused merge commit on this existing PR branch; keep the PR open.
+
+
+## 2027-01-01 — Motion candidate source-contract repair
+
+- Exact-head public source suite found one regression (212/213): the focused reconciliation omitted the existing left-bank/water reference layer required by the approved composition contract.
+- Restored the two existing decorative image crops with empty alt text, aria-hidden, and non-interactive CSS already present on main. No new art or provider data added.
+- Exact-head source and browser checks must rerun on the new SHA; prior failures and in-progress runs are stale for the new head.
+- Rollback: revert this focused follow-up commit; leave PR #199 open.
+
+
+## 2027-01-01
+- Change: Added viewport-aware pause/resume to the existing fountain scene motion controller. Existing art plates, water layers, manual pause, document-visibility pause, reduced-motion behavior, and data-saving behavior are preserved. Added a focused regression test for leaving and re-entering the viewport.
+- Why: Stop decorative animation work when the actual scene is outside the viewport without changing the approved composition or replacing original artwork.
+- Evidence: Source commit `439c44a9bc0eda53aed8bbff55326b2b461b0b28`; regression-test commit `923ef9bcb0e48b96d30f1dcdd64c68bee85090a3`. Exact-head CI/Playwright receipt is MISSING as of this entry; predecessor-head results are not reused.
+- Rollback: Revert test commit `923ef9bcb0e48b96d30f1dcdd64c68bee85090a3`, then source commit `439c44a9bc0eda53aed8bbff55326b2b461b0b28`.
+- Founder feedback + reason: Founder approved realistic animation polish while preserving existing art and scene composition.
+- Approvals needed: PR merge and any live production deployment require separate exact-candidate founder approval.
